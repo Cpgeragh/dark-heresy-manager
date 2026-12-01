@@ -11,7 +11,8 @@ export function createPwaOptions(mode: string, performanceRevision?: string) {
       start_url: "/",
       scope: "/",
       theme_color: "#020617",
-      background_color: "#020617",
+      // Match the opaque icon background so the Android launch icon blends into the splash.
+      background_color: "#0F172A",
       display: "standalone" as const,
       icons: [
         {

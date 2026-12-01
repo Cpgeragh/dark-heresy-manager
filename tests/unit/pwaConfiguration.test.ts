@@ -13,11 +13,11 @@ describe("PWA build configuration", () => {
     expect(options.manifest.icons.every(({ purpose }) => purpose === "any maskable")).toBe(true);
   });
 
-  it("uses the page background for the browser theme and the install splash", () => {
+  it("matches the browser theme to the page and the Android launch background to the icon", () => {
     const { manifest } = createPwaOptions("production");
 
     expect(manifest.theme_color).toBe("#020617");
-    expect(manifest.background_color).toBe("#020617");
+    expect(manifest.background_color).toBe("#0F172A");
   });
 
   it("adds the deterministic revision resource only to guarded performance builds", () => {
