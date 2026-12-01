@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useSwipeableTabs } from "../../hooks/useSwipeableTabs";
-import { PickerModal } from "../../ui/pickers/PickerModal";
+import { PickerEmptyMessage, PickerModal } from "../../ui/pickers/PickerModal";
 import {
   UNLOCKED_ALL_TAB_OPTIONS,
   UNLOCKED_ALL_TABS,
@@ -8,11 +8,7 @@ import {
   type UnlockedAllTab,
 } from "../../ui/pickers/unlockedAllTabs";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
-import {
-  segmentedTabId,
-  segmentedTabPanelId,
-  uiSwipeableTabPanel,
-} from "../../ui/styles/segmentedTabStyles";
+import { SwipeTabPanel } from "../../ui/SwipeTabPanel";
 
 export type EliteListTab = UnlockedAllTab;
 
@@ -41,7 +37,6 @@ export function EliteUnlockedAllPicker({
     tab,
     setTab
   );
-  const { rows, isEmpty } = renderTab(tab, query);
 
   return (
     <PickerModal
@@ -49,8 +44,8 @@ export function EliteUnlockedAllPicker({
       query={query}
       onQueryChange={setQuery}
       onClose={onClose}
-      isEmpty={isEmpty}
-      emptyMessage={emptyMessage}
+      isEmpty={false}
+      fixedHeight
       suspended={suspended}
       filterRow={
         <SegmentedTabs
@@ -63,14 +58,22 @@ export function EliteUnlockedAllPicker({
         />
       }
     >
-      <div
-        ref={containerRef}
-        id={segmentedTabPanelId(UNLOCKED_ALL_TABS_ID, tab)}
-        role="tabpanel"
-        aria-labelledby={segmentedTabId(UNLOCKED_ALL_TABS_ID, tab)}
-        className={`min-h-[40vh] ${[uiSwipeableTabPanel, transitionClass].join(" ")}`}
-      >
-        {rows}
+      <div ref={containerRef}>
+        {UNLOCKED_ALL_TABS.map((value) => {
+          const { rows, isEmpty } = renderTab(value, query);
+          return (
+            <SwipeTabPanel
+              key={value}
+              groupId={UNLOCKED_ALL_TABS_ID}
+              value={value}
+              active={tab === value}
+              transitionClass={transitionClass}
+            >
+              {isEmpty && <PickerEmptyMessage>{emptyMessage}</PickerEmptyMessage>}
+              {rows}
+            </SwipeTabPanel>
+          );
+        })}
       </div>
     </PickerModal>
   );

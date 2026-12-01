@@ -389,14 +389,20 @@ describe("ElitePackagesTab", () => {
       "aria-selected",
       "true"
     );
-    expect(within(picker).getByText("Nascent Psyker")).toBeInTheDocument();
-    expect(within(picker).queryByText("Encarta Maleficarum")).not.toBeInTheDocument();
+    const unlockedPanel = within(picker).getByRole("tabpanel", { name: "Unlocked" });
+    const allPanel = within(picker).getByRole("tabpanel", { name: "All" });
+    expect(unlockedPanel).not.toHaveClass("hidden");
+    expect(allPanel).toHaveClass("hidden");
+    expect(within(unlockedPanel).getByText("Nascent Psyker")).toBeInTheDocument();
+    expect(within(unlockedPanel).queryByText("Encarta Maleficarum")).not.toBeInTheDocument();
 
     await user.click(within(picker).getByRole("tab", { name: "All" }));
 
-    expect(within(picker).getByText("Encarta Maleficarum")).toBeInTheDocument();
-    expect(within(picker).queryByText("Nascent Psyker")).not.toBeInTheDocument();
-    expect(within(picker).queryByText("Bloodsworn Charter")).not.toBeInTheDocument();
+    expect(allPanel).not.toHaveClass("hidden");
+    expect(unlockedPanel).toHaveClass("hidden");
+    expect(within(allPanel).getByText("Encarta Maleficarum")).toBeInTheDocument();
+    expect(within(allPanel).queryByText("Nascent Psyker")).not.toBeInTheDocument();
+    expect(within(allPanel).queryByText("Bloodsworn Charter")).not.toBeInTheDocument();
   });
 
   it("lets only the DM buy from the All list, and players still see it", async () => {

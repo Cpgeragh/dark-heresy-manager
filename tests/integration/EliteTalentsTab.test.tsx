@@ -176,10 +176,13 @@ describe("EliteTalentsTab pop-up", () => {
     await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
     const picker = screen.getByRole("dialog", { name: "Add Elite Talent" });
-    expect(getPickerRow(picker, "Pure Faith")).toBeInTheDocument();
-    expect(findPickerRow(picker, "Battle Rage")).toBeUndefined();
+    const allPanel = within(picker).getByRole("tabpanel", { name: "All" });
+    const unlockedPanel = within(picker).getByRole("tabpanel", { name: "Unlocked" });
+    expect(getPickerRow(allPanel, "Pure Faith")).toBeInTheDocument();
+    expect(findPickerRow(allPanel, "Battle Rage")).toBeUndefined();
+    expect(getPickerRow(unlockedPanel, "Battle Rage")).toBeInTheDocument();
 
-    await user.click(getPickerRow(picker, "Hatred"));
+    await user.click(getPickerRow(allPanel, "Hatred"));
 
     expect(screen.queryByText("Heretics")).not.toBeInTheDocument();
     expect(screen.getByText("Daemons")).toBeInTheDocument();

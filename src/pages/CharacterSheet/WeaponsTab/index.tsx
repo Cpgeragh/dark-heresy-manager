@@ -67,11 +67,7 @@ import { ErrorState } from "../../../ui/ErrorState";
 import { useCustomItemLibraryActions } from "../../../hooks/useCustomItemLibraryActions";
 import { useSwipeableTabs } from "../../../hooks/useSwipeableTabs";
 import { SegmentedTabs, type SegmentedTabOption } from "../../../ui/SegmentedTabs";
-import {
-  segmentedTabId,
-  segmentedTabPanelId,
-  uiSwipeableTabPanel,
-} from "../../../ui/styles/segmentedTabStyles";
+import { SwipeTabPanel } from "../../../ui/SwipeTabPanel";
 import { createDraftCustomItem, saveDraftCustomItem } from "../../../services/customItemService";
 import { useToast } from "../../../components/Toast";
 import {
@@ -1038,13 +1034,6 @@ export function WeaponsTab({
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
-  const visibleWeaponSectionClass = (section: WeaponMobileSection) =>
-    [
-      uiStackSection,
-      activeWeaponSection === section
-        ? `${uiSwipeableTabPanel} ${mobileSectionTransition}`
-        : "hidden lg:block",
-    ].join(" ");
   const weaponPairClass = [
     uiSectionColumns,
     "grid grid-cols-1 lg:grid-cols-2",
@@ -1534,11 +1523,14 @@ export function WeaponsTab({
 
       <div className={weaponPairClass}>
         {/* ── RANGED ─────────────────────────────────────────────────────── */}
-        <section
-          id={segmentedTabPanelId(WEAPON_TABS_ID, "ranged")}
-          aria-labelledby={segmentedTabId(WEAPON_TABS_ID, "ranged")}
-          className={visibleWeaponSectionClass("ranged")}
-          role="tabpanel"
+        <SwipeTabPanel
+          as="section"
+          groupId={WEAPON_TABS_ID}
+          value="ranged"
+          active={activeWeaponSection === "ranged"}
+          transitionClass={mobileSectionTransition}
+          showOnLarge
+          className={uiStackSection}
         >
           <div className={uiSplitRow}>
             <SectionHeader>Ranged</SectionHeader>
@@ -1565,14 +1557,17 @@ export function WeaponsTab({
               }}
             />
           )}
-        </section>
+        </SwipeTabPanel>
 
         {/* ── MELEE ──────────────────────────────────────────────────────── */}
-        <section
-          id={segmentedTabPanelId(WEAPON_TABS_ID, "melee")}
-          aria-labelledby={segmentedTabId(WEAPON_TABS_ID, "melee")}
-          className={visibleWeaponSectionClass("melee")}
-          role="tabpanel"
+        <SwipeTabPanel
+          as="section"
+          groupId={WEAPON_TABS_ID}
+          value="melee"
+          active={activeWeaponSection === "melee"}
+          transitionClass={mobileSectionTransition}
+          showOnLarge
+          className={uiStackSection}
         >
           <div className={uiSplitRow}>
             <SectionHeader>Melee</SectionHeader>
@@ -1599,15 +1594,18 @@ export function WeaponsTab({
               }}
             />
           )}
-        </section>
+        </SwipeTabPanel>
       </div>
 
       {/* ── GRENADES & MINES ─────────────────────────────────────────────── */}
-      <section
-        id={segmentedTabPanelId(WEAPON_TABS_ID, "grenades")}
-        aria-labelledby={segmentedTabId(WEAPON_TABS_ID, "grenades")}
-        className={visibleWeaponSectionClass("grenades")}
-        role="tabpanel"
+      <SwipeTabPanel
+        as="section"
+        groupId={WEAPON_TABS_ID}
+        value="grenades"
+        active={activeWeaponSection === "grenades"}
+        transitionClass={mobileSectionTransition}
+        showOnLarge
+        className={uiStackSection}
       >
         <div className={uiSplitRow}>
           <SectionHeader>Explosives</SectionHeader>
@@ -1625,14 +1623,17 @@ export function WeaponsTab({
         )}
 
         <IndependentCardGrid items={grenadeRows} />
-      </section>
+      </SwipeTabPanel>
 
       {/* ── SHIELDS ──────────────────────────────────────────────────────── */}
-      <section
-        id={segmentedTabPanelId(WEAPON_TABS_ID, "shields")}
-        aria-labelledby={segmentedTabId(WEAPON_TABS_ID, "shields")}
-        className={visibleWeaponSectionClass("shields")}
-        role="tabpanel"
+      <SwipeTabPanel
+        as="section"
+        groupId={WEAPON_TABS_ID}
+        value="shields"
+        active={activeWeaponSection === "shields"}
+        transitionClass={mobileSectionTransition}
+        showOnLarge
+        className={uiStackSection}
       >
         <div className={uiSplitRow}>
           <SectionHeader>Shields</SectionHeader>
@@ -1649,7 +1650,7 @@ export function WeaponsTab({
 
         <IndependentCardGrid items={shieldRows} />
         <IndependentCardGrid items={archeotechShieldRows} />
-      </section>
+      </SwipeTabPanel>
 
       {/* ── Pickers ───────────────────────────────────────────────────────── */}
       {picker === "ranged" && (

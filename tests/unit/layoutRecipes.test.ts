@@ -372,6 +372,21 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("keeps the swipe panel minimum height in the shared swipe class", () => {
+    const offenders: string[] = [];
+
+    for (const file of sourceFiles(join(__dirname, "../../src"))) {
+      if (file.endsWith(join("ui", "styles", "segmentedTabStyles.ts"))) continue;
+      const text = readFileSync(file, "utf8");
+      if (!/uiSwipeableTabPanel|uiSwipeablePanelMinHeight|SwipeTabPanel/.test(text)) continue;
+      text.split(/\r?\n/).forEach((line, index) => {
+        if (line.includes("min-h-[")) offenders.push(`${file}:${index + 1}`);
+      });
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
   it("keeps the drawer backdrop in DrawerBackdrop.tsx", () => {
     const offenders: string[] = [];
 

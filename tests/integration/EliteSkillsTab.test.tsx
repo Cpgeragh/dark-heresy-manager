@@ -141,9 +141,13 @@ describe("EliteSkillsTab pop-up", () => {
     await user.click(screen.getByRole("button", { name: "Add Elite Skill" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
     const picker = screen.getByRole("dialog", { name: "Add Elite Skill" });
+    const allPanel = within(picker).getByRole("tabpanel", { name: "All" });
+    const unlockedPanel = within(picker).getByRole("tabpanel", { name: "Unlocked" });
 
-    expect(getPickerRow(picker, "Acrobatics")).toBeInTheDocument();
-    expect(findPickerRow(picker, "Secret Tongue (the Redemption)")).toBeUndefined();
+    expect(getPickerRow(allPanel, "Acrobatics")).toBeInTheDocument();
+    expect(findPickerRow(allPanel, "Secret Tongue (the Redemption)")).toBeUndefined();
+    expect(getPickerRow(unlockedPanel, "Secret Tongue (the Redemption)")).toBeInTheDocument();
+    expect(unlockedPanel).toHaveClass("hidden");
   });
 
   it("lets players look at the All list but not buy from it", async () => {

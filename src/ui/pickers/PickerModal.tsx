@@ -41,6 +41,15 @@ export function PickerList({ className = "", ...props }: HTMLAttributes<HTMLDivE
   return <div className={`${uiStackList} p-3 lg:p-4 ${className}`.trim()} {...props} />;
 }
 
+/** The message a picker shows in place of its rows when nothing matches. */
+export function PickerEmptyMessage({ children = "No matches." }: { children?: ReactNode }) {
+  return (
+    <p className={`p-4 lg:p-5 text-sm lg:text-base ${uiTextPlaceholder} text-center`}>{children}</p>
+  );
+}
+
+const pickerFixedHeight = "h-[85vh]";
+
 export type PickerRowProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> & {
   interactive?: boolean;
   /** A row that is chosen or not chosen; leave it out for a row that simply acts. */
@@ -156,6 +165,8 @@ interface Props {
   footer?: ReactNode;
   /** Override the container max-height. Defaults to "max-h-[85vh]". */
   maxHeight?: string;
+  /** Keeps the pop-up the same height on every tab, so switching tabs never resizes it. */
+  fixedHeight?: boolean;
   /** Override the container max-width. Defaults to the wider picker-list width. */
   maxWidth?: string;
   /** Optional form-lifetime scroll position used when a sub-picker temporarily replaces this modal. */
@@ -185,6 +196,7 @@ export function PickerModal({
   filterRow,
   footer,
   maxHeight = "max-h-[85vh]",
+  fixedHeight = false,
   maxWidth = "max-w-lg lg:max-w-2xl",
   scrollPositionRef,
   suspended = false,
@@ -205,7 +217,9 @@ export function PickerModal({
       onClose={onClose}
       suspended={suspended}
       viewportAware
-      className={`min-h-0 ${maxWidth} flex flex-col overflow-hidden ${maxHeight}`}
+      className={`min-h-0 ${maxWidth} flex flex-col overflow-hidden ${maxHeight}${
+        fixedHeight ? ` ${pickerFixedHeight}` : ""
+      }`}
     >
       <ModalHeader
         title={title}
@@ -255,11 +269,7 @@ export function PickerModal({
         }
         className="min-h-0 overflow-y-auto flex-1"
       >
-        {isEmpty && (
-          <p className={`p-4 lg:p-5 text-sm lg:text-base ${uiTextPlaceholder} text-center`}>
-            {emptyMessage}
-          </p>
-        )}
+        {isEmpty && <PickerEmptyMessage>{emptyMessage}</PickerEmptyMessage>}
         {children}
       </div>
 

@@ -26,6 +26,7 @@ import type { CampaignCustomItem } from "../../types/CustomItems";
 import {
   PickerBody,
   PickerCustomAction,
+  PickerEmptyMessage,
   PickerList,
   PickerModal,
   PickerRow,
@@ -52,17 +53,13 @@ import { getFaithTalentGroupChip } from "./faithTalentGroups";
 import { XpCostForm } from "../../ui/forms/XpCostForm";
 import { useSwipeableTabs } from "../../hooks/useSwipeableTabs";
 import { SegmentedTabs } from "../../ui/SegmentedTabs";
+import { SwipeTabPanel } from "../../ui/SwipeTabPanel";
 import {
   UNLOCKED_ALL_TAB_OPTIONS,
   UNLOCKED_ALL_TABS,
   UNLOCKED_ALL_TABS_ID,
   type UnlockedAllTab,
 } from "../../ui/pickers/unlockedAllTabs";
-import {
-  segmentedTabId,
-  segmentedTabPanelId,
-  uiSwipeableTabPanel,
-} from "../../ui/styles/segmentedTabStyles";
 
 export type AnyListItem = TalentData | TraitData;
 
@@ -424,8 +421,7 @@ export function TalentPickerModal({
     return add(talentData, value, true);
   };
 
-  const unlockedRows =
-    unlockedTab && unlockedPane === "unlocked" ? unlockedTab.render(query) : null;
+  const unlockedRows = unlockedTab ? unlockedTab.render(query) : null;
 
   if (pendingManualCost && canMakeManualPurchase) {
     const cost = Number(manualCostInput);
@@ -456,6 +452,76 @@ export function TalentPickerModal({
   }
 
   if (showOverflow && ((!picked && !showChoicePicker) || choicePickerUnavailable)) {
+    const allIsEmpty = overflowFiltered.length === 0 && filteredCustom.length === 0;
+    const allRows = (
+      <PickerList>
+        {filteredCustom.map((item) => (
+          <PickerRow
+            key={item.id}
+            interactive={editable}
+            onClick={() => {
+              if (editable) return onSelectCustomItem?.(item);
+            }}
+          >
+            <PickerRowName
+              name={item.name}
+              status={item.status}
+              infoTitle={item.name}
+              information={
+                item.data.description ? (
+                  <InfoParagraph>{item.data.description}</InfoParagraph>
+                ) : undefined
+              }
+            />
+          </PickerRow>
+        ))}
+        {overflowFiltered.map((item) => {
+          const row = item as TalentData;
+          const sources = normaliseSources(item.source as SkillSource | SkillSource[]);
+          const faithGroupChip = getFaithTalentGroupChip(row);
+          const { usesChoicePicker, usesTextEntry } = talentPickKind(row, useTalentBehaviours);
+          const ownedCount = entries.filter((entry) => entry.talentId === item.id).length;
+          return (
+            <PickerRow
+              key={item.id}
+              interactive={canMakeManualPurchase}
+              opensScreen={usesChoicePicker}
+              onClick={() => {
+                if (!canMakeManualPurchase) return;
+                if (usesChoicePicker) {
+                  setPicked(item);
+                  setShowChoicePicker(true);
+                } else if (usesTextEntry) {
+                  setPicked(item);
+                } else {
+                  attemptOverflowAdd(item);
+                }
+              }}
+            >
+              <PickerRowName
+                name={item.name}
+                infoTitle={item.name}
+                information={TALENT_DESCRIPTIONS[item.id] ?? TRAIT_DESCRIPTIONS[item.id]}
+              />
+              <PickerRowChips>
+                {sources.map((source) => (
+                  <Chip key={source} colour={sourceChipColour(source)} className="font-code">
+                    {source}
+                  </Chip>
+                ))}
+                {faithGroupChip && (
+                  <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>
+                )}
+                {ownedCount > 0 && <Chip colour="amber">Owned: {ownedCount}</Chip>}
+              </PickerRowChips>
+              {row.prerequisites && (
+                <PickerRowLine label="Prerequisites" value={row.prerequisites} />
+              )}
+            </PickerRow>
+          );
+        })}
+      </PickerList>
+    );
     return (
       <PickerModal
         title={modalTitle}
@@ -467,11 +533,8 @@ export function TalentPickerModal({
         closeAriaLabel={unlockedTab ? "Close" : "Back"}
         suspended={suspended}
         scrollPositionRef={overflowScrollPositionRef}
-        isEmpty={
-          unlockedRows
-            ? unlockedRows.isEmpty
-            : overflowFiltered.length === 0 && filteredCustom.length === 0
-        }
+        isEmpty={unlockedTab ? false : allIsEmpty}
+        fixedHeight={unlockedTab !== undefined}
         filterRow={
           unlockedTab && (
             <SegmentedTabs
@@ -491,94 +554,30 @@ export function TalentPickerModal({
           )
         }
       >
-        <div
-          ref={unlockedTab ? paneRef : undefined}
-          id={unlockedTab ? segmentedTabPanelId(UNLOCKED_ALL_TABS_ID, unlockedPane) : undefined}
-          role={unlockedTab ? "tabpanel" : undefined}
-          aria-labelledby={
-            unlockedTab ? segmentedTabId(UNLOCKED_ALL_TABS_ID, unlockedPane) : undefined
-          }
-          className={
-            unlockedTab
-              ? `min-h-[40vh] ${[uiSwipeableTabPanel, paneTransitionClass].join(" ")}`
-              : "contents"
-          }
-        >
-          {unlockedRows ? (
-            unlockedRows.rows
-          ) : (
-            <PickerList>
-              {filteredCustom.map((item) => (
-                <PickerRow
-                  key={item.id}
-                  interactive={editable}
-                  onClick={() => {
-                    if (editable) return onSelectCustomItem?.(item);
-                  }}
-                >
-                  <PickerRowName
-                    name={item.name}
-                    status={item.status}
-                    infoTitle={item.name}
-                    information={
-                      item.data.description ? (
-                        <InfoParagraph>{item.data.description}</InfoParagraph>
-                      ) : undefined
-                    }
-                  />
-                </PickerRow>
-              ))}
-              {overflowFiltered.map((item) => {
-                const row = item as TalentData;
-                const sources = normaliseSources(item.source as SkillSource | SkillSource[]);
-                const faithGroupChip = getFaithTalentGroupChip(row);
-                const { usesChoicePicker, usesTextEntry } = talentPickKind(
-                  row,
-                  useTalentBehaviours
-                );
-                const ownedCount = entries.filter((entry) => entry.talentId === item.id).length;
-                return (
-                  <PickerRow
-                    key={item.id}
-                    interactive={canMakeManualPurchase}
-                    opensScreen={usesChoicePicker}
-                    onClick={() => {
-                      if (!canMakeManualPurchase) return;
-                      if (usesChoicePicker) {
-                        setPicked(item);
-                        setShowChoicePicker(true);
-                      } else if (usesTextEntry) {
-                        setPicked(item);
-                      } else {
-                        attemptOverflowAdd(item);
-                      }
-                    }}
-                  >
-                    <PickerRowName
-                      name={item.name}
-                      infoTitle={item.name}
-                      information={TALENT_DESCRIPTIONS[item.id] ?? TRAIT_DESCRIPTIONS[item.id]}
-                    />
-                    <PickerRowChips>
-                      {sources.map((source) => (
-                        <Chip key={source} colour={sourceChipColour(source)} className="font-code">
-                          {source}
-                        </Chip>
-                      ))}
-                      {faithGroupChip && (
-                        <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>
-                      )}
-                      {ownedCount > 0 && <Chip colour="amber">Owned: {ownedCount}</Chip>}
-                    </PickerRowChips>
-                    {row.prerequisites && (
-                      <PickerRowLine label="Prerequisites" value={row.prerequisites} />
-                    )}
-                  </PickerRow>
-                );
-              })}
-            </PickerList>
-          )}
-        </div>
+        {unlockedRows ? (
+          <div ref={paneRef}>
+            <SwipeTabPanel
+              groupId={UNLOCKED_ALL_TABS_ID}
+              value="unlocked"
+              active={unlockedPane === "unlocked"}
+              transitionClass={paneTransitionClass}
+            >
+              {unlockedRows.isEmpty && <PickerEmptyMessage />}
+              {unlockedRows.rows}
+            </SwipeTabPanel>
+            <SwipeTabPanel
+              groupId={UNLOCKED_ALL_TABS_ID}
+              value="all"
+              active={unlockedPane === "all"}
+              transitionClass={paneTransitionClass}
+            >
+              {allIsEmpty && <PickerEmptyMessage />}
+              {allRows}
+            </SwipeTabPanel>
+          </div>
+        ) : (
+          allRows
+        )}
       </PickerModal>
     );
   }

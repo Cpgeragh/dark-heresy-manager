@@ -28,11 +28,7 @@ import { useCampaignCustomItems } from "../../../hooks/useCampaignCustomItems";
 import { useCustomItemLibraryActions } from "../../../hooks/useCustomItemLibraryActions";
 import { useSwipeableTabs } from "../../../hooks/useSwipeableTabs";
 import { SegmentedTabs, type SegmentedTabOption } from "../../../ui/SegmentedTabs";
-import {
-  segmentedTabId,
-  segmentedTabPanelId,
-  uiSwipeableTabPanel,
-} from "../../../ui/styles/segmentedTabStyles";
+import { SwipeTabPanel } from "../../../ui/SwipeTabPanel";
 import { createDraftCustomItem, saveDraftCustomItem } from "../../../services/customItemService";
 import { useToast } from "../../../components/Toast";
 import {
@@ -614,14 +610,6 @@ export function GearTab({
     ]
   );
 
-  const visibleGearSectionClass = (section: GearSection) =>
-    [
-      uiStackSection,
-      activeGearSection === section
-        ? `${uiSwipeableTabPanel} ${transitionClass}`
-        : "hidden lg:block",
-    ].join(" ");
-
   if (customItemsError && customItemsRequiredForOwnedRows) {
     return <ErrorState>Unable to load custom gear.</ErrorState>;
   }
@@ -639,11 +627,14 @@ export function GearTab({
       </div>
 
       <div className={`${uiSectionColumns} grid grid-cols-1 lg:grid-cols-2`}>
-        <section
-          id={segmentedTabPanelId(GEAR_TABS_ID, "items")}
-          aria-labelledby={segmentedTabId(GEAR_TABS_ID, "items")}
-          className={visibleGearSectionClass("items")}
-          role="tabpanel"
+        <SwipeTabPanel
+          as="section"
+          groupId={GEAR_TABS_ID}
+          value="items"
+          active={activeGearSection === "items"}
+          transitionClass={transitionClass}
+          showOnLarge
+          className={uiStackSection}
         >
           <div className={uiSplitRow}>
             <SectionHeader>Items</SectionHeader>
@@ -660,13 +651,16 @@ export function GearTab({
           )}
 
           <div className={uiStackList}>{gearRows}</div>
-        </section>
+        </SwipeTabPanel>
         {/* CONSUMABLES ──────────────────────────────────────────────────────── */}
-        <section
-          id={segmentedTabPanelId(GEAR_TABS_ID, "consumables")}
-          aria-labelledby={segmentedTabId(GEAR_TABS_ID, "consumables")}
-          className={visibleGearSectionClass("consumables")}
-          role="tabpanel"
+        <SwipeTabPanel
+          as="section"
+          groupId={GEAR_TABS_ID}
+          value="consumables"
+          active={activeGearSection === "consumables"}
+          transitionClass={transitionClass}
+          showOnLarge
+          className={uiStackSection}
         >
           <div className={uiSplitRow}>
             <SectionHeader>Consumables</SectionHeader>
@@ -682,7 +676,7 @@ export function GearTab({
           )}
 
           <div className={uiStackList}>{consumableRows}</div>
-        </section>
+        </SwipeTabPanel>
       </div>
 
       {showConsumablePicker && (
