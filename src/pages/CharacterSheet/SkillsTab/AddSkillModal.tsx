@@ -9,29 +9,22 @@ import {
 import type { SkillSource } from "../../../types/SkillSource";
 import { characteristicChipColour, sourceChipColour } from "../../../ui/styles/sourceStyles";
 import { Chip } from "../../../ui/chips/Chip";
-import { FilterButton } from "../../../ui/pickers/FilterButton";
 import { PickerList, PickerModal, PickerRow } from "../../../ui/pickers/PickerModal";
 import { PickerRowChips, PickerRowName } from "../../../ui/pickers/PickerRowParts";
 import { ArrowLeft } from "../../../ui/icons/PickerArrows";
 import { SkillPickerRow } from "./SkillPickerRow";
-import { sanitizeNonNegativeIntegerInput } from "../../../utils/formInput";
-import { canConfirmManualCostPurchase } from "../../../utils/dmGatedPurchase";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
-import { XpCostForm } from "../../../ui/forms/XpCostForm";
 
 interface AddSkillModalProps {
   isOpen: boolean;
   title?: string;
-  allSkillsTitle?: string;
-  showAllLabel?: string;
   editable?: boolean;
   onClose: () => void;
   untrainedSkills: SkillWithComputed[];
-  onAdd: (id: string, manualCost?: number) => void | Promise<boolean | void>;
+  onAdd: (id: string) => void | Promise<boolean | void>;
   hideLevelChip?: boolean;
   /** Real training cost for whichever skills are unlocked for this character. When omitted, every skill shows with no restriction. */
   unlockedCosts?: Map<string, number>;
-  isDM?: boolean;
 }
 
 type ListItem =
@@ -72,52 +65,34 @@ function groupSkills(skills: SkillWithComputed[], search: string): ListItem[] {
 export function AddSkillModal({
   isOpen,
   title,
-  allSkillsTitle,
-  showAllLabel = "Show all skills",
   editable = true,
   onClose,
   untrainedSkills,
   onAdd,
   hideLevelChip = false,
   unlockedCosts,
-  isDM = false,
 }: AddSkillModalProps) {
   recordComponentRender("AddSkillModal");
   const [search, setSearch] = useState("");
   const [openCategory, setOpenCategory] = useState<string | null>(null);
-  const [showOverflow, setShowOverflow] = useState(false);
-  const [pendingManualSkill, setPendingManualSkill] = useState<SkillWithComputed | null>(null);
-  const [manualCost, setManualCost] = useState("");
   const listScrollPositionRef = useRef(0);
-  const overflowScrollPositionRef = useRef(0);
   const modalTitle = title ?? (editable ? "Add Skill" : "View Skills");
 
   const handleClose = () => {
     setSearch("");
     setOpenCategory(null);
-    setShowOverflow(false);
     onClose();
   };
 
   const handleSelect = (skill: SkillWithComputed) => onAdd(skill.id);
-
-  const attemptOverflowAdd = (skill: SkillWithComputed) => {
-    setPendingManualSkill(skill);
-    setManualCost("");
-  };
 
   const visibleSkills = unlockedCosts
     ? untrainedSkills.filter((s) => unlockedCosts.has(s.id))
     : untrainedSkills;
 
   const listItems = useMemo(() => groupSkills(visibleSkills, search), [visibleSkills, search]);
-  const overflowListItems = useMemo(
-    () => groupSkills(untrainedSkills, search),
-    [untrainedSkills, search]
-  );
-  const categorySourceItems = showOverflow ? overflowListItems : listItems;
   const openGroup = openCategory
-    ? categorySourceItems.find(
+    ? listItems.find(
         (item): item is Extract<ListItem, { type: "group" }> =>
           item.type === "group" && item.category === openCategory && item.skills.length > 0
       )
@@ -125,29 +100,8 @@ export function AddSkillModal({
 
   if (!isOpen) return null;
 
-  if (pendingManualSkill) {
-    const cost = Number(manualCost);
-    return (
-      <XpCostForm
-        title={`Train ${pendingManualSkill.name}`}
-        submitLabel={`Train ${pendingManualSkill.name}`}
-        cost={manualCost}
-        onCostChange={(value) => setManualCost(sanitizeNonNegativeIntegerInput(value))}
-        onClose={() => setPendingManualSkill(null)}
-        onSubmit={async () => {
-          const saved = await onAdd(pendingManualSkill.id, cost);
-          if (saved !== false) {
-            setPendingManualSkill(null);
-            setManualCost("");
-          }
-        }}
-      />
-    );
-  }
-
   if (openCategory && openGroup) {
     const skills = openGroup.skills;
-    const canSelect = editable && (!showOverflow || canConfirmManualCostPurchase(isDM));
 
     return (
       <PickerModal
@@ -166,14 +120,10 @@ export function AddSkillModal({
             <SkillPickerRow
               key={skill.id}
               skill={skill}
-              onSelect={
-                canSelect
-                  ? () => (showOverflow ? attemptOverflowAdd(skill) : handleSelect(skill))
-                  : undefined
-              }
+              onSelect={editable ? () => handleSelect(skill) : undefined}
               indented
               hideLevelChip={hideLevelChip}
-              cost={showOverflow ? undefined : unlockedCosts?.get(skill.id)}
+              cost={unlockedCosts?.get(skill.id)}
             />
           ))}
         </PickerList>
@@ -212,40 +162,6 @@ export function AddSkillModal({
     </PickerRow>
   );
 
-  if (showOverflow) {
-    const canSelect = editable && canConfirmManualCostPurchase(isDM);
-    return (
-      <PickerModal
-        title={allSkillsTitle ?? modalTitle}
-        placeholder="Search skills…"
-        query={search}
-        onQueryChange={setSearch}
-        onClose={() => setShowOverflow(false)}
-        closeLabel={<ArrowLeft />}
-        closeAriaLabel="Back"
-        scrollPositionRef={overflowScrollPositionRef}
-        isEmpty={overflowListItems.length === 0}
-        emptyMessage="No skills found."
-      >
-        <PickerList data-testid="skill-picker-card-list">
-          {overflowListItems.map((item) => {
-            if (item.type === "skill") {
-              return (
-                <SkillPickerRow
-                  key={item.skill.id}
-                  skill={item.skill}
-                  onSelect={canSelect ? () => attemptOverflowAdd(item.skill) : undefined}
-                  hideLevelChip={hideLevelChip}
-                />
-              );
-            }
-            return renderGroupRow(item);
-          })}
-        </PickerList>
-      </PickerModal>
-    );
-  }
-
   return (
     <PickerModal
       title={modalTitle}
@@ -256,13 +172,6 @@ export function AddSkillModal({
       scrollPositionRef={listScrollPositionRef}
       isEmpty={listItems.length === 0}
       emptyMessage="No skills found."
-      filterRow={
-        unlockedCosts && (
-          <FilterButton className="w-full" onClick={() => setShowOverflow(true)}>
-            {showAllLabel}
-          </FilterButton>
-        )
-      }
     >
       <PickerList data-testid="skill-picker-card-list">
         {listItems.map((item) => {

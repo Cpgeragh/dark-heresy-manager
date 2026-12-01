@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -64,9 +65,22 @@ vi.mock("../../src/hooks/useUserProfile", () => ({
   useUserProfile: () => ({ firstName: "Iris", loading: false, error: null }),
 }));
 
-vi.mock("../../src/components/AppHeader", () => ({
-  AppHeader: () => <header>Application header</header>,
-}));
+vi.mock("../../src/components/AppHeader", async () => {
+  const { useChatInbox } = await import("../../src/context/useChatInbox");
+  return {
+    AppHeader: () => {
+      const { openInbox } = useChatInbox();
+      return (
+        <header>
+          Application header
+          <button type="button" onClick={openInbox}>
+            Open inbox
+          </button>
+        </header>
+      );
+    },
+  };
+});
 vi.mock("../../src/components/OfflineIndicator", () => ({ OfflineIndicator: () => null }));
 vi.mock("../../src/context/CampaignsContext", () => ({
   CampaignsProvider: ({ children }: { children: ReactNode }) => {
@@ -173,12 +187,19 @@ describe("App loading boundaries", () => {
     expect(chatsProviderRenderMock).toHaveBeenCalledWith("user-1");
   });
 
-  it("mounts the Messages modal in the main app for the signed-in account", async () => {
+  it("keeps the Messages modal out of the page until the inbox is opened", async () => {
+    const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/"]}>
         <App />
       </MemoryRouter>
     );
+
+    expect(await screen.findByText("Dashboard")).toBeInTheDocument();
+    expect(screen.queryByText("Messages modal")).not.toBeInTheDocument();
+    expect(chatInboxModalRenderMock).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Open inbox" }));
 
     expect(await screen.findByText("Messages modal")).toBeInTheDocument();
     expect(chatInboxModalRenderMock).toHaveBeenCalledWith("user-1");

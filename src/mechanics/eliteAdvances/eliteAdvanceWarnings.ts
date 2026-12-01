@@ -76,22 +76,19 @@ export function getSkillLoweringSteps(skill: SkillEntry, target: SkillAdvanceLev
   return steps;
 }
 
-/** The warning for Downgrade or Remove on the Skills page when an Elite Advance bought the tier concerned. */
+/** The message for Downgrade or Remove on the Skills page when an Elite Advance bought the tier concerned. */
 export function getSkillEliteLockWarning(
   skill: SkillEntry,
   action: "remove" | "downgrade"
-): EliteRemovalWarning | undefined {
+): string | undefined {
   const name = getSkillName(skill);
   const topPosition = SKILL_LEVEL_ORDER.indexOf(skill.level);
   if (action === "downgrade") {
     const topPurchase = skill.eliteAdvancePurchases?.[skill.level as SkillTier];
     if (!topPurchase) return undefined;
-    return {
-      title: "Undo This on the Elite Skills Page",
-      message: `${name} is at ${skillLevelName(skill.level)} through ${topPurchase.sourceName}, an Elite Advance, so it cannot be lowered here. ${formatSteps(
-        getSkillLoweringSteps(skill, SKILL_LEVEL_ORDER[topPosition - 1])
-      )}`,
-    };
+    return `${name} is at ${skillLevelName(skill.level)} through ${topPurchase.sourceName}, an Elite Advance, so it cannot be lowered here. ${formatSteps(
+      getSkillLoweringSteps(skill, SKILL_LEVEL_ORDER[topPosition - 1])
+    )}`;
   }
   const eliteTiers = (SKILL_LEVEL_ORDER.slice(1, topPosition + 1) as SkillTier[]).filter(
     (tier) => skill.eliteAdvancePurchases?.[tier]
@@ -100,34 +97,25 @@ export function getSkillEliteLockWarning(
   const lowestElite = SKILL_LEVEL_ORDER.indexOf(eliteTiers[0]);
   const steps = getSkillLoweringSteps(skill, SKILL_LEVEL_ORDER[lowestElite - 1]);
   if (lowestElite > 1) steps.push(`Remove ${name} on ${SKILLS_PAGE}.`);
-  return {
-    title: "Undo This on the Elite Skills Page",
-    message: `${name} includes ${eliteTiers.map(skillLevelName).join(" and ")} bought through Elite Advances, so it cannot be removed here. ${formatSteps(steps)}`,
-  };
+  return `${name} includes ${eliteTiers.map(skillLevelName).join(" and ")} bought through Elite Advances, so it cannot be removed here. ${formatSteps(steps)}`;
 }
 
-/** The warning for Remove on the Talents page when an Elite Advance bought the Talent. */
-export function getTalentEliteLockWarning(entry: TalentEntry): EliteRemovalWarning | undefined {
+/** The message for Remove on the Talents page when an Elite Advance bought the Talent. */
+export function getTalentEliteLockWarning(entry: TalentEntry): string | undefined {
   const purchase = entry.eliteAdvancePurchase;
   if (!purchase) return undefined;
-  return {
-    title: "Undo This on the Elite Talents Page",
-    message: `${entry.name} was bought through ${purchase.sourceName}, an Elite Advance, so it cannot be removed here. ${formatSteps(
-      [`Remove the ${entry.name} card on ${ELITE_TALENTS_PAGE}.`]
-    )}`,
-  };
+  return `${entry.name} was bought through ${purchase.sourceName}, an Elite Advance, so it cannot be removed here. ${formatSteps(
+    [`Remove the ${entry.name} card on ${ELITE_TALENTS_PAGE}.`]
+  )}`;
 }
 
-/** The warning for Remove on the Weapon Training page when an Elite Advance bought the group. */
+/** The message for Remove on the Weapon Training page when an Elite Advance bought the group. */
 export function getTrainingEliteLockWarning(
   name: string,
   purchase: EliteAdvancePurchase | undefined
-): EliteRemovalWarning | undefined {
+): string | undefined {
   if (!purchase) return undefined;
-  return {
-    title: "Undo This on the Elite Talents Page",
-    message: `${name} was bought through ${purchase.sourceName}, an Elite Advance, so it cannot be removed here. ${formatSteps(
-      [`Remove the ${name} card on ${ELITE_TALENTS_PAGE}.`]
-    )}`,
-  };
+  return `${name} was bought through ${purchase.sourceName}, an Elite Advance, so it cannot be removed here. ${formatSteps(
+    [`Remove the ${name} card on ${ELITE_TALENTS_PAGE}.`]
+  )}`;
 }

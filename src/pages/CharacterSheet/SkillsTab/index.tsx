@@ -16,11 +16,7 @@ import {
 import { useSkillComputation } from "../../../hooks/useSkillComputation";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { useSwipeableTabs } from "../../../hooks/useSwipeableTabs";
-import {
-  getNextSkillTierAccess,
-  getUnlockedSkillTrainingCosts,
-  makeCurrentRankPurchase,
-} from "shared-rules";
+import { getNextSkillTierAccess, getUnlockedSkillTrainingCosts } from "shared-rules";
 import { buildSkillCatalogue, getSkillDefinition } from "../../../utils/skillUtils";
 import { AddButton } from "../../../ui/buttons/AddButton";
 import { ViewButton } from "../../../ui/buttons/ViewButton";
@@ -67,7 +63,6 @@ interface SkillsTabProps {
   career?: string;
   rank?: string;
   alternateRanks?: readonly AlternateRankSelection[];
-  isDM?: boolean;
 }
 
 type DisplayItem =
@@ -143,10 +138,8 @@ export function SkillsTab({
   career,
   rank,
   alternateRanks = [],
-  isDM = false,
 }: SkillsTabProps) {
   recordComponentRender("SkillsTab");
-  const canUseDmActions = isDM && editable;
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isUntrainedBasicOpen, setIsUntrainedBasicOpen] = useState(false);
   // undefined (not an empty Map) when no career is set, so AddSkillModal knows
@@ -291,24 +284,18 @@ export function SkillsTab({
   );
 
   const handleAdd = useCallback(
-    (id: string, manualCost?: number) => {
+    (id: string) => {
       if (skills.some((skill) => skill.id === id)) return;
       const definition = getSkillDefinition(id);
       if (!definition) return;
 
       const access = getNextSkillTierAccess(career, rank, id, "untrained", alternateRanks);
-      const purchase =
-        manualCost !== undefined
-          ? makeCurrentRankPurchase(career, rank, manualCost)
-          : access.status === "unlocked"
-            ? access.purchase
-            : undefined;
+      const purchase = access.status === "unlocked" ? access.purchase : undefined;
       return onUpdate([
         ...skills,
         {
           ...definition,
           level: "trained",
-          ...(manualCost !== undefined ? { manualCosts: { trained: manualCost } } : {}),
           ...(purchase ? { xpPurchases: { trained: purchase } } : {}),
         },
       ]);
@@ -322,28 +309,6 @@ export function SkillsTab({
     [alternateRanks, career, rank]
   );
 
-  const handleManualUpgrade = useCallback(
-    (id: string, level: SkillEntry["level"], cost: number) => {
-      const owned = skills.find((skill) => skill.id === id);
-      const definition = getSkillDefinition(id) ?? owned;
-      if (!definition) return;
-      const updated: SkillEntry = {
-        ...definition,
-        ...owned,
-        level,
-        manualCosts: { ...owned?.manualCosts, [level]: cost },
-        xpPurchases: {
-          ...owned?.xpPurchases,
-          [level]: makeCurrentRankPurchase(career, rank, cost),
-        },
-      };
-      return onUpdate(
-        owned ? skills.map((skill) => (skill.id === id ? updated : skill)) : [...skills, updated]
-      );
-    },
-    [career, onUpdate, rank, skills]
-  );
-
   const renderItems = (items: DisplayItem[]) =>
     items.map((item) =>
       item.type === "skill" ? (
@@ -353,8 +318,6 @@ export function SkillsTab({
           editable={editable}
           updateLevel={updateLevel}
           nextTierAccess={getNextTierAccess(item.skill.id, item.skill.level)}
-          onManualUpgrade={handleManualUpgrade}
-          isDM={canUseDmActions}
         />
       ) : (
         <SkillGroupRow
@@ -364,8 +327,6 @@ export function SkillsTab({
           editable={editable}
           updateLevel={updateLevel}
           getNextTierAccess={getNextTierAccess}
-          onManualUpgrade={handleManualUpgrade}
-          isDM={canUseDmActions}
         />
       )
     );
@@ -458,8 +419,6 @@ export function SkillsTab({
 
       <AddSkillModal
         title="Available Untrained Advanced Skills"
-        allSkillsTitle="All Untrained Advanced Skills"
-        showAllLabel="Show All Untrained Advanced Skills"
         isOpen={isAddOpen}
         editable={editable}
         onClose={() => setIsAddOpen(false)}
@@ -467,19 +426,15 @@ export function SkillsTab({
         onAdd={handleAdd}
         hideLevelChip
         unlockedCosts={unlockedSkillTrainingCosts}
-        isDM={canUseDmActions}
       />
       <AddSkillModal
         title="Available Untrained Basic Skills"
-        allSkillsTitle="All Untrained Basic Skills"
-        showAllLabel="Show All Untrained Basic Skills"
         isOpen={isUntrainedBasicOpen}
         editable={editable}
         onClose={() => setIsUntrainedBasicOpen(false)}
         untrainedSkills={untrainedBasicSkills}
         onAdd={handleAdd}
         unlockedCosts={unlockedSkillTrainingCosts}
-        isDM={canUseDmActions}
       />
     </div>
   );

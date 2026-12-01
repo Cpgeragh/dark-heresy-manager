@@ -964,7 +964,6 @@ export default function CharacterSheet({
                   career={character.header.career}
                   rank={character.header.rank}
                   alternateRanks={character.experience.alternateRanks}
-                  isDM={isDM}
                 />
               )}
 

@@ -99,6 +99,7 @@ export function TalentPickerModal({
   onSelectCustomItem,
   onCustomAction,
   customActionLabel,
+  showAllButton = false,
   showAllLabel = "Show all",
   initialShowOverflow = false,
   overflowBackCloses = false,
@@ -121,6 +122,8 @@ export function TalentPickerModal({
   onSelectCustomItem?: (item: CampaignCustomItem<"trait">) => void | Promise<boolean | void>;
   onCustomAction?: () => void;
   customActionLabel?: string;
+  /** Shows a button that opens the full list, for a DM to buy from with a typed cost. */
+  showAllButton?: boolean;
   showAllLabel?: string;
   initialShowOverflow?: boolean;
   overflowBackCloses?: boolean;
@@ -155,7 +158,6 @@ export function TalentPickerModal({
   const modalTitle = editable ? title : title.replace(/^Add\b/, "View");
   const canMakeManualPurchase = editable && isDM;
   const allListData = overflowListData ?? listData;
-  const hasOverflow = career !== undefined || overflowListData !== undefined;
 
   const filtered = useMemo(() => {
     const seen = new Set<string>();
@@ -692,7 +694,7 @@ export function TalentPickerModal({
       scrollPositionRef={listScrollPositionRef}
       isEmpty={filtered.length === 0}
       filterRow={
-        hasOverflow && (
+        showAllButton && (
           <FilterButton className="w-full" onClick={() => setShowOverflow(true)}>
             {showAllLabel}
           </FilterButton>

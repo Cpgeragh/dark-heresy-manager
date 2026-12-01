@@ -6,7 +6,7 @@ import { CHAR_FULL_LABEL, CHAR_LABEL, type SkillWithComputed } from "./skillsCon
 import type { SkillTierAccess } from "shared-rules";
 import { characteristicChipColour } from "../../../ui/styles/sourceStyles";
 import { Chip } from "../../../ui/chips/Chip";
-import { sanitizeNonNegativeIntegerInput } from "../../../utils/formInput";
+import { getSkillEliteLockWarning } from "../../../mechanics/eliteAdvances/eliteAdvanceWarnings";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import { OwnedEntryRow } from "../../../ui/OwnedEntryRow";
 import { entryNotesLine } from "../../../ui/entryNotesLine";
@@ -17,7 +17,6 @@ import {
   getTalentSourceSummary,
   skillLevelLabel,
 } from "./skillRowShared";
-import { XpCostForm } from "../../../ui/forms/XpCostForm";
 import { ConfirmModal } from "../../../ui/modals/ConfirmModal";
 
 interface SkillRowProps {
@@ -26,26 +25,11 @@ interface SkillRowProps {
   updateLevel: (id: string, level: SkillAdvanceLevel) => void | Promise<boolean | void>;
   /** What buying this skill's next tier looks like right now. */
   nextTierAccess?: SkillTierAccess;
-  onManualUpgrade?: (
-    id: string,
-    level: SkillAdvanceLevel,
-    cost: number
-  ) => void | Promise<boolean | void>;
-  isDM?: boolean;
 }
 
-export function SkillRow({
-  skill,
-  editable,
-  updateLevel,
-  nextTierAccess,
-  onManualUpgrade,
-  isDM = false,
-}: SkillRowProps) {
+export function SkillRow({ skill, editable, updateLevel, nextTierAccess }: SkillRowProps) {
   recordComponentRender("SkillRow");
   const [upgradeArmed, setUpgradeArmed] = useState(false);
-  const [manualUpgradeArmed, setManualUpgradeArmed] = useState(false);
-  const [manualUpgradeCost, setManualUpgradeCost] = useState("");
 
   const levelBadgeColour = LEVEL_BADGE[skill.level];
   const talentSourceSummary = getTalentSourceSummary(skill);
@@ -67,15 +51,12 @@ export function SkillRow({
     [downgradeLevel, skill.id, updateLevel]
   );
 
-  const manualUpgradeCostNumber = Number(manualUpgradeCost);
-  const canConfirmManualUpgrade = manualUpgradeCost.trim() !== "";
+  const eliteLockMessage = getSkillEliteLockWarning({ ...skill, level: purchasedLevel }, "remove");
   const canRemove =
     editable &&
     skill.level !== "untrained" &&
     !(skill.talentMinimumLevel && skill.baseLevel === "untrained");
   const hasCareerUpgrade = editable && nextTierAccess?.status === "unlocked";
-  const hasManualUpgrade = editable && isDM && nextTierAccess?.status === "not-on-career";
-  const hasUpgrade = hasCareerUpgrade || hasManualUpgrade;
   const levelLabel = skillLevelLabel(skill.level);
   const total = skill.total ?? "—";
   const characteristicName = CHAR_FULL_LABEL[skill.characteristic].replace(/\s+\([^)]+\)$/, "");
@@ -116,32 +97,25 @@ export function SkillRow({
           }),
         }}
         actions={
-          hasUpgrade ? (
-            <>
-              {hasCareerUpgrade && nextTierAccess?.status === "unlocked" && (
-                <EntryActionButton onClick={() => setUpgradeArmed(true)}>
-                  Upgrade to {nextTierAccess.level}
-                </EntryActionButton>
-              )}
-              {hasManualUpgrade && nextTierAccess?.status === "not-on-career" && (
-                <EntryActionButton onClick={() => setManualUpgradeArmed(true)}>
-                  Upgrade to {nextTierAccess.level}
-                </EntryActionButton>
-              )}
-            </>
+          hasCareerUpgrade && nextTierAccess?.status === "unlocked" ? (
+            <EntryActionButton onClick={() => setUpgradeArmed(true)}>
+              Upgrade to {nextTierAccess.level}
+            </EntryActionButton>
           ) : undefined
         }
         removal={{
           kind: "Skill",
           onRemove: handleRemove,
           hidden: !canRemove,
-          extra: downgradeLevel
-            ? {
-                label: `Downgrade to ${downgradeLabel}`,
-                message: `Downgrade ${skill.name} to ${downgradeLabel}, or remove it from this character?`,
-                onClick: handleDowngrade,
-              }
-            : undefined,
+          blockedMessage: eliteLockMessage,
+          extra:
+            downgradeLevel && !eliteAdvancePurchase
+              ? {
+                  label: `Downgrade to ${downgradeLabel}`,
+                  message: `Downgrade ${skill.name} to ${downgradeLabel}, or remove it from this character?`,
+                  onClick: handleDowngrade,
+                }
+              : undefined,
         }}
       />
 
@@ -155,28 +129,6 @@ export function SkillRow({
             if (saved !== false) setUpgradeArmed(false);
           }}
           onCancel={() => setUpgradeArmed(false)}
-        />
-      )}
-
-      {isDM && manualUpgradeArmed && nextTierAccess?.status === "not-on-career" && (
-        <XpCostForm
-          title={`Upgrade ${skill.name} to ${nextTierAccess.level}`}
-          submitLabel="Upgrade"
-          cost={manualUpgradeCost}
-          onCostChange={(value) => setManualUpgradeCost(sanitizeNonNegativeIntegerInput(value))}
-          canSubmit={canConfirmManualUpgrade}
-          onClose={() => setManualUpgradeArmed(false)}
-          onSubmit={async () => {
-            const saved = await onManualUpgrade?.(
-              skill.id,
-              nextTierAccess.level,
-              manualUpgradeCostNumber
-            );
-            if (saved !== false) {
-              setManualUpgradeArmed(false);
-              setManualUpgradeCost("");
-            }
-          }}
         />
       )}
     </>

@@ -39,6 +39,7 @@ import { buildTalentRemovalUpdate } from "./talentRemovalRules";
 import { useSwipeableTabs } from "../../hooks/useSwipeableTabs";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { getFaithTalentGroupChip, type FaithTalentGroupChip } from "./faithTalentGroups";
+import { getTalentEliteLockWarning } from "../eliteAdvances/eliteAdvanceWarnings";
 import { useTalentAcquisitionFlow } from "./useTalentAcquisitionFlow";
 import {
   colourToggleSelectedViolet,
@@ -196,6 +197,9 @@ const TalentCards = memo(function TalentCards({
             onRemove={onRemove}
             statusChip={statusChip?.label}
             statusChipColour={statusChip?.colour}
+            removalBlockedMessage={getTalentEliteLockWarning(
+              talentEntries[talentEntries.length - 1]
+            )}
           />
         );
       }
@@ -218,7 +222,7 @@ const TalentCards = memo(function TalentCards({
             removalBlockedMessage={
               available.length === 0
                 ? "This Talent cannot be removed until its linked Psychic powers are removed."
-                : undefined
+                : getTalentEliteLockWarning(removableEntry)
             }
             onRemove={onRemove}
           />
@@ -239,6 +243,7 @@ const TalentCards = memo(function TalentCards({
             onRemove={onRemove}
             statusChip={statusChip?.label}
             statusChipColour={statusChip?.colour}
+            blockedMessageFor={getTalentEliteLockWarning}
           />
         );
       }
@@ -263,7 +268,7 @@ const TalentCards = memo(function TalentCards({
               (power) => power.psyRatingTalentEntryUid === entry.uid
             )
               ? "This Talent cannot be removed until its linked Psychic powers are removed."
-              : undefined
+              : getTalentEliteLockWarning(entry)
           }
         />
       ));

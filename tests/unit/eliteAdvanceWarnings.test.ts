@@ -40,8 +40,8 @@ describe("Elite Advance warnings", () => {
       "downgrade"
     );
 
-    expect(warning?.message).toContain("through The Cult of the Red Redemption");
-    expect(warning?.message).toContain("Step 1: Remove the +10 card");
+    expect(warning).toContain("through The Cult of the Red Redemption");
+    expect(warning).toContain("Step 1: Remove the +10 card");
   });
 
   it("does not block a downgrade when a career bought the top tier", () => {
@@ -59,13 +59,11 @@ describe("Elite Advance warnings", () => {
       "remove"
     );
 
-    expect(warning?.message).toContain("includes +10 bought through Elite Advances");
-    expect(warning?.message).toContain("Step 1: On the Skills page");
-    expect(warning?.message).toContain("Downgrade to +10");
-    expect(warning?.message).toContain("Step 2: Remove the +10 card");
-    expect(warning?.message).toContain(
-      "Step 3: Remove Secret Tongue (the Redemption) on the Skills page"
-    );
+    expect(warning).toContain("includes +10 bought through Elite Advances");
+    expect(warning).toContain("Step 1: On the Skills page");
+    expect(warning).toContain("Downgrade to +10");
+    expect(warning).toContain("Step 2: Remove the +10 card");
+    expect(warning).toContain("Step 3: Remove Secret Tongue (the Redemption) on the Skills page");
   });
 
   it("does not block removing a skill with no Elite-bought tier", () => {
@@ -79,11 +77,11 @@ describe("Elite Advance warnings", () => {
         talentId: "hatred",
         name: "Hatred (Heretics)",
         eliteAdvancePurchase: purchase,
-      })?.message
+      })
     ).toContain("Elite Talents page");
-    expect(
-      getTrainingEliteLockWarning("Basic Weapon Training (Flame)", purchase)?.message
-    ).toContain("Remove the Basic Weapon Training (Flame) card");
+    expect(getTrainingEliteLockWarning("Basic Weapon Training (Flame)", purchase)).toContain(
+      "Remove the Basic Weapon Training (Flame) card"
+    );
     expect(getTrainingEliteLockWarning("Basic Weapon Training (Flame)", undefined)).toBeUndefined();
     expect(
       getTalentEliteLockWarning({ uid: "a", talentId: "hatred", name: "Hatred" })

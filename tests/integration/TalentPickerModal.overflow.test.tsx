@@ -37,6 +37,7 @@ function renderPicker(overrides: Partial<React.ComponentProps<typeof TalentPicke
       useTalentBehaviours
       editable
       isDM
+      showAllButton
       onAdd={onAdd}
       onClose={onClose}
       career="Guardsman"
@@ -57,6 +58,7 @@ function StatefulOverflowPicker() {
       useTalentBehaviours
       editable
       isDM
+      showAllButton
       onAdd={(entry) => setEntries((current) => [...current, entry])}
       onClose={() => undefined}
       career="Guardsman"
@@ -82,6 +84,7 @@ function ExhaustibleChoiceOverflowPicker() {
       useTalentBehaviours
       editable
       isDM
+      showAllButton
       onAdd={(entry) => setEntries((current) => [...current, entry])}
       onClose={() => undefined}
       career="Guardsman"
@@ -95,6 +98,11 @@ describe("TalentPickerModal, career-aware overflow screen", () => {
     renderPicker();
     expect(screen.getByText("Sound Constitution")).toBeInTheDocument();
     expect(screen.queryByText("Mechadendrite Use")).not.toBeInTheDocument();
+  });
+
+  it("offers no Show all button unless the picker is asked for one", () => {
+    renderPicker({ showAllButton: false });
+    expect(screen.queryByRole("button", { name: "Show all" })).not.toBeInTheDocument();
   });
 
   it("adds a real-cost talent directly with no manual-cost prompt", async () => {

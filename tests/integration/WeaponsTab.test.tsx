@@ -663,6 +663,7 @@ describe("WeaponsTab custom-item library actions", () => {
     customLibraryVersionId: "v1",
   };
 
+  // This test takes about 2 seconds alone, so it needs a longer limit when the whole suite runs at once.
   it("adds an existing library ranged weapon optimistically", async () => {
     const user = userEvent.setup();
     useCampaignCustomItemsMock.mockReturnValue({
@@ -688,7 +689,7 @@ describe("WeaponsTab custom-item library actions", () => {
     );
 
     useCampaignCustomItemsMock.mockReturnValue({ items: [], loading: false, error: null });
-  });
+  }, 15_000);
 
   it("calls publishCustomItem when a DM clicks Publish on a draft library weapon", async () => {
     const user = userEvent.setup();

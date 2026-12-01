@@ -22,12 +22,6 @@ interface SkillGroupRowProps {
   editable: boolean;
   updateLevel: (id: string, level: SkillAdvanceLevel) => void | Promise<boolean | void>;
   getNextTierAccess?: (skillId: string, level: SkillAdvanceLevel) => SkillTierAccess;
-  onManualUpgrade?: (
-    id: string,
-    level: SkillAdvanceLevel,
-    cost: number
-  ) => void | Promise<boolean | void>;
-  isDM?: boolean;
 }
 
 export function SkillGroupRow({
@@ -36,8 +30,6 @@ export function SkillGroupRow({
   editable,
   updateLevel,
   getNextTierAccess,
-  onManualUpgrade,
-  isDM,
 }: SkillGroupRowProps) {
   recordComponentRender("SkillGroupRow");
   const [expanded, setExpanded] = useState(false);
@@ -77,8 +69,6 @@ export function SkillGroupRow({
             editable={editable}
             updateLevel={updateLevel}
             nextTierAccess={getNextTierAccess?.(skill.id, skill.level)}
-            onManualUpgrade={onManualUpgrade}
-            isDM={isDM}
           />
         ))}
       </div>

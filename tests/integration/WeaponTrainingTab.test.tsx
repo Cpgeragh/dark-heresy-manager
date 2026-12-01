@@ -92,6 +92,30 @@ describe("WeaponTrainingTab", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
+  it("refuses to remove a group an Elite Advance bought and names the Elite Talents page", async () => {
+    const user = userEvent.setup();
+    const { onUpdate } = renderTab({
+      weaponTraining: makeBlock({
+        trained: ["basic-bolt"],
+        eliteAdvancePurchases: {
+          "basic-bolt": {
+            source: "elite-package",
+            cost: 100,
+            sourceName: "The Cult of the Red Redemption",
+            eliteAdvanceId: "cult-of-the-red-redemption",
+          },
+        },
+      }),
+    });
+
+    await user.click(screen.getAllByRole("button", { name: /^Bolt/ })[0]);
+
+    const dialog = screen.getByRole("dialog", { name: "Cannot Remove Weapon Training" });
+    expect(within(dialog).getByText(/Elite Talents page/)).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
   it("disables training buttons and ignores clicks in read-only mode", async () => {
     const user = userEvent.setup();
     const { onUpdate } = renderTab({ editable: false });

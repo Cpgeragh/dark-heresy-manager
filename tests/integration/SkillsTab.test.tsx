@@ -6,7 +6,7 @@ import "@testing-library/jest-dom";
 import { useState } from "react";
 
 import { SkillsTab } from "../../src/pages/CharacterSheet/SkillsTab";
-import type { SkillEntry, Characteristics } from "../../src/types/Character";
+import type { EliteAdvancePurchase, SkillEntry, Characteristics } from "../../src/types/Character";
 import type { CharField } from "../../src/types/Character";
 import { openAllEntryCards } from "../utils/entryCard";
 
@@ -39,6 +39,19 @@ function renderTab(props: Partial<React.ComponentProps<typeof SkillsTab>> = {}) 
   );
   return { onUpdate };
 }
+
+const CAREER_UPGRADE = {
+  career: "Guardsman",
+  rank: "Scout",
+  skills: [skill({ id: "awareness" })],
+};
+
+const ELITE_PURCHASE: EliteAdvancePurchase = {
+  source: "elite-package",
+  cost: 100,
+  sourceName: "The Cult of the Red Redemption",
+  eliteAdvanceId: "cult-of-the-red-redemption",
+};
 
 function StatefulSkillsTab({
   initialSkills,
@@ -167,7 +180,7 @@ describe("SkillsTab", () => {
   });
 
   it("keeps Upgrade and Remove together in the wrapping upper action area", () => {
-    renderTab({ isDM: true });
+    renderTab(CAREER_UPGRADE);
 
     const upgrades = screen.getAllByRole("button", { name: "Upgrade to +10" });
     expect(upgrades.length).toBeGreaterThan(0);
@@ -183,7 +196,7 @@ describe("SkillsTab", () => {
   });
 
   it("gives the Upgrade button the three responsive sizes", () => {
-    renderTab({ isDM: true });
+    renderTab(CAREER_UPGRADE);
 
     for (const upgrade of screen.getAllByRole("button", { name: "Upgrade to +10" })) {
       expect(upgrade).toHaveClass("text-xs", "sm:h-7", "sm:px-2.5", "md:h-8", "md:px-3");
@@ -371,7 +384,7 @@ describe("SkillsTab", () => {
     expect(restored?.scrollTop).toBe(145);
   });
 
-  it("keeps unavailable Hagiography skills in Show All while the default picker shows rank-available skills", async () => {
+  it("shows only the rank-available Hagiography skills in the picker", async () => {
     const user = userEvent.setup();
     render(
       <StatefulSkillsTab
@@ -419,19 +432,6 @@ describe("SkillsTab", () => {
     ).toBeInTheDocument();
     await user.click(within(imperialCreedInfo).getByRole("button", { name: "Close" }));
     expect(within(availableCategory).queryByText("War")).not.toBeInTheDocument();
-
-    await user.click(within(availableCategory).getByRole("button", { name: "Back" }));
-    await user.click(screen.getByRole("button", { name: "Show All Untrained Basic Skills" }));
-    const allDialog = screen.getByRole("dialog", { name: "All Untrained Basic Skills" });
-    await user.click(within(allDialog).getByRole("button", { name: /Common Lore/ }));
-
-    const allCategory = screen.getByRole("dialog", { name: "Common Lore" });
-    expect(within(allCategory).getAllByText("Imperial Creed").length).toBeGreaterThan(0);
-    expect(within(allCategory).getAllByText("Imperium").length).toBeGreaterThan(0);
-    expect(within(allCategory).getAllByText("War").length).toBeGreaterThan(0);
-    expect(
-      within(allCategory).queryByRole("button", { name: /Select Common Lore/ })
-    ).not.toBeInTheDocument();
   });
 
   it("returns to the available picker after training the final skill in an open category", async () => {
@@ -489,34 +489,6 @@ describe("SkillsTab", () => {
     expect(screen.getAllByText("No advanced skills trained yet.").length).toBeGreaterThan(0);
   });
 
-  it("upgrades a skill's level through onUpdate, with a manual cost when it's not on any career table", async () => {
-    const user = userEvent.setup();
-    // Manual-cost entry is DM-only, see the player visibility test below for
-    // that gating itself.
-    const { onUpdate } = renderTab({
-      isDM: true,
-      career: "Guardsman",
-      rank: "Conscript",
-      skills: [skill({ id: "off-career-awareness" })],
-    });
-    await user.click(screen.getAllByRole("button", { name: "Upgrade to +10" })[0]);
-
-    const costInput = screen.getByPlaceholderText("0");
-    await user.type(costInput, "150");
-    await user.click(screen.getByRole("button", { name: "Upgrade" }));
-
-    expect(onUpdate).toHaveBeenCalledTimes(1);
-    const next = onUpdate.mock.calls[0][0] as SkillEntry[];
-    const updated = next.find((s) => s.id === "off-career-awareness");
-    expect(updated?.level).toBe("+10");
-    expect(updated?.manualCosts?.["+10"]).toBe(150);
-    expect(updated?.xpPurchases?.["+10"]).toEqual({
-      cost: 150,
-      careerId: "guardsman",
-      purchasedAtRankId: "conscript",
-    });
-  });
-
   it("keeps the upgrade dialog open with waiting dots until the save settles", async () => {
     const user = userEvent.setup();
     let settle: (saved: boolean) => void = () => {};
@@ -526,31 +498,19 @@ describe("SkillsTab", () => {
           settle = resolve;
         })
     );
-    render(
-      <SkillsTab
-        skills={[skill()]}
-        editable
-        onUpdate={onUpdate}
-        getCharField={getCharField}
-        corruption={{ points: 0, malignancies: [] }}
-        isDM
-      />
-    );
+    renderTab({ ...CAREER_UPGRADE, onUpdate });
     await user.click(screen.getAllByRole("button", { name: "Upgrade to +10" })[0]);
-    await user.type(screen.getByPlaceholderText("0"), "150");
     await user.click(screen.getByRole("button", { name: "Upgrade" }));
 
     expect(onUpdate.mock.calls[0]).toHaveLength(1);
-    const dialog = screen.getByRole("dialog", { name: "Upgrade Awareness to +10" });
+    const dialog = screen.getByRole("dialog", { name: "Upgrade Skill" });
     await waitFor(() => expect(dialog.querySelector('[aria-busy="true"]')).not.toBeNull());
 
     await act(async () => {
       settle(true);
     });
     await waitFor(() =>
-      expect(
-        screen.queryByRole("dialog", { name: "Upgrade Awareness to +10" })
-      ).not.toBeInTheDocument()
+      expect(screen.queryByRole("dialog", { name: "Upgrade Skill" })).not.toBeInTheDocument()
     );
   });
 
@@ -563,24 +523,14 @@ describe("SkillsTab", () => {
           settle = resolve;
         })
     );
-    render(
-      <SkillsTab
-        skills={[skill()]}
-        editable
-        onUpdate={onUpdate}
-        getCharField={getCharField}
-        corruption={{ points: 0, malignancies: [] }}
-        isDM
-      />
-    );
+    renderTab({ ...CAREER_UPGRADE, onUpdate });
     await user.click(screen.getAllByRole("button", { name: "Upgrade to +10" })[0]);
-    await user.type(screen.getByPlaceholderText("0"), "150");
     await user.click(screen.getByRole("button", { name: "Upgrade" }));
     await act(async () => {
       settle(false);
     });
 
-    const dialog = screen.getByRole("dialog", { name: "Upgrade Awareness to +10" });
+    const dialog = screen.getByRole("dialog", { name: "Upgrade Skill" });
     expect(dialog.querySelector('[aria-busy="true"]')).toBeNull();
   });
 
@@ -611,34 +561,45 @@ describe("SkillsTab", () => {
     expect(screen.getByRole("dialog", { name: "Remove Skill" })).toBeInTheDocument();
   });
 
-  it("accepts 0 as a valid manual upgrade cost, blocking only a blank field", async () => {
+  it("refuses to remove a skill whose top tier an Elite Advance bought, and offers no downgrade", async () => {
     const user = userEvent.setup();
-    const { onUpdate } = renderTab({ isDM: true });
-    await user.click(screen.getAllByRole("button", { name: "Upgrade to +10" })[0]);
+    const { onUpdate } = renderTab({
+      skills: [skill({ level: "+10", eliteAdvancePurchases: { "+10": ELITE_PURCHASE } })],
+    });
 
-    const confirmButton = screen.getByRole("button", { name: "Upgrade" });
-    expect(confirmButton).toBeDisabled();
+    await user.click(screen.getAllByRole("button", { name: "Remove Awareness" })[0]);
 
-    await user.type(screen.getByPlaceholderText("0"), "0");
-    expect(confirmButton).toBeEnabled();
-    await user.click(confirmButton);
+    const dialog = screen.getByRole("dialog", { name: "Cannot Remove Skill" });
+    expect(within(dialog).getByText(/Elite Skills page/)).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /Downgrade/ })).not.toBeInTheDocument();
+    await user.click(within(dialog).getAllByRole("button", { name: "Close" })[0]);
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog", { name: "Cannot Remove Skill" })).not.toBeInTheDocument();
+  });
+
+  it("refuses to remove a skill with an Elite-bought lower tier but still offers the downgrade", async () => {
+    const user = userEvent.setup();
+    const { onUpdate } = renderTab({
+      skills: [skill({ level: "+10", eliteAdvancePurchases: { trained: ELITE_PURCHASE } })],
+    });
+
+    await user.click(screen.getAllByRole("button", { name: "Remove Awareness" })[0]);
+
+    const dialog = screen.getByRole("dialog", { name: "Cannot Remove Skill" });
+    expect(
+      within(dialog).getByText(/includes Trained bought through Elite Advances/)
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Downgrade to Trained" }));
 
     const next = onUpdate.mock.calls[0][0] as SkillEntry[];
     const updated = next.find((s) => s.id === "s1");
-    expect(updated?.manualCosts?.["+10"]).toBe(0);
+    expect(updated?.level).toBe("trained");
+    expect(updated?.eliteAdvancePurchases?.trained).toEqual(ELITE_PURCHASE);
   });
 
-  it("hides the manual-upgrade trigger from a non-DM player", () => {
+  it("offers no Upgrade button when the career does not sell the next tier", () => {
     renderTab();
-    expect(screen.queryByRole("button", { name: "Upgrade to +10" })).not.toBeInTheDocument();
-  });
-
-  it("shows the manual-upgrade trigger in the standard red style for a DM", () => {
-    renderTab({ isDM: true });
-    for (const upgrade of screen.getAllByRole("button", { name: "Upgrade to +10" })) {
-      expect(upgrade).toBeEnabled();
-      expect(upgrade).toHaveClass("border-red-500", "text-red-500");
-    }
+    expect(screen.queryByRole("button", { name: /^Upgrade to/ })).not.toBeInTheDocument();
   });
 
   it("upgrades using the real career cost when the next tier is actually unlocked, no manual cost stored", async () => {

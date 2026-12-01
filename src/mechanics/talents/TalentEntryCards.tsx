@@ -163,6 +163,7 @@ export function TalentGroupCard({
   onRemove,
   statusChip,
   statusChipColour,
+  blockedMessageFor,
 }: {
   name: string;
   entries: readonly TalentEntry[];
@@ -170,6 +171,8 @@ export function TalentGroupCard({
   onRemove: (uid: string, restoreOneTimeEffects?: boolean) => void | Promise<unknown>;
   statusChip?: string;
   statusChipColour?: ChipColour;
+  /** A reason an entry cannot be removed from this card, shown in place of the Remove question. */
+  blockedMessageFor?: (entry: TalentEntry) => string | undefined;
 }) {
   recordComponentRender("TalentGroupCard");
   const [expanded, setExpanded] = useState(false);
@@ -190,6 +193,7 @@ export function TalentGroupCard({
               editable={editable}
               onRemove={onRemove}
               removable={!entry.grantedByTalentEntryUid}
+              removalBlockedMessage={blockedMessageFor?.(entry)}
               statusChip={statusChip}
               statusChipColour={statusChipColour}
             />

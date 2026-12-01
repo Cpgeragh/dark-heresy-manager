@@ -217,6 +217,50 @@ describe("EliteTalentsTab pop-up", () => {
     expect(onUpdateCharacter).not.toHaveBeenCalled();
   });
 
+  // This test takes about 7 seconds alone, because every key typed redraws the hidden Unlocked and All lists.
+  it("saves a DM-priced talent after its acquisition form is completed", async () => {
+    const user = userEvent.setup();
+    const { onUpdateCharacter } = renderTab({ isDM: true, willpowerBonus: 5 });
+
+    await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
+    await user.click(screen.getByRole("tab", { name: "All" }));
+    await user.click(screen.getByText("Touched by the Fates"));
+    const costForm = screen.getByRole("dialog", { name: "Buy Touched by the Fates" });
+    await user.type(within(costForm).getByRole("textbox"), "50");
+    await user.click(within(costForm).getByRole("button", { name: "Buy Touched by the Fates" }));
+    await screen.findByRole("dialog", { name: "Touched by the Fates Acquisition" });
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
+
+    expect(onUpdateCharacter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        talentsAndTraits: expect.objectContaining({
+          talents: [expect.objectContaining({ talentId: "touched-by-the-fates" })],
+        }),
+      })
+    );
+  }, 30_000);
+
+  it("saves a DM-priced Psychic talent bought from the All list", async () => {
+    const user = userEvent.setup();
+    const { onUpdateCharacter } = renderTab({ isDM: true });
+
+    await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
+    await user.click(screen.getByRole("tab", { name: "All" }));
+    await user.click(screen.getByText("Minor Psychic Power"));
+    const costForm = screen.getByRole("dialog", { name: "Buy Minor Psychic Power" });
+    await user.type(within(costForm).getByRole("textbox"), "100");
+    await user.click(within(costForm).getByRole("button", { name: "Buy Minor Psychic Power" }));
+
+    expect(onUpdateCharacter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        talentsAndTraits: expect.objectContaining({
+          talents: [expect.objectContaining({ talentId: "minor-psychic-power" })],
+        }),
+      })
+    );
+  });
+
   it("lets the DM buy an All-list talent for 0 XP", async () => {
     const user = userEvent.setup();
     const { onUpdateCharacter } = renderTab({ isDM: true });

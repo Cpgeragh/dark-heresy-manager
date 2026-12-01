@@ -159,59 +159,23 @@ describe("AddSkillModal with a career-restricted list", () => {
     expect(onAdd).toHaveBeenCalledWith("s1");
   });
 
-  it("reveals every skill on a separate overflow screen, reached via Show all skills", async () => {
-    const user = userEvent.setup();
-    setup({ untrainedSkills: twoSkills, unlockedCosts: new Map([["s1", 100]]), isDM: true });
-    expect(screen.queryByRole("button", { name: "Select Dodge" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Show all skills" }));
-    expect(screen.getByRole("button", { name: "Select Dodge" })).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.queryByRole("button", { name: "Select Dodge" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Select Awareness" })).toBeInTheDocument();
-  });
-
-  it("selecting a skill with no known cost opens a manual cost entry step instead of calling onAdd directly", async () => {
+  it("offers no Show all button and no typed-cost step, so a skill the career does not sell is never listed", async () => {
     const user = userEvent.setup();
     const { onAdd } = setup({
       untrainedSkills: twoSkills,
       unlockedCosts: new Map([["s1", 100]]),
-      isDM: true,
     });
-    await user.click(screen.getByRole("button", { name: "Show all skills" }));
-    await user.click(screen.getByRole("button", { name: "Select Dodge" }));
 
-    expect(onAdd).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Train Dodge" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Show all/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Select Dodge" })).not.toBeInTheDocument();
 
-    const costInput = screen.getByRole("textbox");
-    await user.type(costInput, "250");
-    await user.click(screen.getByRole("button", { name: "Train Dodge" }));
+    await user.click(screen.getByRole("button", { name: "Select Awareness" }));
 
-    expect(onAdd).toHaveBeenCalledWith("s2", 250);
+    expect(onAdd).toHaveBeenCalledWith("s1");
+    expect(screen.queryByRole("dialog", { name: /^Train / })).not.toBeInTheDocument();
   });
 
-  it("accepts 0 as a valid manual cost, blocking only a blank field", async () => {
-    const user = userEvent.setup();
-    const { onAdd } = setup({
-      untrainedSkills: twoSkills,
-      unlockedCosts: new Map([["s1", 100]]),
-      isDM: true,
-    });
-    await user.click(screen.getByRole("button", { name: "Show all skills" }));
-    await user.click(screen.getByRole("button", { name: "Select Dodge" }));
-
-    const confirmButton = screen.getByRole("button", { name: "Train Dodge" });
-    expect(confirmButton).toBeDisabled();
-
-    await user.type(screen.getByRole("textbox"), "0");
-    expect(confirmButton).toBeEnabled();
-    await user.click(confirmButton);
-
-    expect(onAdd).toHaveBeenCalledWith("s2", 0);
-  });
-
-  it("shows a category's full skill list on the overflow screen, always going to manual entry even for a skill with a real known cost", async () => {
+  it("lists only the unlocked skills of a category when the category is opened", async () => {
     const user = userEvent.setup();
     const tradeSkills: SkillWithComputed[] = [
       {
@@ -232,49 +196,14 @@ describe("AddSkillModal with a career-restricted list", () => {
     const { onAdd } = setup({
       untrainedSkills: tradeSkills,
       unlockedCosts: new Map([["trade-agri", 100]]),
-      isDM: true,
     });
 
-    await user.click(screen.getByRole("button", { name: "Show all skills" }));
     await user.click(screen.getByRole("button", { name: /Trade/ }));
     expect(screen.getByRole("button", { name: "Select Trade (Agri)" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Select Trade (Cook)" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Select Trade (Cook)" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Select Trade (Agri)" }));
-    expect(onAdd).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Train Trade (Agri)" })).toBeInTheDocument();
-  });
-
-  it("does not let a non-DM select a skill on the overflow screen, since manual-cost purchases are DM only", async () => {
-    const user = userEvent.setup();
-    const { onAdd } = setup({ untrainedSkills: twoSkills, unlockedCosts: new Map([["s1", 100]]) });
-    await user.click(screen.getByRole("button", { name: "Show all skills" }));
-    expect(screen.queryByRole("button", { name: "Select Dodge" })).not.toBeInTheDocument();
-    expect(onAdd).not.toHaveBeenCalled();
-  });
-
-  it("always opens manual cost entry from the overflow screen, even for a skill that also has a real known cost", async () => {
-    const user = userEvent.setup();
-    const { onAdd } = setup({
-      untrainedSkills: twoSkills,
-      unlockedCosts: new Map([["s1", 100]]),
-      isDM: true,
-    });
-    await user.click(screen.getByRole("button", { name: "Show all skills" }));
-    await user.click(screen.getByRole("button", { name: "Select Awareness" }));
-
-    expect(onAdd).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Train Awareness" })).toBeInTheDocument();
-  });
-
-  it("returns to the overflow screen, not the main list, when Back is pressed from manual cost entry reached that way", async () => {
-    const user = userEvent.setup();
-    setup({ untrainedSkills: twoSkills, unlockedCosts: new Map([["s1", 100]]), isDM: true });
-    await user.click(screen.getByRole("button", { name: "Show all skills" }));
-    await user.click(screen.getByRole("button", { name: "Select Dodge" }));
-    await user.click(screen.getByRole("button", { name: "Close" }));
-
-    expect(screen.getByRole("button", { name: "Select Dodge" })).toBeInTheDocument();
+    expect(onAdd).toHaveBeenCalledWith("trade-agri");
   });
 
   it("does not restrict or show cost chips when unlockedCosts isn't provided at all", () => {

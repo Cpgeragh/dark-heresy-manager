@@ -37,7 +37,14 @@ export function RemoveEntryModal({
   };
 
   if (blockedMessage) {
-    return <ConfirmModal title={title} message={message} onCancel={onCancel} />;
+    return (
+      <ConfirmModal
+        title={title}
+        message={message}
+        extraAction={extra ? { label: extra.label, onClick: run(extra.onClick) } : undefined}
+        onCancel={onCancel}
+      />
+    );
   }
 
   return (

@@ -90,6 +90,36 @@ describe("RemoveEntryButton", () => {
     expect(onRemove).not.toHaveBeenCalled();
   });
 
+  it("keeps the alternate action beside the explanation when removal is blocked", async () => {
+    const user = userEvent.setup();
+    const onRemove = vi.fn();
+    const onDowngrade = vi.fn();
+    render(
+      <RemoveEntryButton
+        kind="Skill"
+        name="Awareness"
+        onRemove={onRemove}
+        blockedMessage="Undo the Trained card on the Elite Skills page first."
+        extra={{
+          label: "Downgrade to Trained",
+          message: "Downgrade or remove?",
+          onClick: onDowngrade,
+        }}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Remove Awareness" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Cannot Remove Skill" });
+    expect(
+      within(dialog).getByText("Undo the Trained card on the Elite Skills page first.")
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Remove Skill" })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Downgrade to Trained" }));
+    expect(onDowngrade).toHaveBeenCalledOnce();
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
   it("offers an alternate action alongside complete removal", async () => {
     const user = userEvent.setup();
     const onRemove = vi.fn();

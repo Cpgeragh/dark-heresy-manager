@@ -398,6 +398,7 @@ export function TraitsTab({
               title={editable ? "Add Trait" : "View Traits"}
               listData={TRAIT_LIST}
               entries={displayTraits}
+              showAllButton
               career={career}
               rank={rank}
               alternateRanks={alternateRanks}

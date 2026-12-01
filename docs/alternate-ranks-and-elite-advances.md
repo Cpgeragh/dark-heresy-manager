@@ -41,7 +41,7 @@ Selecting an Alternate Rank stores its identifier, the identifier of the normal 
 
 Any packaged Elite Advance granted by entering the Alternate Rank is saved in the same Rank Up update. It has no XP purchase record, appears as granted on the Elite Advances page and cannot be removed independently from its Alternate Rank.
 
-An automatically granted packaged advance is excluded from both normal availability and Show all because it is not a purchase option.
+An automatically granted packaged advance is excluded from both normal availability and the All list because it is not a purchase option.
 
 When one Alternate Rank is available, the normal Rank and Alternate Rank remain as two inline choices in the Rank Up confirmation. When two or more Alternate Ranks are available, the Rank Up flow uses a separate Rank type picker built from the shared picker rows. At a Career branch, that picker opens after the Career path is selected. Without a Career branch, it opens directly. The picker uses the standard close action rather than a back action, and the confirmation displays only the selected Rank type after the picker closes.
 
@@ -79,12 +79,12 @@ The server checks the stored choices when a player saves the experience field. A
 | General packaged Elite Advance                                     | Immediately; source restrictions remain informational |                Printed cost | Player or GM with character editing access |
 | Skill, Talent, or Weapon Training unlocked by an owned package     | After purchasing that package                         |                Printed cost | Player or GM with character editing access |
 | Skill or Talent from the normal rank replaced by an Alternate Rank | From the following Career rank onwards                |       Original cost + 50 XP | Player or GM with character editing access |
-| Skill from Show all                                                | Complete Skill catalogue                              | GM-entered cost, any amount | GM only                                    |
-| Talent from Show all                                               | Complete Talent catalogue, including Faith Talents    | GM-entered cost, any amount | GM only                                    |
+| Skill from the Elite Skills All list                               | Complete Skill catalogue                              | GM-entered cost, any amount | GM only                                    |
+| Talent from the Elite Talents All list                             | Complete Talent catalogue, including Faith Talents    | GM-entered cost, any amount | GM only                                    |
 
 The replaced normal rank does not produce missed-rank options while the character is still on that rank. Only Skills and Talents from the replaced rank are eligible for the missed-rank rule.
 
-`getMissedRankCareerAdvances` owns the shared original-cost-plus-50-XP calculation. `assertValidSkillsTransition` accepts a missed-rank Skill only when its stored Alternate Rank, replaced Rank and costs match that shared result. A Show all Skill uses `gm-approved` provenance and matching values in `manualCosts`, `xpPurchases` and `eliteAdvancePurchases`; the validator accepts that route only for the DM, including when normal Career progression still marks the Skill tier as locked.
+`getMissedRankCareerAdvances` owns the shared original-cost-plus-50-XP calculation. `assertValidSkillsTransition` accepts a missed-rank Skill only when its stored Alternate Rank, replaced Rank and costs match that shared result. A Skill bought from the Elite Skills All list uses `gm-approved` provenance and matching values in `manualCosts`, `xpPurchases` and `eliteAdvancePurchases`; the validator accepts that route only for the DM, including when normal Career progression still marks the Skill tier as locked.
 
 `getNextTalentOrTraitPurchase` owns the shared next-slot Career cost for both Talents and Traits. `assertValidTalentsAndTraitsTransition` accepts a new entry only through an unlocked Career slot, a valid missed-rank purchase, an advance unlocked by an owned package, or a matching DM-priced Show all purchase. The same validator checks each new packaged Elite Advance against `ELITE_ADVANCES`, including exact XP cost, Alternate Rank access and automatic grant provenance. Campaign custom Traits and the Reformed Skin entry created by Purity of Flesh remain valid free additions.
 

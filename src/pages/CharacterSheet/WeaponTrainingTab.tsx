@@ -26,6 +26,7 @@ import { uiChipRow, uiStackPage } from "../../ui/styles/editableStyles";
 import { sanitizeNonNegativeIntegerInput } from "../../utils/formInput";
 import { canConfirmManualCostPurchase } from "../../utils/dmGatedPurchase";
 import { removeWeaponTrainingGroup } from "../../utils/weaponTrainingRemoval";
+import { getTrainingEliteLockWarning } from "../../mechanics/eliteAdvances/eliteAdvanceWarnings";
 import {
   getGrantedExoticWeapons,
   getGrantedWeaponTrainingIds,
@@ -380,6 +381,10 @@ export function WeaponTrainingTab({
         <RemoveEntryModal
           kind="Weapon Training"
           name={`${pendingRemoveTraining.group} (${pendingRemoveTraining.display})`}
+          blockedMessage={getTrainingEliteLockWarning(
+            `${pendingRemoveTraining.group} (${pendingRemoveTraining.display})`,
+            weaponTraining.eliteAdvancePurchases?.[pendingRemoveTraining.id]
+          )}
           onRemove={() => handleRemoveTraining(pendingRemoveTraining.id)}
           onCancel={() => setPendingRemoveTraining(null)}
         />

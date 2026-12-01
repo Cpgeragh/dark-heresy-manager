@@ -1,10 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { useState } from "react";
 import { TalentsTab } from "../../src/mechanics/talents/TalentsTab";
-import type { PsychicBlock, TalentsAndTraitsBlock } from "../../src/types/Character";
+import { openAllEntryCards } from "../utils/entryCard";
+import type {
+  EliteAdvancePurchase,
+  PsychicBlock,
+  TalentsAndTraitsBlock,
+} from "../../src/types/Character";
 
 const emptyPsychic: PsychicBlock = { psyRating: 0, minorPowers: [], majorPowers: [] };
 
@@ -13,8 +18,8 @@ function makeTalents(): TalentsAndTraitsBlock {
 }
 
 // Neither "Touched by the Fates" nor "Minor Psychic Power" are on Guardsman's
-// real career table at all, so for a Guardsman character they're only reachable
-// through the overflow ("Show all") screen, never the normal ranks list.
+// real career table at all, so for a Guardsman character they can only be bought
+// on the Elite Talents page, never from these pickers.
 function StatefulTalentsTab() {
   const [talents, setTalents] = useState(makeTalents());
   return (
@@ -33,51 +38,140 @@ function StatefulTalentsTab() {
   );
 }
 
-describe("TalentsTab, acquisition and Psychic-purchase flows through the overflow screen", () => {
-  it("still triggers the acquisition flow for a talent bought through manual-cost on the overflow screen", async () => {
+const ELITE_PURCHASE: EliteAdvancePurchase = {
+  source: "elite-package",
+  cost: 100,
+  sourceName: "The Cult of the Red Redemption",
+  eliteAdvanceId: "cult-of-the-red-redemption",
+};
+
+describe("TalentsTab Elite-bought removal", () => {
+  it("refuses to remove a talent an Elite Advance bought and names the Elite Talents page", async () => {
     const user = userEvent.setup();
-    render(<StatefulTalentsTab />);
-    await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    await user.click(screen.getByText("Touched by the Fates"));
-    await user.type(screen.getByPlaceholderText("0"), "50");
-    await user.click(screen.getByRole("button", { name: "Buy Touched by the Fates" }));
+    const onUpdateCharacter = vi.fn();
+    render(
+      <TalentsTab
+        talents={{
+          ...makeTalents(),
+          talents: [
+            {
+              uid: "hatred",
+              talentId: "hatred",
+              name: "Hatred (Heretics)",
+              specialisation: "Heretics",
+              eliteAdvancePurchase: ELITE_PURCHASE,
+            },
+          ],
+        }}
+        career="Guardsman"
+        rank="Conscript"
+        psychic={emptyPsychic}
+        editable
+        onUpdateCharacter={onUpdateCharacter}
+        willpowerBonus={5}
+      />
+    );
 
-    expect(
-      await screen.findByRole("dialog", { name: "Touched by the Fates Acquisition" })
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("checkbox"));
-    await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
+    await user.click(screen.getAllByRole("button", { name: "Remove Hatred (Heretics)" })[0]);
 
-    expect(screen.getAllByText("Touched by the Fates").length).toBeGreaterThan(0);
-  }, 10000);
-
-  it("still supports linking a Psychic purchase bought through manual-cost on the overflow screen", async () => {
-    const user = userEvent.setup();
-    render(<StatefulTalentsTab />);
-    await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    await user.click(screen.getByText("Minor Psychic Power"));
-    await user.type(screen.getByPlaceholderText("0"), "100");
-    await user.click(screen.getByRole("button", { name: "Buy Minor Psychic Power" }));
-
-    await screen.findAllByText("Owned: 1");
-    expect(screen.getAllByText("Owned: 1").length).toBeGreaterThan(0);
+    const dialog = screen.getByRole("dialog", { name: "Cannot Remove Talent" });
+    expect(within(dialog).getByText(/Elite Talents page/)).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    expect(onUpdateCharacter).not.toHaveBeenCalled();
   });
 
-  it("gives Faith Talents the same overflow screen, hidden until 'Show all', manual-cost only", async () => {
+  it("refuses to remove an Elite-bought talent inside a grouped card", async () => {
+    const user = userEvent.setup();
+    const onUpdateCharacter = vi.fn();
+    render(
+      <TalentsTab
+        talents={{
+          ...makeTalents(),
+          talents: [
+            {
+              uid: "hatred-heretics",
+              talentId: "hatred",
+              name: "Hatred (Heretics)",
+              specialisation: "Heretics",
+              eliteAdvancePurchase: ELITE_PURCHASE,
+            },
+            {
+              uid: "hatred-daemons",
+              talentId: "hatred",
+              name: "Hatred (Daemons)",
+              specialisation: "Daemons",
+            },
+          ],
+        }}
+        career="Guardsman"
+        rank="Conscript"
+        psychic={emptyPsychic}
+        editable
+        onUpdateCharacter={onUpdateCharacter}
+        willpowerBonus={5}
+      />
+    );
+    openAllEntryCards();
+
+    await user.click(screen.getAllByRole("button", { name: "Remove Hatred (Heretics)" })[0]);
+    expect(screen.getByRole("dialog", { name: "Cannot Remove Talent" })).toBeInTheDocument();
+    await user.click(screen.getAllByRole("button", { name: "Close" })[0]);
+
+    await user.click(screen.getAllByRole("button", { name: "Remove Hatred (Daemons)" })[0]);
+    expect(screen.getByRole("dialog", { name: "Remove Talent" })).toBeInTheDocument();
+    expect(onUpdateCharacter).not.toHaveBeenCalled();
+  });
+
+  it("still lets a talent bought another way be removed", async () => {
+    const user = userEvent.setup();
+    const onUpdateCharacter = vi.fn();
+    render(
+      <TalentsTab
+        talents={{
+          ...makeTalents(),
+          talents: [
+            {
+              uid: "hatred",
+              talentId: "hatred",
+              name: "Hatred (Heretics)",
+              specialisation: "Heretics",
+            },
+          ],
+        }}
+        career="Guardsman"
+        rank="Conscript"
+        psychic={emptyPsychic}
+        editable
+        onUpdateCharacter={onUpdateCharacter}
+        willpowerBonus={5}
+      />
+    );
+
+    await user.click(screen.getAllByRole("button", { name: "Remove Hatred (Heretics)" })[0]);
+
+    expect(screen.getByRole("dialog", { name: "Remove Talent" })).toBeInTheDocument();
+  });
+});
+
+describe("TalentsTab pickers", () => {
+  it("lists only the career's Talents in Add Talent, with no Show all button for the DM", async () => {
+    const user = userEvent.setup();
+    render(<StatefulTalentsTab />);
+    await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
+
+    const dialog = screen.getByRole("dialog", { name: "Add Talent" });
+    expect(within(dialog).queryByRole("button", { name: /Show all/i })).not.toBeInTheDocument();
+    expect(within(dialog).queryByText("Touched by the Fates")).not.toBeInTheDocument();
+    expect(within(dialog).queryByText("Minor Psychic Power")).not.toBeInTheDocument();
+  });
+
+  it("lists only the career's Faith Talents in Add Faith Talent, with no Show all button for the DM", async () => {
     const user = userEvent.setup();
     render(<StatefulTalentsTab />);
     await user.click(screen.getByRole("button", { name: "Add Faith Talent" }));
+
     const dialog = screen.getByRole("dialog", { name: "Add Faith Talent" });
+    expect(within(dialog).queryByRole("button", { name: /Show all/i })).not.toBeInTheDocument();
     expect(within(dialog).queryByText("Blessed Ignorance")).not.toBeInTheDocument();
-
-    await user.click(within(dialog).getByRole("button", { name: "Show all" }));
-    await user.click(within(dialog).getByText("Blessed Ignorance"));
-    expect(screen.getByText("XP Cost")).toBeInTheDocument();
-    await user.type(screen.getByPlaceholderText("0"), "50");
-    await user.click(screen.getByRole("button", { name: "Buy Blessed Ignorance" }));
-
-    expect(screen.getAllByText("Blessed Ignorance").length).toBeGreaterThan(0);
   });
 });
