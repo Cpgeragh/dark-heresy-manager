@@ -81,6 +81,7 @@ The server checks the stored choices when a player saves the experience field. A
 | Skill or Talent from the normal rank replaced by an Alternate Rank | From the following Career rank onwards                |       Original cost + 50 XP | Player or GM with character editing access |
 | Skill from the Elite Skills All list                               | Complete Skill catalogue                              | GM-entered cost, any amount | GM only                                    |
 | Talent from the Elite Talents All list                             | Complete Talent catalogue, including Faith Talents    | GM-entered cost, any amount | GM only                                    |
+| Trait from the All tab of Add Trait                                | Complete Trait catalogue                              | GM-entered cost, any amount | GM only                                    |
 
 The replaced normal rank does not produce missed-rank options while the character is still on that rank. Only Skills and Talents from the replaced rank are eligible for the missed-rank rule.
 

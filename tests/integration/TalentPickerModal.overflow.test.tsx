@@ -15,7 +15,7 @@ const mechadendriteUse = TALENT_LIST.find((t) => t.id === "mechadendrite-use")!;
 const mechadendriteOptions =
   mechadendriteUse.behaviour?.kind === "fixed-repeatable" ? mechadendriteUse.behaviour.options : [];
 // Ordinary, non-repeatable, no career association at all, real precedent for
-// "already owned once, should never reappear even on the overflow screen".
+// "already owned once, should never reappear even on the All tab".
 const chemGeld = TALENT_LIST.find((t) => t.id === "chem-geld")!;
 // Real managed-elsewhere Weapon Training talent, excluded from this picker entirely.
 const basicWeaponTraining = TALENT_LIST.find((t) => t.id === "basic-weapon-training")!;
@@ -37,7 +37,7 @@ function renderPicker(overrides: Partial<React.ComponentProps<typeof TalentPicke
       useTalentBehaviours
       editable
       isDM
-      showAllButton
+      unlockedAllTabs
       onAdd={onAdd}
       onClose={onClose}
       career="Guardsman"
@@ -58,7 +58,7 @@ function StatefulOverflowPicker() {
       useTalentBehaviours
       editable
       isDM
-      showAllButton
+      unlockedAllTabs
       onAdd={(entry) => setEntries((current) => [...current, entry])}
       onClose={() => undefined}
       career="Guardsman"
@@ -84,7 +84,7 @@ function ExhaustibleChoiceOverflowPicker() {
       useTalentBehaviours
       editable
       isDM
-      showAllButton
+      unlockedAllTabs
       onAdd={(entry) => setEntries((current) => [...current, entry])}
       onClose={() => undefined}
       career="Guardsman"
@@ -93,16 +93,37 @@ function ExhaustibleChoiceOverflowPicker() {
   );
 }
 
-describe("TalentPickerModal, career-aware overflow screen", () => {
-  it("shows only real, currently-costed talents on the ranks screen by default", () => {
+const unlockedPanel = () => within(screen.getByRole("tabpanel", { name: "Unlocked" }));
+const allPanel = () => within(screen.getByRole("tabpanel", { name: "All" }));
+
+async function openAllTab(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("tab", { name: "All" }));
+}
+
+describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
+  it("shows only real, currently-costed talents on the Unlocked tab by default", () => {
     renderPicker();
-    expect(screen.getByText("Sound Constitution")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Unlocked" })).toHaveAttribute("aria-selected", "true");
+    expect(unlockedPanel().getByText("Sound Constitution")).toBeInTheDocument();
+    expect(unlockedPanel().queryByText("Mechadendrite Use")).not.toBeInTheDocument();
+  });
+
+  it("offers no tabs unless the picker is asked for them", () => {
+    renderPicker({ unlockedAllTabs: false });
+    expect(screen.queryByRole("tab", { name: "All" })).not.toBeInTheDocument();
     expect(screen.queryByText("Mechadendrite Use")).not.toBeInTheDocument();
   });
 
-  it("offers no Show all button unless the picker is asked for one", () => {
-    renderPicker({ showAllButton: false });
-    expect(screen.queryByRole("button", { name: "Show all" })).not.toBeInTheDocument();
+  it("offers no tabs when the character has no career", () => {
+    renderPicker({ career: undefined, rank: undefined });
+    expect(screen.queryByRole("tab", { name: "All" })).not.toBeInTheDocument();
+  });
+
+  it("builds both lists and hides the one that is not showing", () => {
+    renderPicker();
+    expect(screen.getByRole("tabpanel", { name: "Unlocked" })).not.toHaveClass("hidden");
+    expect(screen.getByRole("tabpanel", { name: "All" })).toHaveClass("hidden");
+    expect(allPanel().getByText("Mechadendrite Use")).toBeInTheDocument();
   });
 
   it("adds a real-cost talent directly with no manual-cost prompt", async () => {
@@ -141,29 +162,33 @@ describe("TalentPickerModal, career-aware overflow screen", () => {
     expect(row).not.toHaveAttribute("aria-busy");
   });
 
-  it("reveals everything, including off-career talents, on the overflow screen", async () => {
+  it("lists off-career talents on the All tab and leaves out what Unlocked already offers", async () => {
     const user = userEvent.setup();
     renderPicker();
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    expect(screen.getByText("Sound Constitution")).toBeInTheDocument();
-    expect(screen.getByText("Mechadendrite Use")).toBeInTheDocument();
+    await openAllTab(user);
+
+    expect(screen.getByRole("tabpanel", { name: "All" })).not.toHaveClass("hidden");
+    expect(allPanel().getByText("Mechadendrite Use")).toBeInTheDocument();
+    expect(allPanel().getByText("Chem Geld")).toBeInTheDocument();
+    expect(allPanel().queryByText("Sound Constitution")).not.toBeInTheDocument();
+    expect(unlockedPanel().getByText("Sound Constitution")).toBeInTheDocument();
   });
 
-  it("keeps Show all informational but blocks manual-cost purchases for a non-DM", async () => {
+  it("keeps the All tab informational but blocks manual-cost purchases for a non-DM", async () => {
     const user = userEvent.setup();
     const { onAdd } = renderPicker({ isDM: false });
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    expect(screen.getByText("Mechadendrite Use")).toBeInTheDocument();
-    await user.click(screen.getByText("Mechadendrite Use"));
+    await openAllTab(user);
+    expect(allPanel().getByText("Mechadendrite Use")).toBeInTheDocument();
+    await user.click(allPanel().getByText("Chem Geld"));
     expect(screen.queryByText("XP Cost")).not.toBeInTheDocument();
     expect(onAdd).not.toHaveBeenCalled();
   });
 
-  it("always opens manual-cost for a plain talent clicked on the overflow screen", async () => {
+  it("always opens manual-cost for a plain talent clicked on the All tab", async () => {
     const user = userEvent.setup();
     const { onAdd } = renderPicker();
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    await user.click(screen.getByText("Sound Constitution"));
+    await openAllTab(user);
+    await user.click(allPanel().getByText("Chem Geld"));
     expect(screen.getByText("XP Cost")).toBeInTheDocument();
     expect(onAdd).not.toHaveBeenCalled();
   });
@@ -171,27 +196,27 @@ describe("TalentPickerModal, career-aware overflow screen", () => {
   it("allows 0 as a valid manual cost, only blocks a blank field", async () => {
     const user = userEvent.setup();
     const { onAdd } = renderPicker();
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    await user.click(screen.getByText("Sound Constitution"));
-    const confirm = screen.getByRole("button", { name: "Buy Sound Constitution" });
+    await openAllTab(user);
+    await user.click(allPanel().getByText("Chem Geld"));
+    const confirm = screen.getByRole("button", { name: "Buy Chem Geld" });
     expect(confirm).toBeDisabled();
     await user.type(screen.getByPlaceholderText("0"), "0");
     expect(confirm).toBeEnabled();
     await user.click(confirm);
     expect(onAdd).toHaveBeenCalledWith(
       expect.objectContaining({
-        talentId: "sound-constitution",
+        talentId: "chem-geld",
         manualCost: 0,
         xpPurchase: { cost: 0, careerId: "guardsman", purchasedAtRankId: "conscript" },
       })
     );
   });
 
-  it("still opens the choice screen first for a grouped talent on the overflow screen, then manual-cost after choosing", async () => {
+  it("still opens the choice screen first for a grouped talent on the All tab, then manual-cost after choosing", async () => {
     const user = userEvent.setup();
     renderPicker();
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    await user.click(screen.getByText("Mechadendrite Use"));
+    await openAllTab(user);
+    await user.click(allPanel().getByText("Mechadendrite Use"));
     const dialog = screen.getByRole("dialog", { name: "Type" });
     await user.click(within(dialog).getByText("Optical"));
     expect(screen.getByText("XP Cost")).toBeInTheDocument();
@@ -201,8 +226,8 @@ describe("TalentPickerModal, career-aware overflow screen", () => {
   it("returns a completed manual-cost choice to the same refreshed choice screen", async () => {
     const user = userEvent.setup();
     render(<StatefulOverflowPicker />);
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    await user.click(screen.getByText("Mechadendrite Use"));
+    await openAllTab(user);
+    await user.click(allPanel().getByText("Mechadendrite Use"));
     await user.click(within(screen.getByRole("dialog", { name: "Type" })).getByText("Optical"));
     await user.type(screen.getByPlaceholderText("0"), "100");
     await user.click(screen.getByRole("button", { name: "Buy Mechadendrite Use" }));
@@ -212,49 +237,54 @@ describe("TalentPickerModal, career-aware overflow screen", () => {
     expect(within(dialog).getByText("Manipulator")).toBeInTheDocument();
   });
 
-  it("returns to the overflow list after the final available choice is bought", async () => {
+  it("returns to the All tab after the final available choice is bought", async () => {
     const user = userEvent.setup();
     const finalChoice = mechadendriteOptions.at(-1)!;
     render(<ExhaustibleChoiceOverflowPicker />);
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    await user.click(screen.getByText("Mechadendrite Use"));
+    await openAllTab(user);
+    await user.click(allPanel().getByText("Mechadendrite Use"));
     await user.click(within(screen.getByRole("dialog", { name: "Type" })).getByText(finalChoice));
     await user.type(screen.getByPlaceholderText("0"), "100");
     await user.click(screen.getByRole("button", { name: "Buy Mechadendrite Use" }));
 
     expect(await screen.findByRole("dialog", { name: "Add Talent" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Type" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "All" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("removes an already-owned one-time talent from the overflow screen entirely", async () => {
+  it("removes an already-owned one-time talent from both tabs entirely", async () => {
     const user = userEvent.setup();
     const owned: TalentEntry[] = [{ uid: "1", talentId: "chem-geld", name: "Chem Geld" }];
     renderPicker({ entries: owned });
-    await user.click(screen.getByRole("button", { name: "Show all" }));
+    await openAllTab(user);
     expect(screen.queryByText("Chem Geld")).not.toBeInTheDocument();
   });
 
-  it("still excludes a managed-elsewhere Weapon Training talent on the overflow screen", async () => {
+  it("still excludes a managed-elsewhere Weapon Training talent from both tabs", async () => {
     const user = userEvent.setup();
     renderPicker();
     expect(screen.queryByText("Basic Weapon Training")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Show all" }));
+    await openAllTab(user);
     expect(screen.queryByText("Basic Weapon Training")).not.toBeInTheDocument();
   });
 
-  it("returns to the overflow screen, not the ranks screen, after backing out of a manual-cost entry", async () => {
+  it("returns to the All tab, not the Unlocked tab, after closing a manual-cost entry", async () => {
     const user = userEvent.setup();
     renderPicker();
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    await user.click(screen.getByText("Sound Constitution"));
+    await openAllTab(user);
+    await user.click(allPanel().getByText("Chem Geld"));
     expect(screen.getByText("XP Cost")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close" }));
     const dialog = screen.getByRole("dialog", { name: "Add Talent" });
-    expect(within(dialog).getByRole("button", { name: "Back" })).toBeInTheDocument();
-    expect(within(dialog).getByText("Mechadendrite Use")).toBeInTheDocument();
+    expect(within(dialog).getByRole("tab", { name: "All" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(within(dialog).queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+    expect(allPanel().getByText("Mechadendrite Use")).toBeInTheDocument();
   });
 
-  it("moves custom items onto the overflow screen only, not the ranks screen", async () => {
+  it("moves custom items onto the All tab only, not the Unlocked tab", async () => {
     const user = userEvent.setup();
     const onSelectCustomItem = vi.fn();
     const customItems = [
@@ -267,8 +297,9 @@ describe("TalentPickerModal, career-aware overflow screen", () => {
       },
     ];
     renderPicker({ customItems: customItems as never, onSelectCustomItem });
-    expect(screen.queryByText("Homebrew Talent")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Show all" }));
-    expect(screen.getByText("Homebrew Talent")).toBeInTheDocument();
+    expect(unlockedPanel().queryByText("Homebrew Talent")).not.toBeInTheDocument();
+    await openAllTab(user);
+    await user.click(allPanel().getByText("Homebrew Talent"));
+    expect(onSelectCustomItem).toHaveBeenCalledOnce();
   });
 });

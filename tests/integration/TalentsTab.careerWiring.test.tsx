@@ -97,11 +97,12 @@ describe("TalentsTab and TraitsTab, career/rank wiring into the picker", () => {
     );
     await user.click(screen.getAllByRole("button", { name: "Add Trait" })[0]);
     const dialog = screen.getByRole("dialog", { name: "Add Trait" });
-    const card = within(dialog).getByText("Unnatural Characteristic").closest("button");
+    const unlocked = within(within(dialog).getByRole("tabpanel", { name: "Unlocked" }));
+    const card = unlocked.getByText("Unnatural Characteristic").closest("button");
     expect(card).toBeInTheDocument();
   });
 
-  it("gives Traits the same overflow screen, hidden until 'Show all', manual-cost only", async () => {
+  it("gives Traits an All tab that holds every other trait, manual-cost only", async () => {
     const user = userEvent.setup();
     render(
       <ToastProvider>
@@ -117,10 +118,13 @@ describe("TalentsTab and TraitsTab, career/rank wiring into the picker", () => {
     );
     await user.click(screen.getAllByRole("button", { name: "Add Trait" })[0]);
     const dialog = screen.getByRole("dialog", { name: "Add Trait" });
-    expect(within(dialog).queryByText("Strange Physiology")).not.toBeInTheDocument();
+    const unlocked = within(within(dialog).getByRole("tabpanel", { name: "Unlocked" }));
+    expect(unlocked.queryByText("Strange Physiology")).not.toBeInTheDocument();
 
-    await user.click(within(dialog).getByRole("button", { name: "Show all" }));
-    await user.click(within(dialog).getByText("Strange Physiology"));
+    await user.click(within(dialog).getByRole("tab", { name: "All" }));
+    await user.click(
+      within(within(dialog).getByRole("tabpanel", { name: "All" })).getByText("Strange Physiology")
+    );
     expect(screen.getByText("XP Cost")).toBeInTheDocument();
     await user.type(screen.getByPlaceholderText("0"), "50");
     await user.click(screen.getByRole("button", { name: "Buy Strange Physiology" }));
@@ -128,7 +132,57 @@ describe("TalentsTab and TraitsTab, career/rank wiring into the picker", () => {
     expect(screen.getAllByText("Strange Physiology").length).toBeGreaterThan(0);
   });
 
-  it("still triggers the acquisition flow for a Trait bought through manual-cost on the overflow screen", async () => {
+  it("hides the choices Unlocked already offers inside a trait with choices on the All tab", async () => {
+    const user = userEvent.setup();
+    render(
+      <ToastProvider>
+        <TraitsTab
+          talents={makeTalents()}
+          career="Adept"
+          rank="Sage Logister"
+          editable
+          isDM
+          onUpdateCharacter={vi.fn().mockResolvedValue(true)}
+        />
+      </ToastProvider>
+    );
+    await user.click(screen.getAllByRole("button", { name: "Add Trait" })[0]);
+    const picker = screen.getByRole("dialog", { name: "Add Trait" });
+
+    await user.click(
+      within(within(picker).getByRole("tabpanel", { name: "Unlocked" })).getByText(
+        "Unnatural Characteristic"
+      )
+    );
+    const unlockedChoices = within(screen.getAllByRole("dialog").at(-1)!)
+      .getAllByRole("button")
+      .map((button) => button.textContent ?? "")
+      .filter((text) => text !== "" && text !== "Close");
+    expect(unlockedChoices.length).toBeGreaterThan(0);
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Characteristic" })).getAllByRole("button", {
+        name: /^(Back|Close)$/,
+      })[0]
+    );
+
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Add Trait" })).getByRole("tab", { name: "All" })
+    );
+    await user.click(
+      within(screen.getByRole("tabpanel", { name: "All" })).getByText("Unnatural Characteristic")
+    );
+    const allChoices = within(screen.getAllByRole("dialog").at(-1)!)
+      .getAllByRole("button")
+      .map((button) => button.textContent ?? "")
+      .filter((text) => text !== "" && text !== "Close");
+
+    expect(allChoices.length).toBeGreaterThan(0);
+    for (const choice of unlockedChoices) {
+      expect(allChoices.some((text) => text.startsWith(choice.split(/\s{2,}|\d/)[0]))).toBe(false);
+    }
+  });
+
+  it("still triggers the acquisition flow for a Trait bought through manual-cost on the All tab", async () => {
     const user = userEvent.setup();
     render(
       <ToastProvider>
@@ -144,8 +198,10 @@ describe("TalentsTab and TraitsTab, career/rank wiring into the picker", () => {
     );
     await user.click(screen.getAllByRole("button", { name: "Add Trait" })[0]);
     const dialog = screen.getByRole("dialog", { name: "Add Trait" });
-    await user.click(within(dialog).getByRole("button", { name: "Show all" }));
-    await user.click(within(dialog).getByText("Soul-bound"));
+    await user.click(within(dialog).getByRole("tab", { name: "All" }));
+    await user.click(
+      within(within(dialog).getByRole("tabpanel", { name: "All" })).getByText("Soul-bound")
+    );
     await user.type(screen.getByPlaceholderText("0"), "50");
     await user.click(screen.getByRole("button", { name: "Buy Soul-bound" }));
 

@@ -33,7 +33,6 @@ import {
 } from "../../ui/pickers/PickerModal";
 import { PickerRowChips, PickerRowLine, PickerRowName } from "../../ui/pickers/PickerRowParts";
 import { InfoParagraph } from "../../ui/InfoSection";
-import { FilterButton } from "../../ui/pickers/FilterButton";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerField } from "../../ui/pickers/PickerField";
 import { ArrowLeft } from "../../ui/icons/PickerArrows";
@@ -99,8 +98,7 @@ export function TalentPickerModal({
   onSelectCustomItem,
   onCustomAction,
   customActionLabel,
-  showAllButton = false,
-  showAllLabel = "Show all",
+  unlockedAllTabs = false,
   initialShowOverflow = false,
   overflowBackCloses = false,
   career,
@@ -122,9 +120,8 @@ export function TalentPickerModal({
   onSelectCustomItem?: (item: CampaignCustomItem<"trait">) => void | Promise<boolean | void>;
   onCustomAction?: () => void;
   customActionLabel?: string;
-  /** Shows a button that opens the full list, for a DM to buy from with a typed cost. */
-  showAllButton?: boolean;
-  showAllLabel?: string;
+  /** Splits the list into Unlocked and All tabs when the character has a career: Unlocked holds what the career sells, All holds everything else for a DM to buy with a typed cost. */
+  unlockedAllTabs?: boolean;
   initialShowOverflow?: boolean;
   overflowBackCloses?: boolean;
   career?: string;
@@ -158,6 +155,8 @@ export function TalentPickerModal({
   const modalTitle = editable ? title : title.replace(/^Add\b/, "View");
   const canMakeManualPurchase = editable && isDM;
   const allListData = overflowListData ?? listData;
+  const builtInTabs = unlockedAllTabs && career !== undefined && unlockedTab === undefined;
+  const overflowMode = builtInTabs ? unlockedPane === "all" : showOverflow;
 
   const filtered = useMemo(() => {
     const seen = new Set<string>();
@@ -185,6 +184,8 @@ export function TalentPickerModal({
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [alternateRanks, career, entries, listData, query, rank, useTalentBehaviours]);
 
+  const unlockedIds = useMemo(() => new Set(filtered.map((item) => item.id)), [filtered]);
+
   const overflowFiltered = useMemo(() => {
     const seen = new Set<string>();
     const normalizedQuery = query.trim().toLocaleLowerCase();
@@ -192,12 +193,15 @@ export function TalentPickerModal({
       .filter((item) => {
         if (seen.has(item.id)) return false;
         seen.add(item.id);
-        if (unlockedTab) {
+        if (unlockedTab || builtInTabs) {
           const { usesChoicePicker, usesTextEntry } = talentPickKind(
             item as TalentData,
             useTalentBehaviours
           );
-          if (!usesChoicePicker && !usesTextEntry && unlockedTab.isUnlocked(item.id)) return false;
+          const offeredByUnlocked = unlockedTab
+            ? unlockedTab.isUnlocked(item.id)
+            : unlockedIds.has(item.id);
+          if (!usesChoicePicker && !usesTextEntry && offeredByUnlocked) return false;
         }
         const owned = entries.filter((entry) => entry.talentId === item.id);
         if (useTalentBehaviours) {
@@ -213,7 +217,7 @@ export function TalentPickerModal({
         return !normalizedQuery || item.name.toLocaleLowerCase().includes(normalizedQuery);
       })
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [allListData, entries, query, unlockedTab, useTalentBehaviours]);
+  }, [allListData, builtInTabs, entries, query, unlockedIds, unlockedTab, useTalentBehaviours]);
 
   const filteredCustom = useMemo(
     () =>
@@ -239,7 +243,7 @@ export function TalentPickerModal({
       ? (() => {
           const values = getAvailableTalentChoices(talentData, ownedForPicked);
           if (!career) {
-            return unlockedTab && showOverflow
+            return unlockedTab && overflowMode
               ? values.filter((value) => !unlockedTab.isUnlocked(talentData.id, value))
               : values;
           }
@@ -265,9 +269,14 @@ export function TalentPickerModal({
                 rankChips: getTalentRankChips(career, talentData.id, lookupValue, alternateRanks),
               };
             })
-            .filter((option) => showOverflow || option.cost !== undefined)
+            .filter((option) => overflowMode || option.cost !== undefined)
             .filter(
-              (option) => !(showOverflow && unlockedTab?.isUnlocked(talentData.id, option.value))
+              (option) =>
+                !(
+                  overflowMode &&
+                  (unlockedTab?.isUnlocked(talentData.id, option.value) ||
+                    (builtInTabs && option.cost !== undefined))
+                )
             );
         })()
       : (() => {
@@ -310,7 +319,8 @@ export function TalentPickerModal({
                 rankChips: getTalentRankChips(career, trait.id, value, alternateRanks),
               };
             })
-            .filter((option) => showOverflow || option.cost !== undefined);
+            .filter((option) => overflowMode || option.cost !== undefined)
+            .filter((option) => !(builtInTabs && overflowMode && option.cost !== undefined));
         })()
     : [];
   const choicePickerUnavailable = showChoicePicker && picked !== null && choiceOptions.length === 0;
@@ -396,7 +406,7 @@ export function TalentPickerModal({
   const handleSpecAdd = () => {
     if (!talentData || !canAdd) return;
     const shouldReturnToChoicePicker = behaviour?.kind === "hybrid" && detailChoice !== null;
-    return (showOverflow ? attemptOverflowAdd : attemptRealAdd)(
+    return (overflowMode ? attemptOverflowAdd : attemptRealAdd)(
       talentData,
       composedSpecialisation,
       shouldReturnToChoicePicker
@@ -405,7 +415,7 @@ export function TalentPickerModal({
 
   const handleChoiceSelect = (value: string) => {
     if (!talentData) return;
-    const add = showOverflow ? attemptOverflowAdd : attemptRealAdd;
+    const add = overflowMode ? attemptOverflowAdd : attemptRealAdd;
     if (behaviour?.kind === "hybrid") {
       const option = behaviour.options.find((entry) => entry.label === value);
       if (!option) return;
@@ -422,6 +432,73 @@ export function TalentPickerModal({
     }
     return add(talentData, value, true);
   };
+
+  const allIsEmpty = overflowFiltered.length === 0 && filteredCustom.length === 0;
+  const allRows = (
+    <PickerList>
+      {filteredCustom.map((item) => (
+        <PickerRow
+          key={item.id}
+          interactive={editable}
+          onClick={() => {
+            if (editable) return onSelectCustomItem?.(item);
+          }}
+        >
+          <PickerRowName
+            name={item.name}
+            status={item.status}
+            infoTitle={item.name}
+            information={
+              item.data.description ? (
+                <InfoParagraph>{item.data.description}</InfoParagraph>
+              ) : undefined
+            }
+          />
+        </PickerRow>
+      ))}
+      {overflowFiltered.map((item) => {
+        const row = item as TalentData;
+        const sources = normaliseSources(item.source as SkillSource | SkillSource[]);
+        const faithGroupChip = getFaithTalentGroupChip(row);
+        const { usesChoicePicker, usesTextEntry } = talentPickKind(row, useTalentBehaviours);
+        const ownedCount = entries.filter((entry) => entry.talentId === item.id).length;
+        return (
+          <PickerRow
+            key={item.id}
+            interactive={canMakeManualPurchase}
+            opensScreen={usesChoicePicker}
+            onClick={() => {
+              if (!canMakeManualPurchase) return;
+              if (usesChoicePicker) {
+                setPicked(item);
+                setShowChoicePicker(true);
+              } else if (usesTextEntry) {
+                setPicked(item);
+              } else {
+                attemptOverflowAdd(item);
+              }
+            }}
+          >
+            <PickerRowName
+              name={item.name}
+              infoTitle={item.name}
+              information={TALENT_DESCRIPTIONS[item.id] ?? TRAIT_DESCRIPTIONS[item.id]}
+            />
+            <PickerRowChips>
+              {sources.map((source) => (
+                <Chip key={source} colour={sourceChipColour(source)} className="font-code">
+                  {source}
+                </Chip>
+              ))}
+              {faithGroupChip && <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>}
+              {ownedCount > 0 && <Chip colour="amber">Owned: {ownedCount}</Chip>}
+            </PickerRowChips>
+            {row.prerequisites && <PickerRowLine label="Prerequisites" value={row.prerequisites} />}
+          </PickerRow>
+        );
+      })}
+    </PickerList>
+  );
 
   const unlockedRows = unlockedTab ? unlockedTab.render(query) : null;
 
@@ -454,76 +531,6 @@ export function TalentPickerModal({
   }
 
   if (showOverflow && ((!picked && !showChoicePicker) || choicePickerUnavailable)) {
-    const allIsEmpty = overflowFiltered.length === 0 && filteredCustom.length === 0;
-    const allRows = (
-      <PickerList>
-        {filteredCustom.map((item) => (
-          <PickerRow
-            key={item.id}
-            interactive={editable}
-            onClick={() => {
-              if (editable) return onSelectCustomItem?.(item);
-            }}
-          >
-            <PickerRowName
-              name={item.name}
-              status={item.status}
-              infoTitle={item.name}
-              information={
-                item.data.description ? (
-                  <InfoParagraph>{item.data.description}</InfoParagraph>
-                ) : undefined
-              }
-            />
-          </PickerRow>
-        ))}
-        {overflowFiltered.map((item) => {
-          const row = item as TalentData;
-          const sources = normaliseSources(item.source as SkillSource | SkillSource[]);
-          const faithGroupChip = getFaithTalentGroupChip(row);
-          const { usesChoicePicker, usesTextEntry } = talentPickKind(row, useTalentBehaviours);
-          const ownedCount = entries.filter((entry) => entry.talentId === item.id).length;
-          return (
-            <PickerRow
-              key={item.id}
-              interactive={canMakeManualPurchase}
-              opensScreen={usesChoicePicker}
-              onClick={() => {
-                if (!canMakeManualPurchase) return;
-                if (usesChoicePicker) {
-                  setPicked(item);
-                  setShowChoicePicker(true);
-                } else if (usesTextEntry) {
-                  setPicked(item);
-                } else {
-                  attemptOverflowAdd(item);
-                }
-              }}
-            >
-              <PickerRowName
-                name={item.name}
-                infoTitle={item.name}
-                information={TALENT_DESCRIPTIONS[item.id] ?? TRAIT_DESCRIPTIONS[item.id]}
-              />
-              <PickerRowChips>
-                {sources.map((source) => (
-                  <Chip key={source} colour={sourceChipColour(source)} className="font-code">
-                    {source}
-                  </Chip>
-                ))}
-                {faithGroupChip && (
-                  <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>
-                )}
-                {ownedCount > 0 && <Chip colour="amber">Owned: {ownedCount}</Chip>}
-              </PickerRowChips>
-              {row.prerequisites && (
-                <PickerRowLine label="Prerequisites" value={row.prerequisites} />
-              )}
-            </PickerRow>
-          );
-        })}
-      </PickerList>
-    );
     return (
       <PickerModal
         title={modalTitle}
@@ -683,6 +690,97 @@ export function TalentPickerModal({
     );
   }
 
+  const mainList = (
+    <PickerList data-testid="talent-picker-card-list">
+      {filtered.map((item) => {
+        const row = item as TalentData;
+        const sources = normaliseSources(item.source as SkillSource | SkillSource[]);
+        const faithGroupChip = getFaithTalentGroupChip(row);
+        const ownedCount = entries.filter((entry) => entry.talentId === item.id).length;
+        const itemBehaviour = useTalentBehaviours ? getTalentBehaviour(row) : null;
+        const showsOwnedCount =
+          ownedCount > 0 &&
+          (itemBehaviour?.kind === "ranked" ||
+            itemBehaviour?.kind === "fixed-repeatable" ||
+            itemBehaviour?.kind === "hybrid" ||
+            itemBehaviour?.kind === "repeatable-free-text" ||
+            itemBehaviour?.kind === "psychic-purchase" ||
+            (!useTalentBehaviours && row.repeatable === true) ||
+            (itemBehaviour?.kind === "ordinary" && row.repeatable === true));
+        const ownedLabel = showsOwnedCount
+          ? itemBehaviour?.kind === "ranked" && itemBehaviour.maxPurchases !== undefined
+            ? `Owned: ${ownedCount}/${itemBehaviour.maxPurchases}`
+            : `Owned: ${ownedCount}`
+          : null;
+        const { usesChoicePicker, usesTextEntry } = talentPickKind(row, useTalentBehaviours);
+        const cost =
+          career && !usesChoicePicker && !usesTextEntry
+            ? getNextTalentCost(career, rank, item.id, undefined, entries, alternateRanks)
+            : undefined;
+        const slotCounts =
+          career && !usesChoicePicker && !usesTextEntry
+            ? getRemainingTalentSlots(career, rank, item.id, undefined, entries, alternateRanks)
+            : [];
+        const slotsLeft = slotCounts.reduce((total, slot) => total + slot.count, 0);
+        const rankChips =
+          career && !usesChoicePicker && !usesTextEntry
+            ? getTalentRankChips(career, item.id, undefined)
+            : undefined;
+        return (
+          <PickerRow
+            key={item.id}
+            interactive={editable}
+            opensScreen={usesChoicePicker}
+            onClick={() => {
+              if (!editable) return;
+              const itemTalent = item as TalentData;
+              if (usesChoicePicker) {
+                setPicked(item);
+                setShowChoicePicker(true);
+              } else if (usesTextEntry) {
+                setPicked(item);
+              } else {
+                return attemptRealAdd(itemTalent);
+              }
+            }}
+          >
+            <PickerRowName
+              name={item.name}
+              infoTitle={item.name}
+              information={TALENT_DESCRIPTIONS[item.id] ?? TRAIT_DESCRIPTIONS[item.id]}
+            />
+            <PickerRowChips>
+              {sources.map((source) => (
+                <Chip key={source} colour={sourceChipColour(source)} className="font-code">
+                  {source}
+                </Chip>
+              ))}
+              {faithGroupChip && <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>}
+              {ownedLabel && <Chip colour="amber">{ownedLabel}</Chip>}
+              {slotsLeft > 1
+                ? slotCounts.map((slot) => (
+                    <Chip key={slot.cost} colour="amber">
+                      {slot.cost} XP: {slot.count} left
+                    </Chip>
+                  ))
+                : cost !== undefined && <Chip colour="amber">{cost} XP</Chip>}
+            </PickerRowChips>
+            {rankChips && rankChips.length > 0 && (
+              <PickerRowChips>
+                {rankChips.map((rankName) => (
+                  <Chip key={rankName} colour="fuchsia" className="font-code">
+                    {rankName}
+                  </Chip>
+                ))}
+              </PickerRowChips>
+            )}
+            {row.prerequisites && <PickerRowLine label="Prerequisites" value={row.prerequisites} />}
+          </PickerRow>
+        );
+      })}
+    </PickerList>
+  );
+
   return (
     <PickerModal
       title={modalTitle}
@@ -692,13 +790,19 @@ export function TalentPickerModal({
       onClose={onClose}
       suspended={suspended}
       scrollPositionRef={listScrollPositionRef}
-      isEmpty={filtered.length === 0}
+      isEmpty={builtInTabs ? false : filtered.length === 0}
+      fixedHeight={builtInTabs}
       filterRow={
-        showAllButton && (
-          <FilterButton className="w-full" onClick={() => setShowOverflow(true)}>
-            {showAllLabel}
-          </FilterButton>
-        )
+        builtInTabs ? (
+          <SegmentedTabs
+            id={UNLOCKED_ALL_TABS_ID}
+            ariaLabel="Unlocked and All lists"
+            options={UNLOCKED_ALL_TAB_OPTIONS}
+            value={unlockedPane}
+            onChange={switchPane}
+            className="w-full"
+          />
+        ) : undefined
       }
       footer={
         onCustomAction &&
@@ -707,98 +811,30 @@ export function TalentPickerModal({
         )
       }
     >
-      <PickerList data-testid="talent-picker-card-list">
-        {filtered.map((item) => {
-          const row = item as TalentData;
-          const sources = normaliseSources(item.source as SkillSource | SkillSource[]);
-          const faithGroupChip = getFaithTalentGroupChip(row);
-          const ownedCount = entries.filter((entry) => entry.talentId === item.id).length;
-          const itemBehaviour = useTalentBehaviours ? getTalentBehaviour(row) : null;
-          const showsOwnedCount =
-            ownedCount > 0 &&
-            (itemBehaviour?.kind === "ranked" ||
-              itemBehaviour?.kind === "fixed-repeatable" ||
-              itemBehaviour?.kind === "hybrid" ||
-              itemBehaviour?.kind === "repeatable-free-text" ||
-              itemBehaviour?.kind === "psychic-purchase" ||
-              (!useTalentBehaviours && row.repeatable === true) ||
-              (itemBehaviour?.kind === "ordinary" && row.repeatable === true));
-          const ownedLabel = showsOwnedCount
-            ? itemBehaviour?.kind === "ranked" && itemBehaviour.maxPurchases !== undefined
-              ? `Owned: ${ownedCount}/${itemBehaviour.maxPurchases}`
-              : `Owned: ${ownedCount}`
-            : null;
-          const { usesChoicePicker, usesTextEntry } = talentPickKind(row, useTalentBehaviours);
-          const cost =
-            career && !usesChoicePicker && !usesTextEntry
-              ? getNextTalentCost(career, rank, item.id, undefined, entries, alternateRanks)
-              : undefined;
-          const slotCounts =
-            career && !usesChoicePicker && !usesTextEntry
-              ? getRemainingTalentSlots(career, rank, item.id, undefined, entries, alternateRanks)
-              : [];
-          const slotsLeft = slotCounts.reduce((total, slot) => total + slot.count, 0);
-          const rankChips =
-            career && !usesChoicePicker && !usesTextEntry
-              ? getTalentRankChips(career, item.id, undefined)
-              : undefined;
-          return (
-            <PickerRow
-              key={item.id}
-              interactive={editable}
-              opensScreen={usesChoicePicker}
-              onClick={() => {
-                if (!editable) return;
-                const itemTalent = item as TalentData;
-                if (usesChoicePicker) {
-                  setPicked(item);
-                  setShowChoicePicker(true);
-                } else if (usesTextEntry) {
-                  setPicked(item);
-                } else {
-                  return attemptRealAdd(itemTalent);
-                }
-              }}
-            >
-              <PickerRowName
-                name={item.name}
-                infoTitle={item.name}
-                information={TALENT_DESCRIPTIONS[item.id] ?? TRAIT_DESCRIPTIONS[item.id]}
-              />
-              <PickerRowChips>
-                {sources.map((source) => (
-                  <Chip key={source} colour={sourceChipColour(source)} className="font-code">
-                    {source}
-                  </Chip>
-                ))}
-                {faithGroupChip && (
-                  <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>
-                )}
-                {ownedLabel && <Chip colour="amber">{ownedLabel}</Chip>}
-                {slotsLeft > 1
-                  ? slotCounts.map((slot) => (
-                      <Chip key={slot.cost} colour="amber">
-                        {slot.cost} XP: {slot.count} left
-                      </Chip>
-                    ))
-                  : cost !== undefined && <Chip colour="amber">{cost} XP</Chip>}
-              </PickerRowChips>
-              {rankChips && rankChips.length > 0 && (
-                <PickerRowChips>
-                  {rankChips.map((rankName) => (
-                    <Chip key={rankName} colour="fuchsia" className="font-code">
-                      {rankName}
-                    </Chip>
-                  ))}
-                </PickerRowChips>
-              )}
-              {row.prerequisites && (
-                <PickerRowLine label="Prerequisites" value={row.prerequisites} />
-              )}
-            </PickerRow>
-          );
-        })}
-      </PickerList>
+      {builtInTabs ? (
+        <div ref={paneRef}>
+          <SwipeTabPanel
+            groupId={UNLOCKED_ALL_TABS_ID}
+            value="unlocked"
+            active={unlockedPane === "unlocked"}
+            transitionClass={paneTransitionClass}
+          >
+            {filtered.length === 0 && <PickerEmptyMessage />}
+            {mainList}
+          </SwipeTabPanel>
+          <SwipeTabPanel
+            groupId={UNLOCKED_ALL_TABS_ID}
+            value="all"
+            active={unlockedPane === "all"}
+            transitionClass={paneTransitionClass}
+          >
+            {allIsEmpty && <PickerEmptyMessage />}
+            {allRows}
+          </SwipeTabPanel>
+        </div>
+      ) : (
+        mainList
+      )}
     </PickerModal>
   );
 }

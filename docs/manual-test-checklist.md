@@ -376,7 +376,7 @@ below deliberately change several of those pages.
 - [ ] On the same Guardsman starting-choice screen used for Skills, resolve the two Talent "or" choices: the picked Talents (e.g. Pistol Training) show as owned Talent cards without spending XP
 - [ ] Melee Weapon Training (Primitive) and Basic Weapon Training (Las), the two fixed Guardsman Talent grants, appear automatically with no choice needed
 - [ ] A granted Pistol/Basic/Melee Weapon Training talent does **not** get its own card here: check Weapon Training instead, its button there is already active and locked, matching how Skill at Arms already works
-- [ ] **Autofill, Android:** the Talent picker search box, the XP Cost field on an All list or Add Trait Show all purchase, the specialisation and choice value fields, the Exotic weapon name field, the replacement limb, organ or system field and the replacement disorder field each show no autofill suggestion row above the keyboard (`PickerModal.tsx`, `TalentPickerModal.tsx`, `TalentAcquisitionModal.tsx`)
+- [ ] **Autofill, Android:** the Talent picker search box, the XP Cost field on an All list purchase, the specialisation and choice value fields, the Exotic weapon name field, the replacement limb, organ or system field and the replacement disorder field each show no autofill suggestion row above the keyboard (`PickerModal.tsx`, `TalentPickerModal.tsx`, `TalentAcquisitionModal.tsx`)
 
 ## 7. Weapon Training
 
@@ -1345,7 +1345,7 @@ Use a Cleric approaching Rank 4 and a separate Cleric who has already selected B
 - [ ] A normal Talent bought through Elite Advances appears on Talents with its source and exact cost; it does not remain as an Elite Advances card
 - [ ] A Faith Talent bought through Elite Advances appears on Faith Talents with its source and exact cost; it does not remain as an Elite Advances card
 - [ ] Buying a Talent that requires an acquisition form from the Elite Talents All list opens the same form used by the normal Talents page and does not save before that form is completed
-- [ ] The All list on the Elite Skills and Elite Talents pages and the Add Trait Show all list are browse-only for a player and purchasable only by the GM
+- [ ] The All list on the Elite Skills and Elite Talents pages and the All tab of Add Trait are browse-only for a player and purchasable only by the GM
 - [ ] A GM-entered All list Skill or Talent cost of 0 XP is accepted and adds exactly 0 XP to spent XP
 - [ ] Lowering or removing a Skill tier removes the matching Elite Advance provenance and XP record
 - [ ] **Autofill, Android:** the three 1 to 5 value fields on the Encarta Maleficarum form each show no autofill suggestion row above the keyboard (`ElitePackagesTab.tsx`)
@@ -1413,7 +1413,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] Skill, Talent, Trait and Elite Advance cards start collapsed and show the name, information icon, badges, Upgrade and Remove in the closed header; opening one shows its chips and its labelled lines, including Notes (`OwnedEntryRow.tsx`, `AccordionCard.tsx`)
 - [ ] Tapping a Companion, Psychic power, Ranged weapon or Melee weapon card in a picker shows a spinner in place of the expand chevron while the choice saves, and a second tap during that time does nothing (`AccordionCard.tsx`)
 - [ ] Every row in the Ranged weapon picker shows an information icon beside its name, with the empty message when the weapon has no description, and tapping a row chooses it while the chevron expands it (`RangedPicker.tsx`)
-- [ ] The filter buttons in the Ranged, Melee, Psychic power and Insanity pickers, and the Show all button in the Add Trait picker, show centred words inside the same border and fill as the item rows, have no arrow, and sink slightly when pressed (`FilterButton.tsx`)
+- [ ] The filter buttons in the Ranged, Melee, Psychic power and Insanity pickers, show centred words inside the same border and fill as the item rows, have no arrow, and sink slightly when pressed (`FilterButton.tsx`)
 - [ ] The Insanity custom disorder Type box, the weapon Qualities box and the Talent choice box look and press like the other form boxes, with an arrow, left-aligned words and a red border when selected (`PickerField.tsx`)
 - [ ] Every text box where you type shows the same dark fill and grey border, and a red border when you click into it, including the GM message box, the custom ammo name box, the typed delete confirmation box, the quantity editor on Gear, Drugs and Consumables, and the characteristic Base box (`editableInputColour` in `editableStyles.ts`)
 - [ ] The characteristic Base box shows a red border when its value is invalid, and the not-allowed cursor when the sheet is read-only
@@ -1449,6 +1449,9 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] An empty Unlocked or All list shows its message inside the swipe area, and swiping over the message still changes tab (`EliteUnlockedAllPicker.tsx`)
 - [ ] The Ranged, Melee, Explosives and Shields sections and the Items and Consumables sections swipe and show side by side on large screens exactly as before (`SwipeTabPanel.tsx`)
 - [ ] The Add Skill pickers, Add Talent and Add Faith Talent show no Show all button and list only what the career sells; a DM buys anything else from the Elite Skills and Elite Talents All lists (`AddSkillModal.tsx`, `TalentPickerModal.tsx`)
+- [ ] Add Trait opens on an Unlocked tab with a swipeable All tab; All lists the traits the career does not sell, leaves out one that Unlocked already offers, and hides the choices Unlocked offers inside a trait with choices (`TalentPickerModal.tsx`)
+- [ ] On the All tab of Add Trait a DM buys with a typed cost, a player can look but not buy, and custom campaign traits are listed on All only (`TraitsTab.tsx`)
+- [ ] Add Trait keeps one height on both tabs, shows no Back arrow, returns to the tab a trait was picked from after a choice, text entry or cost screen, and shows no tabs for a character with no career (`TalentPickerModal.tsx`)
 - [ ] The owned skill card has no typed-cost Upgrade button for a DM, and the normal Upgrade button for a career tier still appears and asks before saving (`SkillRow.tsx`)
 - [ ] Pressing Remove on a skill with an Elite-bought tier opens Cannot Remove Skill with numbered steps naming the Elite Skills page; when only a lower tier is Elite-bought it still offers Downgrade, and when the top tier is Elite-bought it offers only Close (`SkillRow.tsx`, `RemoveEntryModal.tsx`)
 - [ ] Remove on a Talent an Elite Advance bought, including inside a grouped Talent card, opens Cannot Remove Talent naming the Elite Talents page, and Remove on an Elite-bought weapon training group opens Cannot Remove Weapon Training (`TalentsTab.tsx`, `WeaponTrainingTab.tsx`)
