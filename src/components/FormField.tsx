@@ -44,7 +44,7 @@ export function FormField({
   const controlClass = fieldControlClass({
     editable,
     invalid: hasError,
-    resize: type === "textarea" ? "vertical" : undefined,
+    resize: type === "textarea" ? "none" : undefined,
   });
 
   const inputId = `field-${label.toLowerCase().replace(/\s+/g, "-")}`;

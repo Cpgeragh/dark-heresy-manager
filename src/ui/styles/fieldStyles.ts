@@ -7,13 +7,12 @@ import {
 import { uiDisabledLook, uiFocusRing } from "./buttonStyles";
 import { uiCorner } from "./shapeStyles";
 
-export type FieldResize = "none" | "vertical";
 export type FieldSize = "default" | "large";
 
 interface FieldControlOptions {
   editable: boolean;
   invalid?: boolean;
-  resize?: FieldResize;
+  resize?: "none";
   size?: FieldSize;
 }
 
@@ -49,7 +48,7 @@ export function fieldControlClass({
   resize,
   size = "default",
 }: FieldControlOptions) {
-  const resizeClass = resize === "vertical" ? "resize-y" : resize === "none" ? "resize-none" : "";
+  const resizeClass = resize === "none" ? "resize-none" : "";
   const sizeClass = size === "large" ? fieldControlLarge : fieldControlBase;
 
   return [sizeClass, fieldColourClass({ editable, invalid }), resizeClass].join(" ");

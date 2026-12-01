@@ -18,7 +18,7 @@ import {
   colourTextPlaceholder,
   colourTextPrimary,
 } from "./colourTokens";
-import { fieldColourClass, fieldControlClass, type FieldResize } from "./fieldStyles";
+import { fieldColourClass, fieldControlClass } from "./fieldStyles";
 import { uiCorner } from "./shapeStyles";
 
 /**
@@ -47,8 +47,8 @@ export function editableInputColour(isEditable: boolean, invalid = false) {
   return fieldColourClass({ editable: isEditable, invalid });
 }
 
-export function editableTextareaClass(isEditable: boolean, resize: FieldResize = "vertical") {
-  return fieldControlClass({ editable: isEditable, resize });
+export function editableTextareaClass(isEditable: boolean) {
+  return fieldControlClass({ editable: isEditable, resize: "none" });
 }
 
 // ─── Shared UI tokens ─────────────────────────────────────────────────────────

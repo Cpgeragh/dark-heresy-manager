@@ -180,7 +180,7 @@ export function SessionForm({
               maxLength={PRODUCT_LIMITS.sessionSummaryCharacters}
               onChange={(e) => setSummary(e.target.value)}
               rows={3}
-              className={`${editableTextareaClass(true, "none")} mt-0.5`}
+              className={`${editableTextareaClass(true)} mt-0.5`}
               autoComplete="off"
             />
           </div>
@@ -192,7 +192,7 @@ export function SessionForm({
               maxLength={PRODUCT_LIMITS.sessionDmNotesCharacters}
               onChange={(e) => setDmNotes(e.target.value)}
               rows={2}
-              className={`${editableTextareaClass(true, "none")} mt-0.5`}
+              className={`${editableTextareaClass(true)} mt-0.5`}
               autoComplete="off"
             />
           </div>
