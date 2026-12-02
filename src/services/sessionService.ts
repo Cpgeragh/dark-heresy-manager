@@ -2,8 +2,8 @@
 // Firestore operations for campaign session documents.
 
 import { doc, writeBatch } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { db, functions } from "../firebase";
+import { serverCall } from "./serverCalls";
+import { db } from "../firebase";
 import type { SessionDocument } from "../types/Firestore";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
 import {
@@ -34,19 +34,18 @@ export type SessionUpdateData = Partial<
   Pick<SessionDocument, "date" | "summary" | "dmNotes" | "xpAwarded" | "attendees">
 >;
 
-const callRepairSessionSummaries = httpsCallable<{ campaignId: string }, { repairedCount: number }>(
-  functions,
+const callRepairSessionSummaries = serverCall<{ campaignId: string }, { repairedCount: number }>(
   "repairSessionSummaries"
 );
-const callApplySessionXp = httpsCallable<
+const callApplySessionXp = serverCall<
   { campaignId: string; sessionId: string; operationId: string },
   void
->(functions, "applySessionXp");
-const callDeleteSession = httpsCallable<
+>("applySessionXp");
+const callDeleteSession = serverCall<
   { campaignId: string; sessionId: string; reverseXp: boolean; operationId: string },
   void
->(functions, "deleteSession");
-const callAdjustSessionXp = httpsCallable<
+>("deleteSession");
+const callAdjustSessionXp = serverCall<
   {
     campaignId: string;
     sessionId: string;
@@ -55,12 +54,12 @@ const callAdjustSessionXp = httpsCallable<
     operationId: string;
   },
   void
->(functions, "adjustSessionXp");
-const callStartSession = httpsCallable<
+>("adjustSessionXp");
+const callStartSession = serverCall<
   { campaignId: string; date: string; attendees: string[]; operationId: string },
   void
->(functions, "startSession");
-const callCloseSession = httpsCallable<
+>("startSession");
+const callCloseSession = serverCall<
   {
     campaignId: string;
     sessionId: string;
@@ -69,7 +68,7 @@ const callCloseSession = httpsCallable<
     operationId: string;
   },
   void
->(functions, "closeSession");
+>("closeSession");
 
 /** Rebuilds every safe session summary through the protected DM-only operation. */
 export async function repairSessionSummaries(campaignId: string): Promise<number> {

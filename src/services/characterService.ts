@@ -12,10 +12,10 @@ import {
   doc,
   type UpdateData,
 } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
+import { serverCall } from "./serverCalls";
 import { computeCharacterSummaryFields, isSummaryRelevantField } from "shared-rules";
 
-import { db, auth, functions } from "../firebase";
+import { db, auth } from "../firebase";
 import {
   characterDocRef,
   charactersCollectionRef,
@@ -178,10 +178,10 @@ export async function updateCharacter(
   );
 }
 
-const callReconcileCharacterSpentXp = httpsCallable<
+const callReconcileCharacterSpentXp = serverCall<
   { campaignId: string; characterId: string; operationId: string },
   { updated: boolean }
->(functions, "reconcileCharacterSpentXp");
+>("reconcileCharacterSpentXp");
 
 /** Repairs the derived XP-spent total from the purchases stored by the server. */
 export async function reconcileCharacterSpentXp(
@@ -201,10 +201,10 @@ export async function reconcileCharacterSpentXp(
   });
 }
 
-const callClaimCharacter = httpsCallable<
+const callClaimCharacter = serverCall<
   { code: string },
   { campaignId: string; characterId: string }
->(functions, "claimCharacter");
+>("claimCharacter");
 
 export async function claimCharacter(
   code: string
@@ -219,10 +219,10 @@ export async function claimCharacter(
   });
 }
 
-const callRevealRecoveryCode = httpsCallable<
+const callRevealRecoveryCode = serverCall<
   { campaignId: string; characterId: string },
   { code: string }
->(functions, "revealRecoveryCode");
+>("revealRecoveryCode");
 
 /** Reveals a character's own Recovery Code through the server, on demand. */
 export async function revealRecoveryCode(campaignId: string, characterId: string): Promise<string> {
@@ -235,10 +235,10 @@ export async function revealRecoveryCode(campaignId: string, characterId: string
   });
 }
 
-const callReleaseCharacter = httpsCallable<
+const callReleaseCharacter = serverCall<
   { campaignId: string; characterId: string; operationId: string },
   void
->(functions, "releaseCharacter");
+>("releaseCharacter");
 
 export async function releaseCharacter(campaignId: string, characterId: string): Promise<void> {
   assertFirestoreDocumentId(campaignId, "Campaign ID");
@@ -255,10 +255,10 @@ export async function releaseCharacter(campaignId: string, characterId: string):
   });
 }
 
-const callForceReleaseCharacter = httpsCallable<
+const callForceReleaseCharacter = serverCall<
   { campaignId: string; characterId: string; operationId: string },
   void
->(functions, "forceReleaseCharacter");
+>("forceReleaseCharacter");
 
 export async function forceReleaseCharacter(
   campaignId: string,
@@ -278,10 +278,10 @@ export async function forceReleaseCharacter(
   });
 }
 
-const callForceAssignCharacter = httpsCallable<
+const callForceAssignCharacter = serverCall<
   { campaignId: string; characterId: string; targetUid: string; operationId: string },
   void
->(functions, "forceAssignCharacter");
+>("forceAssignCharacter");
 
 export async function forceAssignCharacter(
   campaignId: string,
@@ -308,15 +308,15 @@ export async function forceAssignCharacter(
   );
 }
 
-const callStartCharacterDeletionJob = httpsCallable<
+const callStartCharacterDeletionJob = serverCall<
   { campaignId: string; characterId: string },
   { jobId: string; totalCount: number }
->(functions, "startCharacterDeletionJob");
+>("startCharacterDeletionJob");
 
-const callProcessCharacterDeletionChunk = httpsCallable<
+const callProcessCharacterDeletionChunk = serverCall<
   { jobId: string },
   { done: boolean; processedCount: number; totalCount: number }
->(functions, "processCharacterDeletionChunk");
+>("processCharacterDeletionChunk");
 
 /**
  * Starts a resumable character-deletion job and returns its exact document
@@ -353,10 +353,10 @@ export async function deleteCharacter(
   );
 }
 
-const callRegisterRecoveryCode = httpsCallable<
+const callRegisterRecoveryCode = serverCall<
   { campaignId: string; characterId: string },
   { code: string }
->(functions, "registerRecoveryCode");
+>("registerRecoveryCode");
 
 /** Generates (or regenerates) a character's Recovery Code via the protected server-side operation. */
 export async function registerRecoveryCode(
@@ -369,10 +369,10 @@ export async function registerRecoveryCode(
   return data.code;
 }
 
-const callRevokeRecoveryCode = httpsCallable<
+const callRevokeRecoveryCode = serverCall<
   { campaignId: string; characterId: string; operationId: string },
   void
->(functions, "revokeRecoveryCode");
+>("revokeRecoveryCode");
 
 /** Invalidates a character's current Recovery Code without issuing a replacement. */
 export async function revokeRecoveryCode(campaignId: string, characterId: string): Promise<void> {
@@ -385,12 +385,12 @@ export async function revokeRecoveryCode(campaignId: string, characterId: string
   });
 }
 
-const callPatchCharacterField = httpsCallable<
+const callPatchCharacterField = serverCall<
   { campaignId: string; characterId: string; field: string; value: unknown; operationId: string },
   void
->(functions, "patchCharacterField");
+>("patchCharacterField");
 
-const callAdjustCharacterXp = httpsCallable<
+const callAdjustCharacterXp = serverCall<
   {
     campaignId: string;
     characterId: string;
@@ -399,7 +399,7 @@ const callAdjustCharacterXp = httpsCallable<
     operationId: string;
   },
   void
->(functions, "adjustCharacterXp");
+>("adjustCharacterXp");
 
 /** Records an XP adjustment and updates Total XP through the protected ledger operation. */
 export async function adjustCharacterXp(
@@ -451,10 +451,10 @@ export async function patchCharacterField(
   );
 }
 
-const callPatchCharacterFields = httpsCallable<
+const callPatchCharacterFields = serverCall<
   { campaignId: string; characterId: string; fields: Record<string, unknown>; operationId: string },
   void
->(functions, "patchCharacterField");
+>("patchCharacterField");
 
 interface CharacterNumberLocator {
   field: "consumables" | "drugs" | "grenades" | "rangedWeapons" | "meleeWeapons" | "armour";
@@ -469,10 +469,10 @@ interface CharacterNumberMutation extends CharacterNumberLocator {
   fallbackValue: number;
 }
 
-const callAdjustCharacterNumber = httpsCallable<
+const callAdjustCharacterNumber = serverCall<
   CharacterNumberMutation & { campaignId: string; characterId: string; operationId: string },
   void
->(functions, "adjustCharacterNumber");
+>("adjustCharacterNumber");
 
 export { CHARACTER_NUMBER_COALESCE_MS };
 

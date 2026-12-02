@@ -23,6 +23,7 @@ import {
   uiPressFeedback,
 } from "../styles/buttonStyles";
 import { recordComponentRender } from "../../performance/performanceMetrics";
+import { CHARACTER_SAVE_JOBS, useWakeServer } from "../../context/useServerWake";
 import { usePendingClick } from "../usePendingClick";
 import {
   colourDivider,
@@ -203,6 +204,7 @@ export function PickerModal({
   children,
 }: Props) {
   recordComponentRender("PickerModal");
+  useWakeServer(CHARACTER_SAVE_JOBS);
   const listRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {

@@ -4,17 +4,14 @@
 // First name only. See Firestore rules and UserProfileDocument.
 
 import { doc, getDoc } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { db, functions } from "../firebase";
+import { serverCall } from "./serverCalls";
+import { db } from "../firebase";
 import type { UserProfileDocument } from "../types/Firestore";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
 import { assertFirestoreDocumentId, assertString } from "../firestore/firebaseValidation";
 import { runSingleFlight } from "../firestore/singleFlight";
 
-const callUpdateDisplayName = httpsCallable<{ firstName: string }, void>(
-  functions,
-  "updateDisplayName"
-);
+const callUpdateDisplayName = serverCall<{ firstName: string }, void>("updateDisplayName");
 
 export async function getFirstName(uid: string): Promise<string | null> {
   assertFirestoreDocumentId(uid, "User ID");

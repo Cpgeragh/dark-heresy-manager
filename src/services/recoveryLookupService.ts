@@ -1,5 +1,4 @@
-import { httpsCallable } from "firebase/functions";
-import { functions } from "../firebase";
+import { serverCall } from "./serverCalls";
 import type { RecoveryLookupResult } from "../types/Recovery";
 import { assertRecoveryCode } from "../firestore/firebaseValidation";
 import { recordClientCodeAttempt } from "../utils/clientCodeAttemptLimit";
@@ -14,8 +13,7 @@ type LookupRecoveryCodeResponse =
   | { status: "not-found" }
   | { status: "missing-data" };
 
-const callLookupRecoveryCode = httpsCallable<{ code: string }, LookupRecoveryCodeResponse>(
-  functions,
+const callLookupRecoveryCode = serverCall<{ code: string }, LookupRecoveryCodeResponse>(
   "lookupRecoveryCode"
 );
 

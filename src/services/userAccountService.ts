@@ -1,26 +1,22 @@
 import { signOut } from "firebase/auth";
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { auth, db, functions } from "../firebase";
+import { serverCall } from "./serverCalls";
+import { auth, db } from "../firebase";
 import type { UserDocument } from "../types/Firestore";
 import { assertFirestoreDocumentId } from "../firestore/firebaseValidation";
 import { runSingleFlight } from "../firestore/singleFlight";
 import { forgetAccountConnection } from "./accountConnectionMarker";
 
-const callDeleteAccount = httpsCallable<
+const callDeleteAccount = serverCall<
   Record<string, never>,
   { releasedCharacters: number; removedLinkedDevices: number }
->(functions, "deleteAccount");
+>("deleteAccount");
 
-const callDiscardOnboardingSetup = httpsCallable<Record<string, never>, void>(
-  functions,
+const callDiscardOnboardingSetup = serverCall<Record<string, never>, void>(
   "discardOnboardingSetup"
 );
 
-const callCompleteOnboarding = httpsCallable<Record<string, never>, void>(
-  functions,
-  "completeOnboarding"
-);
+const callCompleteOnboarding = serverCall<Record<string, never>, void>("completeOnboarding");
 
 /**
  * Ensures the anonymous-auth user has an account document and returns whether

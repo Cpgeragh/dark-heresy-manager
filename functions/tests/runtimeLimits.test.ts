@@ -27,6 +27,10 @@ const heavyCallables = new Map<string, number>([
   ["exportChat", 120],
 ]);
 
+const lightCallables = new Map<string, { timeoutSeconds: number; maxInstances: number }>([
+  ["recordAccountDiagnostic", { timeoutSeconds: 15, maxInstances: 2 }],
+]);
+
 const scheduledFunctions = new Map<string, { schedule: string; timeoutSeconds: number }>([
   ["purgeBinnedChatsDaily", { schedule: "0 3 * * *", timeoutSeconds: 300 }],
 ]);
@@ -40,13 +44,31 @@ beforeAll(async () => {
 describe("Cloud Function runtime limits", () => {
   it("gives every ordinary callable the shared capacity and timeout limits", () => {
     const ordinaryCallables = Object.entries(exportedFunctions).filter(
-      ([name]) => !heavyCallables.has(name) && !scheduledFunctions.has(name)
+      ([name]) =>
+        !heavyCallables.has(name) && !lightCallables.has(name) && !scheduledFunctions.has(name)
     );
 
     expect(ordinaryCallables.length).toBeGreaterThan(0);
     for (const [name, callable] of ordinaryCallables) {
       expect(callable.__endpoint?.timeoutSeconds, name).toBe(30);
       expect(callable.__endpoint?.maxInstances, name).toBe(5);
+      expect(callable.__endpoint?.concurrency, name).toBe(40);
+    }
+  });
+
+  it("gives light callables a shorter timeout and fewer instances but the shared concurrency", () => {
+    expect([...lightCallables.keys()].sort()).toEqual(
+      Object.keys(exportedFunctions)
+        .filter((name) => lightCallables.has(name))
+        .sort()
+    );
+
+    for (const [name, expected] of lightCallables) {
+      const callable = exportedFunctions[name];
+
+      expect(callable, name).toBeDefined();
+      expect(callable.__endpoint?.timeoutSeconds, name).toBe(expected.timeoutSeconds);
+      expect(callable.__endpoint?.maxInstances, name).toBe(expected.maxInstances);
       expect(callable.__endpoint?.concurrency, name).toBe(40);
     }
   });

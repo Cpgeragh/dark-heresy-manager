@@ -1,8 +1,8 @@
 // src/services/customItemService.ts
 
 import { collection, doc, getDoc, type DocumentReference } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { db, functions } from "../firebase";
+import { serverCall } from "./serverCalls";
+import { db } from "../firebase";
 import type {
   CampaignCustomItem,
   CampaignCustomItemVersion,
@@ -83,8 +83,7 @@ interface CustomItemMutationResponse {
   versionId?: string;
 }
 
-const callCustomItemMutation = httpsCallable<CustomItemMutationRequest, CustomItemMutationResponse>(
-  functions,
+const callCustomItemMutation = serverCall<CustomItemMutationRequest, CustomItemMutationResponse>(
   "mutateCustomItem"
 );
 
@@ -368,7 +367,7 @@ export async function preflightPermanentCustomItemDeletion({
 
 type CustomItemMutationMode = "publish-and-update" | "update" | "remove" | "archive-and-remove";
 
-const callStartCustomItemMutationJob = httpsCallable<
+const callStartCustomItemMutationJob = serverCall<
   {
     campaignId: string;
     customItemId: string;
@@ -377,12 +376,12 @@ const callStartCustomItemMutationJob = httpsCallable<
     actorUserId: string;
   },
   { jobId: string; totalCount: number }
->(functions, "startCustomItemMutationJob");
+>("startCustomItemMutationJob");
 
-const callProcessCustomItemMutationChunk = httpsCallable<
+const callProcessCustomItemMutationChunk = serverCall<
   { jobId: string },
   { done: boolean; processedCount: number; totalCount: number; mutatedThisChunk: number }
->(functions, "processCustomItemMutationChunk");
+>("processCustomItemMutationChunk");
 
 async function driveCustomItemMutationJob(
   jobId: string,

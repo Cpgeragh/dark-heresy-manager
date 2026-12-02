@@ -2,24 +2,20 @@
 // Generates and stores a user's identity recovery record.
 // One record per user; it covers all their campaigns and characters.
 
-import { httpsCallable } from "firebase/functions";
-import { functions } from "../firebase";
+import { serverCall } from "./serverCalls";
 import { assertFirestoreDocumentId, assertRecoveryCode } from "../firestore/firebaseValidation";
 import { runSingleFlight } from "../firestore/singleFlight";
 
-const callRegisterIdentityCode = httpsCallable<Record<string, never>, { code: string }>(
-  functions,
+const callRegisterIdentityCode = serverCall<Record<string, never>, { code: string }>(
   "registerIdentityCode"
 );
-const callRevealIdentityCode = httpsCallable<Record<string, never>, { code: string | null }>(
-  functions,
+const callRevealIdentityCode = serverCall<Record<string, never>, { code: string | null }>(
   "revealIdentityCode"
 );
 
-const callCreateAccount = httpsCallable<
-  { deviceName: string },
-  { accountId: string; code: string }
->(functions, "createAccount");
+const callCreateAccount = serverCall<{ deviceName: string }, { accountId: string; code: string }>(
+  "createAccount"
+);
 
 /** Gives this device a brand new account: a fresh id, a link record, and a recovery code. */
 export async function createAccount(

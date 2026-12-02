@@ -11,7 +11,7 @@ import { claimIdempotency } from "../../src/shared/idempotency";
 import { recordCallableOutcome } from "../../src/shared/audit";
 
 vi.mock("firebase-functions", () => ({
-  logger: { warn: vi.fn() },
+  logger: { warn: vi.fn(), info: vi.fn() },
 }));
 
 vi.mock("../../src/shared/errors", () => ({
@@ -229,6 +229,66 @@ describe("protectedCallable", () => {
     resolveCommit();
 
     await expect(pending).resolves.toBe("ok");
+  });
+
+  describe("wake-up requests", () => {
+    it("answers a signed-in wake-up without running any check or the handler", async () => {
+      const handler = vi.fn(async () => "handler-result");
+
+      const result = await protectedCallable({
+        request: makeRequest({ wakeUp: true }),
+        operation: "test-op",
+        allowedFields: ["code"],
+        rateLimits: [{ key: "key-a", limit: 1, windowMs: 1000 }],
+        idempotencyKey: "idem-1",
+        handler,
+      });
+
+      expect(result).toEqual({ awake: true, cold: expect.any(Boolean) });
+      expect(requireAuth).toHaveBeenCalled();
+      expect(handler).not.toHaveBeenCalled();
+      expect(assertRequestFields).not.toHaveBeenCalled();
+      expect(enforceRateLimit).not.toHaveBeenCalled();
+      expect(claimIdempotency).not.toHaveBeenCalled();
+      expect(recordCallableOutcome).not.toHaveBeenCalled();
+      expect(logger.info).toHaveBeenCalledWith("wake-up", {
+        operation: "test-op",
+        cold: expect.any(Boolean),
+      });
+    });
+
+    it("refuses a wake-up from a caller who is not signed in", async () => {
+      vi.mocked(requireAuth).mockImplementationOnce(() => {
+        throw new HttpsError("unauthenticated", "Sign in required.");
+      });
+      const handler = vi.fn(async () => "handler-result");
+
+      await expect(
+        protectedCallable({
+          request: makeRequest({ wakeUp: true }),
+          operation: "test-op",
+          allowedFields: [],
+          handler,
+        })
+      ).rejects.toMatchObject({ code: "unauthenticated" });
+      expect(handler).not.toHaveBeenCalled();
+      expect(logger.info).not.toHaveBeenCalled();
+    });
+
+    it("treats a request that carries wakeUp with other fields as a normal request", async () => {
+      const handler = vi.fn(async () => "handler-result");
+
+      const result = await protectedCallable({
+        request: makeRequest({ wakeUp: true, code: "DH-ABCD-1234" }),
+        operation: "test-op",
+        allowedFields: ["code", "wakeUp"],
+        handler,
+      });
+
+      expect(result).toBe("handler-result");
+      expect(handler).toHaveBeenCalledOnce();
+      expect(assertRequestFields).toHaveBeenCalled();
+    });
   });
 
   it("wraps the whole operation in withSafeErrors", async () => {

@@ -2,18 +2,18 @@
 // Firestore operations for campaign documents.
 
 import { deleteField, doc, serverTimestamp, updateDoc } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { db, functions } from "../firebase";
+import { serverCall } from "./serverCalls";
+import { db } from "../firebase";
 import { validateCampaignName, validateInquisitorName } from "../utils/validation";
 import { assertFirestoreDocumentId, assertString } from "../firestore/firebaseValidation";
 import { runSingleFlight } from "../firestore/singleFlight";
 import { driveJobToCompletion } from "../firestore/bulkJobClient";
 import { createLocalId } from "../utils/createLocalId";
 
-const callCreateCampaign = httpsCallable<
+const callCreateCampaign = serverCall<
   { name: string; inquisitorName?: string; operationId: string },
   { campaignId: string }
->(functions, "createCampaign");
+>("createCampaign");
 
 /**
  * Creates a new campaign owned by the given DM.
@@ -106,15 +106,15 @@ export async function restoreCampaign(campaignId: string): Promise<void> {
   );
 }
 
-const callStartCampaignDeletionJob = httpsCallable<
+const callStartCampaignDeletionJob = serverCall<
   { campaignId: string },
   { jobId: string; totalCount: number }
->(functions, "startCampaignDeletionJob");
+>("startCampaignDeletionJob");
 
-const callProcessCampaignDeletionChunk = httpsCallable<
+const callProcessCampaignDeletionChunk = serverCall<
   { jobId: string },
   { done: boolean; processedCount: number; totalCount: number }
->(functions, "processCampaignDeletionChunk");
+>("processCampaignDeletionChunk");
 
 /**
  * Starts a resumable campaign-deletion job and returns its exact document

@@ -25,6 +25,7 @@ import { VitalsTab } from "./CharacterSheet/VitalsTab";
 import { InsanityTab } from "./CharacterSheet/InsanityTab";
 import { CorruptionTab } from "./CharacterSheet/CorruptionTab";
 import { CharacteristicsTab } from "./CharacterSheet/CharacteristicsTab";
+import { CHARACTER_SAVE_JOBS, useWakeServer } from "../context/useServerWake";
 import { SkillsTab } from "./CharacterSheet/SkillsTab";
 import { TraitsTab } from "../mechanics/traits/TraitsTab";
 import { ArmourTab } from "./CharacterSheet/ArmourTab";
@@ -225,6 +226,7 @@ export default function CharacterSheet({
   effectiveUserFirstName: string;
 }) {
   recordComponentRender("CharacterSheet");
+  useWakeServer(CHARACTER_SAVE_JOBS);
   const params = useParams<{ campaignId: string; characterId: string }>();
   const { dmCampaigns, playerCampaigns } = useCampaignsContext();
   const toast = useToast();

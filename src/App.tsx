@@ -26,6 +26,7 @@ import { StartupErrorModal } from "./components/StartupErrorModal";
 import { StartupGate } from "./components/StartupGate";
 import { CampaignsProvider } from "./context/CampaignsContext";
 import { ChatInboxProvider } from "./context/ChatInboxProvider";
+import { ServerWakeProvider } from "./context/ServerWakeProvider";
 import { ChatsProvider } from "./context/ChatsContext";
 import { HeaderExtensionProvider } from "./context/HeaderExtensionContext";
 import { ToastProvider, ToastContainer, useToast } from "./components/Toast";
@@ -224,80 +225,82 @@ function AppContent() {
   // -------------------------------------------------
   return withAccountLists(
     <StartupGate ownUid={currentUser.uid} splashLabel={isPostUpgrade ? "Updating…" : "Loading…"}>
-      <HeaderExtensionProvider>
-        <ChatInboxProvider>
-          <UpdateStallNotice />
-          <AppCodePreparation shownPath={shownPath} pathname={location.pathname} />
-          <CloseChatInboxOnNavigation />
-          <div className={`min-h-screen ${colourPageBackground} ${colourTextPrimary}`}>
-            {/* HEADER */}
-            <AppHeader
-              currentPath={shownPath ?? location.pathname}
-              onOpenSettings={() => setSettingsOpen(true)}
-            />
+      <ServerWakeProvider>
+        <HeaderExtensionProvider>
+          <ChatInboxProvider>
+            <UpdateStallNotice />
+            <AppCodePreparation shownPath={shownPath} pathname={location.pathname} />
+            <CloseChatInboxOnNavigation />
+            <div className={`min-h-screen ${colourPageBackground} ${colourTextPrimary}`}>
+              {/* HEADER */}
+              <AppHeader
+                currentPath={shownPath ?? location.pathname}
+                onOpenSettings={() => setSettingsOpen(true)}
+              />
 
-            {/* ROUTES */}
-            <main className="max-w-7xl mx-auto px-4 lg:px-6 py-6">
-              <ErrorBoundary>
-                <RouteHolder
-                  splashLabel={isPostUpgrade ? "Updating…" : "Loading…"}
-                  onShownChange={setShownPath}
-                  routes={(routeLocation) => (
-                    <Suspense fallback={<RouteLoadingHold />}>
-                      <Routes location={routeLocation}>
-                        <Route
-                          path={ROUTES.DASHBOARD}
-                          element={
-                            <Dashboard
-                              user={currentUser}
-                              effectiveUserId={effectiveUserId}
-                              firstName={firstName}
-                            />
-                          }
-                        />
+              {/* ROUTES */}
+              <main className="max-w-7xl mx-auto px-4 lg:px-6 py-6">
+                <ErrorBoundary>
+                  <RouteHolder
+                    splashLabel={isPostUpgrade ? "Updating…" : "Loading…"}
+                    onShownChange={setShownPath}
+                    routes={(routeLocation) => (
+                      <Suspense fallback={<RouteLoadingHold />}>
+                        <Routes location={routeLocation}>
+                          <Route
+                            path={ROUTES.DASHBOARD}
+                            element={
+                              <Dashboard
+                                user={currentUser}
+                                effectiveUserId={effectiveUserId}
+                                firstName={firstName}
+                              />
+                            }
+                          />
 
-                        <Route
-                          path={ROUTE_PATTERNS.CHARACTER_SHEET}
-                          element={
-                            <CharacterSheet
-                              effectiveUserId={effectiveUserId}
-                              effectiveUserFirstName={firstName}
-                            />
-                          }
-                        />
+                          <Route
+                            path={ROUTE_PATTERNS.CHARACTER_SHEET}
+                            element={
+                              <CharacterSheet
+                                effectiveUserId={effectiveUserId}
+                                effectiveUserFirstName={firstName}
+                              />
+                            }
+                          />
 
-                        <Route
-                          path={ROUTE_PATTERNS.CAMPAIGN_OVERVIEW}
-                          element={<CampaignOverview effectiveUserId={effectiveUserId} />}
-                        />
+                          <Route
+                            path={ROUTE_PATTERNS.CAMPAIGN_OVERVIEW}
+                            element={<CampaignOverview effectiveUserId={effectiveUserId} />}
+                          />
 
-                        <Route path="*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
-                      </Routes>
-                    </Suspense>
-                  )}
-                />
-              </ErrorBoundary>
-            </main>
+                          <Route path="*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
+                        </Routes>
+                      </Suspense>
+                    )}
+                  />
+                </ErrorBoundary>
+              </main>
 
-            <DeferredChatInbox accountId={effectiveUserId} />
+              <DeferredChatInbox accountId={effectiveUserId} />
 
-            {settingsOpen && (
-              <Suspense fallback={<AppPanelLoading />}>
-                <Settings
-                  effectiveUserId={effectiveUserId}
-                  firstName={firstName}
-                  devices={devices}
-                  deviceListError={devicesError}
-                  disconnect={handleDeviceDisconnect}
-                  onClose={() => setSettingsOpen(false)}
-                />
-              </Suspense>
-            )}
+              {settingsOpen && (
+                <Suspense fallback={<AppPanelLoading />}>
+                  <Settings
+                    effectiveUserId={effectiveUserId}
+                    firstName={firstName}
+                    devices={devices}
+                    deviceListError={devicesError}
+                    disconnect={handleDeviceDisconnect}
+                    onClose={() => setSettingsOpen(false)}
+                  />
+                </Suspense>
+              )}
 
-            <OfflineIndicator />
-          </div>
-        </ChatInboxProvider>
-      </HeaderExtensionProvider>
+              <OfflineIndicator />
+            </div>
+          </ChatInboxProvider>
+        </HeaderExtensionProvider>
+      </ServerWakeProvider>
     </StartupGate>
   );
 }

@@ -1,5 +1,4 @@
-import { httpsCallable } from "firebase/functions";
-import { functions } from "../firebase";
+import { serverCall } from "./serverCalls";
 import { assertFirestoreDocumentId, assertRecoveryCode } from "../firestore/firebaseValidation";
 import { runSingleFlight } from "../firestore/singleFlight";
 import { recordClientCodeAttempt } from "../utils/clientCodeAttemptLimit";
@@ -15,26 +14,23 @@ export interface LinkedDevice {
 }
 export type DeviceRecoveryMode = "link" | "primary" | "recover";
 
-const callLinkDevice = httpsCallable<
+const callLinkDevice = serverCall<
   { code: string; deviceName: string; mode?: DeviceRecoveryMode; confirmed?: boolean },
   void
->(functions, "linkDevice");
-const callDisconnectDevice = httpsCallable<
-  { confirmLastDevice: boolean },
-  { wasLastDevice: boolean }
->(functions, "disconnectDevice");
-const callListLinkedDevices = httpsCallable<Record<string, never>, { devices: LinkedDevice[] }>(
-  functions,
+>("linkDevice");
+const callDisconnectDevice = serverCall<{ confirmLastDevice: boolean }, { wasLastDevice: boolean }>(
+  "disconnectDevice"
+);
+const callListLinkedDevices = serverCall<Record<string, never>, { devices: LinkedDevice[] }>(
   "listLinkedDevices"
 );
-const callRenameLinkedDevice = httpsCallable<{ targetDeviceUid: string; name: string }, void>(
-  functions,
+const callRenameLinkedDevice = serverCall<{ targetDeviceUid: string; name: string }, void>(
   "renameLinkedDevice"
 );
-const callDisconnectOtherDevice = httpsCallable<
+const callDisconnectOtherDevice = serverCall<
   { targetDeviceUid: string },
   { remainingDeviceCount: number }
->(functions, "disconnectOtherDevice");
+>("disconnectOtherDevice");
 
 export class LastDeviceDisconnectError extends Error {
   constructor() {

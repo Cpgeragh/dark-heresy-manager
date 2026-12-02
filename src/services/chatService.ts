@@ -1,18 +1,18 @@
 // src/services/chatService.ts
 
 import { deleteField, doc, serverTimestamp, updateDoc } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
+import { serverCall } from "./serverCalls";
 import { CHAT_LIMITS } from "shared-rules";
-import { db, functions } from "../firebase";
+import { db } from "../firebase";
 import { assertFirestoreDocumentId } from "../firestore/firebaseValidation";
 import { runSingleFlight } from "../firestore/singleFlight";
 import { measurePerformanceMutation } from "../performance/performanceMetrics";
 import { createLocalId } from "../utils/createLocalId";
 
-const callSendChatMessage = httpsCallable<
+const callSendChatMessage = serverCall<
   { campaignId: string; characterId: string; text: string; operationId: string },
   { chatId: string; messageId: string }
->(functions, "sendChatMessage");
+>("sendChatMessage");
 
 export interface ChatExportFile {
   exportId: string;
@@ -22,8 +22,7 @@ export interface ChatExportFile {
   messageCount: number;
 }
 
-const callExportChat = httpsCallable<{ chatId: string; timeZone: string }, ChatExportFile>(
-  functions,
+const callExportChat = serverCall<{ chatId: string; timeZone: string }, ChatExportFile>(
   "exportChat"
 );
 

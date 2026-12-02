@@ -9,7 +9,8 @@
 // shape) before anything that costs a Firestore read/write (rate limiting,
 // the handler itself). Audit and metric recording never fail the call;
 // they're observability, not a gate, so a logging failure never masks or
-// blocks a real result.
+// blocks a real result. A wake-up request from a signed-in caller is answered
+// straight after the sign-in check and never reaches the checks below it.
 
 import { HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions";
@@ -25,6 +26,7 @@ import { enforceRateLimit } from "./rateLimit.js";
 import { claimIdempotency } from "./idempotency.js";
 import type { IdempotencyClaim, IdempotencyExecution } from "./idempotency.js";
 import { recordCallableOutcome } from "./audit.js";
+import { answerWakeUp, isWakeUpRequest, takeColdStart } from "./wakeUp.js";
 
 type RateLimitConfig = readonly { key: string; limit: number; windowMs: number }[];
 
@@ -79,7 +81,12 @@ export async function protectedCallable<TData, TResult>(
   options: ProtectedCallableOptions<TData, TResult>
 ): Promise<TResult> {
   return withSafeErrors(options.operation, async () => {
+    const cold = takeColdStart();
     const { uid, appCheckVerified } = requireAuth(options.request);
+    if (isWakeUpRequest(options.request.data)) {
+      // A wake-up only starts this job, so it skips every check below and writes nothing.
+      return answerWakeUp(options.operation, cold) as unknown as TResult;
+    }
     assertRequestFields(options.request.data, options.allowedFields, options.requiredFields ?? []);
     if (options.fieldShapes) {
       assertFieldShapes(options.request.data, options.fieldShapes);
