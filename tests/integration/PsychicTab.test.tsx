@@ -701,6 +701,28 @@ describe("PsychicTab", () => {
     );
   });
 
+  it("lists the purchase routes in the shared picker list frame", async () => {
+    const user = userEvent.setup();
+    const talents: TalentsAndTraitsBlock = {
+      ...emptyTalents,
+      talents: [
+        { uid: "minor-purchase-1", talentId: "minor-psychic-power", name: "Minor Psychic Power" },
+      ],
+    };
+    renderTab({ talents });
+
+    await user.click(screen.getAllByRole("button", { name: "Add Minor Power" })[0]);
+    const routeCard = screen
+      .getByRole("button", { name: "Add Independent Minor Power" })
+      .closest<HTMLElement>(".overflow-hidden")!;
+    const list = routeCard.parentElement!;
+
+    expect(list).toHaveClass("space-y-2", "p-3", "lg:p-4");
+    expect(
+      within(list).getByRole("button", { name: "Use Minor Psychic Power Selection" })
+    ).toBeInTheDocument();
+  });
+
   it("keeps purchased mode active until every purchase is used, then returns to the route menu", async () => {
     const user = userEvent.setup();
     const talents: TalentsAndTraitsBlock = {

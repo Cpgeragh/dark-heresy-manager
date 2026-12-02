@@ -153,6 +153,14 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("puts every file that draws a picker card in the shared picker list frame", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter((file) => {
+      const text = readFileSync(file, "utf8");
+      return /<PickerCard\b/.test(text) && !/<PickerList\b/.test(text);
+    });
+    expect(offenders).toEqual([]);
+  });
+
   it("defines the standard row and field layouts", () => {
     expect(uiChipRow).toBe("flex flex-wrap gap-1.5");
     expect(uiInlineRow).toBe("flex items-center gap-2");
@@ -411,7 +419,6 @@ describe("shared entry lines", () => {
           "src/ui/EntryLines.tsx",
           "src/pages/CharacterSheet/weapons/AmmoEntryRow.tsx",
           "src/ui/UpgradeEntryCard.tsx",
-          "src/ui/pickers/PickerRowParts.tsx",
         ]
       )
     ).toEqual([]);

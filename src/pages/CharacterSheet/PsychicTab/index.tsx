@@ -19,7 +19,6 @@ import {
   uiStackPage,
   uiStackSection,
   uiStackBody,
-  uiStackList,
   uiSplitRow,
 } from "../../../ui/styles/editableStyles";
 import { colourGlowActive, colourPsychicText } from "../../../ui/styles/colourTokens";
@@ -28,7 +27,7 @@ import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { Chip } from "../../../ui/chips/Chip";
 import { GlowChip } from "../../../ui/chips/GlowChip";
 import { SectionHeader } from "../../../ui/SectionHeader";
-import { PickerBody, PickerModal } from "../../../ui/pickers/PickerModal";
+import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
 import { InfoModal } from "../../../components/InfoModal";
 import { TALENT_DESCRIPTIONS } from "../../../data/reference/talentDescriptions";
 import {
@@ -789,80 +788,76 @@ export function PsychicTab({
           maxWidth="max-w-sm"
           suspended={pickerTarget !== null}
         >
-          <PickerBody>
-            <div className={uiStackList}>
-              {(purchaseChoiceTarget === "minor"
-                ? availableMinorPurchases
-                : availableMajorPurchases
-              ).length > 0 && (
-                <PowerRouteCard
-                  title={
-                    purchaseChoiceTarget === "minor"
-                      ? "Use Minor Psychic Power Selection"
-                      : "Use Psychic Power Selection"
-                  }
-                  status={`Available: ${
-                    purchaseChoiceTarget === "minor"
-                      ? availableMinorPurchases.length
-                      : availableMajorPurchases.length
-                  }`}
-                  statusColour={psychicSelectionSourceColours.talent}
-                  onClick={() => {
-                    const available =
-                      purchaseChoiceTarget === "minor"
-                        ? availableMinorPurchases
-                        : availableMajorPurchases;
-                    setPurchaseModeTarget(purchaseChoiceTarget);
-                    setPsyRatingModeTarget(null);
-                    setPendingTalentEntryUid(available[0]?.uid);
-                    setPendingPsyRatingTalentEntryUid(undefined);
-                    setPickerTarget(purchaseChoiceTarget);
-                  }}
-                />
-              )}
-              {(purchaseChoiceTarget === "minor"
-                ? availableMinorPsyRatingGrants
-                : availableMajorPsyRatingGrants
-              ).length > 0 && (
-                <PowerRouteCard
-                  title="Use Psy Rating Selection"
-                  status={`Available: ${
-                    purchaseChoiceTarget === "minor"
-                      ? availableMinorPsyRatingCount
-                      : availableMajorPsyRatingCount
-                  }`}
-                  statusColour={psychicSelectionSourceColours.psyRating}
-                  onClick={() => {
-                    const available =
-                      purchaseChoiceTarget === "minor"
-                        ? availableMinorPsyRatingGrants
-                        : availableMajorPsyRatingGrants;
-                    setPendingTalentEntryUid(undefined);
-                    setPurchaseModeTarget(null);
-                    setPsyRatingModeTarget(purchaseChoiceTarget);
-                    setPendingPsyRatingTalentEntryUid(available[0]?.entry.uid);
-                    setPickerTarget(purchaseChoiceTarget);
-                  }}
-                />
-              )}
+          <PickerList>
+            {(purchaseChoiceTarget === "minor" ? availableMinorPurchases : availableMajorPurchases)
+              .length > 0 && (
               <PowerRouteCard
                 title={
                   purchaseChoiceTarget === "minor"
-                    ? "Add Independent Minor Power"
-                    : "Add Independent Major Power"
+                    ? "Use Minor Psychic Power Selection"
+                    : "Use Psychic Power Selection"
                 }
-                status="No selection used"
-                statusColour="slate"
+                status={`Available: ${
+                  purchaseChoiceTarget === "minor"
+                    ? availableMinorPurchases.length
+                    : availableMajorPurchases.length
+                }`}
+                statusColour={psychicSelectionSourceColours.talent}
                 onClick={() => {
-                  setPendingTalentEntryUid(undefined);
-                  setPurchaseModeTarget(null);
+                  const available =
+                    purchaseChoiceTarget === "minor"
+                      ? availableMinorPurchases
+                      : availableMajorPurchases;
+                  setPurchaseModeTarget(purchaseChoiceTarget);
                   setPsyRatingModeTarget(null);
+                  setPendingTalentEntryUid(available[0]?.uid);
                   setPendingPsyRatingTalentEntryUid(undefined);
                   setPickerTarget(purchaseChoiceTarget);
                 }}
               />
-            </div>
-          </PickerBody>
+            )}
+            {(purchaseChoiceTarget === "minor"
+              ? availableMinorPsyRatingGrants
+              : availableMajorPsyRatingGrants
+            ).length > 0 && (
+              <PowerRouteCard
+                title="Use Psy Rating Selection"
+                status={`Available: ${
+                  purchaseChoiceTarget === "minor"
+                    ? availableMinorPsyRatingCount
+                    : availableMajorPsyRatingCount
+                }`}
+                statusColour={psychicSelectionSourceColours.psyRating}
+                onClick={() => {
+                  const available =
+                    purchaseChoiceTarget === "minor"
+                      ? availableMinorPsyRatingGrants
+                      : availableMajorPsyRatingGrants;
+                  setPendingTalentEntryUid(undefined);
+                  setPurchaseModeTarget(null);
+                  setPsyRatingModeTarget(purchaseChoiceTarget);
+                  setPendingPsyRatingTalentEntryUid(available[0]?.entry.uid);
+                  setPickerTarget(purchaseChoiceTarget);
+                }}
+              />
+            )}
+            <PowerRouteCard
+              title={
+                purchaseChoiceTarget === "minor"
+                  ? "Add Independent Minor Power"
+                  : "Add Independent Major Power"
+              }
+              status="No selection used"
+              statusColour="slate"
+              onClick={() => {
+                setPendingTalentEntryUid(undefined);
+                setPurchaseModeTarget(null);
+                setPsyRatingModeTarget(null);
+                setPendingPsyRatingTalentEntryUid(undefined);
+                setPickerTarget(purchaseChoiceTarget);
+              }}
+            />
+          </PickerList>
         </PickerModal>
       )}
 
