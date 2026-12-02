@@ -1,5 +1,7 @@
 // src/ui/forms/ArchiveCustomItemButton.tsx
 
+import { WakeServer } from "../../context/WakeServer";
+import { CUSTOM_ITEM_LIBRARY_JOBS } from "../../context/wakeJobs";
 import { useState } from "react";
 import { Button } from "../buttons/Button";
 import { ConfirmModal } from "../modals/ConfirmModal";
@@ -28,6 +30,7 @@ export function ArchiveCustomItemButton({
       <Button size="xs" variant="warningOutline" disabled={busy} onClick={() => setOpen(true)}>
         Archive
       </Button>
+      {open && <WakeServer jobs={CUSTOM_ITEM_LIBRARY_JOBS} />}
       {open && (
         <ConfirmModal
           title="Archive Custom Item"

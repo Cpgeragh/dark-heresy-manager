@@ -1,4 +1,6 @@
 // tests/integration/SessionForm.test.tsx
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import { SESSION_FORM_JOBS } from "../../src/context/wakeJobs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -272,5 +274,26 @@ describe("SessionForm edit mode", () => {
       "Session XP cannot be adjusted below the Spent XP of Vex."
     );
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+const wakeServer = vi.fn();
+
+describe("SessionForm server wake-ups", () => {
+  it("wakes the edit, close and apply jobs when a session form opens", () => {
+    wakeServer.mockClear();
+    render(
+      <ServerWakeContext.Provider value={wakeServer}>
+        <SessionForm
+          mode="open"
+          characters={characters}
+          session={stored({ status: "open", xpAwarded: 0, summary: "", dmNotes: "" })}
+          onClose={vi.fn()}
+          onSave={vi.fn()}
+        />
+      </ServerWakeContext.Provider>
+    );
+
+    expect(wakeServer).toHaveBeenCalledWith(SESSION_FORM_JOBS);
   });
 });

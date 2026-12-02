@@ -1,3 +1,5 @@
+import { useWakeServer } from "../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../context/wakeJobs";
 import { useRef, useState } from "react";
 import type { CustomItemOrigin } from "../../constants/customItems";
 import { STANDARD_AVAILABILITY_OPTIONS } from "../../constants/availability";
@@ -65,6 +67,7 @@ export function CustomInventoryItemForm({
   onSubmit,
   onCancel,
 }: Props) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   recordComponentRender("CustomInventoryItemForm");
   const formScrollPositionRef = useRef(0);
   const [name, setName] = useState(initialValue?.name ?? "");

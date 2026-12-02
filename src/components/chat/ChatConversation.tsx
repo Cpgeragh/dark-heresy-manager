@@ -1,5 +1,7 @@
 // src/components/chat/ChatConversation.tsx
 
+import { useWakeServer } from "../../context/useServerWake";
+import { CHAT_CONVERSATION_JOBS } from "../../context/wakeJobs";
 import { useCallback, useEffect, useState } from "react";
 import { CHAT_LIMITS } from "shared-rules";
 import { useChatMessages } from "../../hooks/useChatMessages";
@@ -37,6 +39,7 @@ interface ChatConversationProps {
 }
 
 export function ChatConversation({ accountId, target, chat, onCleared }: ChatConversationProps) {
+  useWakeServer(CHAT_CONVERSATION_JOBS);
   const chatId = getChatId(target);
   const { messages, loading, error, loadOlder, loadingOlder, olderError, hasOlderMessages } =
     useChatMessages(accountId, chatId, chat?.clearedAt ?? null);

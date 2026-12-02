@@ -7,6 +7,8 @@
 // CharacterSheet's own orchestration: loading/error/not-found states, the
 // mandatory Background-setup gate, tab switching via the URL, the DM
 // override bar, the kebab-content wiring, and the XP-reconciliation effect.
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import { CHARACTER_SHEET_JOBS } from "../../src/context/wakeJobs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -256,17 +258,21 @@ beforeEach(() => {
   chatsState.value = { chats: [], loading: false, error: null };
 });
 
+const wakeServer = vi.fn();
+
 function renderSheet(initialPath = "/campaign/campaign-1/character/char-1?tab=stats") {
   const renderRoutes = () => (
-    <MemoryRouter initialEntries={[initialPath]}>
-      <Routes>
-        <Route
-          path="/campaign/:campaignId/character/:characterId"
-          element={<CharacterSheet effectiveUserId="player-1" effectiveUserFirstName="Iris" />}
-        />
-        <Route path="/" element={<div>Mock Shared Dashboard</div>} />
-      </Routes>
-    </MemoryRouter>
+    <ServerWakeContext.Provider value={wakeServer}>
+      <MemoryRouter initialEntries={[initialPath]}>
+        <Routes>
+          <Route
+            path="/campaign/:campaignId/character/:characterId"
+            element={<CharacterSheet effectiveUserId="player-1" effectiveUserFirstName="Iris" />}
+          />
+          <Route path="/" element={<div>Mock Shared Dashboard</div>} />
+        </Routes>
+      </MemoryRouter>
+    </ServerWakeContext.Provider>
   );
   const view = render(renderRoutes());
   return {
@@ -274,6 +280,17 @@ function renderSheet(initialPath = "/campaign/campaign-1/character/char-1?tab=st
     rerenderSheet: () => view.rerender(renderRoutes()),
   };
 }
+
+describe("CharacterSheet server wake-ups", () => {
+  it("wakes the save, XP and number jobs when a character sheet opens", () => {
+    wakeServer.mockClear();
+    useCharacterSheetMock.mockReturnValue(baseSheetResult({ path: null }));
+
+    renderSheet();
+
+    expect(wakeServer).toHaveBeenCalledWith(CHARACTER_SHEET_JOBS);
+  });
+});
 
 describe("CharacterSheet loading/error states", () => {
   it("shows Invalid Character Route when path is null", () => {

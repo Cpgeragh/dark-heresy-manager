@@ -1,3 +1,5 @@
+import { useWakeServer } from "../../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../../context/wakeJobs";
 import { useRef, useState } from "react";
 import type {
   ArmourCraftsmanship,
@@ -57,6 +59,7 @@ export function CustomPieceForm({
   onAdd,
   onCancel,
 }: Props) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   const formScrollPositionRef = useRef(0);
   const [name, setName] = useState(initialPiece?.name ?? "");
   const [origin, setOrigin] = useState<"" | CustomItemOrigin>(

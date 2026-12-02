@@ -1,5 +1,7 @@
 // src/pages/CharacterSheet/CyberneticsTab/CustomImplantForm.tsx
 
+import { useWakeServer } from "../../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../../context/wakeJobs";
 import { useRef, useState } from "react";
 import type {
   ArmourLocationKey,
@@ -61,6 +63,7 @@ export function CustomImplantForm({
   onAdd,
   onCancel,
 }: Props) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   const formScrollPositionRef = useRef(0);
   const [name, setName] = useState(initialItem?.name ?? "");
   const [craftsmanship, setCraftsmanship] = useState<CyberneticCraftsmanship | "">(

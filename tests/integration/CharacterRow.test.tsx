@@ -42,6 +42,8 @@ vi.mock("../../src/components/Toast", () => ({
 
 import { CharacterRow } from "../../src/pages/CampaignOverview/CharacterRow";
 import { ChatInboxProvider } from "../../src/context/ChatInboxProvider";
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import { DELETE_CHARACTER_JOBS, MANAGE_CHARACTER_JOBS } from "../../src/context/wakeJobs";
 import { useChatInbox } from "../../src/context/useChatInbox";
 import type { ClaimLogEntry } from "../../src/utils/claimLog";
 
@@ -56,21 +58,25 @@ function InboxProbe() {
   );
 }
 
+const wakeServer = vi.fn();
+
 function renderRow(overrides: Partial<React.ComponentProps<typeof CharacterRow>> = {}) {
   render(
-    <MemoryRouter initialEntries={["/campaign/campaign-1"]}>
-      <ChatInboxProvider>
-        <CharacterRow
-          campaignId="campaign-1"
-          characterId="char-1"
-          characterName="Vex"
-          userId="uid-1"
-          isDM={true}
-          {...overrides}
-        />
-        <InboxProbe />
-      </ChatInboxProvider>
-    </MemoryRouter>
+    <ServerWakeContext.Provider value={wakeServer}>
+      <MemoryRouter initialEntries={["/campaign/campaign-1"]}>
+        <ChatInboxProvider>
+          <CharacterRow
+            campaignId="campaign-1"
+            characterId="char-1"
+            characterName="Vex"
+            userId="uid-1"
+            isDM={true}
+            {...overrides}
+          />
+          <InboxProbe />
+        </ChatInboxProvider>
+      </MemoryRouter>
+    </ServerWakeContext.Provider>
   );
 }
 
@@ -82,6 +88,36 @@ async function openManage(user: ReturnType<typeof userEvent.setup>) {
 beforeEach(() => {
   vi.clearAllMocks();
   mockUseClaimLogs.mockReturnValue({ logs: [], loading: false, error: null });
+});
+
+describe("CharacterRow server wake-ups", () => {
+  it("wakes the recovery code and deletion start jobs only once the Manage window opens", async () => {
+    const user = userEvent.setup();
+    renderRow();
+    expect(wakeServer).not.toHaveBeenCalled();
+
+    await openManage(user);
+
+    expect(wakeServer).toHaveBeenCalledWith(MANAGE_CHARACTER_JOBS);
+    expect(wakeServer).not.toHaveBeenCalledWith(DELETE_CHARACTER_JOBS);
+  });
+
+  it("wakes the deletion job again from the confirmation pop-up", async () => {
+    const user = userEvent.setup();
+    mockPreflightCharacterDeletion.mockResolvedValue({ jobId: "job-1", totalCount: 3 });
+    renderRow();
+    const manage = await openManage(user);
+
+    await user.click(within(manage).getByRole("button", { name: "Delete Character" }));
+
+    await screen.findByRole("dialog", { name: "Delete Character" });
+    expect(wakeServer).toHaveBeenCalledWith(DELETE_CHARACTER_JOBS);
+  });
+
+  it("wakes nothing for a player, who has no Manage window", () => {
+    renderRow({ isDM: false });
+    expect(wakeServer).not.toHaveBeenCalled();
+  });
 });
 
 describe("CharacterRow display", () => {

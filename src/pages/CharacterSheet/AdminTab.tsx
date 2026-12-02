@@ -21,6 +21,8 @@ import {
 import { PlayerPicker } from "./PlayerPicker";
 import { colourMetadataLabelText, colourTextPrimary } from "../../ui/styles/colourTokens";
 import { DisclosureButton } from "../../ui/buttons/DisclosureButton";
+import { useWakeServer } from "../../context/useServerWake";
+import { DM_ADMIN_JOBS } from "../../context/wakeJobs";
 
 interface AdminTabProps {
   campaignId: string;
@@ -48,6 +50,7 @@ export function AdminTab({
   isDmTogglingEdit = false,
   memberIds,
 }: AdminTabProps) {
+  useWakeServer(DM_ADMIN_JOBS);
   const [showPlayerPicker, setShowPlayerPicker] = useState(false);
   const [claimHistoryRequested, setClaimHistoryRequested] = useState(false);
   const {

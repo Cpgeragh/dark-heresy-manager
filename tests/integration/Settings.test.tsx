@@ -1,4 +1,10 @@
 // tests/integration/Settings.test.tsx
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import {
+  DELETE_ACCOUNT_JOBS,
+  MANAGE_DEVICES_JOBS,
+  SETTINGS_JOBS,
+} from "../../src/context/wakeJobs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -42,27 +48,31 @@ beforeEach(() => {
   disconnectOtherDeviceMock.mockResolvedValue({ remainingDeviceCount: 1 });
 });
 
+const wakeServer = vi.fn();
+
 function renderSettings(props: Partial<React.ComponentProps<typeof Settings>> = {}) {
   const disconnect = vi.fn().mockResolvedValue(undefined);
   const onClose = vi.fn();
   const view = render(
-    <Settings
-      effectiveUserId="user-1"
-      firstName="Alice"
-      devices={[
-        { uid: "device-1", name: "Phone", linkedAt: 1_700_000_000_000, isCurrentDevice: true },
-        {
-          uid: "device-2",
-          name: "Old laptop",
-          linkedAt: 1_600_000_000_000,
-          isCurrentDevice: false,
-        },
-      ]}
-      deviceListError={null}
-      disconnect={disconnect}
-      onClose={onClose}
-      {...props}
-    />
+    <ServerWakeContext.Provider value={wakeServer}>
+      <Settings
+        effectiveUserId="user-1"
+        firstName="Alice"
+        devices={[
+          { uid: "device-1", name: "Phone", linkedAt: 1_700_000_000_000, isCurrentDevice: true },
+          {
+            uid: "device-2",
+            name: "Old laptop",
+            linkedAt: 1_600_000_000_000,
+            isCurrentDevice: false,
+          },
+        ]}
+        deviceListError={null}
+        disconnect={disconnect}
+        onClose={onClose}
+        {...props}
+      />
+    </ServerWakeContext.Provider>
   );
   return { disconnect, onClose, ...view };
 }
@@ -270,22 +280,24 @@ describe("Settings linked device", () => {
 
     await user.click(screen.getByRole("button", { name: "Manage Devices" }));
     view.rerender(
-      <Settings
-        effectiveUserId="user-1"
-        firstName="Alice"
-        disconnect={view.disconnect}
-        onClose={view.onClose}
-        deviceListError={null}
-        devices={[
-          { uid: "device-1", name: "Phone", linkedAt: 1_700_000_000_000, isCurrentDevice: true },
-          {
-            uid: "device-3",
-            name: "New laptop",
-            linkedAt: 1_800_000_000_000,
-            isCurrentDevice: false,
-          },
-        ]}
-      />
+      <ServerWakeContext.Provider value={wakeServer}>
+        <Settings
+          effectiveUserId="user-1"
+          firstName="Alice"
+          disconnect={view.disconnect}
+          onClose={view.onClose}
+          deviceListError={null}
+          devices={[
+            { uid: "device-1", name: "Phone", linkedAt: 1_700_000_000_000, isCurrentDevice: true },
+            {
+              uid: "device-3",
+              name: "New laptop",
+              linkedAt: 1_800_000_000_000,
+              isCurrentDevice: false,
+            },
+          ]}
+        />
+      </ServerWakeContext.Provider>
     );
 
     expect(await screen.findByText("New laptop")).toBeVisible();
@@ -412,5 +424,32 @@ describe("Settings account deletion", () => {
     );
     expect(screen.getByRole("dialog", { name: "Delete Account" })).toBeVisible();
     expect(screen.getByPlaceholderText("DELETE")).toHaveValue("DELETE");
+  });
+});
+
+describe("Settings server wake-ups", () => {
+  it("wakes the name and recovery code jobs when Settings opens", () => {
+    renderSettings();
+    expect(wakeServer).toHaveBeenCalledWith(SETTINGS_JOBS);
+  });
+
+  it("wakes the device jobs only once Manage Devices opens", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    expect(wakeServer).not.toHaveBeenCalledWith(MANAGE_DEVICES_JOBS);
+
+    await user.click(screen.getByRole("button", { name: "Manage Devices" }));
+
+    expect(wakeServer).toHaveBeenCalledWith(MANAGE_DEVICES_JOBS);
+  });
+
+  it("wakes the delete job only once the Delete Account confirmation opens", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    expect(wakeServer).not.toHaveBeenCalledWith(DELETE_ACCOUNT_JOBS);
+
+    await user.click(screen.getByRole("button", { name: "Delete Account" }));
+
+    expect(wakeServer).toHaveBeenCalledWith(DELETE_ACCOUNT_JOBS);
   });
 });

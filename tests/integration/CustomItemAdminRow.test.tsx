@@ -1,5 +1,7 @@
 // tests/integration/CustomItemAdminRow.test.tsx
 
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import { CUSTOM_ITEM_LIBRARY_JOBS } from "../../src/context/wakeJobs";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -72,12 +74,16 @@ function ToastMessages() {
   );
 }
 
+const wakeServer = vi.fn();
+
 function renderRow(item: CampaignCustomItem) {
   render(
-    <ToastProvider>
-      <CustomItemAdminRow item={item} campaignId="camp-1" userId="dm-1" />
-      <ToastMessages />
-    </ToastProvider>
+    <ServerWakeContext.Provider value={wakeServer}>
+      <ToastProvider>
+        <CustomItemAdminRow item={item} campaignId="camp-1" userId="dm-1" />
+        <ToastMessages />
+      </ToastProvider>
+    </ServerWakeContext.Provider>
   );
 }
 
@@ -167,5 +173,14 @@ describe("CustomItemAdminRow confirmations", () => {
       expect(screen.getByRole("button", { name: "Delete Permanently" })).toBeEnabled()
     );
     expect(screen.getByPlaceholderText("DELETE")).toBeInTheDocument();
+  });
+});
+
+describe("CustomItemAdminRow server wake-ups", () => {
+  it("wakes the library jobs when a library row is drawn", () => {
+    wakeServer.mockClear();
+    renderRow(makeItem());
+
+    expect(wakeServer).toHaveBeenCalledWith(CUSTOM_ITEM_LIBRARY_JOBS);
   });
 });

@@ -29,6 +29,8 @@ import { GearIcon } from "../../ui/icons/GearIcon";
 import { DeleteConfirmModal } from "../../ui/modals/DeleteConfirmModal";
 import { ManageActionRow } from "../../ui/modals/ManageActionRow";
 import { ManageModal } from "../../ui/modals/ManageModal";
+import { WakeServer } from "../../context/WakeServer";
+import { DELETE_CHARACTER_JOBS, MANAGE_CHARACTER_JOBS } from "../../context/wakeJobs";
 import { ModalHeader } from "../../ui/modals/ModalHeader";
 import { ModalShell } from "../../ui/modals/ModalShell";
 import { RevealCodeModal } from "../../ui/modals/RevealCodeModal";
@@ -235,6 +237,7 @@ export function CharacterRow({
           suspended={showHistory || deleteConfirmOpen || revealedCode !== null}
           pending={(historyRequested && logsLoading) || deletePreflight.loading}
         >
+          <WakeServer jobs={MANAGE_CHARACTER_JOBS} />
           <ManageActionRow
             label="Recovery Code"
             info="Show this character's Recovery Code so its player can claim it."
@@ -267,16 +270,19 @@ export function CharacterRow({
       )}
 
       {isDM && deleteConfirmOpen && (
-        <DeleteConfirmModal
-          title="Delete Character"
-          message={`This permanently deletes this character: ${characterName}. This cannot be undone.`}
-          typedLabel="Type DELETE to permanently delete this character"
-          error={deletePreflight.error}
-          ready={Boolean(deletePreflight.result)}
-          deleting={deleting}
-          onCancel={() => setDeleteConfirmOpen(false)}
-          onConfirm={handleDelete}
-        />
+        <>
+          <WakeServer jobs={DELETE_CHARACTER_JOBS} />
+          <DeleteConfirmModal
+            title="Delete Character"
+            message={`This permanently deletes this character: ${characterName}. This cannot be undone.`}
+            typedLabel="Type DELETE to permanently delete this character"
+            error={deletePreflight.error}
+            ready={Boolean(deletePreflight.result)}
+            deleting={deleting}
+            onCancel={() => setDeleteConfirmOpen(false)}
+            onConfirm={handleDelete}
+          />
+        </>
       )}
 
       {/* History modal */}

@@ -2,11 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
-import {
-  CHARACTER_SAVE_JOBS,
-  ServerWakeContext,
-  useWakeServer,
-} from "../../src/context/useServerWake";
+import { ServerWakeContext, useWakeServer } from "../../src/context/useServerWake";
+import { WakeServer } from "../../src/context/WakeServer";
+import { CHARACTER_SAVE_JOBS } from "../../src/context/wakeJobs";
 import { PickerModal } from "../../src/ui/pickers/PickerModal";
 
 function Screen({ names }: { names: readonly string[] }) {
@@ -32,6 +30,35 @@ describe("useWakeServer", () => {
       </ServerWakeContext.Provider>
     );
     expect(wake).toHaveBeenCalledOnce();
+  });
+
+  it("wakes nothing for an empty list of jobs", () => {
+    const wake = vi.fn();
+    render(
+      <ServerWakeContext.Provider value={wake}>
+        <Screen names={[]} />
+      </ServerWakeContext.Provider>
+    );
+
+    expect(wake).not.toHaveBeenCalled();
+  });
+
+  it("wakes the jobs of a WakeServer only while it is drawn", () => {
+    const wake = vi.fn();
+    const { rerender } = render(
+      <ServerWakeContext.Provider value={wake}>
+        <p>Closed</p>
+      </ServerWakeContext.Provider>
+    );
+    expect(wake).not.toHaveBeenCalled();
+
+    rerender(
+      <ServerWakeContext.Provider value={wake}>
+        <WakeServer jobs={["createCampaign"]} />
+      </ServerWakeContext.Provider>
+    );
+
+    expect(wake).toHaveBeenCalledWith(["createCampaign"]);
   });
 
   it("does nothing, and does not fail, when the app has not provided a wake-up", () => {

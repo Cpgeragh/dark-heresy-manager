@@ -1,5 +1,7 @@
 // src/pages/CharacterSheet/weapons/CustomMeleeForm.tsx
 
+import { useWakeServer } from "../../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../../context/wakeJobs";
 import { useRef, useState } from "react";
 import type { MeleeWeapon, WeaponCraftsmanship } from "../../../types/Character";
 import {
@@ -51,6 +53,7 @@ export function CustomMeleeForm({
   integrated?: boolean;
   initialWeapon?: Partial<MeleeWeapon>;
 }) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   const formScrollPositionRef = useRef(0);
   const parsedDamage = parseWeaponDamage(initialWeapon?.damage, "R");
   const [name, setName] = useState(initialWeapon?.name ?? "");

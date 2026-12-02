@@ -1,5 +1,7 @@
 // src/pages/CampaignOverview/SessionCard.tsx
 
+import { WakeServer } from "../../context/WakeServer";
+import { DELETE_SESSION_JOBS } from "../../context/wakeJobs";
 import { useState, useCallback, useRef } from "react";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import type { SessionListDocument } from "../../types/Firestore";
@@ -261,6 +263,7 @@ export function SessionCard({
         />
       )}
 
+      {confirmingDelete && <WakeServer jobs={DELETE_SESSION_JOBS} />}
       {confirmingDelete && (
         <DeleteConfirmModal
           title="Delete Session"

@@ -9,6 +9,8 @@
 // rendered inside this component's own tree: it's handed to a header-extension
 // setter to be displayed elsewhere, so those tests capture and separately
 // render it).
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import { CAMPAIGN_MENU_JOBS } from "../../src/context/wakeJobs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -854,5 +856,17 @@ describe("CampaignOverview: chats after a character is deleted", () => {
     await user.click(screen.getByRole("button", { name: "Mock Delete Thrun" }));
 
     expect(screen.queryByRole("dialog", { name: /Keep Your Chat/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("CampaignOverview server wake-ups", () => {
+  it("wakes the repair job when the campaign options menu content is drawn", () => {
+    const wake = vi.fn();
+    renderPage("dm-1");
+    const kebabContent = setKebabContentMock.mock.calls.at(-1)?.[0];
+
+    render(<ServerWakeContext.Provider value={wake}>{kebabContent}</ServerWakeContext.Provider>);
+
+    expect(wake).toHaveBeenCalledWith(CAMPAIGN_MENU_JOBS);
   });
 });

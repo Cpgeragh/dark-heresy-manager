@@ -1,5 +1,7 @@
 // src/pages/CampaignOverview/CustomItemAdminRow.tsx
 
+import { useWakeServer } from "../../context/useServerWake";
+import { CUSTOM_ITEM_LIBRARY_JOBS } from "../../context/wakeJobs";
 import { useState } from "react";
 import type { CampaignCustomItem, CustomItemCategory } from "../../types/CustomItems";
 import { Button } from "../../ui/buttons/Button";
@@ -59,6 +61,7 @@ export function CustomItemAdminRow({
   campaignId: string;
   userId: string;
 }) {
+  useWakeServer(CUSTOM_ITEM_LIBRARY_JOBS);
   recordComponentRender("CustomItemAdminRow");
   const [managementBusyAction, setManagementBusyAction] = useState<ManagementBusyAction | null>(
     null

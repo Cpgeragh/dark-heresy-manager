@@ -23,7 +23,8 @@ import {
   uiPressFeedback,
 } from "../styles/buttonStyles";
 import { recordComponentRender } from "../../performance/performanceMetrics";
-import { CHARACTER_SAVE_JOBS, useWakeServer } from "../../context/useServerWake";
+import { CHARACTER_SAVE_JOBS } from "../../context/wakeJobs";
+import { useWakeServer } from "../../context/useServerWake";
 import { usePendingClick } from "../usePendingClick";
 import {
   colourDivider,

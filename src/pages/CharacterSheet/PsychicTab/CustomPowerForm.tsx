@@ -1,3 +1,5 @@
+import { useWakeServer } from "../../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../../context/wakeJobs";
 import { useState } from "react";
 import type { PsychicPower } from "../../../types/Character";
 import {
@@ -60,6 +62,7 @@ export function CustomPowerForm({
   onCancel: () => void;
   requiredDiscipline?: string;
 }) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   const majorDisciplines = PSYCHIC_DISCIPLINES.filter((d) => d !== "Minor");
   const initialRange = rangeToFormValue(initialPower?.range);
   const [name, setName] = useState(initialPower?.name ?? "");

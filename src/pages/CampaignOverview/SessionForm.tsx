@@ -2,6 +2,8 @@
 // The form for a session that already exists. "open" is the notes pop-up of a session in
 // progress, "close" collects the XP and the final attendees, and "edit" changes a closed session.
 
+import { useWakeServer } from "../../context/useServerWake";
+import { SESSION_FORM_JOBS } from "../../context/wakeJobs";
 import { useState, useCallback, useRef } from "react";
 import { useToast } from "../../components/Toast";
 import type { CloseSessionData, SessionUpdateData } from "../../services/sessionService";
@@ -48,6 +50,7 @@ export function SessionForm({
   onSave,
   onRequestCloseSession,
 }: Props) {
+  useWakeServer(SESSION_FORM_JOBS);
   recordComponentRender("SessionForm");
   const toast = useToast();
   const scrollPositionRef = useRef(0);

@@ -13,6 +13,8 @@ import {
   uiStackList,
 } from "../../ui/styles/editableStyles";
 import { QrModal } from "../../ui/modals/QrModal";
+import { useWakeServer } from "../../context/useServerWake";
+import { characterMenuJobs } from "../../context/wakeJobs";
 
 interface Props {
   recoveryCode?: string;
@@ -37,6 +39,13 @@ export function CharacterKebabContent({
   onPlayerRelease,
   isReleasing,
 }: Props) {
+  useWakeServer(
+    characterMenuJobs({
+      canManageRecoveryCode,
+      hasRecoveryCode: Boolean(recoveryCode),
+      canPlayerRelease,
+    })
+  );
   const [copied, setCopied] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);

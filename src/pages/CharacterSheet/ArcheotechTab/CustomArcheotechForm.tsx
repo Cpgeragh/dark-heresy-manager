@@ -1,5 +1,7 @@
 // src/pages/CharacterSheet/ArcheotechTab/CustomArcheotechForm.tsx
 
+import { useWakeServer } from "../../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../../context/wakeJobs";
 import { useRef, useState } from "react";
 import type {
   ArcheotechItem,
@@ -56,6 +58,7 @@ export function CustomArcheotechForm({
   onCancel,
   onBack,
 }: Props) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   const formScrollPositionRef = useRef(0);
   const startType = (initialItem?.type as ItemType | undefined) ?? null;
   const [phase, setPhase] = useState<"select" | "details">(startType ? "details" : "select");

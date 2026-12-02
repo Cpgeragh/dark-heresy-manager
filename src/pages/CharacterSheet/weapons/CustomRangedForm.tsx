@@ -1,5 +1,7 @@
 // src/pages/CharacterSheet/weapons/CustomRangedForm.tsx
 
+import { useWakeServer } from "../../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../../context/wakeJobs";
 import { useRef, useState } from "react";
 import type { RangedWeapon, WeaponCraftsmanship } from "../../../types/Character";
 import {
@@ -84,6 +86,7 @@ export function CustomRangedForm({
   integrated?: boolean;
   initialWeapon?: Partial<RangedWeapon>;
 }) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   const formScrollPositionRef = useRef(0);
   const parsedDamage = parseWeaponDamage(initialWeapon?.damage, "I");
   const parsedReload = parseReloadInput(initialWeapon?.rld);

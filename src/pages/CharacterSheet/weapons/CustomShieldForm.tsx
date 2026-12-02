@@ -1,5 +1,7 @@
 // src/pages/CharacterSheet/weapons/CustomShieldForm.tsx
 
+import { useWakeServer } from "../../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../../context/wakeJobs";
 import { useRef, useState } from "react";
 import type { ShieldItem } from "../../../types/Character";
 import {
@@ -51,6 +53,7 @@ export function CustomShieldForm({
   onAdd: (item: ShieldItem) => void | Promise<void>;
   onCancel: () => void;
 }) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   const formScrollPositionRef = useRef(0);
   const [saving, setSaving] = useState(false);
   const initialDamage = parseInitialShieldDamage(initialShield?.damage);

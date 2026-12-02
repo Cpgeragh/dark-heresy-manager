@@ -1,5 +1,7 @@
 // src/mechanics/traits/CustomTraitForm.tsx
 
+import { useWakeServer } from "../../context/useServerWake";
+import { CUSTOM_ITEM_FORM_JOBS } from "../../context/wakeJobs";
 import { useRef, useState } from "react";
 import {
   editableInputClass,
@@ -29,6 +31,7 @@ export function CustomTraitForm({
   onCancel: () => void;
   saving?: boolean;
 }) {
+  useWakeServer(CUSTOM_ITEM_FORM_JOBS);
   const formScrollPositionRef = useRef(0);
   const [name, setName] = useState(initialTrait?.name ?? "");
   const [description, setDescription] = useState(initialTrait?.description ?? "");

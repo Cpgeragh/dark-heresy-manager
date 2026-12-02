@@ -4,6 +4,13 @@
 //   • DM section  (create / manage campaigns, QR codes)
 //   • Player section (campaigns you play in, claim character)
 
+import { WakeServer } from "../context/WakeServer";
+import {
+  CLAIM_CHARACTER_JOBS,
+  CREATE_CAMPAIGN_JOBS,
+  DELETE_CAMPAIGN_JOBS,
+  MANAGE_CAMPAIGN_JOBS,
+} from "../context/wakeJobs";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import type { User } from "firebase/auth";
@@ -449,6 +456,7 @@ function DmCampaignList({
 
       <Button onClick={() => setShowCreateForm(true)}>Create Campaign</Button>
 
+      {showCreateForm && <WakeServer jobs={CREATE_CAMPAIGN_JOBS} />}
       {showCreateForm && (
         <CustomFormShell
           title="Create Campaign"
@@ -558,6 +566,7 @@ function DmCampaignList({
         </div>
       ) : null}
 
+      {actionsCampaign && <WakeServer jobs={MANAGE_CAMPAIGN_JOBS} />}
       {actionsCampaign && (
         <ManageModal
           title="Manage Campaign"
@@ -710,6 +719,7 @@ function DmCampaignList({
         />
       )}
 
+      {pendingCampaignAction?.kind === "delete" && <WakeServer jobs={DELETE_CAMPAIGN_JOBS} />}
       {pendingCampaignAction?.kind === "delete" && (
         <DeleteConfirmModal
           title="Delete Campaign"
@@ -825,6 +835,7 @@ function ClaimCharacterSection() {
     <>
       <Button onClick={() => setOpen(true)}>Claim a Character</Button>
 
+      {open && <WakeServer jobs={CLAIM_CHARACTER_JOBS} />}
       {open && (
         <CustomFormShell
           title="Claim a Character"

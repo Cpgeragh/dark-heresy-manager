@@ -1,4 +1,6 @@
 // tests/integration/ChatConversation.test.tsx
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import { CHAT_CONVERSATION_JOBS } from "../../src/context/wakeJobs";
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -99,9 +101,13 @@ function chat(over: Partial<ChatSummaryWithId> = {}): ChatSummaryWithId {
   };
 }
 
+const wakeServer = vi.fn();
+
 function renderConversation(props: Partial<React.ComponentProps<typeof ChatConversation>> = {}) {
   const element = (
-    <ChatConversation accountId="player-1" target={target} chat={chat()} {...props} />
+    <ServerWakeContext.Provider value={wakeServer}>
+      <ChatConversation accountId="player-1" target={target} chat={chat()} {...props} />
+    </ServerWakeContext.Provider>
   );
   const result = render(element);
   return {
@@ -439,5 +445,14 @@ describe("ChatConversation", () => {
 
     expect(mockToastError).toHaveBeenCalledWith("This chat is too large to export in one file.");
     expect(downloadTextFileMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("ChatConversation server wake-ups", () => {
+  it("wakes the send and export jobs when a conversation opens", () => {
+    wakeServer.mockClear();
+    renderConversation();
+
+    expect(wakeServer).toHaveBeenCalledWith(CHAT_CONVERSATION_JOBS);
   });
 });

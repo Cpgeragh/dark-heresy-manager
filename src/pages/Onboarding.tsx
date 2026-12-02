@@ -3,6 +3,8 @@
 // an existing identity. Only shown once; after completion the user doc is marked
 // onboarded: true and this screen is never shown again.
 
+import { useWakeServer } from "../context/useServerWake";
+import { ONBOARDING_JOBS } from "../context/wakeJobs";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { User } from "firebase/auth";
@@ -56,6 +58,7 @@ interface Props {
 }
 
 export default function Onboarding({ user, onComplete, effectiveUserId, firstName }: Props) {
+  useWakeServer(ONBOARDING_JOBS);
   const [previousAccount, setPreviousAccount] = useState(readAccountConnection);
   const [createNewConfirmed, setCreateNewConfirmed] = useState(false);
   const [confirmNewAccount, setConfirmNewAccount] = useState(false);

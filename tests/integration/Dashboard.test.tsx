@@ -93,6 +93,13 @@ vi.mock("../../src/pages/ClaimCharacter/ClaimPreview", () => ({
 }));
 
 import Dashboard from "../../src/pages/Dashboard";
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import {
+  CLAIM_CHARACTER_JOBS,
+  CREATE_CAMPAIGN_JOBS,
+  DELETE_CAMPAIGN_JOBS,
+  MANAGE_CAMPAIGN_JOBS,
+} from "../../src/context/wakeJobs";
 import type { CampaignWithId } from "../../src/types/Firestore";
 
 const user1 = { uid: "user-1" } as User;
@@ -107,15 +114,19 @@ function LocationProbe() {
   return <span data-testid="location-search">{location.search}</span>;
 }
 
+const wakeServer = vi.fn();
+
 function renderDashboard(
   props: Partial<React.ComponentProps<typeof Dashboard>> = {},
   initialEntry = "/"
 ) {
   render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <Dashboard user={user1} effectiveUserId="user-1" firstName="Alice" {...props} />
-      <LocationProbe />
-    </MemoryRouter>
+    <ServerWakeContext.Provider value={wakeServer}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Dashboard user={user1} effectiveUserId="user-1" firstName="Alice" {...props} />
+        <LocationProbe />
+      </MemoryRouter>
+    </ServerWakeContext.Provider>
   );
 }
 
@@ -142,6 +153,28 @@ beforeEach(() => {
 
 afterEach(() => {
   window.matchMedia = desktopMatchMedia;
+});
+
+describe("Dashboard server wake-ups", () => {
+  it("wakes the create job only when the Create Campaign form opens", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
+    expect(wakeServer).not.toHaveBeenCalledWith(CREATE_CAMPAIGN_JOBS);
+
+    await user.click(screen.getByRole("button", { name: "Create Campaign" }));
+
+    expect(wakeServer).toHaveBeenCalledWith(CREATE_CAMPAIGN_JOBS);
+  });
+
+  it("wakes the lookup and claim jobs only when the Claim a Character form opens", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
+    expect(wakeServer).not.toHaveBeenCalledWith(CLAIM_CHARACTER_JOBS);
+
+    await user.click(screen.getByRole("button", { name: "Claim a Character" }));
+
+    expect(wakeServer).toHaveBeenCalledWith(CLAIM_CHARACTER_JOBS);
+  });
 });
 
 describe("Dashboard DM campaign list", () => {
@@ -872,5 +905,34 @@ describe("Dashboard claim-a-character flow", () => {
 
     expect(lookup).not.toHaveBeenCalled();
     expect(mockToastWarning).toHaveBeenCalledWith("This recovery-code link is invalid.");
+  });
+});
+
+describe("Dashboard campaign window wake-ups", () => {
+  it("wakes the start job with the Manage window and the process job with the delete confirmation", async () => {
+    const user = userEvent.setup();
+    preflightCampaignDeletionMock.mockResolvedValue({ jobId: "job-1", totalCount: 5 });
+    useCampaignsContextMock.mockReturnValue({
+      dmCampaigns: [dmCampaign()],
+      playerCampaigns: [],
+      dmLoading: false,
+      playerLoading: false,
+      dmError: null,
+      playerError: null,
+    });
+    renderDashboard();
+    expect(wakeServer).not.toHaveBeenCalledWith(MANAGE_CAMPAIGN_JOBS);
+
+    await user.click(screen.getByRole("button", { name: "Manage The Lathe Run" }));
+    expect(wakeServer).toHaveBeenCalledWith(MANAGE_CAMPAIGN_JOBS);
+    expect(wakeServer).not.toHaveBeenCalledWith(DELETE_CAMPAIGN_JOBS);
+
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Manage The Lathe Run" })).getByRole("button", {
+        name: "Delete Campaign",
+      })
+    );
+
+    expect(wakeServer).toHaveBeenCalledWith(DELETE_CAMPAIGN_JOBS);
   });
 });

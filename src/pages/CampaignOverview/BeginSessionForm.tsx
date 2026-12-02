@@ -1,5 +1,7 @@
 // src/pages/CampaignOverview/BeginSessionForm.tsx
 
+import { useWakeServer } from "../../context/useServerWake";
+import { BEGIN_SESSION_JOBS } from "../../context/wakeJobs";
 import { useState, useCallback, useRef } from "react";
 import { useToast } from "../../components/Toast";
 import { CustomFormSection } from "../../ui/forms/CustomFormSection";
@@ -21,6 +23,7 @@ interface Props {
 }
 
 export function BeginSessionForm({ characters, onBegin, onClose }: Props) {
+  useWakeServer(BEGIN_SESSION_JOBS);
   const toast = useToast();
   const scrollPositionRef = useRef(0);
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);

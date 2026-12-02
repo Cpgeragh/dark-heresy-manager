@@ -2,6 +2,9 @@
 // User settings: recovery code management and device linking.
 
 import { useEffect, useRef, useState } from "react";
+import { WakeServer } from "../context/WakeServer";
+import { useWakeServer } from "../context/useServerWake";
+import { DELETE_ACCOUNT_JOBS, MANAGE_DEVICES_JOBS, SETTINGS_JOBS } from "../context/wakeJobs";
 import { getRecoveryCode, rotateRecoveryCode } from "../services/identityService";
 import { deleteCurrentAccount } from "../services/userAccountService";
 import {
@@ -55,6 +58,7 @@ export default function Settings({
   disconnect,
   onClose,
 }: Props) {
+  useWakeServer(SETTINGS_JOBS);
   const toast = useToast();
 
   // ── Display name state ───────────────────────────────────────────────────
@@ -376,6 +380,7 @@ export default function Settings({
         />
       </ManageActionRow>
 
+      {manageDevicesOpen && devices && <WakeServer jobs={MANAGE_DEVICES_JOBS} />}
       {manageDevicesOpen && devices && (
         <PickerModal
           title="Manage Devices"
@@ -587,6 +592,7 @@ export default function Settings({
         <RemoveButton label="Delete Account" onClick={() => setDeleteConfirmOpen(true)} />
       </ManageActionRow>
 
+      {deleteConfirmOpen && <WakeServer jobs={DELETE_ACCOUNT_JOBS} />}
       {deleteConfirmOpen && (
         <DeleteConfirmModal
           title="Delete Account"

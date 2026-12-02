@@ -1,3 +1,5 @@
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import { DELETE_SESSION_JOBS } from "../../src/context/wakeJobs";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -510,5 +512,29 @@ describe("SessionCard open session", () => {
     expect(
       screen.getByText("Give 100 XP to Brother Corvus and Sister Mira. Is that correct?")
     ).toBeInTheDocument();
+  });
+});
+
+const wakeServer = vi.fn();
+
+describe("SessionCard server wake-ups", () => {
+  it("wakes the delete job only once the Delete Session pop-up opens", async () => {
+    wakeServer.mockClear();
+    const user = userEvent.setup();
+    renderWithToast(
+      <ServerWakeContext.Provider value={wakeServer}>
+        <SessionCard
+          session={{ ...baseSession, xpApplied: undefined }}
+          characters={characters}
+          isDM={true}
+          onDelete={vi.fn()}
+        />
+      </ServerWakeContext.Provider>
+    );
+    expect(wakeServer).not.toHaveBeenCalledWith(DELETE_SESSION_JOBS);
+
+    await user.click(screen.getByRole("button", { name: "Delete Session" }));
+
+    expect(wakeServer).toHaveBeenCalledWith(DELETE_SESSION_JOBS);
   });
 });

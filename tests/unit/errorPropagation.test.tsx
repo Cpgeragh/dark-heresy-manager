@@ -1,3 +1,5 @@
+import { ServerWakeContext } from "../../src/context/useServerWake";
+import { LINK_DEVICE_JOBS, ONBOARDING_JOBS } from "../../src/context/wakeJobs";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { User } from "firebase/auth";
@@ -692,5 +694,35 @@ describe("new-device linking", () => {
 
     expect(mockLinkDevice).toHaveBeenCalledWith("DH-C0DE-0001", "My laptop");
     expect(screen.queryByRole("button", { name: "Reclaim Identity" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Onboarding server wake-ups", () => {
+  const wakeServer = vi.fn();
+
+  it("wakes the account jobs when Onboarding opens", () => {
+    wakeServer.mockClear();
+    render(
+      <ServerWakeContext.Provider value={wakeServer}>
+        <MemoryRouter>
+          <Onboarding user={user} effectiveUserId="user-1" firstName={null} onComplete={vi.fn()} />
+        </MemoryRouter>
+      </ServerWakeContext.Provider>
+    );
+
+    expect(wakeServer).toHaveBeenCalledWith(ONBOARDING_JOBS);
+  });
+
+  it("wakes the link device job when the connect form opens", () => {
+    wakeServer.mockClear();
+    render(
+      <ServerWakeContext.Provider value={wakeServer}>
+        <MemoryRouter initialEntries={["/?step=link"]}>
+          <Onboarding user={user} effectiveUserId="user-1" firstName="Alice" onComplete={vi.fn()} />
+        </MemoryRouter>
+      </ServerWakeContext.Provider>
+    );
+
+    expect(wakeServer).toHaveBeenCalledWith(LINK_DEVICE_JOBS);
   });
 });

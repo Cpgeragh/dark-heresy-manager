@@ -1,5 +1,7 @@
 // src/pages/CampaignOverview.tsx
 
+import { WakeServer } from "../context/WakeServer";
+import { CAMPAIGN_MENU_JOBS } from "../context/wakeJobs";
 import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -149,6 +151,7 @@ export default function CampaignOverview({ effectiveUserId }: { effectiveUserId:
     }
     setKebabContent(
       <div className={uiStackList}>
+        <WakeServer jobs={CAMPAIGN_MENU_JOBS} />
         <p className={uiSubheading}>Character Data</p>
         <input
           ref={importInputRef}

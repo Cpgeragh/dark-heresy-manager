@@ -9,6 +9,8 @@ import { FormLabel } from "../ui/forms/FormLabel";
 import { validateRecoveryCode } from "../utils/validation";
 import { editableInputClass, uiTextBody, uiStackBody } from "../ui/styles/editableStyles";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
+import { useWakeServer } from "../context/useServerWake";
+import { LINK_DEVICE_JOBS } from "../context/wakeJobs";
 
 interface IdentityRecoveryFormProps {
   flow: IdentityRecoveryFlow;
@@ -35,6 +37,7 @@ export function IdentityRecoveryForm({
   checkLabel = "Link device",
   onLinked,
 }: IdentityRecoveryFormProps) {
+  useWakeServer(LINK_DEVICE_JOBS);
   const toast = useToast();
   const [confirmMode, setConfirmMode] = useState<DeviceRecoveryMode | null>(null);
   const lastErrorRef = useRef<string | null>(null);
