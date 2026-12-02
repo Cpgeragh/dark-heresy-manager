@@ -424,7 +424,6 @@ export function SkillsTab({
         onClose={() => setIsAddOpen(false)}
         untrainedSkills={untrainedSkills}
         onAdd={handleAdd}
-        hideLevelChip
         unlockedCosts={unlockedSkillTrainingCosts}
       />
       <AddSkillModal

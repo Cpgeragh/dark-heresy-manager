@@ -2,7 +2,6 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { AlternateRankSelection, TalentEntry } from "../../types/Character";
 import { makeCurrentRankPurchase, type TalentData } from "shared-rules";
 import type { TraitData } from "../../data/reference/traitData";
-import type { SkillSource } from "../../types/SkillSource";
 import {
   editableInputClass,
   uiTextError,
@@ -11,9 +10,7 @@ import {
 } from "../../ui/styles/editableStyles";
 import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
-import { TALENT_DESCRIPTIONS } from "../../data/reference/talentDescriptions";
-import { TRAIT_DESCRIPTIONS } from "../../data/reference/traitDescriptions";
-import { sourceChipColour } from "../../ui/styles/sourceStyles";
+import { EntryDetailLine } from "../../ui/EntryDetailLine";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import {
   getNextTalentCost,
@@ -29,10 +26,7 @@ import {
   PickerEmptyMessage,
   PickerList,
   PickerModal,
-  PickerRow,
 } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowLine, PickerRowName } from "../../ui/pickers/PickerRowParts";
-import { InfoParagraph } from "../../ui/InfoSection";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerField } from "../../ui/pickers/PickerField";
 import { ArrowLeft } from "../../ui/icons/PickerArrows";
@@ -41,13 +35,14 @@ import {
   sanitizePositiveIntegerInput,
 } from "../../utils/formInput";
 import {
+  buildCustomTraitEntry,
   getAvailableTalentChoices,
   getTalentBehaviour,
   hasTalentChoice,
   isTalentAvailableInPicker,
   makeTalentEntry,
-  normaliseSources,
 } from "./talentUtils";
+import { EntryCard } from "./TalentEntryCards";
 import { getFaithTalentGroupChip } from "./faithTalentGroups";
 import { XpCostForm } from "../../ui/forms/XpCostForm";
 import { useSwipeableTabs } from "../../hooks/useSwipeableTabs";
@@ -61,6 +56,9 @@ import {
 } from "../../ui/pickers/unlockedAllTabs";
 
 export type AnyListItem = TalentData | TraitData;
+
+/** A card drawn in a picker has no Remove, so its remove handler does nothing. */
+const noopRemove = () => undefined;
 
 type DetailChoice = { detailLabel: string; displayPrefix?: string } | null;
 
@@ -437,64 +435,67 @@ export function TalentPickerModal({
   const allRows = (
     <PickerList>
       {filteredCustom.map((item) => (
-        <PickerRow
+        <EntryCard
           key={item.id}
-          interactive={editable}
-          onClick={() => {
-            if (editable) return onSelectCustomItem?.(item);
+          entry={{
+            ...buildCustomTraitEntry(
+              `picker-${item.id}`,
+              `custom-trait:${item.id}`,
+              item.data,
+              item.id,
+              item.publishedVersionId ?? item.draftVersionId ?? item.latestVersionId
+            ),
+            name: item.name,
           }}
-        >
-          <PickerRowName
-            name={item.name}
-            status={item.status}
-            infoTitle={item.name}
-            information={
-              item.data.description ? (
-                <InfoParagraph>{item.data.description}</InfoParagraph>
-              ) : undefined
-            }
-          />
-        </PickerRow>
+          editable={false}
+          onRemove={noopRemove}
+          removalNoun="Trait"
+          libraryItem={item}
+          preview
+          onSelect={editable ? () => onSelectCustomItem?.(item) : undefined}
+        />
       ))}
       {overflowFiltered.map((item) => {
         const row = item as TalentData;
-        const sources = normaliseSources(item.source as SkillSource | SkillSource[]);
         const faithGroupChip = getFaithTalentGroupChip(row);
         const { usesChoicePicker, usesTextEntry } = talentPickKind(row, useTalentBehaviours);
         const ownedCount = entries.filter((entry) => entry.talentId === item.id).length;
         return (
-          <PickerRow
+          <EntryCard
             key={item.id}
-            interactive={canMakeManualPurchase}
-            opensScreen={usesChoicePicker}
-            onClick={() => {
-              if (!canMakeManualPurchase) return;
-              if (usesChoicePicker) {
-                setPicked(item);
-                setShowChoicePicker(true);
-              } else if (usesTextEntry) {
-                setPicked(item);
-              } else {
-                attemptOverflowAdd(item);
-              }
-            }}
-          >
-            <PickerRowName
-              name={item.name}
-              infoTitle={item.name}
-              information={TALENT_DESCRIPTIONS[item.id] ?? TRAIT_DESCRIPTIONS[item.id]}
-            />
-            <PickerRowChips>
-              {sources.map((source) => (
-                <Chip key={source} colour={sourceChipColour(source)} className="font-code">
-                  {source}
-                </Chip>
-              ))}
-              {faithGroupChip && <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>}
-              {ownedCount > 0 && <Chip colour="amber">Owned: {ownedCount}</Chip>}
-            </PickerRowChips>
-            {row.prerequisites && <PickerRowLine label="Prerequisites" value={row.prerequisites} />}
-          </PickerRow>
+            entry={makeTalentEntry(row)}
+            editable={false}
+            onRemove={noopRemove}
+            removalNoun={useTalentBehaviours ? "Talent" : "Trait"}
+            preview
+            onSelect={
+              canMakeManualPurchase
+                ? () => {
+                    if (usesChoicePicker) {
+                      setPicked(item);
+                      setShowChoicePicker(true);
+                    } else if (usesTextEntry) {
+                      setPicked(item);
+                    } else {
+                      attemptOverflowAdd(item);
+                    }
+                  }
+                : undefined
+            }
+            extraChips={
+              <>
+                {faithGroupChip && (
+                  <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>
+                )}
+                {ownedCount > 0 && <Chip colour="amber">Owned: {ownedCount}</Chip>}
+              </>
+            }
+            pickerLines={
+              row.prerequisites ? (
+                <EntryDetailLine label="Prerequisites" value={row.prerequisites} />
+              ) : undefined
+            }
+          />
         );
       })}
     </PickerList>
@@ -694,7 +695,6 @@ export function TalentPickerModal({
     <PickerList data-testid="talent-picker-card-list">
       {filtered.map((item) => {
         const row = item as TalentData;
-        const sources = normaliseSources(item.source as SkillSource | SkillSource[]);
         const faithGroupChip = getFaithTalentGroupChip(row);
         const ownedCount = entries.filter((entry) => entry.talentId === item.id).length;
         const itemBehaviour = useTalentBehaviours ? getTalentBehaviour(row) : null;
@@ -727,55 +727,53 @@ export function TalentPickerModal({
             ? getTalentRankChips(career, item.id, undefined)
             : undefined;
         return (
-          <PickerRow
+          <EntryCard
             key={item.id}
-            interactive={editable}
-            opensScreen={usesChoicePicker}
-            onClick={() => {
-              if (!editable) return;
-              const itemTalent = item as TalentData;
-              if (usesChoicePicker) {
-                setPicked(item);
-                setShowChoicePicker(true);
-              } else if (usesTextEntry) {
-                setPicked(item);
-              } else {
-                return attemptRealAdd(itemTalent);
-              }
-            }}
-          >
-            <PickerRowName
-              name={item.name}
-              infoTitle={item.name}
-              information={TALENT_DESCRIPTIONS[item.id] ?? TRAIT_DESCRIPTIONS[item.id]}
-            />
-            <PickerRowChips>
-              {sources.map((source) => (
-                <Chip key={source} colour={sourceChipColour(source)} className="font-code">
-                  {source}
-                </Chip>
-              ))}
-              {faithGroupChip && <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>}
-              {ownedLabel && <Chip colour="amber">{ownedLabel}</Chip>}
-              {slotsLeft > 1
-                ? slotCounts.map((slot) => (
-                    <Chip key={slot.cost} colour="amber">
-                      {slot.cost} XP: {slot.count} left
-                    </Chip>
-                  ))
-                : cost !== undefined && <Chip colour="amber">{cost} XP</Chip>}
-            </PickerRowChips>
-            {rankChips && rankChips.length > 0 && (
-              <PickerRowChips>
-                {rankChips.map((rankName) => (
+            entry={makeTalentEntry(row)}
+            editable={false}
+            onRemove={noopRemove}
+            removalNoun={useTalentBehaviours ? "Talent" : "Trait"}
+            preview
+            onSelect={
+              editable
+                ? () => {
+                    if (usesChoicePicker) {
+                      setPicked(item);
+                      setShowChoicePicker(true);
+                    } else if (usesTextEntry) {
+                      setPicked(item);
+                    } else {
+                      return attemptRealAdd(row);
+                    }
+                  }
+                : undefined
+            }
+            extraChips={
+              <>
+                {faithGroupChip && (
+                  <Chip colour={faithGroupChip.colour}>{faithGroupChip.label}</Chip>
+                )}
+                {ownedLabel && <Chip colour="amber">{ownedLabel}</Chip>}
+                {slotsLeft > 1
+                  ? slotCounts.map((slot) => (
+                      <Chip key={slot.cost} colour="amber">
+                        {slot.cost} XP: {slot.count} left
+                      </Chip>
+                    ))
+                  : cost !== undefined && <Chip colour="amber">{cost} XP</Chip>}
+                {rankChips?.map((rankName) => (
                   <Chip key={rankName} colour="fuchsia" className="font-code">
                     {rankName}
                   </Chip>
                 ))}
-              </PickerRowChips>
-            )}
-            {row.prerequisites && <PickerRowLine label="Prerequisites" value={row.prerequisites} />}
-          </PickerRow>
+              </>
+            }
+            pickerLines={
+              row.prerequisites ? (
+                <EntryDetailLine label="Prerequisites" value={row.prerequisites} />
+              ) : undefined
+            }
+          />
         );
       })}
     </PickerList>

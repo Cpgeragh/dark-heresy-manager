@@ -315,9 +315,9 @@ describe("TraitsTab", () => {
     );
     renderTab({ onUpdateCharacter });
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(await screen.findByText("Plain Trait"));
+    await user.click(await screen.findByRole("button", { name: "Select Plain Trait" }));
 
-    const row = screen.getByText("Plain Trait").closest("button")!;
+    const row = screen.getByRole("button", { name: "Select Plain Trait" });
     expect(row).toHaveAttribute("aria-busy", "true");
     expect(onUpdateCharacter).toHaveBeenCalledWith({
       talentsAndTraits: expect.objectContaining({
@@ -335,7 +335,7 @@ describe("TraitsTab", () => {
     const user = userEvent.setup();
     const { onUpdateTalents } = renderTab();
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(await screen.findByText("Plain Trait"));
+    await user.click(await screen.findByRole("button", { name: "Select Plain Trait" }));
 
     const next = onUpdateTalents.mock.calls[0][0] as TalentsAndTraitsBlock;
     expect(next.traits.some((trait) => trait.name === "Plain Trait")).toBe(true);
@@ -346,7 +346,7 @@ describe("TraitsTab", () => {
     const user = userEvent.setup();
     const { onUpdateTalents } = renderTab();
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(await screen.findByText("Spec Trait"));
+    await user.click(await screen.findByRole("button", { name: "Select Spec Trait" }));
 
     const addButton = screen.getByRole("button", { name: "Add Spec Trait" });
     expect(addButton).toBeDisabled();
@@ -448,7 +448,9 @@ describe("TraitsTab", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
     const picker = screen.getByTestId("talent-picker-card-list");
-    await user.click(within(picker).getByText("Unnatural Characteristic"));
+    await user.click(
+      within(picker).getByRole("button", { name: "Select Unnatural Characteristic" })
+    );
     const characteristicPicker = screen.getByRole("dialog", { name: "Characteristic" });
     expect(within(characteristicPicker).getByText("Owned: 1")).toBeInTheDocument();
     await user.click(within(characteristicPicker).getByText("Weapon Skill"));
@@ -489,7 +491,7 @@ describe("TraitsTab", () => {
     const user = userEvent.setup();
     const { onUpdateTalents } = renderTab();
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(screen.getByText("Fear"));
+    await user.click(screen.getByRole("button", { name: "Select Fear" }));
 
     for (const label of [
       "1 — Disturbing (0)",
@@ -510,7 +512,7 @@ describe("TraitsTab", () => {
     const user = userEvent.setup();
     render(<StatefulTraitsTab />);
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(screen.getByText("Fear"));
+    await user.click(screen.getByRole("button", { name: "Select Fear" }));
     await user.click(screen.getByText("2 — Frightening (−10)"));
 
     expect(await screen.findByRole("dialog", { name: "Add Trait" })).toBeInTheDocument();
@@ -522,7 +524,7 @@ describe("TraitsTab", () => {
     const user = userEvent.setup();
     render(<StatefulTraitsTab />);
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(screen.getByText("Unnatural Characteristic"));
+    await user.click(screen.getByRole("button", { name: "Select Unnatural Characteristic" }));
 
     let dialog = screen.getByRole("dialog", { name: "Characteristic" });
     await user.click(within(dialog).getByText("Weapon Skill"));
@@ -536,7 +538,7 @@ describe("TraitsTab", () => {
     const user = userEvent.setup();
     const { onUpdateTalents } = renderTab();
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(screen.getByText("Natural Armour"));
+    await user.click(screen.getByRole("button", { name: "Select Natural Armour" }));
 
     const dialog = screen.getByRole("dialog", { name: "Armour Points" });
     const input = within(dialog).getByRole("textbox");
@@ -568,7 +570,7 @@ describe("TraitsTab", () => {
     const user = userEvent.setup();
     const { onUpdateTalents } = renderTab();
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(screen.getByText("Machine"));
+    await user.click(screen.getByRole("button", { name: "Select Machine" }));
 
     const dialog = screen.getByRole("dialog", { name: "Armour Value" });
     const input = within(dialog).getByRole("textbox");
@@ -592,7 +594,7 @@ describe("TraitsTab", () => {
     const user = userEvent.setup();
     const { onUpdateTalents } = renderTab();
     await user.click(screen.getByRole("button", { name: "Add Trait" }));
-    await user.click(screen.getByText("Size"));
+    await user.click(screen.getByRole("button", { name: "Select Size" }));
 
     for (const size of [
       "Minuscule",

@@ -172,7 +172,7 @@ vi.mock("shared-rules", async (importOriginal) => {
 
 import { TalentsTab } from "../../src/mechanics/talents/TalentsTab";
 import type { PsychicBlock, TalentEntry, TalentsAndTraitsBlock } from "../../src/types/Character";
-import { openAllEntryCards } from "../utils/entryCard";
+import { openAllEntryCards, openPickerCard } from "../utils/entryCard";
 
 const emptyPsychic: PsychicBlock = { psyRating: 0, minorPowers: [], majorPowers: [] };
 
@@ -306,22 +306,21 @@ describe("TalentsTab", () => {
     );
     await user.click(screen.getAllByRole("button", { name: "View Talents" })[0]);
 
-    const card = screen.getByText("Plain Talent").closest("button");
-    expect(card).not.toHaveClass("active:!bg-slate-700", "active:!border-red-400");
-    expect(card).toHaveAttribute("tabindex", "-1");
+    expect(screen.queryByRole("button", { name: "Select Plain Talent" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Expand Plain Talent details" })).toBeInTheDocument();
   });
 
   it("adds ordinary and specialised purchases", async () => {
     const user = userEvent.setup();
     const ordinary = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(await screen.findByText("Plain Talent"));
+    await user.click(await screen.findByRole("button", { name: "Select Plain Talent" }));
     expect(ordinary.onUpdateTalents.mock.calls[0][0].talents[0].name).toBe("Plain Talent");
 
     cleanup();
     const specialised = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(await screen.findByText("Spec Talent"));
+    await user.click(await screen.findByRole("button", { name: "Select Spec Talent" }));
     const dialog = screen.getByRole("dialog", { name: "Skill" });
     const add = within(dialog).getByRole("button", { name: "Add Spec Talent" });
     expect(add).toBeDisabled();
@@ -338,17 +337,21 @@ describe("TalentsTab", () => {
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
 
     let dialog = screen.getByRole("dialog", { name: "Add Talent" });
-    await user.click(within(dialog).getByText("Plain Talent"));
+    await user.click(within(dialog).getByRole("button", { name: "Select Plain Talent" }));
     dialog = screen.getByRole("dialog", { name: "Add Talent" });
     expect(within(dialog).queryByText("Plain Talent")).not.toBeInTheDocument();
 
-    await user.click(within(dialog).getByText("Sound Constitution"));
+    await user.click(within(dialog).getByRole("button", { name: "Select Sound Constitution" }));
     dialog = screen.getByRole("dialog", { name: "Add Talent" });
     expect(within(dialog).getByText("Sound Constitution")).toBeInTheDocument();
-    expect(within(dialog).getByText("Owned: 1")).toBeInTheDocument();
+    expect(
+      within(openPickerCard(dialog, "Sound Constitution")).getByText("Owned: 1")
+    ).toBeVisible();
 
-    await user.click(within(dialog).getByText("Sound Constitution"));
-    expect(within(dialog).getByText("Owned: 2")).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Select Sound Constitution" }));
+    expect(
+      within(openPickerCard(dialog, "Sound Constitution")).getByText("Owned: 2")
+    ).toBeVisible();
   });
 
   it("restores the Talent list position after returning from a choice screen", async () => {
@@ -360,7 +363,9 @@ describe("TalentsTab", () => {
     list.scrollTop = 180;
     fireEvent.scroll(list);
     await user.click(
-      within(screen.getByRole("dialog", { name: "Add Talent" })).getByText("Resistance")
+      within(screen.getByRole("dialog", { name: "Add Talent" })).getByRole("button", {
+        name: "Select Resistance",
+      })
     );
     await user.click(screen.getByRole("button", { name: "Back" }));
 
@@ -377,8 +382,11 @@ describe("TalentsTab", () => {
     });
     renderTab({ talents });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    const card = screen.getByText("The Flesh is Weak").closest("button");
-    expect(within(card!).getByText("Owned: 2/4")).toBeInTheDocument();
+    const card = openPickerCard(
+      screen.getByRole("dialog", { name: "Add Talent" }),
+      "The Flesh is Weak"
+    );
+    expect(within(card).getByText("Owned: 2/4")).toBeInTheDocument();
   });
 
   it("returns to the open Talent picker after completing an acquisition", async () => {
@@ -386,7 +394,9 @@ describe("TalentsTab", () => {
     render(<StatefulTalentsTab />);
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
     await user.click(
-      within(screen.getByRole("dialog", { name: "Add Talent" })).getByText("Touched by the Fates")
+      within(screen.getByRole("dialog", { name: "Add Talent" })).getByRole("button", {
+        name: "Select Touched by the Fates",
+      })
     );
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
@@ -400,7 +410,9 @@ describe("TalentsTab", () => {
     render(<StatefulTalentsTab />);
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
     await user.click(
-      within(screen.getByRole("dialog", { name: "Add Talent" })).getByText("Touched by the Fates")
+      within(screen.getByRole("dialog", { name: "Add Talent" })).getByRole("button", {
+        name: "Select Touched by the Fates",
+      })
     );
     const acquisition = screen.getByRole("dialog", { name: "Touched by the Fates Acquisition" });
     expect(within(acquisition).queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
@@ -415,7 +427,7 @@ describe("TalentsTab", () => {
     render(<StatefulTalentsTab />);
     await user.click(screen.getAllByRole("button", { name: "Add Faith Talent" })[0]);
     let dialog = screen.getByRole("dialog", { name: "Add Faith Talent" });
-    await user.click(within(dialog).getByText("Faith Talent"));
+    await user.click(within(dialog).getByRole("button", { name: "Select Faith Talent" }));
     dialog = screen.getByRole("dialog", { name: "Add Faith Talent" });
     expect(within(dialog).queryByText("Faith Talent")).not.toBeInTheDocument();
   });
@@ -447,26 +459,31 @@ describe("TalentsTab", () => {
     const dialog = screen.getByRole("dialog", { name: "Add Talent" });
     const list = within(dialog).getByTestId("talent-picker-card-list");
     expect(list).toHaveClass("space-y-2", "p-3");
-    const card = within(dialog).getByText("Plain Talent").closest("button");
-    expect(card).toHaveClass("rounded-lg", "border-slate-500", "p-3");
-    expect(within(card!).getByText("CR")).toBeInTheDocument();
-    expect(within(card!).getByText("Fel 30")).toBeInTheDocument();
+    const card = openPickerCard(dialog, "Plain Talent");
+    expect(card).toHaveClass("rounded-lg", "border-slate-500");
+    expect(within(card).getByText("CR")).toBeInTheDocument();
+    expect(within(card).getByText("Prerequisites")).toBeInTheDocument();
+    expect(within(card).getByText("Fel 30")).toBeInTheDocument();
   });
 
-  it("shows a right arrow only when selecting a Talent opens a list of choices", async () => {
+  it("shows no right arrow on a Talent card, even when selecting it opens a list of choices", async () => {
     const user = userEvent.setup();
     renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
     const dialog = screen.getByRole("dialog", { name: "Add Talent" });
-    const directCard = within(dialog).getByText("Sound Constitution").closest("button");
-    const choiceCard = within(dialog).getByText("Resistance").closest("button");
-    const acquisitionCard = within(dialog).getByText("Touched by the Fates").closest("button");
-    const textEntryCard = within(dialog).getByText("Spec Talent").closest("button");
 
-    expect(directCard!.querySelector('[data-picker-arrow="right"]')).toBeNull();
-    expect(choiceCard!.querySelector('[data-picker-arrow="right"]')).not.toBeNull();
-    expect(acquisitionCard!.querySelector('[data-picker-arrow="right"]')).toBeNull();
-    expect(textEntryCard!.querySelector('[data-picker-arrow="right"]')).toBeNull();
+    for (const name of [
+      "Sound Constitution",
+      "Resistance",
+      "Touched by the Fates",
+      "Spec Talent",
+    ]) {
+      const card = within(dialog)
+        .getByRole("button", { name: `Select ${name}` })
+        .closest(".overflow-hidden");
+      expect(card).not.toBeNull();
+      expect(card!.querySelector('[data-picker-arrow="right"]')).toBeNull();
+    }
   });
 
   it("returns from the text entry screen with the Close cross, not a Back arrow", async () => {
@@ -474,7 +491,9 @@ describe("TalentsTab", () => {
     renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
     await user.click(
-      within(screen.getByRole("dialog", { name: "Add Talent" })).getByText("Spec Talent")
+      within(screen.getByRole("dialog", { name: "Add Talent" })).getByRole("button", {
+        name: "Select Spec Talent",
+      })
     );
 
     const entry = screen.getByRole("dialog", { name: "Skill" });
@@ -497,7 +516,7 @@ describe("TalentsTab", () => {
     });
     const { onUpdateTalents } = renderTab({ talents });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Resistance"));
+    await user.click(screen.getByRole("button", { name: "Select Resistance" }));
     expect(screen.queryByText("Fear")).not.toBeInTheDocument();
     await user.click(screen.getByText("Cold"));
     expect(onUpdateTalents.mock.calls[0][0].talents[1]).toEqual(
@@ -509,7 +528,7 @@ describe("TalentsTab", () => {
     const user = userEvent.setup();
     render(<StatefulTalentsTab />);
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Resistance"));
+    await user.click(screen.getByRole("button", { name: "Select Resistance" }));
 
     let dialog = screen.getByRole("dialog", { name: "Choice" });
     await user.click(within(dialog).getByText("Cold"));
@@ -527,14 +546,14 @@ describe("TalentsTab", () => {
     const user = userEvent.setup();
     const fixed = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Hatred"));
+    await user.click(screen.getByRole("button", { name: "Select Hatred" }));
     await user.click(screen.getByText("Criminals"));
     expect(fixed.onUpdateTalents.mock.calls[0][0].talents[0].name).toBe("Hatred (Criminals)");
 
     cleanup();
     const cult = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Hatred"));
+    await user.click(screen.getByRole("button", { name: "Select Hatred" }));
     await user.click(screen.getByText("Cult (specific)"));
     await user.type(screen.getByPlaceholderText("Enter cult…"), "Red Redemption");
     await user.click(screen.getByRole("button", { name: "Add Hatred" }));
@@ -545,7 +564,7 @@ describe("TalentsTab", () => {
     cleanup();
     const xeno = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Hatred"));
+    await user.click(screen.getByRole("button", { name: "Select Hatred" }));
     await user.click(screen.getByText("Xeno (specific)"));
     await user.type(screen.getByPlaceholderText("Enter xeno…"), "Orks");
     await user.click(screen.getByRole("button", { name: "Add Hatred" }));
@@ -559,7 +578,7 @@ describe("TalentsTab", () => {
     });
     renderTab({ talents });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Reformed Skin"));
+    await user.click(screen.getByRole("button", { name: "Select Reformed Skin" }));
     await user.type(screen.getByPlaceholderText("Enter replacement…"), "left arm");
     expect(screen.getByText("That choice is already owned.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add Reformed Skin" })).toBeDisabled();
@@ -569,7 +588,7 @@ describe("TalentsTab", () => {
     const user = userEvent.setup();
     const { onUpdateTalents } = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Minor Psychic Power"));
+    await user.click(screen.getByRole("button", { name: "Select Minor Psychic Power" }));
     expect(onUpdateTalents.mock.calls[0][0].talents[0]).toEqual(
       expect.objectContaining({ talentId: "minor-psychic-power", name: "Minor Psychic Power" })
     );
@@ -579,7 +598,7 @@ describe("TalentsTab", () => {
     const user = userEvent.setup();
     const { onUpdateTalents } = renderTab({ willpowerBonus: 4 });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Psy Rating 1"));
+    await user.click(screen.getByRole("button", { name: "Select Psy Rating 1" }));
     expect(onUpdateTalents.mock.calls[0][0].talents[0]).toEqual(
       expect.objectContaining({
         talentId: "psy-rating-1",
@@ -596,7 +615,7 @@ describe("TalentsTab", () => {
     const onUpdateCharacter = vi.fn();
     renderTab({ willpowerBonus: 5, onUpdateCharacter });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Touched by the Fates"));
+    await user.click(screen.getByRole("button", { name: "Select Touched by the Fates" }));
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
     expect(onUpdateCharacter).toHaveBeenCalledWith(
@@ -613,7 +632,7 @@ describe("TalentsTab", () => {
     const onUpdateCharacter = vi.fn().mockResolvedValue(false);
     renderTab({ willpowerBonus: 5, onUpdateCharacter });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Touched by the Fates"));
+    await user.click(screen.getByRole("button", { name: "Select Touched by the Fates" }));
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
 
@@ -629,7 +648,7 @@ describe("TalentsTab", () => {
     const onUpdateCharacter = vi.fn();
     renderTab({ onUpdateCharacter });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Cult Briefing"));
+    await user.click(screen.getByRole("button", { name: "Select Cult Briefing" }));
     await user.click(screen.getByText("Blood"));
     expect(screen.getByText("Required")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Melee Weapon Training" }));
@@ -654,7 +673,7 @@ describe("TalentsTab", () => {
     const onUpdateCharacter = vi.fn();
     renderTab({ onUpdateCharacter });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Cult Briefing"));
+    await user.click(screen.getByRole("button", { name: "Select Cult Briefing" }));
     await user.click(screen.getByText("Culture"));
     await user.click(screen.getByRole("button", { name: "Another Home World" }));
     await user.click(
@@ -693,7 +712,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Cult Briefing"));
+    await user.click(screen.getByRole("button", { name: "Select Cult Briefing" }));
     await user.click(screen.getByText("Pleasure"));
     await user.click(screen.getByRole("button", { name: "Granted Talent" }));
 
@@ -732,7 +751,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Cult Briefing"));
+    await user.click(screen.getByRole("button", { name: "Select Cult Briefing" }));
     await user.click(screen.getByText("Heretek"));
     await user.click(screen.getByRole("button", { name: "Granted Augmetic" }));
     await user.click(
@@ -772,7 +791,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Cult Briefing"));
+    await user.click(screen.getByRole("button", { name: "Select Cult Briefing" }));
     await user.click(screen.getByText("Blood"));
     await user.click(screen.getByRole("button", { name: "Melee Weapon Training" }));
 
@@ -806,7 +825,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Sicarius Tutoring"));
+    await user.click(screen.getByRole("button", { name: "Select Sicarius Tutoring" }));
     await user.click(screen.getByText("Scum"));
     await user.click(screen.getByRole("button", { name: "Peer Group" }));
 
@@ -847,7 +866,7 @@ describe("TalentsTab", () => {
       rangedWeapons: [{ id: "pistol-1", name: "Autopistol", class: "Pistol" }],
     });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Cult Briefing"));
+    await user.click(screen.getByRole("button", { name: "Select Cult Briefing" }));
     await user.click(screen.getByText("Heretek"));
 
     expect(screen.getByText("Tech-Use will also count as Trained.")).toHaveClass("text-slate-300");
@@ -903,7 +922,7 @@ describe("TalentsTab", () => {
     const user = userEvent.setup();
     renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Cult Briefing"));
+    await user.click(screen.getByRole("button", { name: "Select Cult Briefing" }));
     await user.click(screen.getByText("Heretek"));
     await user.click(screen.getByRole("button", { name: "Granted Augmetic" }));
     await user.click(
@@ -924,7 +943,7 @@ describe("TalentsTab", () => {
     const user = userEvent.setup();
     renderTab({ willpowerBonus: 5 });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Psy Rating 5"));
+    await user.click(screen.getByRole("button", { name: "Select Psy Rating 5" }));
 
     expect(screen.getByText("Willpower Bonus Recorded:")).toBeInTheDocument();
     expect(screen.getByText("Minor Powers Granted:")).toBeInTheDocument();
@@ -946,7 +965,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Psy Rating 4"));
+    await user.click(screen.getByRole("button", { name: "Select Psy Rating 4" }));
     expect(screen.getByRole("button", { name: "Discipline" })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: "Power Grant" }));
@@ -997,7 +1016,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Psy Rating 3"));
+    await user.click(screen.getByRole("button", { name: "Select Psy Rating 3" }));
     expect(screen.queryByRole("button", { name: "Power Grant" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Discipline" }));
     const disciplinePicker = screen.getByRole("dialog", { name: "Discipline" });
@@ -1029,7 +1048,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Psy Rating 6"));
+    await user.click(screen.getByRole("button", { name: "Select Psy Rating 6" }));
     await user.click(screen.getByRole("button", { name: "Power Grant" }));
     await user.click(
       within(screen.getByRole("dialog", { name: "Power Grant" })).getByRole("button", {
@@ -1111,7 +1130,7 @@ describe("TalentsTab", () => {
       ],
     });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Purity of Flesh"));
+    await user.click(screen.getByRole("button", { name: "Select Purity of Flesh" }));
     expect(
       screen.queryByRole("checkbox", { name: /reviewed the removals/i })
     ).not.toBeInTheDocument();
@@ -1164,7 +1183,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Purity of Flesh"));
+    await user.click(screen.getByRole("button", { name: "Select Purity of Flesh" }));
 
     expect(
       screen.getByText(
@@ -1210,7 +1229,7 @@ describe("TalentsTab", () => {
     renderTab({ onUpdateCharacter, cybernetics });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Purity of Flesh"));
+    await user.click(screen.getByRole("button", { name: "Select Purity of Flesh" }));
     const acquisitionList = modalScrollContainer("Purity of Flesh Acquisition");
     acquisitionList.scrollTop = 240;
     fireEvent.scroll(acquisitionList);
@@ -1290,7 +1309,7 @@ describe("TalentsTab", () => {
     renderTab({ talents: makeTalents({ talents: [purity] }), onUpdateCharacter });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Reformed Skin"));
+    await user.click(screen.getByRole("button", { name: "Select Reformed Skin" }));
     await user.type(screen.getByPlaceholderText("Enter replacement…"), "Left Arm");
     await user.click(screen.getByRole("button", { name: "Add Reformed Skin" }));
     await user.click(screen.getByRole("button", { name: "Cause of Replacement" }));
@@ -1332,7 +1351,7 @@ describe("TalentsTab", () => {
     renderTab({ talents: makeTalents({ talents: [purity] }), onUpdateCharacter });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Reformed Skin"));
+    await user.click(screen.getByRole("button", { name: "Select Reformed Skin" }));
     await user.type(screen.getByPlaceholderText("Enter replacement…"), "Left Arm");
     await user.click(screen.getByRole("button", { name: "Add Reformed Skin" }));
     expect(
@@ -1384,7 +1403,7 @@ describe("TalentsTab", () => {
     });
 
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
-    await user.click(screen.getByText("Purity of Flesh"));
+    await user.click(screen.getByRole("button", { name: "Select Purity of Flesh" }));
 
     expect(screen.getByText("Fate Points Gained:")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
@@ -1680,8 +1699,8 @@ describe("TalentsTab", () => {
     renderTab({ talents });
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
     const dialog = screen.getByRole("dialog", { name: "Add Talent" });
-    const card = within(dialog).getByText("Minor Psychic Power").closest("button");
-    expect(within(card!).getByText("Owned: 2")).toBeInTheDocument();
+    const card = openPickerCard(dialog, "Minor Psychic Power");
+    expect(within(card).getByText("Owned: 2")).toBeInTheDocument();
   });
 
   it("allows an unused Psychic purchase to be removed with confirmation", async () => {

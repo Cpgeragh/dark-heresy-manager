@@ -352,8 +352,11 @@ describe("SkillsTab", () => {
     const list = within(dialog).getByTestId("skill-picker-card-list");
     expect(list).toHaveClass("space-y-2", "p-3");
     const awarenessRow = within(dialog).getByRole("button", { name: "Select Awareness" });
-    expect(awarenessRow).toHaveClass("rounded-lg", "border-slate-500", "hover:bg-slate-800");
-    expect(within(awarenessRow).getAllByText("CR").length).toBeGreaterThan(0);
+    const awarenessCard = awarenessRow.parentElement?.parentElement as HTMLElement;
+    expect(awarenessCard).toHaveClass("rounded-lg", "border-slate-500");
+    expect(within(awarenessCard).queryByText("CR")).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Expand Awareness details" }));
+    expect(within(awarenessCard).getAllByText("CR").length).toBeGreaterThan(0);
 
     await user.click(within(dialog).getByRole("button", { name: "Select Awareness" }));
     const openDialog = screen.getByRole("dialog", { name: "Available Untrained Basic Skills" });
@@ -408,6 +411,11 @@ describe("SkillsTab", () => {
     expect(
       within(availableCategory).getByRole("button", { name: "Select Common Lore (Imperium)" })
     ).toBeInTheDocument();
+    await user.click(
+      within(availableCategory).getByRole("button", {
+        name: "Expand Common Lore (Imperial Creed) details",
+      })
+    );
     expect(
       within(availableCategory).getAllByText(
         "Hagiography (Homeworld): counts Common Lore (Imperial Creed) as Basic"

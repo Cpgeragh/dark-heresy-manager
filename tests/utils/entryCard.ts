@@ -1,4 +1,15 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
+
+/** Opens the picker card of one entry and returns the card, so its chips and lines can be read. */
+export function openPickerCard(container: HTMLElement, name: string): HTMLElement {
+  const [toggle] = within(container).getAllByRole("button", {
+    name: new RegExp(`^(Expand|Collapse) ${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} details$`),
+  });
+  if (toggle.getAttribute("aria-label")?.startsWith("Expand")) fireEvent.click(toggle);
+  const card = toggle.closest<HTMLElement>(".overflow-hidden");
+  if (!card) throw new Error(`No picker card holds "${name}"`);
+  return card;
+}
 
 /** Opens the closed card of a collapsible owned entry so its chips and lines can be read. */
 export function openEntryCard() {

@@ -6,9 +6,21 @@ import type {
   TalentEntry,
   TalentsAndTraitsBlock,
 } from "../../types/Character";
+import type { CustomTraitData } from "../../types/CustomItems";
 import type { SkillSource } from "../../types/SkillSource";
 
 const ORDINARY_BEHAVIOUR: TalentBehaviour = { kind: "ordinary" };
+
+/** A Trait entry built from a custom trait's data, for adding it to a character and for showing it in the Trait picker. */
+export function buildCustomTraitEntry(
+  uid: string,
+  talentId: string,
+  data: CustomTraitData,
+  customLibraryId: string,
+  customLibraryVersionId: string
+): TalentEntry {
+  return { uid, talentId, ...data, customLibraryId, customLibraryVersionId };
+}
 
 export const PSYCHIC_TALENT_ID_BY_GROUP = {
   minor: "minor-psychic-power",

@@ -1,22 +1,19 @@
 import { useMemo, useState } from "react";
 import { DEFAULT_SKILLS } from "../../data/reference/defaultSkills";
-import { SKILL_DESCRIPTIONS } from "../../data/reference/skillDescriptions";
 import { useSkillComputation } from "../../hooks/useSkillComputation";
 import type { CharacteristicTotals } from "../corruption/characteristicModifierTotals";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { AddButton } from "../../ui/buttons/AddButton";
 import { ViewButton } from "../../ui/buttons/ViewButton";
-import { Chip } from "../../ui/chips/Chip";
+import { EntryDetailLine } from "../../ui/EntryDetailLine";
 import { XpCostForm } from "../../ui/forms/XpCostForm";
-import { PickerList, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowLine, PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerList } from "../../ui/pickers/PickerModal";
 import {
   uiSection,
   uiSplitRow,
   uiStackList,
   uiTextPlaceholder,
 } from "../../ui/styles/editableStyles";
-import { sourceChipColour } from "../../ui/styles/sourceStyles";
 import { sanitizeNonNegativeIntegerInput } from "../../utils/formInput";
 import { buildSkillCatalogue } from "../../utils/skillUtils";
 import type {
@@ -42,7 +39,6 @@ import {
 } from "./eliteAdvancePurchase";
 import { getEliteSkillPurchases } from "./eliteAdvancePurchases";
 import { buildEliteSkillTierRemoval } from "./eliteAdvanceRemoval";
-import { skillLevelName } from "./eliteAdvanceWarnings";
 import { EliteSkillCard } from "./EliteSkillCard";
 import { EliteUnlockedAllPicker, type EliteListTab } from "./EliteUnlockedAllPicker";
 
@@ -61,6 +57,9 @@ interface EliteSkillsTabProps {
 }
 
 const EMPTY_WEAPON_TRAINING: WeaponTrainingBlock = { trained: [], exoticWeapons: [] };
+
+/** A card drawn in a picker has no Remove, so its remove handler does nothing. */
+const noopRemove = () => undefined;
 
 interface PendingManualSkill {
   skillId: string;
@@ -104,6 +103,8 @@ export function EliteSkillsTab({
   });
   const unlockedOptions = [...missed.skills, ...packageOptions.skills];
   const shownLevel = createShownSkillLevels(skills, talents, career);
+  /** The skill as a pop-up card shows it: worked out like the sheet card, with its current total. */
+  const pickerSkill = (skillId: string) => computedSkills.find((entry) => entry.id === skillId);
 
   const closePicker = () => {
     setShowPicker(false);
@@ -137,39 +138,40 @@ export function EliteSkillsTab({
         isEmpty: rows.length === 0,
         rows: (
           <PickerList>
-            {rows.map(({ option, skill }) => (
-              <PickerRow
-                key={option.key}
-                interactive={editable}
-                onClick={() =>
-                  editable
-                    ? buy(skill.id, option.level, option.cost, optionPurchase(option, career))
-                    : undefined
-                }
-              >
-                <PickerRowName
-                  name={skill.name}
-                  infoTitle={skill.name}
-                  information={SKILL_DESCRIPTIONS[skill.name]}
+            {rows.map(({ option, skill }) => {
+              const shown = pickerSkill(skill.id);
+              if (!shown) return null;
+              return (
+                <EliteSkillCard
+                  key={option.key}
+                  skill={shown}
+                  tier={option.level}
+                  editable={false}
+                  onRemove={noopRemove}
+                  preview
+                  cost={option.cost}
+                  onSelect={
+                    editable
+                      ? () =>
+                          buy(skill.id, option.level, option.cost, optionPurchase(option, career))
+                      : undefined
+                  }
+                  pickerLines={
+                    <>
+                      {option.prerequisites && (
+                        <EntryDetailLine label="Prerequisites" value={option.prerequisites} />
+                      )}
+                      {option.eliteAdvanceId && (
+                        <EntryDetailLine
+                          label="Unlocked by"
+                          value={option.eliteAdvanceName ?? option.eliteAdvanceId}
+                        />
+                      )}
+                    </>
+                  }
                 />
-                <PickerRowChips>
-                  <Chip colour={sourceChipColour(skill.source)} className="font-code">
-                    {skill.source}
-                  </Chip>
-                  <Chip colour="sky">{skillLevelName(option.level)}</Chip>
-                  <Chip colour="amber">{option.cost} XP</Chip>
-                </PickerRowChips>
-                {option.eliteAdvanceId && (
-                  <PickerRowLine
-                    label="Unlocked by"
-                    value={option.eliteAdvanceName ?? option.eliteAdvanceId}
-                  />
-                )}
-                {option.prerequisites && (
-                  <PickerRowLine label="Prerequisites" value={option.prerequisites} />
-                )}
-              </PickerRow>
-            ))}
+              );
+            })}
           </PickerList>
         ),
       };
@@ -188,29 +190,28 @@ export function EliteSkillsTab({
       isEmpty: rows.length === 0,
       rows: (
         <PickerList>
-          {rows.map(({ skill, level }) => (
-            <PickerRow
-              key={`${skill.id}:${level}`}
-              interactive={canAdd}
-              onClick={() => {
-                if (!canAdd) return;
-                setPendingManual({ skillId: skill.id, name: skill.name, level });
-                setManualCost("");
-              }}
-            >
-              <PickerRowName
-                name={skill.name}
-                infoTitle={skill.name}
-                information={SKILL_DESCRIPTIONS[skill.name]}
+          {rows.map(({ skill, level }) => {
+            const shown = pickerSkill(skill.id);
+            if (!shown) return null;
+            return (
+              <EliteSkillCard
+                key={`${skill.id}:${level}`}
+                skill={shown}
+                tier={level}
+                editable={false}
+                onRemove={noopRemove}
+                preview
+                onSelect={
+                  canAdd
+                    ? () => {
+                        setPendingManual({ skillId: skill.id, name: skill.name, level });
+                        setManualCost("");
+                      }
+                    : undefined
+                }
               />
-              <PickerRowChips>
-                <Chip colour={sourceChipColour(skill.source)} className="font-code">
-                  {skill.source}
-                </Chip>
-                <Chip colour="sky">{skillLevelName(level)}</Chip>
-              </PickerRowChips>
-            </PickerRow>
-          ))}
+            );
+          })}
         </PickerList>
       ),
     };

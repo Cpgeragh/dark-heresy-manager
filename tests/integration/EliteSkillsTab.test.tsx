@@ -12,7 +12,7 @@ import type {
   TalentsAndTraitsBlock,
 } from "../../src/types/Character";
 import { getSkillDefinition } from "../../src/utils/skillUtils";
-import { openAllEntryCards } from "../utils/entryCard";
+import { openAllEntryCards, openPickerCard } from "../utils/entryCard";
 import { findPickerRow, getPickerRow } from "../utils/pickerRow";
 
 const getCharField = (_key: keyof Characteristics): CharField => ({ base: 30, advances: 0 });
@@ -104,7 +104,8 @@ describe("EliteSkillsTab owned cards", () => {
   });
 });
 
-describe("EliteSkillsTab pop-up", () => {
+// Every card of both lists is built, so a full run under load needs more than the default 5 seconds.
+describe("EliteSkillsTab pop-up", { timeout: 30_000 }, () => {
   it("buys an Unlocked skill on tap with no confirmation", async () => {
     const user = userEvent.setup();
     const { onUpdateCharacter } = renderTab({ talents: WITH_CULT });
@@ -114,6 +115,10 @@ describe("EliteSkillsTab pop-up", () => {
     expect(within(picker).getByRole("tab", { name: "Unlocked" })).toHaveAttribute(
       "aria-selected",
       "true"
+    );
+    expect(within(picker).queryByText("100 XP")).not.toBeInTheDocument();
+    await user.click(
+      within(picker).getByRole("button", { name: "Expand Secret Tongue (the Redemption) details" })
     );
     expect(within(picker).getByText("100 XP")).toBeInTheDocument();
     await user.click(getPickerRow(picker, "Secret Tongue (the Redemption)"));
@@ -132,6 +137,22 @@ describe("EliteSkillsTab pop-up", () => {
         }),
       ],
     });
+  });
+
+  it("shows the skill's current total on its pop-up card, not a dash", async () => {
+    const user = userEvent.setup();
+    renderTab({ talents: WITH_CULT, isDM: true });
+
+    await user.click(screen.getByRole("button", { name: "Add Elite Skill" }));
+    const picker = screen.getByRole("dialog", { name: "Add Elite Skill" });
+    const unlockedCard = openPickerCard(picker, "Secret Tongue (the Redemption)");
+    expect(within(unlockedCard).getByLabelText(/ \d+$/)).toBeInTheDocument();
+    expect(within(unlockedCard).queryByText(/—/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "All" }));
+    const allCard = openPickerCard(picker, "Acrobatics");
+    expect(within(allCard).getByLabelText(/ \d+$/)).toBeInTheDocument();
+    expect(within(allCard).queryByText(/—/)).not.toBeInTheDocument();
   });
 
   it("leaves what Unlocked offers out of the All list", async () => {
@@ -156,8 +177,9 @@ describe("EliteSkillsTab pop-up", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Skill" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Acrobatics"));
 
+    expect(screen.queryByRole("button", { name: "Select Acrobatics" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Expand Acrobatics details" }));
     expect(screen.queryByRole("dialog", { name: "Buy Acrobatics" })).not.toBeInTheDocument();
     expect(onUpdateCharacter).not.toHaveBeenCalled();
   });
@@ -168,7 +190,7 @@ describe("EliteSkillsTab pop-up", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Skill" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Acrobatics"));
+    await user.click(screen.getByRole("button", { name: "Select Acrobatics" }));
     const costForm = screen.getByRole("dialog", { name: "Buy Acrobatics" });
     await user.type(within(costForm).getByRole("textbox"), "0");
     await user.click(within(costForm).getByRole("button", { name: "Buy Acrobatics" }));

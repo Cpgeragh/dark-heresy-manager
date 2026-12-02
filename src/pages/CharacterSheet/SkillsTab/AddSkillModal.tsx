@@ -12,7 +12,7 @@ import { Chip } from "../../../ui/chips/Chip";
 import { PickerList, PickerModal, PickerRow } from "../../../ui/pickers/PickerModal";
 import { PickerRowChips, PickerRowName } from "../../../ui/pickers/PickerRowParts";
 import { ArrowLeft } from "../../../ui/icons/PickerArrows";
-import { SkillPickerRow } from "./SkillPickerRow";
+import { SkillRow } from "./SkillRow";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 
 interface AddSkillModalProps {
@@ -22,7 +22,6 @@ interface AddSkillModalProps {
   onClose: () => void;
   untrainedSkills: SkillWithComputed[];
   onAdd: (id: string) => void | Promise<boolean | void>;
-  hideLevelChip?: boolean;
   /** Real training cost for whichever skills are unlocked for this character. When omitted, every skill shows with no restriction. */
   unlockedCosts?: Map<string, number>;
 }
@@ -62,6 +61,17 @@ function groupSkills(skills: SkillWithComputed[], search: string): ListItem[] {
   });
 }
 
+/** The part of a skill's name after its category, for a skill listed inside its group. */
+function nameWithinCategory(skill: SkillWithComputed): string {
+  return (
+    skill.name
+      .slice(skill.category.length)
+      .trim()
+      .replace(/^\(|\)$/g, "")
+      .trim() || skill.name
+  );
+}
+
 export function AddSkillModal({
   isOpen,
   title,
@@ -69,7 +79,6 @@ export function AddSkillModal({
   onClose,
   untrainedSkills,
   onAdd,
-  hideLevelChip = false,
   unlockedCosts,
 }: AddSkillModalProps) {
   recordComponentRender("AddSkillModal");
@@ -117,12 +126,13 @@ export function AddSkillModal({
       >
         <PickerList data-testid="skill-picker-card-list">
           {skills.map((skill) => (
-            <SkillPickerRow
+            <SkillRow
               key={skill.id}
               skill={skill}
+              editable={false}
+              preview
               onSelect={editable ? () => handleSelect(skill) : undefined}
-              indented
-              hideLevelChip={hideLevelChip}
+              displayName={nameWithinCategory(skill)}
               cost={unlockedCosts?.get(skill.id)}
             />
           ))}
@@ -177,11 +187,12 @@ export function AddSkillModal({
         {listItems.map((item) => {
           if (item.type === "skill") {
             return (
-              <SkillPickerRow
+              <SkillRow
                 key={item.skill.id}
                 skill={item.skill}
+                editable={false}
+                preview
                 onSelect={editable ? () => handleSelect(item.skill) : undefined}
-                hideLevelChip={hideLevelChip}
                 cost={unlockedCosts?.get(item.skill.id)}
               />
             );

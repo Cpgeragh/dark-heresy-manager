@@ -64,6 +64,8 @@ interface OwnedEntryRowProps {
   preview?: boolean;
   /** In a picker a tap on the header chooses the entry, and the chevron opens the card. */
   onSelect?: () => void | Promise<unknown>;
+  /** Labelled lines only a picker shows, such as Prerequisites; drawn under the chips and above the usual lines. */
+  pickerLines?: ReactNode;
 }
 
 /** One owned entry on a character sheet: the same layout for every kind, with only the content changing. */
@@ -86,6 +88,7 @@ export function OwnedEntryRow({
   forceExpanded = false,
   preview = false,
   onSelect,
+  pickerLines,
 }: OwnedEntryRowProps) {
   const [expanded, setExpanded] = useState(false);
   const libraryItem = library?.libraryItem;
@@ -147,6 +150,9 @@ export function OwnedEntryRow({
         }
       >
         {chipRow}
+        {preview && pickerLines ? (
+          <div className={`${uiStackField} empty:hidden`}>{pickerLines}</div>
+        ) : undefined}
         <div className={`${uiStackField} empty:hidden`}>{labelledLines}</div>
         {preview ? undefined : body}
         {libraryButtons}

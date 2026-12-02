@@ -20,8 +20,8 @@ import { AddButton } from "../../ui/buttons/AddButton";
 import { ViewButton } from "../../ui/buttons/ViewButton";
 import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
-import { PickerBody, PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowLine, PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { EntryDetailLine } from "../../ui/EntryDetailLine";
+import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import {
   editableInputClass,
   uiSection,
@@ -29,7 +29,6 @@ import {
   uiStackList,
   uiTextPlaceholder,
 } from "../../ui/styles/editableStyles";
-import { sourceChipColour } from "../../ui/styles/sourceStyles";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { EntryCard } from "../talents/TalentEntryCards";
 import { getAvailableNamedEliteAdvances } from "./eliteAdvanceAccess";
@@ -58,6 +57,9 @@ interface ElitePackagesTabProps {
 
 const EMPTY_PSYCHIC: PsychicBlock = { psyRating: 0, minorPowers: [], majorPowers: [] };
 const EMPTY_WEAPON_TRAINING: WeaponTrainingBlock = { trained: [], exoticWeapons: [] };
+
+/** A card drawn in a picker has no Remove, so its remove handler does nothing. */
+const noopRemove = () => undefined;
 
 interface PackageRolls {
   insanityGained?: number;
@@ -242,29 +244,35 @@ export function ElitePackagesTab({
           {listed.map((advance) => {
             const alternateRankNames = getAlternateRankNames(advance);
             return (
-              <PickerRow
+              <EntryCard
                 key={advance.id}
-                interactive={canAdd}
-                onClick={() => canAdd && setPendingPackage(advance)}
-              >
-                <PickerRowName
-                  name={advance.name}
-                  infoTitle={advance.name}
-                  information={<EliteAdvanceDetails advance={advance} />}
-                />
-                <PickerRowChips>
-                  <Chip colour={sourceChipColour(advance.source)} className="font-code">
-                    {advance.source}
-                  </Chip>
-                  <Chip colour="amber">{advance.cost} XP</Chip>
-                </PickerRowChips>
-                {advance.prerequisites && (
-                  <PickerRowLine label="Prerequisites" value={advance.prerequisites} />
-                )}
-                {alternateRankNames.length > 0 && (
-                  <PickerRowLine label="Available through" value={alternateRankNames.join(", ")} />
-                )}
-              </PickerRow>
+                entry={{
+                  uid: `picker-${advance.id}`,
+                  talentId: advance.id,
+                  name: advance.name,
+                  source: advance.source,
+                }}
+                editable={false}
+                onRemove={noopRemove}
+                removalNoun="Elite Advance"
+                infoContent={<EliteAdvanceDetails advance={advance} />}
+                preview
+                onSelect={canAdd ? () => setPendingPackage(advance) : undefined}
+                extraChips={<Chip colour="amber">{advance.cost} XP</Chip>}
+                pickerLines={
+                  <>
+                    {advance.prerequisites && (
+                      <EntryDetailLine label="Prerequisites" value={advance.prerequisites} />
+                    )}
+                    {alternateRankNames.length > 0 && (
+                      <EntryDetailLine
+                        label="Available through"
+                        value={alternateRankNames.join(", ")}
+                      />
+                    )}
+                  </>
+                }
+              />
             );
           })}
         </PickerList>

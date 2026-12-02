@@ -70,9 +70,13 @@ describe("ElitePackagesTab", () => {
       "true"
     );
     expect(within(picker).getByText("Encarta Maleficarum")).toBeInTheDocument();
+    expect(within(picker).queryByText("500 XP")).not.toBeInTheDocument();
+    await user.click(
+      within(picker).getByRole("button", { name: "Expand Encarta Maleficarum details" })
+    );
     expect(within(picker).getByText("500 XP")).toBeInTheDocument();
 
-    await user.click(within(picker).getByText("Encarta Maleficarum"));
+    await user.click(within(picker).getByRole("button", { name: "Select Encarta Maleficarum" }));
     const purchase = screen.getByRole("dialog", { name: "Buy Encarta Maleficarum" });
     await user.type(within(purchase).getByLabelText("Insanity Gained (1d5)"), "1");
     await user.type(within(purchase).getByLabelText("Permanent Toughness Reduction (1d5)"), "2");
@@ -106,7 +110,7 @@ describe("ElitePackagesTab", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Add Elite Package" }));
-    await user.click(screen.getByText("The Cult of the Red Redemption"));
+    await user.click(screen.getByRole("button", { name: "Select The Cult of the Red Redemption" }));
     const purchase = screen.getByRole("dialog", { name: "Buy The Cult of the Red Redemption" });
     await user.click(within(purchase).getByRole("button", { name: "Buy for 150 XP" }));
 
@@ -144,7 +148,7 @@ describe("ElitePackagesTab", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Add Elite Package" }));
-    await user.click(screen.getByText("The Cult of the Red Redemption"));
+    await user.click(screen.getByRole("button", { name: "Select The Cult of the Red Redemption" }));
     const purchase = screen.getByRole("dialog", { name: "Buy The Cult of the Red Redemption" });
     await user.click(within(purchase).getByRole("button", { name: "Buy for 150 XP" }));
     await act(async () => {
@@ -162,7 +166,7 @@ describe("ElitePackagesTab", () => {
     render(<EditableHarness />);
 
     await user.click(screen.getByRole("button", { name: "Add Elite Package" }));
-    await user.click(screen.getByText("The Cult of the Red Redemption"));
+    await user.click(screen.getByRole("button", { name: "Select The Cult of the Red Redemption" }));
     const purchase = screen.getByRole("dialog", {
       name: "Buy The Cult of the Red Redemption",
     });
@@ -177,7 +181,7 @@ describe("ElitePackagesTab", () => {
     render(<EditableHarness />);
 
     await user.click(screen.getByRole("button", { name: "Add Elite Package" }));
-    await user.click(screen.getByText("Nascent Psyker"));
+    await user.click(screen.getByRole("button", { name: "Select Nascent Psyker" }));
     const purchase = screen.getByRole("dialog", { name: "Buy Nascent Psyker" });
     expect(
       within(purchase).getByText("1 random permanent Minor Psychic Power")
@@ -420,7 +424,12 @@ describe("ElitePackagesTab", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Package" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Encarta Maleficarum"));
+    expect(
+      screen.getByRole("button", { name: "Expand Encarta Maleficarum details" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Select Encarta Maleficarum" })
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("dialog", { name: "Buy Encarta Maleficarum" })
     ).not.toBeInTheDocument();
@@ -439,7 +448,7 @@ describe("ElitePackagesTab", () => {
     );
     await user.click(screen.getByRole("button", { name: "Add Elite Package" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Encarta Maleficarum"));
+    await user.click(screen.getByRole("button", { name: "Select Encarta Maleficarum" }));
     expect(screen.getByRole("dialog", { name: "Buy Encarta Maleficarum" })).toBeInTheDocument();
   });
 
@@ -460,7 +469,7 @@ describe("ElitePackagesTab", () => {
     await user.click(screen.getByRole("button", { name: "Add Elite Package" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
     await user.type(screen.getByPlaceholderText("Search…"), "Enc");
-    await user.click(screen.getByText("Encarta Maleficarum"));
+    await user.click(screen.getByRole("button", { name: "Select Encarta Maleficarum" }));
     await user.click(
       within(screen.getByRole("dialog", { name: "Buy Encarta Maleficarum" })).getByRole("button", {
         name: "Close",

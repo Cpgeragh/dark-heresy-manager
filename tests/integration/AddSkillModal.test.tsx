@@ -147,8 +147,11 @@ describe("AddSkillModal with a career-restricted list", () => {
     expect(screen.queryByRole("button", { name: "Select Dodge" })).not.toBeInTheDocument();
   });
 
-  it("shows the known cost as a chip", () => {
+  it("shows the known cost as a chip inside the opened card", async () => {
+    const user = userEvent.setup();
     setup({ untrainedSkills: twoSkills, unlockedCosts: new Map([["s1", 100]]) });
+    expect(screen.queryByText("100 XP")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Expand Awareness details" }));
     expect(screen.getAllByText("100 XP").length).toBeGreaterThan(0);
   });
 

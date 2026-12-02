@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { findCareerByName, TALENT_LIST, type TalentData } from "shared-rules";
-import { TALENT_DESCRIPTIONS } from "../../data/reference/talentDescriptions";
 import type {
   ArcheotechItem,
   Character,
@@ -21,20 +20,19 @@ import { SectionHeader } from "../../ui/SectionHeader";
 import { AddButton } from "../../ui/buttons/AddButton";
 import { ViewButton } from "../../ui/buttons/ViewButton";
 import { Chip } from "../../ui/chips/Chip";
-import { PickerList, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowLine, PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { EntryDetailLine } from "../../ui/EntryDetailLine";
+import { PickerList } from "../../ui/pickers/PickerModal";
 import {
   uiSection,
   uiSplitRow,
   uiStackList,
   uiTextPlaceholder,
 } from "../../ui/styles/editableStyles";
-import { sourceChipColour } from "../../ui/styles/sourceStyles";
 import { removeWeaponTrainingGroup } from "../../utils/weaponTrainingRemoval";
 import { EntryCard } from "../talents/TalentEntryCards";
 import { TalentPickerModal, type UnlockedTalentTab } from "../talents/TalentPickerModal";
 import { buildTalentRemovalUpdate } from "../talents/talentRemovalRules";
-import { normaliseSources } from "../talents/talentUtils";
+import { makeTalentEntry } from "../talents/talentUtils";
 import { useTalentAcquisitionFlow } from "../talents/useTalentAcquisitionFlow";
 import {
   getMissedRankEliteAdvanceOptions,
@@ -65,6 +63,9 @@ interface EliteTalentsTabProps {
 
 const EMPTY_PSYCHIC: PsychicBlock = { psyRating: 0, minorPowers: [], majorPowers: [] };
 const EMPTY_WEAPON_TRAINING: WeaponTrainingBlock = { trained: [], exoticWeapons: [] };
+
+/** A card drawn in a picker has no Remove, so its remove handler does nothing. */
+const noopRemove = () => undefined;
 
 const LINKED_POWERS_MESSAGE =
   "This Talent cannot be removed until its linked Psychic powers are removed. Remove those powers on the Psychic page first, then remove the Talent here.";
@@ -187,44 +188,33 @@ export function EliteTalentsTab({
                 ? careerData?.ranks.find((entry) => entry.id === option.replacedRankId)
                 : undefined;
               return (
-                <PickerRow
+                <EntryCard
                   key={option.key}
-                  interactive={editable}
-                  onClick={() => (editable ? buyUnlocked(option) : undefined)}
-                >
-                  <PickerRowName
-                    name={
-                      <>
-                        {talent.name}
-                        {option.specialisation ? ` (${option.specialisation})` : ""}
-                      </>
-                    }
-                    infoTitle={talent.name}
-                    information={TALENT_DESCRIPTIONS[talent.id]}
-                  />
-                  <PickerRowChips>
-                    {normaliseSources(talent.source).map((source) => (
-                      <Chip key={source} colour={sourceChipColour(source)} className="font-code">
-                        {source}
-                      </Chip>
-                    ))}
-                    <Chip colour="amber">{option.cost} XP</Chip>
-                  </PickerRowChips>
-                  {option.eliteAdvanceId ? (
-                    <PickerRowLine
-                      label="Unlocked by"
-                      value={option.eliteAdvanceName ?? option.eliteAdvanceId}
-                    />
-                  ) : (
-                    <PickerRowLine
-                      label="Missed rank"
-                      value={replacedRank?.name ?? option.replacedRankId}
-                    />
-                  )}
-                  {option.prerequisites && (
-                    <PickerRowLine label="Prerequisites" value={option.prerequisites} />
-                  )}
-                </PickerRow>
+                  entry={makeTalentEntry(talent as TalentData, option.specialisation)}
+                  editable={false}
+                  onRemove={noopRemove}
+                  preview
+                  onSelect={editable ? () => buyUnlocked(option) : undefined}
+                  extraChips={<Chip colour="amber">{option.cost} XP</Chip>}
+                  pickerLines={
+                    <>
+                      {option.prerequisites && (
+                        <EntryDetailLine label="Prerequisites" value={option.prerequisites} />
+                      )}
+                      {option.eliteAdvanceId ? (
+                        <EntryDetailLine
+                          label="Unlocked by"
+                          value={option.eliteAdvanceName ?? option.eliteAdvanceId}
+                        />
+                      ) : (
+                        <EntryDetailLine
+                          label="Missed rank"
+                          value={replacedRank?.name ?? option.replacedRankId}
+                        />
+                      )}
+                    </>
+                  }
+                />
               );
             })}
           </PickerList>

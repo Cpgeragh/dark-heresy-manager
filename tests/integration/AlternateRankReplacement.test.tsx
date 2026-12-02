@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 import { SkillsTab } from "../../src/pages/CharacterSheet/SkillsTab";
 import { WeaponTrainingTab } from "../../src/pages/CharacterSheet/WeaponTrainingTab";
 import type { Characteristics, CharField, WeaponTrainingBlock } from "../../src/types/Character";
+import { openPickerCard } from "../utils/entryCard";
 
 const alternateRanks = [
   {
@@ -50,7 +51,11 @@ describe("Alternate Rank replacement", () => {
       name: "Select Forbidden Lore (Daemonology)",
     });
     expect(daemonologyButton).toBeInTheDocument();
-    expect(within(daemonologyButton).getAllByText("100 XP")).toHaveLength(1);
+    const daemonologyCard = openPickerCard(
+      screen.getByRole("dialog", { name: "Forbidden Lore" }),
+      "Forbidden Lore (Daemonology)"
+    );
+    expect(within(daemonologyCard).getAllByText("100 XP")).toHaveLength(1);
   });
 
   it("uses Weapon Training from the selected Alternate Rank table", async () => {

@@ -216,7 +216,7 @@ below deliberately change several of those pages.
 - [ ] The main picker closes with ×; every secondary screen opened with a forward arrow returns with a back arrow
 - [ ] Press and hold a selectable card: only that card shows the pressed effect; View mode does not show selection feedback
 - [ ] Search is case-insensitive and ignores leading/trailing spaces
-- [ ] Picker cards show the Talent name, information button, source chip, prerequisites where present, and a forward arrow only when the row opens a list of choices, never for an acquisition screen
+- [ ] Talent, Faith Talent and Trait picker cards are closed cards with the name and information button; opening one shows the source, XP cost and Owned chips and the Prerequisites line, and no card shows a forward arrow, even when choosing it opens a list of choices
 - [ ] Prerequisites are informational: the app displays them but does not silently enforce them
 - [ ] The picker stays open after adding a Talent; finite Talents disappear while repeatable Talents remain
 - [ ] Enter and back out of a choice/acquisition screen: it returns to the still-open Talent picker at the same scroll position
@@ -1382,7 +1382,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] Rank card entry kinds, Faith Talent groups and Custom Item Library filter chips use the same lighter chip look, with the active filter red (`ExperienceTab.tsx`, `faithTalentGroups.ts`, `CustomItemLibraryAdmin.tsx`)
 - [ ] Hovering a row in an editable picker turns its name white and lightens its box together; in a read-only View picker neither changes (`PickerRow` in `PickerModal.tsx`)
 - [ ] A row that is chosen or not chosen, such as a Career, Homeworld, Divination, Gender or advance scheme row, is announced as pressed or not pressed by a screen reader, and a row that only acts is not (`PickerRow` in `PickerModal.tsx`)
-- [ ] Every Skill row in the Add Skill picker is drawn once at every width, the name wraps, the information icon sits beside it, the chips include the Total, and Gained from and Talent effects show as labelled lines in the standard colours (`SkillPickerRow.tsx`)
+- [ ] Every skill in the Add Skill pickers is a closed card with its name once and the information icon; tapping the header chooses it and the chevron opens it to show the source, XP cost, characteristic with Total, Basic or Advanced and Untrained chips, with Gained from and Talent effects as labelled lines in the standard colours, in the Basic and the Advanced pickers alike (`SkillRow` with `preview`)
 - [ ] In the Mutation, Malignancy, Disorder and Trauma pickers the information icon beside the name opens the full description and modifiers, there is no separate Rules line, and the arrow shows only when a roll, severity or option screen follows (`MutationPicker.tsx`, `CorruptionMalignancyPicker.tsx`, `InsanityDisorderPicker.tsx`, `InsanityTraumaPicker.tsx`)
 - [ ] In the Talent and Trait picker every row has an information icon, a custom item shows its status badge with no Custom chip, Prerequisites show as a labelled line, and the arrow shows only on a row that needs another step (`TalentPickerModal.tsx`)
 - [ ] In the Elite Packages pop-up the Prerequisites and Available through lines show as labelled lines and each row has an information icon (`ElitePackagesTab.tsx`)
@@ -1449,6 +1449,11 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] An empty Unlocked or All list shows its message inside the swipe area, and swiping over the message still changes tab (`EliteUnlockedAllPicker.tsx`)
 - [ ] The Ranged, Melee, Explosives and Shields sections and the Items and Consumables sections swipe and show side by side on large screens exactly as before (`SwipeTabPanel.tsx`)
 - [ ] The Add Skill pickers, Add Talent and Add Faith Talent show no Show all button and list only what the career sells; a DM buys anything else from the Elite Skills and Elite Talents All lists (`AddSkillModal.tsx`, `TalentPickerModal.tsx`)
+- [ ] The skill card on the Skills tab and the Elite skill card show the source chip, as the Add Skill pickers do (`SkillRow.tsx`, `EliteSkillCard.tsx`)
+- [ ] In the Elite Skills, Elite Talents and Elite Packages pop-ups every card starts closed; tapping the header buys or chooses it and the chevron opens it to show the XP cost with the Prerequisites, Unlocked by, Missed rank or Available through lines, and the Elite skill card shows the skill's current total and its tier in the tier colour (`EliteSkillsTab.tsx`, `EliteTalentsTab.tsx`, `ElitePackagesTab.tsx`)
+- [ ] A player can open the cards of the All list in the Elite and Talent pop-ups but cannot choose one; only the DM can
+- [ ] A custom trait card in the Add Trait pop-up shows its Draft or Published word and the creator note on a Notes line, and none of the picker cards shows a Remove button or a personal Notes line
+- [ ] Opening Add Talent, which draws about 250 cards, is quick enough on a phone and typing in the search box does not lag (not measured)
 - [ ] Add Trait opens on an Unlocked tab with a swipeable All tab; All lists the traits the career does not sell, leaves out one that Unlocked already offers, and hides the choices Unlocked offers inside a trait with choices (`TalentPickerModal.tsx`)
 - [ ] On the All tab of Add Trait a DM buys with a typed cost, a player can look but not buy, and custom campaign traits are listed on All only (`TraitsTab.tsx`)
 - [ ] Add Trait keeps one height on both tabs, shows no Back arrow, returns to the tab a trait was picked from after a choice, text entry or cost screen, and shows no tabs for a character with no career (`TalentPickerModal.tsx`)

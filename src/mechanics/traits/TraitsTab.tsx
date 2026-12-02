@@ -12,6 +12,7 @@ import type {
 import { TRAIT_LIST } from "../../data/reference/traitData";
 import { EntryCard } from "../talents/TalentEntryCards";
 import { TalentPickerModal } from "../talents/TalentPickerModal";
+import { buildCustomTraitEntry } from "../talents/talentUtils";
 import { getActiveTraitEntries } from "./traitEffects";
 import { AddButton } from "../../ui/buttons/AddButton";
 import { ViewButton } from "../../ui/buttons/ViewButton";
@@ -49,16 +50,6 @@ interface TraitsTabProps {
   userId?: string | null;
   characterName?: string;
   isDM?: boolean;
-}
-
-function buildTraitSnapshot(
-  uid: string,
-  talentId: string,
-  data: CustomTraitData,
-  customLibraryId: string,
-  customLibraryVersionId: string
-): TalentEntry {
-  return { uid, talentId, ...data, customLibraryId, customLibraryVersionId };
 }
 
 function UnnaturalCharacteristicCards({
@@ -167,7 +158,7 @@ export function TraitsTab({
           ...talents,
           traits: [
             ...talents.traits,
-            buildTraitSnapshot(
+            buildCustomTraitEntry(
               crypto.randomUUID(),
               `custom-trait:${customItemId}`,
               data,
@@ -199,7 +190,7 @@ export function TraitsTab({
           ...talents,
           traits: [
             ...talents.traits,
-            buildTraitSnapshot(
+            buildCustomTraitEntry(
               crypto.randomUUID(),
               `custom-trait:${item.id}`,
               item.data,

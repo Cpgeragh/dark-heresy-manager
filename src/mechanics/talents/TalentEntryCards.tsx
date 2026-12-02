@@ -29,6 +29,13 @@ interface EntryCardProps extends CustomItemLibraryActionProps<"trait"> {
   removalBlockedMessage?: string;
   removalNoun?: "Talent" | "Trait" | "Elite Advance";
   infoContent?: ReactNode;
+  /** Drawn in a picker: a closed card that `onSelect` chooses, with no Remove and no library buttons. */
+  preview?: boolean;
+  onSelect?: () => void | Promise<unknown>;
+  /** Picker-only chips, such as the XP cost and the count already owned. */
+  extraChips?: ReactNode;
+  /** Picker-only labelled lines, such as Prerequisites. */
+  pickerLines?: ReactNode;
 }
 
 export function EntryCard({
@@ -42,6 +49,10 @@ export function EntryCard({
   removalBlockedMessage,
   removalNoun = "Talent",
   infoContent,
+  preview = false,
+  onSelect,
+  extraChips,
+  pickerLines,
   libraryItem,
   isDM = false,
   canEditDefinition = false,
@@ -51,7 +62,7 @@ export function EntryCard({
   onArchive,
   onUpdateAllCopies,
 }: EntryCardProps) {
-  recordComponentRender("TalentEntryCard");
+  recordComponentRender(preview ? "TalentEntryPreviewCard" : "TalentEntryCard");
   const shownName = displayName ?? entry.name;
   const isGranted = Boolean(entry.grantedByTalentEntryUid);
   const eliteAdvanceSource = entry.eliteAdvancePurchase?.sourceName;
@@ -110,6 +121,9 @@ export function EntryCard({
       editable={editable}
       information={information}
       collapsible
+      preview={preview}
+      onSelect={onSelect}
+      pickerLines={pickerLines}
       chips={
         <>
           {refSources.map((source) => (
@@ -118,16 +132,20 @@ export function EntryCard({
             </Chip>
           ))}
           {statusChip && <Chip colour={statusChipColour ?? "amber"}>{statusChip}</Chip>}
+          {extraChips}
         </>
       }
       lines={{
         gainedFrom,
-        notes: entryNotesLine(shownName, entry.itemNotes, {
-          collection: notesCollection,
-          id: entry.uid,
-          notes: entry.personalNotes,
-          editable: editable && (!isGranted || removalNoun === "Elite Advance"),
-        }),
+        notes:
+          preview && !entry.itemNotes?.trim()
+            ? undefined
+            : entryNotesLine(shownName, entry.itemNotes, {
+                collection: notesCollection,
+                id: entry.uid,
+                notes: entry.personalNotes,
+                editable: editable && (!isGranted || removalNoun === "Elite Advance"),
+              }),
       }}
       library={{
         libraryItem,

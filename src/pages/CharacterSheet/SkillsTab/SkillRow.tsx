@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import type { SkillAdvanceLevel } from "../../../types/Character";
 import { CHAR_FULL_LABEL, CHAR_LABEL, type SkillWithComputed } from "./skillsConstants";
 import type { SkillTierAccess } from "shared-rules";
-import { characteristicChipColour } from "../../../ui/styles/sourceStyles";
+import { characteristicChipColour, sourceChipColour } from "../../../ui/styles/sourceStyles";
 import { Chip } from "../../../ui/chips/Chip";
 import { getSkillEliteLockWarning } from "../../../mechanics/eliteAdvances/eliteAdvanceWarnings";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
@@ -22,13 +22,30 @@ import { ConfirmModal } from "../../../ui/modals/ConfirmModal";
 interface SkillRowProps {
   skill: SkillWithComputed;
   editable: boolean;
-  updateLevel: (id: string, level: SkillAdvanceLevel) => void | Promise<boolean | void>;
+  /** Changes the skill's level; a skill drawn in a picker needs none. */
+  updateLevel?: (id: string, level: SkillAdvanceLevel) => void | Promise<boolean | void>;
   /** What buying this skill's next tier looks like right now. */
   nextTierAccess?: SkillTierAccess;
+  /** Drawn in a picker: a closed card that `onSelect` chooses, with no Remove and no Upgrade. */
+  preview?: boolean;
+  onSelect?: () => void | Promise<unknown>;
+  /** The name shown on the card when it differs from the skill's own name, such as a skill listed inside its category. */
+  displayName?: string;
+  /** The XP cost of training this skill, shown as a chip in a picker. */
+  cost?: number;
 }
 
-export function SkillRow({ skill, editable, updateLevel, nextTierAccess }: SkillRowProps) {
-  recordComponentRender("SkillRow");
+export function SkillRow({
+  skill,
+  editable,
+  updateLevel,
+  nextTierAccess,
+  preview = false,
+  onSelect,
+  displayName,
+  cost,
+}: SkillRowProps) {
+  recordComponentRender(preview ? "SkillPreviewRow" : "SkillRow");
   const [upgradeArmed, setUpgradeArmed] = useState(false);
 
   const levelBadgeColour = LEVEL_BADGE[skill.level];
@@ -36,7 +53,7 @@ export function SkillRow({ skill, editable, updateLevel, nextTierAccess }: Skill
   const skillInfoContent = getSkillInfoContent(skill);
 
   const handleRemove = useCallback(
-    () => updateLevel(skill.id, "untrained"),
+    () => updateLevel?.(skill.id, "untrained"),
     [skill.id, updateLevel]
   );
 
@@ -47,7 +64,7 @@ export function SkillRow({ skill, editable, updateLevel, nextTierAccess }: Skill
     purchasedLevel === "+20" ? "+10" : purchasedLevel === "+10" ? "trained" : undefined;
   const downgradeLabel = downgradeLevel === "trained" ? "Trained" : downgradeLevel;
   const handleDowngrade = useCallback(
-    () => (downgradeLevel ? updateLevel(skill.id, downgradeLevel) : undefined),
+    () => (downgradeLevel ? updateLevel?.(skill.id, downgradeLevel) : undefined),
     [downgradeLevel, skill.id, updateLevel]
   );
 
@@ -66,11 +83,24 @@ export function SkillRow({ skill, editable, updateLevel, nextTierAccess }: Skill
       <OwnedEntryRow
         name={skill.name}
         editable={editable}
+        displayName={displayName}
         information={skillInfoContent}
         informationAs="span"
         collapsible
+        preview={preview}
+        onSelect={onSelect}
         chips={
           <>
+            {skill.source && (
+              <Chip colour={sourceChipColour(skill.source)} className="font-code">
+                {skill.source}
+              </Chip>
+            )}
+            {cost !== undefined && (
+              <Chip colour="amber" className="font-code">
+                {cost} XP
+              </Chip>
+            )}
             <Chip
               colour={characteristicChipColour(skill.characteristic)}
               className="font-code"
@@ -89,12 +119,14 @@ export function SkillRow({ skill, editable, updateLevel, nextTierAccess }: Skill
             ? `${eliteAdvancePurchase.sourceName} (Elite Advance)`
             : undefined,
           talentEffects: talentSourceSummary || undefined,
-          notes: entryNotesLine(skill.name, undefined, {
-            collection: "skills",
-            id: skill.id,
-            notes: skill.personalNotes,
-            editable,
-          }),
+          notes: preview
+            ? undefined
+            : entryNotesLine(skill.name, undefined, {
+                collection: "skills",
+                id: skill.id,
+                notes: skill.personalNotes,
+                editable,
+              }),
         }}
         actions={
           hasCareerUpgrade && nextTierAccess?.status === "unlocked" ? (
@@ -125,7 +157,7 @@ export function SkillRow({ skill, editable, updateLevel, nextTierAccess }: Skill
           message={`Upgrade ${skill.name} to ${nextTierAccess.level} for ${nextTierAccess.cost} XP?`}
           confirmLabel="Upgrade"
           onConfirm={async () => {
-            const saved = await updateLevel(skill.id, nextTierAccess.level);
+            const saved = await updateLevel?.(skill.id, nextTierAccess.level);
             if (saved !== false) setUpgradeArmed(false);
           }}
           onCancel={() => setUpgradeArmed(false)}

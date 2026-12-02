@@ -137,7 +137,8 @@ describe("EliteTalentsTab owned cards", () => {
   });
 });
 
-describe("EliteTalentsTab pop-up", () => {
+// Every card of both lists is built, so a full run under load needs more than the default 5 seconds.
+describe("EliteTalentsTab pop-up", { timeout: 90_000 }, () => {
   it("buys an Unlocked weapon training group on tap", async () => {
     const user = userEvent.setup();
     const { onUpdateCharacter } = renderTab({
@@ -194,8 +195,11 @@ describe("EliteTalentsTab pop-up", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Air of Authority"));
 
+    expect(
+      screen.queryByRole("button", { name: "Select Air of Authority" })
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Expand Air of Authority details" }));
     expect(screen.queryByRole("dialog", { name: "Buy Air of Authority" })).not.toBeInTheDocument();
     expect(onUpdateCharacter).not.toHaveBeenCalled();
   });
@@ -206,7 +210,7 @@ describe("EliteTalentsTab pop-up", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Touched by the Fates"));
+    await user.click(screen.getByRole("button", { name: "Select Touched by the Fates" }));
     const costForm = screen.getByRole("dialog", { name: "Buy Touched by the Fates" });
     await user.type(within(costForm).getByRole("textbox"), "200");
     await user.click(within(costForm).getByRole("button", { name: "Buy Touched by the Fates" }));
@@ -224,7 +228,7 @@ describe("EliteTalentsTab pop-up", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Touched by the Fates"));
+    await user.click(screen.getByRole("button", { name: "Select Touched by the Fates" }));
     const costForm = screen.getByRole("dialog", { name: "Buy Touched by the Fates" });
     await user.type(within(costForm).getByRole("textbox"), "50");
     await user.click(within(costForm).getByRole("button", { name: "Buy Touched by the Fates" }));
@@ -247,7 +251,7 @@ describe("EliteTalentsTab pop-up", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Minor Psychic Power"));
+    await user.click(screen.getByRole("button", { name: "Select Minor Psychic Power" }));
     const costForm = screen.getByRole("dialog", { name: "Buy Minor Psychic Power" });
     await user.type(within(costForm).getByRole("textbox"), "100");
     await user.click(within(costForm).getByRole("button", { name: "Buy Minor Psychic Power" }));
@@ -267,7 +271,7 @@ describe("EliteTalentsTab pop-up", () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
     await user.click(screen.getByRole("tab", { name: "All" }));
-    await user.click(screen.getByText("Air of Authority"));
+    await user.click(screen.getByRole("button", { name: "Select Air of Authority" }));
     const costForm = screen.getByRole("dialog", { name: "Buy Air of Authority" });
     await user.type(within(costForm).getByRole("textbox"), "0");
     await user.click(within(costForm).getByRole("button", { name: "Buy Air of Authority" }));

@@ -129,7 +129,7 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
   it("adds a real-cost talent directly with no manual-cost prompt", async () => {
     const user = userEvent.setup();
     const { onAdd } = renderPicker();
-    await user.click(screen.getByText("Sound Constitution"));
+    await user.click(screen.getByRole("button", { name: "Select Sound Constitution" }));
     expect(onAdd).toHaveBeenCalledWith(
       expect.objectContaining({
         talentId: "sound-constitution",
@@ -150,7 +150,7 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     );
     renderPicker({ onAdd });
 
-    const row = screen.getByText("Sound Constitution").closest("button")!;
+    const row = screen.getByRole("button", { name: "Select Sound Constitution" });
     await user.click(row);
     expect(row).toBeDisabled();
     expect(row).toHaveAttribute("aria-busy", "true");
@@ -179,7 +179,8 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     const { onAdd } = renderPicker({ isDM: false });
     await openAllTab(user);
     expect(allPanel().getByText("Mechadendrite Use")).toBeInTheDocument();
-    await user.click(allPanel().getByText("Chem Geld"));
+    expect(allPanel().queryByRole("button", { name: "Select Chem Geld" })).not.toBeInTheDocument();
+    await user.click(allPanel().getByRole("button", { name: "Expand Chem Geld details" }));
     expect(screen.queryByText("XP Cost")).not.toBeInTheDocument();
     expect(onAdd).not.toHaveBeenCalled();
   });
@@ -188,7 +189,7 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     const user = userEvent.setup();
     const { onAdd } = renderPicker();
     await openAllTab(user);
-    await user.click(allPanel().getByText("Chem Geld"));
+    await user.click(allPanel().getByRole("button", { name: "Select Chem Geld" }));
     expect(screen.getByText("XP Cost")).toBeInTheDocument();
     expect(onAdd).not.toHaveBeenCalled();
   });
@@ -197,7 +198,7 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     const user = userEvent.setup();
     const { onAdd } = renderPicker();
     await openAllTab(user);
-    await user.click(allPanel().getByText("Chem Geld"));
+    await user.click(allPanel().getByRole("button", { name: "Select Chem Geld" }));
     const confirm = screen.getByRole("button", { name: "Buy Chem Geld" });
     expect(confirm).toBeDisabled();
     await user.type(screen.getByPlaceholderText("0"), "0");
@@ -216,7 +217,7 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     const user = userEvent.setup();
     renderPicker();
     await openAllTab(user);
-    await user.click(allPanel().getByText("Mechadendrite Use"));
+    await user.click(allPanel().getByRole("button", { name: "Select Mechadendrite Use" }));
     const dialog = screen.getByRole("dialog", { name: "Type" });
     await user.click(within(dialog).getByText("Optical"));
     expect(screen.getByText("XP Cost")).toBeInTheDocument();
@@ -227,7 +228,7 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     const user = userEvent.setup();
     render(<StatefulOverflowPicker />);
     await openAllTab(user);
-    await user.click(allPanel().getByText("Mechadendrite Use"));
+    await user.click(allPanel().getByRole("button", { name: "Select Mechadendrite Use" }));
     await user.click(within(screen.getByRole("dialog", { name: "Type" })).getByText("Optical"));
     await user.type(screen.getByPlaceholderText("0"), "100");
     await user.click(screen.getByRole("button", { name: "Buy Mechadendrite Use" }));
@@ -242,7 +243,7 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     const finalChoice = mechadendriteOptions.at(-1)!;
     render(<ExhaustibleChoiceOverflowPicker />);
     await openAllTab(user);
-    await user.click(allPanel().getByText("Mechadendrite Use"));
+    await user.click(allPanel().getByRole("button", { name: "Select Mechadendrite Use" }));
     await user.click(within(screen.getByRole("dialog", { name: "Type" })).getByText(finalChoice));
     await user.type(screen.getByPlaceholderText("0"), "100");
     await user.click(screen.getByRole("button", { name: "Buy Mechadendrite Use" }));
@@ -272,7 +273,7 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     const user = userEvent.setup();
     renderPicker();
     await openAllTab(user);
-    await user.click(allPanel().getByText("Chem Geld"));
+    await user.click(allPanel().getByRole("button", { name: "Select Chem Geld" }));
     expect(screen.getByText("XP Cost")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close" }));
     const dialog = screen.getByRole("dialog", { name: "Add Talent" });
@@ -299,7 +300,41 @@ describe("TalentPickerModal, career-aware Unlocked and All tabs", () => {
     renderPicker({ customItems: customItems as never, onSelectCustomItem });
     expect(unlockedPanel().queryByText("Homebrew Talent")).not.toBeInTheDocument();
     await openAllTab(user);
-    await user.click(allPanel().getByText("Homebrew Talent"));
+    await user.click(allPanel().getByRole("button", { name: "Select Homebrew Talent" }));
     expect(onSelectCustomItem).toHaveBeenCalledOnce();
+  });
+
+  it("shows the Draft or Published word on a custom trait card in the All tab", async () => {
+    const user = userEvent.setup();
+    const customItems = [
+      {
+        id: "custom-1",
+        status: "draft" as const,
+        name: "Homebrew Draft",
+        creator: { userId: "u1" },
+        latestVersionId: "v1",
+        data: {},
+      },
+      {
+        id: "custom-2",
+        status: "published" as const,
+        name: "Homebrew Published",
+        creator: { userId: "u1" },
+        latestVersionId: "v1",
+        publishedVersionId: "v1",
+        data: {},
+      },
+    ];
+    renderPicker({ customItems: customItems as never });
+    await openAllTab(user);
+
+    const draftCard = allPanel()
+      .getByRole("button", { name: "Select Homebrew Draft" })
+      .closest(".overflow-hidden") as HTMLElement;
+    const publishedCard = allPanel()
+      .getByRole("button", { name: "Select Homebrew Published" })
+      .closest(".overflow-hidden") as HTMLElement;
+    expect(within(draftCard).getByText("draft")).toBeInTheDocument();
+    expect(within(publishedCard).getByText("published")).toBeInTheDocument();
   });
 });
