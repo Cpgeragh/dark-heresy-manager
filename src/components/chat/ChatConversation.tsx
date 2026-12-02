@@ -11,7 +11,7 @@ import { Button } from "../../ui/buttons/Button";
 import { ConfirmInline } from "../../ui/forms/ConfirmInline";
 import { ErrorState } from "../../ui/ErrorState";
 import { PendingOverlay } from "../../ui/PendingOverlay";
-import { uiTextMeta, uiTextPlaceholder } from "../../ui/styles/editableStyles";
+import { uiButtonRowEnd, uiTextMeta, uiTextPlaceholder } from "../../ui/styles/editableStyles";
 import { pendingToMessage, type PendingChatMessage } from "../../utils/chatPending";
 import { createLocalId } from "../../utils/createLocalId";
 import { downloadTextFile } from "../../utils/downloadTextFile";
@@ -147,7 +147,7 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
         )}
       </div>
       {chat && (
-        <div className="flex items-start justify-end gap-2 px-4 pt-2">
+        <div className={`${uiButtonRowEnd} px-4 pt-2`}>
           <Button variant="secondary" size="sm" onClick={handleExport}>
             Export chat
           </Button>
@@ -168,7 +168,7 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
           This chat is closed because the character was released or deleted. You can still read it.
         </p>
       ) : (
-        <div className="px-4 pb-4">
+        <div className="px-4 pt-2 pb-4">
           <MessageInput
             onSend={handleSend}
             placeholder={chat ? `Message ${chat.otherName}…` : "Write a message…"}

@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
 import type { ChatMessage, ChatSummaryWithId } from "../../src/types/Firestore";
+import { uiButtonRowEnd } from "../../src/ui/styles/editableStyles";
 
 const useChatMessagesMock = vi.fn();
 vi.mock("../../src/hooks/useChatMessages", () => ({
@@ -143,6 +144,21 @@ describe("ChatConversation", () => {
 
     expect(screen.getByText("Watch the eastern gate")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Message Marcus…")).toBeInTheDocument();
+  });
+
+  it("gives the reply box its space above through the wrapper, not the box", () => {
+    renderConversation();
+
+    const wrapper = screen.getByPlaceholderText("Message Marcus…").parentElement?.parentElement;
+    expect(wrapper).toHaveClass("px-4", "pt-2", "pb-4");
+  });
+
+  it("lays the Export chat and Move to Recently Deleted buttons out in the shared end row", () => {
+    renderConversation();
+
+    const row = screen.getByRole("button", { name: "Export chat" }).parentElement;
+    expect(row).toHaveClass(...uiButtonRowEnd.split(" "), "px-4", "pt-2");
+    expect(row).toContainElement(screen.getByRole("button", { name: "Move to Recently Deleted" }));
   });
 
   it("works before the first message exists, with no chat entry yet", () => {

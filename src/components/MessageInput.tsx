@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "../ui/buttons/Button";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
-import { editableInputLargeClass } from "../ui/styles/editableStyles";
+import { editableInputLargeClass, uiFieldActionRow } from "../ui/styles/editableStyles";
 
 export function MessageInput({
   onSend,
@@ -35,7 +35,7 @@ export function MessageInput({
   };
 
   return (
-    <div className="flex gap-2 lg:gap-3 mt-2">
+    <div className={uiFieldActionRow}>
       <input
         className={`flex-1 ${editableInputLargeClass(!disabled)}`}
         placeholder={placeholder}

@@ -4,9 +4,18 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MessageInput } from "../../src/components/MessageInput";
-import { editableInputLargeClass } from "../../src/ui/styles/editableStyles";
+import { editableInputLargeClass, uiFieldActionRow } from "../../src/ui/styles/editableStyles";
 
 describe("MessageInput", () => {
+  it("lays the box and Send out in the shared field action row", () => {
+    render(<MessageInput onSend={vi.fn()} />);
+
+    const row = screen.getByPlaceholderText("Message…").parentElement;
+    expect(row?.className).toBe(uiFieldActionRow);
+    expect(row).toContainElement(screen.getByRole("button", { name: "Send" }));
+    expect(row).not.toHaveClass("items-center", "items-start", "lg:gap-3", "mt-2");
+  });
+
   it("sends trimmed text and clears the input", async () => {
     const user = userEvent.setup();
     const onSend = vi.fn().mockResolvedValue(undefined);

@@ -95,6 +95,15 @@ export const uiSplitRow = "flex items-center justify-between gap-2";
 /** Split row whose left side runs to several lines, so its right side stays at the top. */
 export const uiSplitRowTop = "flex items-start justify-between gap-2";
 
+/**
+ * A text box with its action button beside it. The row sets no vertical alignment, so the button
+ * stretches to the height of the box.
+ */
+export const uiFieldActionRow = "flex gap-2";
+
+/** Row of buttons pushed to the right edge, with their top edges level. */
+export const uiButtonRowEnd = "flex items-start justify-end gap-2";
+
 /** Two-column grid at every width, for form fields or for the buttons of a pop-up or form footer. */
 export const uiTwoColumnGrid = "grid grid-cols-2 gap-2";
 

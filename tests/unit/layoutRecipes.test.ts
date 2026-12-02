@@ -4,7 +4,9 @@ import * as ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import {
+  uiButtonRowEnd,
   uiChipRow,
+  uiFieldActionRow,
   uiInlineRow,
   uiInputRowGrid,
   uiOptionGrid,
@@ -161,6 +163,12 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("draws the message box row from the shared field action row", () => {
+    const text = readFileSync(join(__dirname, "../../src/components/MessageInput.tsx"), "utf8");
+    expect(text).toContain("uiFieldActionRow");
+    expect(text).not.toMatch(/lg:gap-3|\bmt-2\b/);
+  });
+
   it("draws every divider line from the shared divider tokens", () => {
     const allowed = [
       join("ui", "styles", "editableStyles.ts"),
@@ -212,6 +220,8 @@ describe("shared layout recipes", () => {
     expect(uiSplitRow).toBe("flex items-center justify-between gap-2");
     expect(uiSplitRowTop).toBe("flex items-start justify-between gap-2");
     expect(uiTwoColumnGrid).toBe("grid grid-cols-2 gap-2");
+    expect(uiFieldActionRow).toBe("flex gap-2");
+    expect(uiButtonRowEnd).toBe("flex items-start justify-end gap-2");
     expect(uiSummaryGrid).toBe("grid gap-3");
     expect(uiOptionGrid).toBe("grid gap-1.5");
     expect(uiInputRowGrid).toBe("grid grid-cols-3 gap-2");
@@ -225,6 +235,7 @@ describe("shared layout recipes", () => {
       ["flex", "items-center", "gap-2"],
       ["flex", "items-center", "justify-between"],
       ["flex", "items-start", "justify-between"],
+      ["flex", "items-start", "justify-end"],
       ["grid", "grid-cols-2", "gap-2"],
       ["grid", "grid-cols-3", "gap-2"],
       ["grid", "grid-cols-2", "gap-3"],
