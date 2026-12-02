@@ -4,6 +4,7 @@ import {
   uiModalTitle,
   uiModalTitleAccent,
   uiPanelEdgePadding,
+  uiThreePartRow,
 } from "./styles/editableStyles";
 
 interface CenteredTitleHeaderProps {
@@ -27,7 +28,7 @@ export function CenteredTitleHeader({
 
   return (
     <div
-      className={`grid grid-cols-[2rem_1fr_2rem] items-center ${uiDividerBottom} ${uiPanelEdgePadding} ${className}`.trim()}
+      className={`${uiThreePartRow} ${uiDividerBottom} ${uiPanelEdgePadding} ${className}`.trim()}
     >
       {left ?? <span aria-hidden />}
       <Heading className={`${uiModalTitle} ${titleSizeClass} ${uiModalTitleAccent}`}>

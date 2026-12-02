@@ -39,7 +39,8 @@ import {
   uiTwoColumnGrid,
   uiSummaryGrid,
   uiOptionGrid,
-  uiSectionColumns,
+  uiDesktopColumns,
+  uiLabelValueGrid,
   uiSplitRow,
   uiSplitRowTop,
   uiDividerBottom,
@@ -666,7 +667,7 @@ function RankUpModal({
             <section className={`${uiSectionShell} ${uiStackList} p-3`}>
               <div className={uiTextLabel}>Applied Rank Up XP Cost</div>
               <div className={`${uiSplitRowTop} ${uiSectionShell} px-3 py-2 text-sm lg:text-base`}>
-                <div className="grid min-w-0 grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
+                <div className={uiLabelValueGrid}>
                   <span className={uiTextLabel}>Amount</span>
                   <span className={`font-code ${colourTextPrimary}`}>
                     {appliedRankUpCostAmount} XP
@@ -905,7 +906,7 @@ function RankDetailsSwitcher({ card }: { card: RankCard }) {
         </section>
       </div>
 
-      <div className={`${uiSectionColumns} hidden lg:grid lg:grid-cols-2`}>
+      <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
         {renderSection("career")}
         {renderSection("additional")}
       </div>
@@ -1022,28 +1023,25 @@ export function ExperienceTab({
               const date = xpHistoryDate(entry.createdAt);
               const actor = entry.actorName ?? (entry.actorRole === "dm" ? "DM" : "Player");
               return (
-                <article
-                  key={entry.id}
-                  className={`${uiSection} grid gap-2 sm:grid-cols-[auto_1fr_auto] sm:items-center`}
-                >
-                  <div
-                    className={`font-code text-lg font-semibold ${
-                      entry.amountXp < 0 ? colourAmberPlain : colourSuccessPlain
-                    }`}
-                  >
-                    {entry.amountXp > 0 ? "+" : ""}
-                    {entry.amountXp} XP
-                  </div>
-                  <div className="min-w-0">
+                <article key={entry.id} className={`${uiSection} ${uiSplitRowTop}`}>
+                  <div className={`min-w-0 ${uiStackField}`}>
+                    <div
+                      className={`font-code text-lg font-semibold ${
+                        entry.amountXp < 0 ? colourAmberPlain : colourSuccessPlain
+                      }`}
+                    >
+                      {entry.amountXp > 0 ? "+" : ""}
+                      {entry.amountXp} XP
+                    </div>
                     <div className={`text-sm ${colourTextPrimary} lg:text-base`}>
                       {entry.reason}
                     </div>
-                    <div className={`mt-0.5 ${uiTextMeta}`}>
+                    <div className={uiTextMeta}>
                       {actor}
                       {date ? ` · ${date.toLocaleString("en-IE")}` : ""}
                     </div>
                   </div>
-                  <div className={`${uiTextMeta} sm:text-right`}>
+                  <div className={`${uiTextMeta} shrink-0 text-right`}>
                     Balance{" "}
                     <span className={`font-code ${colourTextPrimary}`}>{entry.balanceXp} XP</span>
                   </div>
@@ -1058,14 +1056,14 @@ export function ExperienceTab({
         <section className={uiStackSection}>
           <SectionHeader>Rank Progression</SectionHeader>
           <div className={`${uiSection} ${uiStackBody}`}>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className={uiSplitRow}>
               <div>
                 <div className={uiTextLabel}>Current Rank</div>
                 <div className={`mt-1 text-lg ${colourTextPrimary} lg:text-xl`}>
                   {currentRankCard?.name ?? progression.currentRank.name}
                 </div>
               </div>
-              <div className="sm:text-right">
+              <div className="text-right">
                 <div className={uiTextLabel}>
                   {progression.nextBand ? "Next Rank unlocks at" : "Career Progression"}
                 </div>

@@ -15,6 +15,7 @@ import {
   toastColours,
 } from "../../ui/styles/colourTokens";
 import { uiFocusRing, uiPressFeedback } from "../../ui/styles/buttonStyles";
+import { uiThreePartRow } from "../../ui/styles/editableStyles";
 import { uiCorner } from "../../ui/styles/shapeStyles";
 import { uiIconSize } from "../../ui/styles/iconStyles";
 
@@ -46,9 +47,6 @@ export function ToastItem({ toast }: ToastItemProps) {
     warning: <WarningIcon className={uiIconSize.px18} />,
     info: <InfoIcon className={uiIconSize.px18} />,
   };
-  const gridColumns = toast.copyText
-    ? "grid-cols-[4.25rem_minmax(0,1fr)_4.25rem]"
-    : "grid-cols-[2rem_minmax(0,1fr)_2rem]";
 
   return (
     <div
@@ -60,7 +58,7 @@ export function ToastItem({ toast }: ToastItemProps) {
         border ${uiCorner} p-4 ${colourShadowRaised}
         backdrop-blur-sm
         animate-slide-in-right
-        grid ${gridColumns} items-center gap-3 overflow-hidden
+        ${uiThreePartRow} gap-3 overflow-hidden
         w-full max-w-sm
       `}
     >

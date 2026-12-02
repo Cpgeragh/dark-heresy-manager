@@ -104,6 +104,16 @@ export const uiFieldActionRow = "flex gap-2";
 /** Row of buttons pushed to the right edge, with their top edges level. */
 export const uiButtonRowEnd = "flex items-start justify-end gap-2";
 
+/**
+ * Three-part row: something on the left, a title or message in the middle, something on the right.
+ * The two sides share the leftover room equally, so the middle stays centred whatever they hold,
+ * and the middle wraps when space runs out. The caller adds its own gap if it needs one.
+ */
+export const uiThreePartRow = "grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center";
+
+/** Label column beside a value column, with the baselines of each pair level. */
+export const uiLabelValueGrid = "grid min-w-0 grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1";
+
 /** Two-column grid at every width, for form fields or for the buttons of a pop-up or form footer. */
 export const uiTwoColumnGrid = "grid grid-cols-2 gap-2";
 
@@ -121,6 +131,9 @@ export const uiStatGrid = "grid gap-1";
 
 /** Gap and top alignment for sections shown side by side; the caller sets display and column count. */
 export const uiSectionColumns = "gap-6 items-start";
+
+/** Sections shown side by side from the wide-screen breakpoint up; the caller sets `lg:grid-cols-N`. */
+export const uiDesktopColumns = `${uiSectionColumns} hidden lg:grid`;
 
 /** Gap between the top-level sections of a tab or page. */
 export const uiStackPage = "space-y-6";

@@ -9,7 +9,10 @@ import type { Character } from "../../src/types/Character";
 import { colourGlowPulseRgb } from "../../src/ui/styles/colourTokens";
 import {
   uiDividerSection,
+  uiLabelValueGrid,
+  uiSplitRow,
   uiSplitRowTop,
+  uiStackField,
   uiStackList,
   uiTwoColumnGrid,
 } from "../../src/ui/styles/editableStyles";
@@ -149,6 +152,48 @@ describe("ExperienceTab named Career Rank ledger", () => {
     expect(within(history).getByText("Recovered the relic")).toBeInTheDocument();
     expect(within(history).getByText(/Morgan/)).toBeInTheDocument();
     expect(within(history).getByText("1200 XP")).toBeInTheDocument();
+  });
+
+  it("lays an XP history row out as two sides at every width", () => {
+    mockUseXpHistory.mockReturnValueOnce({
+      entries: [
+        {
+          id: "entry-1",
+          amountXp: 200,
+          balanceXp: 1_200,
+          reason: "Recovered the relic",
+          source: "session-award",
+          actorUid: "dm-1",
+          actorName: "Morgan",
+          actorRole: "dm",
+          createdAt: new Date("2026-10-01T18:30:00.000Z"),
+        },
+      ],
+      error: null,
+    } as never);
+
+    renderTab();
+
+    const row = screen.getByText("+200 XP").closest("article")!;
+    expect(row).toHaveClass(...uiSplitRowTop.split(" "));
+    expect(row.className).not.toMatch(/grid|sm:/);
+    const left = screen.getByText("+200 XP").parentElement!;
+    expect(left).toHaveClass("min-w-0", ...uiStackField.split(" "));
+    expect(left).toContainElement(screen.getByText("Recovered the relic"));
+    expect(left).toContainElement(screen.getByText(/Morgan/));
+    const right = screen.getByText("1200 XP").parentElement!;
+    expect(right).toHaveClass("shrink-0", "text-right");
+    expect(right.parentElement).toBe(row);
+  });
+
+  it("puts Current Rank and Next Rank at opposite ends of one row at every width", () => {
+    renderTab();
+
+    const row = screen.getByText("Current Rank").parentElement!.parentElement!;
+    expect(row).toHaveClass(...uiSplitRow.split(" "));
+    expect(row.className).not.toMatch(/flex-col|sm:/);
+    expect(screen.getByText("Next Rank unlocks at").parentElement).toHaveClass("text-right");
+    expect(screen.getByText("Next Rank unlocks at").parentElement).not.toHaveClass("sm:text-right");
   });
 
   it("renders every reached named rank and marks the current card", async () => {
@@ -753,6 +798,7 @@ describe("ExperienceTab named Career Rank ledger", () => {
     expect(changeButton).toHaveClass("px-3", "py-1", "text-xs");
     expect(changeButton.parentElement).toHaveClass(...uiSplitRowTop.split(" "));
     expect(changeButton.parentElement).not.toHaveClass("flex-col");
+    expect(dialog.getByText("Amount").parentElement).toHaveClass(...uiLabelValueGrid.split(" "));
 
     await user.click(changeButton);
     const changeDialog = within(screen.getByRole("dialog", { name: "Change XP Cost" }));

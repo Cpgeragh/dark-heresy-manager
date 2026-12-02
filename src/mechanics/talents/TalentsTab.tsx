@@ -17,7 +17,7 @@ import { AddButton } from "../../ui/buttons/AddButton";
 import { ViewButton } from "../../ui/buttons/ViewButton";
 import { IndependentCardGrid } from "../../ui/layout/IndependentCardGrid";
 import {
-  uiSectionColumns,
+  uiDesktopColumns,
   uiSection,
   uiTextPlaceholder,
   uiStackList,
@@ -499,9 +499,7 @@ export function TalentsTab({
         )}
       </div>
 
-      <div
-        className={`${uiSectionColumns} hidden lg:grid ${showFaith ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}
-      >
+      <div className={`${uiDesktopColumns} ${showFaith ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}>
         <RegularTalentSection
           entries={regularEntries}
           psychic={psychic}

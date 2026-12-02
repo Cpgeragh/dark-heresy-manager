@@ -1,3 +1,10 @@
+import type { CSSProperties } from "react";
+
+/** Equal-width columns for a row of tabs; the count changes, so this cannot be a fixed class. */
+export function uiEqualColumns(count: number): CSSProperties {
+  return { gridTemplateColumns: `repeat(${Math.max(count, 1)}, minmax(0, 1fr))` };
+}
+
 export const uiSwipeablePanelMinHeight = "min-h-[45vh] lg:min-h-0";
 
 export const uiSwipeableTabPanel = `${uiSwipeablePanelMinHeight} transition-all duration-150 ease-out motion-reduce:transition-none`;

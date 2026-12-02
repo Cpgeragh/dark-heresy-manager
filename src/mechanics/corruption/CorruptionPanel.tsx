@@ -25,7 +25,7 @@ import {
   uiDividerLeft,
   uiDividerSection,
   uiSummaryGrid,
-  uiSectionColumns,
+  uiDesktopColumns,
   uiSplitRow,
   uiInfoModalWrapper,
   uiTextLabel,
@@ -549,7 +549,7 @@ export function CorruptionPanel({
       </div>
 
       {/* Desktop: side by side */}
-      <div className={`${uiSectionColumns} hidden lg:grid lg:grid-cols-3`}>
+      <div className={`${uiDesktopColumns} lg:grid-cols-3`}>
         <section className={`${sectionClassName} ${uiStackList}`}>
           {renderGroup("malignancies")}
         </section>

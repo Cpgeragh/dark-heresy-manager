@@ -25,7 +25,7 @@ import {
   uiDividerLeft,
   uiDividerSection,
   uiSummaryGrid,
-  uiSectionColumns,
+  uiDesktopColumns,
   uiInfoModalWrapper,
   uiTextBody,
   uiTextLabel,
@@ -358,7 +358,7 @@ export function InsanityPanel({
       </div>
 
       {/* Desktop: side by side */}
-      <div className={`${uiSectionColumns} hidden lg:grid lg:grid-cols-2`}>
+      <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
         <section className={`${sectionClassName} ${uiStackList}`}>
           <TraumaHeader editable={editable} onAdd={() => setShowTraumaPicker(true)} />
           <TraumaList trauma={structuredTrauma} editable={editable} onRemove={handleRemoveTrauma} />

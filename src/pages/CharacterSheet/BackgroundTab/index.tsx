@@ -16,7 +16,7 @@ import { InfoModal } from "../../../components/InfoModal";
 import {
   uiChipRow,
   uiTwoColumnGrid,
-  uiSectionColumns,
+  uiDesktopColumns,
   uiInlineRow,
   editableInputClass,
   uiInfoModalWrapper,
@@ -568,7 +568,7 @@ export function BackgroundTab({
       </div>
 
       {/* Desktop: side by side */}
-      <div className={`${uiSectionColumns} hidden lg:grid lg:grid-cols-2`}>
+      <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
         {appearanceSection}
         {backgroundSection}
       </div>

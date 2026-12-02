@@ -3,7 +3,7 @@
 
 import type { ReactNode } from "react";
 import { InfoModal } from "../../components/InfoModal";
-import { uiActionRowLabel } from "../styles/editableStyles";
+import { uiActionRowLabel, uiSplitRow } from "../styles/editableStyles";
 
 interface ManageActionRowProps {
   label: string;
@@ -16,15 +16,15 @@ interface ManageActionRowProps {
 
 export function ManageActionRow({ label, info, children, detail }: ManageActionRowProps) {
   return (
-    <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-4 lg:py-5">
-      <div className="min-w-0">
+    <section className={`${uiSplitRow} py-4 lg:py-5`}>
+      <div className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className={uiActionRowLabel}>{label}</span>
           <InfoModal title={label} content={info} />
         </span>
         {detail}
       </div>
-      <div className="justify-self-end">{children}</div>
+      <div className="shrink-0">{children}</div>
     </section>
   );
 }

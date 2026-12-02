@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from "react";
-import { segmentedTabId, segmentedTabPanelId } from "./styles/segmentedTabStyles";
+import { segmentedTabId, segmentedTabPanelId, uiEqualColumns } from "./styles/segmentedTabStyles";
 import { colourSegmentedTabInactive, colourTabTrackSurface } from "./styles/colourTokens";
 import { uiFocusRing, uiPressFeedback } from "./styles/buttonStyles";
 import { uiCorner } from "./styles/shapeStyles";
@@ -68,7 +68,7 @@ export function SegmentedTabs<T extends string>({
         options.length >= 4 ? "gap-1" : "",
         className,
       ].join(" ")}
-      style={{ gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))` }}
+      style={uiEqualColumns(options.length)}
       role="tablist"
       aria-label={ariaLabel}
       aria-orientation="horizontal"

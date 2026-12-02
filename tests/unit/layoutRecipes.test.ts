@@ -6,8 +6,10 @@ import { describe, expect, it } from "vitest";
 import {
   uiButtonRowEnd,
   uiChipRow,
+  uiDesktopColumns,
   uiFieldActionRow,
   uiInlineRow,
+  uiLabelValueGrid,
   uiInputRowGrid,
   uiOptionGrid,
   uiSectionColumns,
@@ -20,6 +22,7 @@ import {
   uiStackSection,
   uiStatGrid,
   uiSummaryGrid,
+  uiThreePartRow,
   uiTwoColumnGrid,
 } from "../../src/ui/styles/editableStyles";
 
@@ -227,6 +230,61 @@ describe("shared layout recipes", () => {
     expect(uiInputRowGrid).toBe("grid grid-cols-3 gap-2");
     expect(uiStatGrid).toBe("grid gap-1");
     expect(uiSectionColumns).toBe("gap-6 items-start");
+    expect(uiThreePartRow).toBe("grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center");
+    expect(uiLabelValueGrid).toBe(
+      "grid min-w-0 grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1"
+    );
+    expect(uiDesktopColumns).toBe("gap-6 items-start hidden lg:grid");
+  });
+
+  it("writes no column template by hand outside the shared styles", () => {
+    const allowed = [
+      join("ui", "styles", "editableStyles.ts"),
+      join("pages", "CampaignOverview", "PartySection.tsx"),
+    ];
+    const offenders: string[] = [];
+
+    for (const file of sourceFiles(join(__dirname, "../../src"))) {
+      if (allowed.some((name) => file.endsWith(name))) continue;
+      readFileSync(file, "utf8")
+        .split(/\r?\n/)
+        .forEach((line, index) => {
+          if (/^\s*(\/\/|\/\*|\*)/.test(line)) return;
+          if (/grid-cols-\[/.test(line)) offenders.push(`${file}:${index + 1}`);
+        });
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("sets an inline column template only in the shared segmented tab styles", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter(
+      (file) =>
+        !file.endsWith(join("ui", "styles", "segmentedTabStyles.ts")) &&
+        readFileSync(file, "utf8").includes("gridTemplateColumns")
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("builds every three-part row from the shared three-part row", () => {
+    for (const file of [
+      "src/components/AppHeaderShell.tsx",
+      "src/components/Toast/ToastItem.tsx",
+      "src/ui/CenteredTitleHeader.tsx",
+      "src/ui/TitleToolbar.tsx",
+    ]) {
+      const text = readFileSync(join(__dirname, "../..", file), "utf8");
+      expect(text, file).toContain("uiThreePartRow");
+    }
+  });
+
+  it("writes the desktop-only side by side wrapper only through the shared token", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter((file) => {
+      if (file.endsWith(join("ui", "styles", "editableStyles.ts"))) return false;
+      if (file.endsWith(join("WeaponsTab", "index.tsx"))) return false;
+      return /uiSectionColumns\}?[^\n]*hidden lg:grid/.test(readFileSync(file, "utf8"));
+    });
+    expect(offenders).toEqual([]);
   });
 
   it("leaves no hand-written copy in the source", () => {

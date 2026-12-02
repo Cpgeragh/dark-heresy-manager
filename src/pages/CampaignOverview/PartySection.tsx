@@ -15,6 +15,7 @@ import {
   uiSplitRow,
   uiStackBody,
   uiStackList,
+  uiSummaryGrid,
   uiTextPlaceholder,
 } from "../../ui/styles/editableStyles";
 import { Button } from "../../ui/buttons/Button";
@@ -114,7 +115,7 @@ export function PartySection({
 
   const plaques =
     gmName || inquisitorName ? (
-      <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-3">
+      <div className={`mb-6 ${uiSummaryGrid} grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]`}>
         {gmName && <RolePlaque role="Game Master" name={gmName} />}
         {inquisitorName && <RolePlaque role="Inquisitor" name={inquisitorName} />}
       </div>

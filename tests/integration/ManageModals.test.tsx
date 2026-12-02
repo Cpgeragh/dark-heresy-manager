@@ -6,8 +6,23 @@ import "@testing-library/jest-dom";
 import { DeleteConfirmModal } from "../../src/ui/modals/DeleteConfirmModal";
 import { ManageActionRow } from "../../src/ui/modals/ManageActionRow";
 import { ManageModal } from "../../src/ui/modals/ManageModal";
+import { uiSplitRow } from "../../src/ui/styles/editableStyles";
 
 describe("ManageModal and ManageActionRow", () => {
+  it("draws a row as the shared split row, with the label side allowed to shrink", () => {
+    render(
+      <ManageActionRow label="First Action" info="Does the first thing.">
+        <button type="button">Run first</button>
+      </ManageActionRow>
+    );
+
+    const row = screen.getByText("First Action").closest("section")!;
+    expect(row).toHaveClass(...uiSplitRow.split(" "), "py-4", "lg:py-5");
+    expect(row.className).not.toMatch(/grid|gap-3/);
+    expect(screen.getByText("First Action").closest("div")).toHaveClass("min-w-0", "flex-1");
+    expect(screen.getByRole("button", { name: "Run first" }).parentElement).toHaveClass("shrink-0");
+  });
+
   it("shows a titled window with one row per action, each with an info icon and its button", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();

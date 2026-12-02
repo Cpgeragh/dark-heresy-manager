@@ -73,7 +73,7 @@ function PowerStats({ power }: { power: PsychicPower }) {
   if (!hasStats) return null;
 
   return (
-    <div className="grid grid-cols-4 gap-[clamp(2px,1vw,6px)] lg:flex lg:flex-wrap lg:gap-1.5">
+    <div className={uiChipRow}>
       {power.threshold && <StatChip label="PT" value={power.threshold} />}
       {power.focusTime && <StatChip label="Action" value={power.focusTime} />}
       {power.range && <StatChip label="Range" value={power.range} />}

@@ -17,6 +17,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
 import { IMPORTANT_TOAST_DURATION } from "../../src/constants/ui";
+import { uiSummaryGrid } from "../../src/ui/styles/editableStyles";
 import type { CampaignWithId, CharacterListItem } from "../../src/types/Firestore";
 
 vi.mock("react-router-dom", async () => {
@@ -711,6 +712,20 @@ describe("CampaignOverview: GM and Inquisitor name", () => {
     renderPage("player-1");
     expect(screen.getAllByText("Cain")).toHaveLength(2);
     expect(screen.getAllByText("Inquisitor Vail")).toHaveLength(2);
+  });
+
+  it("lays the GM and Inquisitor plaques out in the shared summary grid", () => {
+    useCampaignMock.mockReturnValue({
+      campaign: campaign({ gmName: "Cain", inquisitorName: "Inquisitor Vail" }),
+      loading: false,
+      error: null,
+    });
+    renderPage("dm-1");
+
+    const row = screen.getByText("Game Master").parentElement!.parentElement!;
+    expect(row).toHaveClass(...uiSummaryGrid.split(" "), "mb-6");
+    expect(row.className).toContain("grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]");
+    expect(row).toContainElement(screen.getByText("Inquisitor"));
   });
 
   it("shows the GM and Inquisitor name on the Party section only", async () => {
