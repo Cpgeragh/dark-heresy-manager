@@ -20,12 +20,14 @@ function setup(editable = true) {
 }
 
 describe("InsanityTraumaPicker", () => {
-  it("puts the information icon beside the name, shows the arrow only on a trauma with options, and has no Rules line", () => {
+  it("puts the information icon beside the name, shows no arrow even on a trauma with options, and has no Rules line", () => {
     setup();
-    const plain = screen.getByText("Withdrawn and Quiet", { selector: "span" }).closest("button")!;
+    const plain = screen
+      .getByText("Withdrawn and Quiet", { selector: "div" })
+      .closest<HTMLElement>(".overflow-hidden")!;
     const withOptions = screen
-      .getByText("Hysterically Blind or Deaf", { selector: "span" })
-      .closest("button")!;
+      .getByText("Hysterically Blind or Deaf", { selector: "div" })
+      .closest<HTMLElement>(".overflow-hidden")!;
 
     expect(
       within(plain).getByRole("button", { name: "Show information about Withdrawn and Quiet" })
@@ -35,8 +37,8 @@ describe("InsanityTraumaPicker", () => {
         name: "Show information about Hysterically Blind or Deaf",
       })
     ).toBeInTheDocument();
-    expect(withOptions.firstElementChild).toHaveClass("gap-3");
-    expect(plain.firstElementChild).not.toHaveClass("gap-3");
+    expect(withOptions.querySelector('[data-picker-arrow="right"]')).toBeNull();
+    expect(plain.querySelector('[data-picker-arrow="right"]')).toBeNull();
     expect(screen.queryByText("Rules")).not.toBeInTheDocument();
   });
 
@@ -44,7 +46,7 @@ describe("InsanityTraumaPicker", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Withdrawn and Quiet", { selector: "span" }));
+    await user.click(screen.getByText("Withdrawn and Quiet", { selector: "div" }));
 
     expect(onAdd).toHaveBeenCalledWith(
       expect.objectContaining({ referenceId: "01-40", name: "Withdrawn and Quiet" })
@@ -55,7 +57,7 @@ describe("InsanityTraumaPicker", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Hysterically Blind or Deaf", { selector: "span" }));
+    await user.click(screen.getByText("Hysterically Blind or Deaf", { selector: "div" }));
 
     expect(onAdd).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog", { name: "Hysterically Blind or Deaf" })).toBeInTheDocument();
@@ -67,7 +69,7 @@ describe("InsanityTraumaPicker", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Hysterically Blind or Deaf", { selector: "span" }));
+    await user.click(screen.getByText("Hysterically Blind or Deaf", { selector: "div" }));
     await user.click(screen.getByRole("button", { name: "Blind" }));
 
     expect(onAdd).toHaveBeenCalledWith(
@@ -79,7 +81,7 @@ describe("InsanityTraumaPicker", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Hysterically Blind or Deaf", { selector: "span" }));
+    await user.click(screen.getByText("Hysterically Blind or Deaf", { selector: "div" }));
     await user.click(screen.getByRole("button", { name: "Deaf" }));
 
     expect(onAdd).toHaveBeenCalledWith(
@@ -140,7 +142,7 @@ describe("InsanityTraumaPicker editable=false", () => {
     expect(screen.getByRole("dialog", { name: "View Temporary Trauma" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add Custom Trauma" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByText("Withdrawn and Quiet", { selector: "span" }));
+    await user.click(screen.getByText("Withdrawn and Quiet", { selector: "div" }));
     expect(onAdd).not.toHaveBeenCalled();
   });
 });

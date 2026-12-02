@@ -1,10 +1,10 @@
 // src/pages/CharacterSheet/AppearanceTraitPicker.tsx
 
 import { useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import { Button } from "../../ui/buttons/Button";
 import { editableInputClass } from "../../ui/styles/editableStyles";
-import { PickerBody, PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { FormLabel } from "../../ui/forms/FormLabel";
 
 function qualifierOf(base: string, value?: string): string {
@@ -95,10 +95,11 @@ export function AppearanceTraitPicker({
             ? selected === option || qualifierOf(base, selected) !== ""
             : selected === option;
           return (
-            <PickerRow
+            <PickerCard
               key={option}
+              name={option}
               selected={rowSelected}
-              onClick={() => {
+              onSelect={() => {
                 if (!isAny) {
                   onSelect(option);
                   return;
@@ -106,9 +107,7 @@ export function AppearanceTraitPicker({
                 setQualifier(qualifierOf(base, selected));
                 setQualifying(option);
               }}
-            >
-              <PickerRowName name={option} />
-            </PickerRow>
+            />
           );
         })}
       </PickerList>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import { CAREER_LIST, type CareerData, type CareerRankData } from "shared-rules";
 import type { HomeworldData } from "../../data/reference/homeworldData";
 import { Chip } from "../../ui/chips/Chip";
@@ -10,8 +11,7 @@ import {
   uiStackBody,
   uiStackList,
 } from "../../ui/styles/editableStyles";
-import { PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { sourceChipColour } from "../../ui/styles/sourceStyles";
 import { colourMetadataLabelText, colourAccentBar } from "../../ui/styles/colourTokens";
 
@@ -133,22 +133,19 @@ export function CareerPicker({
     >
       <PickerList>
         {careers.map((career) => (
-          <PickerRow
+          <PickerCard
             key={career.id}
+            name={career.name}
             selected={career.name === selected}
-            onClick={() => onSelect(career)}
-          >
-            <PickerRowName
-              name={career.name}
-              infoTitle={career.name}
-              information={<CareerInfoContent career={career} homeworld={homeworld} />}
-            />
-            <PickerRowChips>
+            onSelect={() => onSelect(career)}
+            infoTitle={career.name}
+            information={<CareerInfoContent career={career} homeworld={homeworld} />}
+            chips={
               <Chip colour={sourceChipColour(career.source)} className="font-code">
                 {career.source}
               </Chip>
-            </PickerRowChips>
-          </PickerRow>
+            }
+          />
         ))}
       </PickerList>
     </PickerModal>

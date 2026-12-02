@@ -111,7 +111,9 @@ describe("AddSkillModal skill row", () => {
       ],
     });
 
-    const groupButton = screen.getByRole("button", { name: /Trade/ });
+    const groupButton = screen
+      .getByRole("button", { name: /Trade/ })
+      .closest<HTMLElement>(".overflow-hidden")!;
     expect(groupButton).toHaveTextContent("S");
     expect(groupButton).toHaveTextContent("Int");
   });

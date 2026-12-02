@@ -2,37 +2,23 @@
 // Shared reference-picker layout: header, search input, scrollable list, and footer.
 
 import { useLayoutEffect, useRef } from "react";
-import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import {
   uiChipRow,
   editableInputClass,
   uiInlineRow,
-  uiSectionShell,
-  uiSpinner,
   uiTextPlaceholder,
   uiStackBody,
   uiStackList,
 } from "../styles/editableStyles";
 import { ModalHeader } from "../modals/ModalHeader";
 import { ModalShell } from "../modals/ModalShell";
-import { ArrowRight } from "../icons/PickerArrows";
-import {
-  uiDisabledControl,
-  uiFocusRing,
-  uiHoverSurface,
-  uiPressFeedback,
-} from "../styles/buttonStyles";
+import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../styles/buttonStyles";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { CHARACTER_SAVE_JOBS } from "../../context/wakeJobs";
 import { useWakeServer } from "../../context/useServerWake";
-import { usePendingClick } from "../usePendingClick";
-import {
-  colourDivider,
-  colourPickerCustomAction,
-  colourPickerSelected,
-} from "../styles/colourTokens";
+import { colourDivider, colourPickerCustomAction } from "../styles/colourTokens";
 import { uiCorner } from "../styles/shapeStyles";
-import { uiIconSize } from "../styles/iconStyles";
 
 export function PickerBody({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={`p-4 lg:p-5 ${uiStackBody} ${className}`.trim()} {...props} />;
@@ -51,70 +37,6 @@ export function PickerEmptyMessage({ children = "No matches." }: { children?: Re
 }
 
 const pickerFixedHeight = "h-[85vh]";
-
-export type PickerRowProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> & {
-  interactive?: boolean;
-  /** A row that is chosen or not chosen; leave it out for a row that simply acts. */
-  selected?: boolean;
-  /** Content after the row's main content, such as a drill-down arrow. */
-  trailing?: ReactNode;
-  /** The row opens another screen, so it shows the drill-down arrow. */
-  opensScreen?: boolean;
-  /** A handler that returns a promise keeps the row busy, with a spinner, until it settles. */
-  onClick?: (event: MouseEvent<HTMLButtonElement>) => unknown;
-};
-
-export function PickerRow({
-  children,
-  className = "",
-  disabled = false,
-  interactive = true,
-  onClick,
-  selected,
-  opensScreen = false,
-  trailing,
-  tabIndex,
-  type = "button",
-  ...props
-}: PickerRowProps) {
-  recordComponentRender("PickerRow");
-  const { pending, handleClick } = usePendingClick(onClick);
-  const respondsToInput = interactive && !disabled;
-
-  return (
-    <button
-      type={type}
-      disabled={disabled || pending}
-      aria-busy={pending || undefined}
-      aria-pressed={selected}
-      onClick={respondsToInput ? handleClick : undefined}
-      tabIndex={respondsToInput ? tabIndex : -1}
-      className={`relative w-full text-left ${uiSectionShell} p-3 lg:p-4 transition ${
-        respondsToInput ? "group" : ""
-      } ${selected ? colourPickerSelected : respondsToInput ? uiHoverSurface : ""} ${
-        respondsToInput ? "cursor-pointer" : disabled ? "" : "cursor-default"
-      } ${uiPressFeedback(respondsToInput)} ${uiFocusRing} ${
-        pending ? "cursor-wait" : uiDisabledControl
-      } ${className}`.trim()}
-      {...props}
-    >
-      {trailing || opensScreen ? (
-        <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1">{children}</div>
-          {trailing ?? <ArrowRight />}
-        </div>
-      ) : (
-        children
-      )}
-      {pending && (
-        <span
-          className={`${uiSpinner} ${uiIconSize.px16} absolute right-4 top-1/2 -translate-y-1/2`}
-          aria-hidden="true"
-        />
-      )}
-    </button>
-  );
-}
 
 export type PickerCustomActionProps = ButtonHTMLAttributes<HTMLButtonElement>;
 

@@ -37,16 +37,21 @@ function severityDescription(severity: InsanityDisorderSeverity): string {
   return INSANITY_SEVERITIES.find((entry) => entry.severity === severity)?.description ?? "";
 }
 
-function DisorderRow({
+export function DisorderRow({
   disorder,
   editable,
   onRemove,
   onEscalate,
+  preview = false,
+  onSelect,
 }: {
   disorder: InsanityDisorderEntry;
   editable: boolean;
   onRemove: () => unknown;
   onEscalate: (severity: InsanityDisorderSeverity) => void | Promise<boolean | void>;
+  /** Drawn in a picker: a flat card that `onSelect` chooses, with no severity chip until one is chosen. */
+  preview?: boolean;
+  onSelect?: () => unknown;
 }) {
   const [escalateArmed, setEscalateArmed] = useState(false);
   const ref = getInsanityDisorderRef(disorder.referenceId);
@@ -57,6 +62,8 @@ function DisorderRow({
       <OwnedEntryRow
         name={disorder.name}
         editable={editable}
+        preview={preview}
+        onSelect={onSelect}
         information={
           <DisorderInfoContent
             type={ref?.type ?? disorder.type}
@@ -69,17 +76,19 @@ function DisorderRow({
         chips={
           <>
             <Chip colour={disorderTypeChipColour(disorder.type)}>{disorder.type}</Chip>
-            <span className="inline-flex items-center gap-1">
-              <Chip colour={severityChipColour[disorder.severity]}>{disorder.severity}</Chip>
-              <span className={uiInfoModalWrapper}>
-                <InfoModal
-                  title={disorder.severity}
-                  content={
-                    <p className={uiTextDescription}>{severityDescription(disorder.severity)}</p>
-                  }
-                />
+            {!preview && (
+              <span className="inline-flex items-center gap-1">
+                <Chip colour={severityChipColour[disorder.severity]}>{disorder.severity}</Chip>
+                <span className={uiInfoModalWrapper}>
+                  <InfoModal
+                    title={disorder.severity}
+                    content={
+                      <p className={uiTextDescription}>{severityDescription(disorder.severity)}</p>
+                    }
+                  />
+                </span>
               </span>
-            </span>
+            )}
             {disorder.source && (
               <Chip colour={sourceChipColour(disorder.source)} className="font-code">
                 {disorder.source}
@@ -88,12 +97,14 @@ function DisorderRow({
           </>
         }
         lines={{
-          notes: entryNotesLine(disorder.name, undefined, {
-            collection: "disorders",
-            id: disorder.id,
-            notes: disorder.personalNotes,
-            editable,
-          }),
+          notes: preview
+            ? undefined
+            : entryNotesLine(disorder.name, undefined, {
+                collection: "disorders",
+                id: disorder.id,
+                notes: disorder.personalNotes,
+                editable,
+              }),
         }}
         actions={
           editable && nextSeverity ? (
@@ -124,14 +135,19 @@ function traumaDisplayName(trauma: InsanityTraumaEntry): string {
   return trauma.name ?? getMentalTraumaRef(trauma.referenceId)?.name ?? trauma.roll ?? "";
 }
 
-function TraumaRow({
+export function TraumaRow({
   trauma,
   editable,
   onRemove,
+  preview = false,
+  onSelect,
 }: {
   trauma: InsanityTraumaEntry;
   editable: boolean;
   onRemove: () => unknown;
+  /** Drawn in a picker: a flat card that `onSelect` chooses, with no Notes line. */
+  preview?: boolean;
+  onSelect?: () => unknown;
 }) {
   const ref = getMentalTraumaRef(trauma.referenceId);
   const name = trauma.name ?? ref?.name ?? "Custom Trauma";
@@ -142,6 +158,8 @@ function TraumaRow({
     <OwnedEntryRow
       name={name}
       editable={editable}
+      preview={preview}
+      onSelect={onSelect}
       information={<p className={uiTextDescription}>{effect}</p>}
       chips={
         roll || trauma.source ? (
@@ -156,12 +174,14 @@ function TraumaRow({
         ) : undefined
       }
       lines={{
-        notes: entryNotesLine(name, undefined, {
-          collection: "trauma",
-          id: trauma.id,
-          notes: trauma.personalNotes,
-          editable,
-        }),
+        notes: preview
+          ? undefined
+          : entryNotesLine(name, undefined, {
+              collection: "trauma",
+              id: trauma.id,
+              notes: trauma.personalNotes,
+              editable,
+            }),
       }}
       removal={{ kind: "Trauma", onRemove }}
     />

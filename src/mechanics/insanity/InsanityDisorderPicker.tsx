@@ -12,9 +12,7 @@ import {
   PickerCustomAction,
   PickerList,
   PickerModal,
-  PickerRow,
 } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../ui/pickers/PickerRowParts";
 import { OptionPickerScreen } from "../../ui/pickers/OptionPickerScreen";
 import { FilterButton } from "../../ui/pickers/FilterButton";
 import { PickerField } from "../../ui/pickers/PickerField";
@@ -26,7 +24,7 @@ import {
   uiDescriptionBox,
   uiTextBody,
 } from "../../ui/styles/editableStyles";
-import { DisorderInfoContent } from "./InsanityReferenceModals";
+import { DisorderRow } from "./InsanityEntryLists";
 import {
   customSeverityOptionsFor,
   INSANITY_DISORDER_REFERENCE,
@@ -34,8 +32,11 @@ import {
   type InsanityDisorderRef,
 } from "./insanityReference";
 import { chipColours } from "../../ui/styles/colourTokens";
-import { disorderTypeChipColour, severityChipColour } from "./insanityUi";
+import { severityChipColour } from "./insanityUi";
 import { createLocalId } from "../../utils/createLocalId";
+
+/** A card drawn in a picker has no Remove or Escalate, so those handlers do nothing. */
+const noop = () => undefined;
 
 const customDisorderTypes = [
   ...Array.from(new Set(INSANITY_DISORDER_REFERENCE.map((ref) => ref.type))).sort(),
@@ -307,32 +308,30 @@ export function InsanityDisorderPicker({
     >
       <PickerList>
         {filtered.map((ref) => (
-          <PickerRow
+          <DisorderRow
             key={ref.id}
-            interactive={editable}
-            onClick={() => {
-              setSelected(ref);
-              setSeverity(ref.severityOptions[0]);
-              setCustomName("");
-              setNotes("");
+            disorder={{
+              id: `picker-${ref.id}`,
+              referenceId: ref.id,
+              type: ref.type,
+              name: ref.name,
+              severity: ref.severityOptions[0],
             }}
-          >
-            <PickerRowName
-              name={ref.name}
-              infoTitle={ref.name}
-              information={
-                <DisorderInfoContent
-                  type={ref.type}
-                  name={ref.name}
-                  description={ref.description}
-                  typeDescription={ref.typeDescription}
-                />
-              }
-            />
-            <PickerRowChips>
-              <Chip colour={disorderTypeChipColour(ref.type)}>{ref.type}</Chip>
-            </PickerRowChips>
-          </PickerRow>
+            editable={false}
+            onRemove={noop}
+            onEscalate={noop}
+            preview
+            onSelect={
+              editable
+                ? () => {
+                    setSelected(ref);
+                    setSeverity(ref.severityOptions[0]);
+                    setCustomName("");
+                    setNotes("");
+                  }
+                : undefined
+            }
+          />
         ))}
       </PickerList>
     </PickerModal>

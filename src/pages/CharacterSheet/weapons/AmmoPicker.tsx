@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { AMMO_REFERENCE, formatAmmoName } from "../../../data/reference/ammoReference";
 import { Button } from "../../../ui/buttons/Button";
-import { ItemMetaChips } from "../../../ui/chips/ItemMetaChips";
-import { PickerList, PickerModal, PickerRow } from "../../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../../ui/pickers/PickerRowParts";
-import { InfoParagraph } from "../../../ui/InfoSection";
+import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
+import { AmmoPickerCard } from "./AmmoEntryRow";
 import { editableInputColour, uiTextBody, uiStackList } from "../../../ui/styles/editableStyles";
 
 // ─── Ammo Picker ──────────────────────────────────────────────────────────────
@@ -88,31 +86,19 @@ export function AmmoPicker({
     >
       <PickerList>
         {options.map((ammo) => (
-          <PickerRow
+          <AmmoPickerCard
             key={ammo.id}
-            interactive={editable}
-            onClick={() => {
-              onSelect(formatAmmoName(ammo.name), ammo.id);
-              if (closeOnSelect) onClose();
-            }}
+            ammo={ammo}
             disabled={editable && !allowDuplicates && existingNames.has(formatAmmoName(ammo.name))}
-          >
-            <PickerRowName
-              name={formatAmmoName(ammo.name)}
-              infoTitle={formatAmmoName(ammo.name)}
-              information={
-                ammo.description ? <InfoParagraph>{ammo.description}</InfoParagraph> : undefined
-              }
-            />
-            <PickerRowChips>
-              <ItemMetaChips
-                availability={ammo.availability}
-                value={ammo.cost}
-                purchaseAmount={ammo.purchaseAmount}
-                bare
-              />
-            </PickerRowChips>
-          </PickerRow>
+            onSelect={
+              editable
+                ? () => {
+                    onSelect(formatAmmoName(ammo.name), ammo.id);
+                    if (closeOnSelect) onClose();
+                  }
+                : undefined
+            }
+          />
         ))}
       </PickerList>
     </PickerModal>

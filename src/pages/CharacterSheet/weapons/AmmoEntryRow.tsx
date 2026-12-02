@@ -4,17 +4,18 @@ import {
   RECHARGING_POWER_PACKS_TEXT,
   formatAmmoName,
   isChargePackAmmoName,
+  type AmmoRef,
 } from "../../../data/reference/ammoReference";
 import { RemoveEntryButton } from "../../../ui/RemoveEntryButton";
 import { NestedChip } from "../../../ui/chips/Chip";
 import { NestedItemMetaChips } from "../../../ui/chips/ItemMetaChips";
 import { QuantityControl } from "../../../ui/QuantityControl";
+import { CellControl, EntryCell } from "../../../ui/EntryCell";
 import { formatWeightForDisplay } from "../../../ui/format/weightFormat";
 import { WeightIcon } from "../../../ui/icons/WeightIcon";
 import {
   uiChipRow,
   uiSplitRow,
-  uiCell,
   uiItemName,
   uiTextDescription,
   uiStackField,
@@ -33,6 +34,75 @@ import {
 } from "../../../ui/styles/colourTokens";
 import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../../../ui/styles/buttonStyles";
 import { uiIconSize } from "../../../ui/styles/iconStyles";
+
+/** The Rules line of an ammunition type: its description, and the Recharging Power Packs rule for a charge pack. */
+function AmmoRulesLine({
+  ammoRef,
+  displayName,
+  interactive = false,
+}: {
+  ammoRef?: AmmoRef;
+  displayName: string;
+  /** The cell is chosen by a tap, so the Rules icon must keep working on its own. */
+  interactive?: boolean;
+}) {
+  const isChargePack = isChargePackAmmoName(displayName);
+  if (!ammoRef?.description && !isChargePack) return null;
+  const info = (
+    <InfoModal
+      title={displayName}
+      content={
+        <div className={uiStackBody}>
+          {ammoRef?.description && <p className={uiTextDescription}>{ammoRef.description}</p>}
+          {isChargePack && (
+            <div className={uiStackField}>
+              <p className={`text-sm lg:text-base font-semibold ${colourTextPrimary}`}>
+                Recharging Power Packs
+              </p>
+              <p className={uiTextDescription}>{RECHARGING_POWER_PACKS_TEXT}</p>
+            </div>
+          )}
+        </div>
+      }
+    />
+  );
+  return (
+    <EntryDetailLine label="Rules" info={interactive ? <CellControl>{info}</CellControl> : info} />
+  );
+}
+
+// ─── Ammo Picker Card ─────────────────────────────────────────────────────────
+
+/** One ammunition type in the Ammo picker: the sheet's ammunition cell without what only an owned entry has. */
+export function AmmoPickerCard({
+  ammo,
+  disabled = false,
+  onSelect,
+}: {
+  ammo: AmmoRef;
+  /** The type is already on this weapon, so it cannot be chosen again. */
+  disabled?: boolean;
+  onSelect?: () => unknown;
+}) {
+  const displayName = formatAmmoName(ammo.name);
+
+  return (
+    <EntryCell label={displayName} onSelect={onSelect} disabled={disabled}>
+      <div className={uiSplitRow}>
+        <span className={`${uiItemName} truncate`}>{displayName}</span>
+      </div>
+      <div className={`${uiChipRow} items-center text-[10px] lg:text-xs`}>
+        <NestedItemMetaChips
+          value={ammo.cost}
+          purchaseAmount={ammo.purchaseAmount}
+          availability={ammo.availability}
+          bare
+        />
+      </div>
+      <AmmoRulesLine ammoRef={ammo} displayName={displayName} interactive={Boolean(onSelect)} />
+    </EntryCell>
+  );
+}
 
 // ─── Ammo Entry Row ───────────────────────────────────────────────────────────
 
@@ -64,8 +134,6 @@ export function AmmoEntryRow({
   recordComponentRender("AmmoEntryRow");
   const ammoRef = entry.referenceId ? resolveAmmoReference(entry.referenceId) : undefined;
   const displayName = formatAmmoName(ammoRef?.name ?? entry.name);
-  const isChargePack = isChargePackAmmoName(displayName);
-  const hasAmmoInfo = !!ammoRef?.description || isChargePack;
   const clipSizeNumber = parseFloat(clipSize ?? "0") || 0;
   const looseRoundCount = entry.rounds + entry.clips * (clipSizeNumber || 1);
   const clipSizeLabel =
@@ -75,7 +143,7 @@ export function AmmoEntryRow({
   const visibleClipSizeLabel = ammoTracking === "clip" ? clipSizeLabel : undefined;
 
   return (
-    <div className={`${uiCell} px-2 lg:px-3 py-1.5 lg:py-2 ${uiStackField}`}>
+    <EntryCell>
       {/* Name row */}
       <div className={`${uiSplitRow}`}>
         <div className="flex items-center gap-1.5 min-w-0">
@@ -128,31 +196,7 @@ export function AmmoEntryRow({
         </div>
       )}
 
-      {hasAmmoInfo && (
-        <EntryDetailLine
-          label="Rules"
-          info={
-            <InfoModal
-              title={displayName}
-              content={
-                <div className={uiStackBody}>
-                  {ammoRef?.description && (
-                    <p className={uiTextDescription}>{ammoRef.description}</p>
-                  )}
-                  {isChargePack && (
-                    <div className={uiStackField}>
-                      <p className={`text-sm lg:text-base font-semibold ${colourTextPrimary}`}>
-                        Recharging Power Packs
-                      </p>
-                      <p className={uiTextDescription}>{RECHARGING_POWER_PACKS_TEXT}</p>
-                    </div>
-                  )}
-                </div>
-              }
-            />
-          }
-        />
-      )}
+      <AmmoRulesLine ammoRef={ammoRef} displayName={displayName} />
 
       {/* Count */}
       <div className="flex items-center gap-4">
@@ -195,6 +239,6 @@ export function AmmoEntryRow({
           </div>
         )}
       </div>
-    </div>
+    </EntryCell>
   );
 }

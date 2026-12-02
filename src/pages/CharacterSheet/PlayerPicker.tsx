@@ -4,10 +4,11 @@
 // fetch, not a live subscription, since this is an occasional admin action.
 
 import { useEffect, useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import { getFirstName } from "../../services/profileService";
 import { PendingOverlay } from "../../ui/PendingOverlay";
-import { PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowName, PickerRowText } from "../../ui/pickers/PickerRowParts";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
+import { PickerRowText } from "../../ui/pickers/PickerRowParts";
 
 interface PlayerOption {
   uid: string;
@@ -65,10 +66,9 @@ export function PlayerPicker({ memberIds, onSelect, onClose }: Props) {
     >
       <PickerList>
         {players.map((player) => (
-          <PickerRow key={player.uid} onClick={() => onSelect(player.uid)}>
-            <PickerRowName name={player.label} />
+          <PickerCard key={player.uid} name={player.label} onSelect={() => onSelect(player.uid)}>
             <PickerRowText className="font-code break-all">{player.uid}</PickerRowText>
-          </PickerRow>
+          </PickerCard>
         ))}
       </PickerList>
     </PickerModal>

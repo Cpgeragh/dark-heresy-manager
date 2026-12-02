@@ -23,12 +23,14 @@ function setup(existingReferenceIds = new Set<string>(), editable = true) {
 describe("InsanityDisorderPicker", () => {
   it("puts the information icon beside the name, shows no arrow because a row opens a form, and has no Rules line", () => {
     setup();
-    const row = screen.getByText("Fear of the Dead", { selector: "span" }).closest("button")!;
+    const row = screen
+      .getByText("Fear of the Dead", { selector: "div" })
+      .closest<HTMLElement>(".overflow-hidden")!;
 
     expect(
       within(row).getByRole("button", { name: "Show information about Fear of the Dead" })
     ).toBeInTheDocument();
-    expect(row.firstElementChild).not.toHaveClass("gap-3");
+    expect(row.querySelector('[data-picker-arrow="right"]')).toBeNull();
     expect(screen.queryByText("Rules")).not.toBeInTheDocument();
   });
 
@@ -36,7 +38,7 @@ describe("InsanityDisorderPicker", () => {
     const user = userEvent.setup();
     setup();
 
-    await user.click(screen.getByText("Fear of the Dead", { selector: "span" }));
+    await user.click(screen.getByText("Fear of the Dead", { selector: "div" }));
 
     expect(screen.getByText("Choose Severity")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Minor" })).toBeInTheDocument();
@@ -46,7 +48,7 @@ describe("InsanityDisorderPicker", () => {
     const user = userEvent.setup();
     setup();
 
-    await user.click(screen.getByText("Fear of the Dead", { selector: "span" }));
+    await user.click(screen.getByText("Fear of the Dead", { selector: "div" }));
     expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close" }));
 
@@ -57,7 +59,7 @@ describe("InsanityDisorderPicker", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Fear of the Dead", { selector: "span" }));
+    await user.click(screen.getByText("Fear of the Dead", { selector: "div" }));
     await user.click(screen.getByRole("button", { name: "Severe" }));
     await user.click(screen.getByRole("button", { name: "Add Disorder" }));
 
@@ -70,10 +72,7 @@ describe("InsanityDisorderPicker", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    const rowButton = screen
-      .getAllByRole("button")
-      .find((button) => button.textContent?.includes("The Flesh is Weak"))!;
-    await user.click(rowButton);
+    await user.click(screen.getByRole("button", { name: "Select The Flesh is Weak" }));
     await user.click(screen.getByRole("button", { name: "Add Disorder" }));
 
     // The Flesh is Weak only offers Severe/Acute, first option is Severe.
@@ -83,17 +82,17 @@ describe("InsanityDisorderPicker", () => {
   it("excludes a disorder already on the character from the list", () => {
     setup(new Set(["phobia-fear-of-the-dead"]));
 
-    expect(screen.queryByText("Fear of the Dead", { selector: "span" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Fear of the Dead", { selector: "div" })).not.toBeInTheDocument();
   });
 
   it("filters the list by disorder type", async () => {
     const user = userEvent.setup();
     setup();
 
-    expect(screen.getByText("Fear of the Dead", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("Fear of the Dead", { selector: "div" })).toBeInTheDocument();
     await user.click(screen.getByText("All Disorder Types"));
     await user.click(screen.getByText("Phobia"));
-    expect(screen.getByText("Fear of the Dead", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("Fear of the Dead", { selector: "div" })).toBeInTheDocument();
   });
 
   it("restores the disorder list position after returning from the type filter", async () => {
@@ -159,7 +158,7 @@ describe("InsanityDisorderPicker editable=false", () => {
     expect(screen.getByRole("dialog", { name: "View Disorders" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add Custom Disorder" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByText("Fear of the Dead", { selector: "span" }));
+    await user.click(screen.getByText("Fear of the Dead", { selector: "div" }));
     expect(onAdd).not.toHaveBeenCalled();
   });
 });

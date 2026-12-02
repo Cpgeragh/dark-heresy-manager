@@ -63,7 +63,7 @@ interface OwnedEntryRowProps {
   /** The entry is drawn in a picker: a closed card with no Remove, actions, extra body, library buttons or dimming. */
   preview?: boolean;
   /** In a picker a tap on the header chooses the entry, and the chevron opens the card. */
-  onSelect?: () => void | Promise<unknown>;
+  onSelect?: () => unknown;
   /** Labelled lines only a picker shows, such as Prerequisites; drawn under the chips and above the usual lines. */
   pickerLines?: ReactNode;
 }
@@ -126,6 +126,27 @@ export function OwnedEntryRow({
         onUpdateAllCopies={library.onUpdateAllCopies}
       />
     ) : undefined;
+
+  if (preview && !collapsible) {
+    return (
+      <AccordionCard
+        flat
+        name={displayName ?? name}
+        label={name}
+        expanded={false}
+        onToggle={() => undefined}
+        onSelect={onSelect}
+        tone={tone === "archeotech" ? "amber" : "default"}
+        badge={badges}
+        info={info}
+        metadata={chipRow}
+      >
+        {pickerLines ? (
+          <div className={`${uiStackField} empty:hidden`}>{pickerLines}</div>
+        ) : undefined}
+      </AccordionCard>
+    );
+  }
 
   if (collapsible || preview) {
     return (

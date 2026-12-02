@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import { DEFAULT_SKILLS } from "../../data/reference/defaultSkills";
 import { CYBERNETICS_REFERENCE } from "../../data/reference/cyberneticsReference";
 import { GEAR_REFERENCE } from "../../data/reference/gearReference";
@@ -21,8 +22,7 @@ import {
   uiStackList,
 } from "../../ui/styles/editableStyles";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
-import { PickerBody, PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { PickerField } from "../../ui/pickers/PickerField";
 import { RollChip } from "../../ui/chips/RollChip";
 import { sanitizePositiveIntegerInput } from "../../utils/formInput";
@@ -158,24 +158,19 @@ export function TraitAcquisitionModal({
       >
         <PickerList>
           {SANCTIONING_RESULTS.map((result) => (
-            <PickerRow
+            <PickerCard
               key={result.id}
-              onClick={() => {
+              name={result.name}
+              onSelect={() => {
                 setSanctionResultId(result.id);
                 setRolledValue("");
                 setPicker(null);
               }}
               selected={result.id === sanctionResultId}
-            >
-              <PickerRowName
-                name={result.name}
-                infoTitle={result.name}
-                information={result.effect}
-              />
-              <PickerRowChips>
-                <RollChip>{result.roll}</RollChip>
-              </PickerRowChips>
-            </PickerRow>
+              infoTitle={result.name}
+              information={result.effect}
+              chips={<RollChip>{result.roll}</RollChip>}
+            />
           ))}
         </PickerList>
       </PickerModal>
@@ -278,10 +273,11 @@ export function TraitAcquisitionModal({
               {eligibleBlankSkills.map((skill) => {
                 const selected = blankSkills.includes(skill.id);
                 return (
-                  <PickerRow
+                  <PickerCard
                     key={skill.id}
-                    interactive
-                    onClick={() =>
+                    name={skill.name}
+                    badges={selected && <Chip>Selected</Chip>}
+                    onSelect={() =>
                       setBlankSkills((current) =>
                         selected
                           ? current.filter((id) => id !== skill.id)
@@ -290,9 +286,7 @@ export function TraitAcquisitionModal({
                             : current
                       )
                     }
-                  >
-                    <PickerRowName name={skill.name} badges={selected && <Chip>Selected</Chip>} />
-                  </PickerRow>
+                  />
                 );
               })}
             </div>

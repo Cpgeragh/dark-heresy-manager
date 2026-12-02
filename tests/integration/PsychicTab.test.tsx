@@ -671,10 +671,14 @@ describe("PsychicTab", () => {
     const { onUpdate } = renderTab({ talents });
 
     await user.click(screen.getAllByRole("button", { name: "Add Minor Power" })[0]);
-    const talentRoute = screen.getByRole("button", { name: "Use Minor Psychic Power Selection" });
+    const talentRoute = screen
+      .getByRole("button", { name: "Use Minor Psychic Power Selection" })
+      .closest<HTMLElement>(".overflow-hidden")!;
     expect(talentRoute).toHaveClass("rounded-lg", "border-slate-500");
     expect(within(talentRoute).getByText("Available: 1")).toHaveClass("text-amber-300");
-    const independentRoute = screen.getByRole("button", { name: "Add Independent Minor Power" });
+    const independentRoute = screen
+      .getByRole("button", { name: "Add Independent Minor Power" })
+      .closest<HTMLElement>(".overflow-hidden")!;
     expect(within(independentRoute).getByText("No selection used")).toHaveClass("text-slate-300");
     expect(independentRoute.querySelector('[data-picker-arrow="right"]')).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Use Minor Psychic Power Selection" }));
@@ -937,7 +941,9 @@ describe("PsychicTab", () => {
 
     expect(screen.getAllByText("Available: 2").length).toBeGreaterThan(0);
     await user.click(screen.getAllByRole("button", { name: "Add Minor Power" })[0]);
-    const psyRatingRoute = screen.getByRole("button", { name: "Use Psy Rating Selection" });
+    const psyRatingRoute = screen
+      .getByRole("button", { name: "Use Psy Rating Selection" })
+      .closest<HTMLElement>(".overflow-hidden")!;
     expect(psyRatingRoute).toHaveClass("rounded-lg", "border-slate-500");
     expect(within(psyRatingRoute).getByText("Available: 2")).toHaveClass("text-indigo-300");
     await user.click(screen.getByRole("button", { name: "Use Psy Rating Selection" }));

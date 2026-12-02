@@ -1,6 +1,7 @@
 // src/pages/CharacterSheet/SkillsTab/AddSkillModal.tsx
 
 import { useState, useMemo, useRef } from "react";
+import { PickerCard } from "../../../ui/pickers/PickerCard";
 import {
   CHAR_LABEL,
   getSkillGroupCharacteristics,
@@ -9,8 +10,7 @@ import {
 import type { SkillSource } from "../../../types/SkillSource";
 import { characteristicChipColour, sourceChipColour } from "../../../ui/styles/sourceStyles";
 import { Chip } from "../../../ui/chips/Chip";
-import { PickerList, PickerModal, PickerRow } from "../../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../../ui/pickers/PickerRowParts";
+import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
 import { ArrowLeft } from "../../../ui/icons/PickerArrows";
 import { SkillRow } from "./SkillRow";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
@@ -142,34 +142,39 @@ export function AddSkillModal({
   }
 
   const renderGroupRow = (item: Extract<ListItem, { type: "group" }>) => (
-    <PickerRow key={item.category} onClick={() => setOpenCategory(item.category)} opensScreen>
-      <PickerRowName name={item.category} />
-      <PickerRowChips>
-        {[
-          ...new Set(
-            item.skills.map((skill) => skill.source).filter((s): s is SkillSource => Boolean(s))
-          ),
-        ].map((source) => (
-          <Chip key={source} colour={sourceChipColour(source)} className="font-code shrink-0">
-            {source}
-          </Chip>
-        ))}
-        {getSkillGroupCharacteristics(item.skills).map((characteristic) => (
-          <Chip
-            key={characteristic}
-            colour={characteristicChipColour(characteristic)}
-            className="font-code shrink-0"
-          >
-            {CHAR_LABEL[characteristic]}
-          </Chip>
-        ))}
-        {item.skills[0].advanced && (
-          <Chip colour="purple" className="shrink-0">
-            Advanced
-          </Chip>
-        )}
-      </PickerRowChips>
-    </PickerRow>
+    <PickerCard
+      key={item.category}
+      name={item.category}
+      opensScreen
+      onSelect={() => setOpenCategory(item.category)}
+      chips={
+        <>
+          {[
+            ...new Set(
+              item.skills.map((skill) => skill.source).filter((s): s is SkillSource => Boolean(s))
+            ),
+          ].map((source) => (
+            <Chip key={source} colour={sourceChipColour(source)} className="font-code shrink-0">
+              {source}
+            </Chip>
+          ))}
+          {getSkillGroupCharacteristics(item.skills).map((characteristic) => (
+            <Chip
+              key={characteristic}
+              colour={characteristicChipColour(characteristic)}
+              className="font-code shrink-0"
+            >
+              {CHAR_LABEL[characteristic]}
+            </Chip>
+          ))}
+          {item.skills[0].advanced && (
+            <Chip colour="purple" className="shrink-0">
+              Advanced
+            </Chip>
+          )}
+        </>
+      }
+    />
   );
 
   return (

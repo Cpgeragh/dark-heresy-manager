@@ -4,23 +4,16 @@ import type { CustomItemOrigin } from "../../constants/customItems";
 import { CustomFormSection } from "../../ui/forms/CustomFormSection";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { OriginSelector } from "../../ui/forms/OriginSelector";
-import {
-  PickerCustomAction,
-  PickerList,
-  PickerModal,
-  PickerRow,
-} from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerCustomAction, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { OptionPickerScreen } from "../../ui/pickers/OptionPickerScreen";
 import { FormLabel } from "../../ui/forms/FormLabel";
-import { RollChip } from "../../ui/chips/RollChip";
-import {
-  editableInputClass,
-  editableTextareaClass,
-  uiTextDescription,
-} from "../../ui/styles/editableStyles";
+import { editableInputClass, editableTextareaClass } from "../../ui/styles/editableStyles";
+import { TraumaRow } from "./InsanityEntryLists";
 import { MENTAL_TRAUMAS, type MentalTraumaEntry } from "./insanityReference";
 import { createLocalId } from "../../utils/createLocalId";
+
+/** A card drawn in a picker has no Remove, so its handler does nothing. */
+const noop = () => undefined;
 
 export function InsanityTraumaPicker({
   existingReferenceIds,
@@ -180,21 +173,20 @@ export function InsanityTraumaPicker({
     >
       <PickerList>
         {filtered.map((ref) => (
-          <PickerRow
+          <TraumaRow
             key={ref.roll}
-            interactive={editable}
-            opensScreen={Boolean(ref.options)}
-            onClick={() => handleSelect(ref)}
-          >
-            <PickerRowName
-              name={ref.name}
-              infoTitle={ref.name}
-              information={<p className={uiTextDescription}>{ref.effect}</p>}
-            />
-            <PickerRowChips>
-              <RollChip>{ref.roll}</RollChip>
-            </PickerRowChips>
-          </PickerRow>
+            trauma={{
+              id: `picker-${ref.roll}`,
+              referenceId: ref.roll,
+              roll: ref.roll,
+              name: ref.name,
+              effect: ref.effect,
+            }}
+            editable={false}
+            onRemove={noop}
+            preview
+            onSelect={editable ? () => handleSelect(ref) : undefined}
+          />
         ))}
       </PickerList>
     </PickerModal>

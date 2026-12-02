@@ -1,9 +1,9 @@
 // src/pages/CharacterSheet/QuirkPicker.tsx
 
 import { useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import { QUIRK_OPTIONS } from "../../data/reference/appearanceData";
-import { PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 
 export function QuirkPicker({
   existing,
@@ -31,9 +31,7 @@ export function QuirkPicker({
     >
       <PickerList>
         {options.map((quirk) => (
-          <PickerRow key={quirk} onClick={() => onSelect(quirk)}>
-            <PickerRowName name={quirk} />
-          </PickerRow>
+          <PickerCard key={quirk} name={quirk} onSelect={() => onSelect(quirk)} />
         ))}
       </PickerList>
     </PickerModal>

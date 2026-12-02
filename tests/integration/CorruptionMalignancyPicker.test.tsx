@@ -24,7 +24,7 @@ describe("CorruptionMalignancyPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Witch-mark", { selector: "span" }));
+    await user.click(screen.getByText("Witch-mark", { selector: "div" }));
 
     expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ referenceId: "witch-mark" }));
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
@@ -34,7 +34,7 @@ describe("CorruptionMalignancyPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Palsy", { selector: "span" }));
+    await user.click(screen.getByText("Palsy", { selector: "div" }));
 
     const addButton = screen.getByRole("button", { name: "Add Malignancy" });
     expect(addButton).toBeDisabled();
@@ -52,7 +52,7 @@ describe("CorruptionMalignancyPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Palsy", { selector: "span" }));
+    await user.click(screen.getByText("Palsy", { selector: "div" }));
     const addButton = screen.getByRole("button", { name: "Add Malignancy" });
 
     await user.type(screen.getByRole("spinbutton"), "11");
@@ -64,11 +64,11 @@ describe("CorruptionMalignancyPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     setup();
 
-    await user.click(screen.getByText("Palsy", { selector: "span" }));
+    await user.click(screen.getByText("Palsy", { selector: "div" }));
     expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close" }));
 
-    expect(screen.getByText("Witch-mark", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("Witch-mark", { selector: "div" })).toBeInTheDocument();
   });
 
   it("excludes a malignancy already on the character from the list", () => {
@@ -81,7 +81,7 @@ describe("CorruptionMalignancyPicker roll-capture sub-screen", () => {
       />
     );
 
-    expect(screen.queryByText("Witch-mark", { selector: "span" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Witch-mark", { selector: "div" })).not.toBeInTheDocument();
   });
 
   it("adds a custom malignancy with a name, origin, and rules text", async () => {
@@ -124,7 +124,7 @@ describe("CorruptionMalignancyPicker editable=false", () => {
     expect(screen.getByRole("dialog", { name: "View Malignancies" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add Custom Malignancy" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByText("Witch-mark", { selector: "span" }));
+    await user.click(screen.getByText("Witch-mark", { selector: "div" }));
     expect(onAdd).not.toHaveBeenCalled();
   });
 });

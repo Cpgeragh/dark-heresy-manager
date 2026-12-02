@@ -1,6 +1,7 @@
 // src/pages/CharacterSheet/CyberneticsTab/ImplantPicker.tsx
 
 import { useRef, useState } from "react";
+import { PickerCard } from "../../../ui/pickers/PickerCard";
 import type { CyberneticCraftsmanship, ArmourLocationKey } from "../../../types/Character";
 import {
   CYBERNETICS_REFERENCE,
@@ -11,9 +12,7 @@ import {
   PickerCustomAction,
   PickerList,
   PickerModal,
-  PickerRow,
 } from "../../../ui/pickers/PickerModal";
-import { PickerRowName } from "../../../ui/pickers/PickerRowParts";
 import { previewVersionId } from "../weapons/weaponSnapshotHelpers";
 import { buildCyberneticSnapshot, cyberneticFromReference } from "./cyberneticSnapshotHelpers";
 import { ImplantRow } from "./ImplantRow";
@@ -251,9 +250,12 @@ export function ImplantPicker({
         <PickerList>
           <p className={`text-sm lg:text-base ${uiTextBody}`}>Select installation side:</p>
           {options.map((opt) => (
-            <PickerRow key={opt.label} opensScreen onClick={() => setLocation(opt.value)}>
-              <PickerRowName name={opt.label} />
-            </PickerRow>
+            <PickerCard
+              key={opt.label}
+              name={opt.label}
+              opensScreen
+              onSelect={() => setLocation(opt.value)}
+            />
           ))}
         </PickerList>
 

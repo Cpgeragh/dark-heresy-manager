@@ -36,6 +36,7 @@ function Wiring() {
     <>
       <CorruptionMalignancyPicker
         existingReferenceIds={existingIds}
+        editable
         onAdd={(entry: CorruptionMalignancyEntry) =>
           setCorruption((prev) => ({
             ...prev,
@@ -61,7 +62,7 @@ describe("characteristic modifier wiring", () => {
     const user = userEvent.setup();
     render(<Wiring />);
 
-    await user.click(screen.getByText("Palsy", { selector: "span" }));
+    await user.click(screen.getByText("Palsy", { selector: "div" }));
     await user.type(screen.getByRole("spinbutton"), "6");
     await user.click(screen.getByRole("button", { name: "Add Malignancy" }));
 

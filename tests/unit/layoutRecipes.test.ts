@@ -79,6 +79,7 @@ describe("shared layout recipes", () => {
   it("keeps every expandable card on the shared accordion card", () => {
     const overlayAllowed = [
       "src/ui/AccordionCard.tsx",
+      "src/ui/EntryCell.tsx",
       "src/pages/CharacterSheet/NotesTab.tsx",
       "src/pages/CampaignOverview/SessionCard.tsx",
       "src/components/chat/ChatInboxRow.tsx",
@@ -145,52 +146,10 @@ describe("shared layout recipes", () => {
     expect(text).not.toContain("font-semibold");
   });
 
-  it("keeps every picker row on the shared row name", () => {
-    const offenders: string[] = [];
-
-    for (const file of sourceFiles(join(__dirname, "../../src"))) {
-      if (!file.endsWith(".tsx")) continue;
-      const source = ts.createSourceFile(
-        file,
-        readFileSync(file, "utf8"),
-        ts.ScriptTarget.Latest,
-        true,
-        ts.ScriptKind.TSX
-      );
-
-      function containsRowName(node: ts.Node): boolean {
-        let found = false;
-        function look(child: ts.Node) {
-          if (
-            (ts.isJsxOpeningElement(child) || ts.isJsxSelfClosingElement(child)) &&
-            child.tagName.getText(source) === "PickerRowName"
-          ) {
-            found = true;
-          }
-          if (!found) ts.forEachChild(child, look);
-        }
-        look(node);
-        return found;
-      }
-
-      function inspect(node: ts.Node) {
-        const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-        if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(source) === "PickerRow") {
-          offenders.push(`${file}:${line}`);
-        }
-        if (
-          ts.isJsxElement(node) &&
-          node.openingElement.tagName.getText(source) === "PickerRow" &&
-          !containsRowName(node)
-        ) {
-          offenders.push(`${file}:${line}`);
-        }
-        ts.forEachChild(node, inspect);
-      }
-
-      inspect(source);
-    }
-
+  it("draws no hand-built picker row anywhere, only the shared card", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter((file) =>
+      /<PickerRow\b/.test(readFileSync(file, "utf8"))
+    );
     expect(offenders).toEqual([]);
   });
 

@@ -4,13 +4,12 @@
 import { WEAPON_SPECIAL_RULES } from "../../../data/reference/weaponSpecialRules";
 import { Button } from "../../../ui/buttons/Button";
 import { StateToggleButton } from "../../../ui/buttons/StateToggleButton";
-import { Chip, NestedChip } from "../../../ui/chips/Chip";
+import { NestedChip } from "../../../ui/chips/Chip";
 import { RemovableChip } from "../../../ui/chips/RemovableChip";
-import { ItemMetaChips, NestedItemMetaChips } from "../../../ui/chips/ItemMetaChips";
+import { NestedItemMetaChips } from "../../../ui/chips/ItemMetaChips";
 import { StatChip } from "../../../ui/chips/StatChip";
 import type { WeaponUpgradeRef } from "../../../data/reference/weaponUpgradeReference";
-import { PickerList, PickerModal, PickerRow } from "../../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../../ui/pickers/PickerRowParts";
+import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
 import { InfoParagraph, InfoSection } from "../../../ui/InfoSection";
 import { PickerField } from "../../../ui/pickers/PickerField";
 import { formatWeightForDisplay } from "../../../ui/format/weightFormat";
@@ -162,10 +161,13 @@ export function UpgradeCard({
   upgrade,
   editable,
   onRemove,
+  onSelect,
 }: {
   upgrade: WeaponUpgradeRef;
   editable: boolean;
   onRemove: (upgradeId: string) => unknown;
+  /** Drawn in a picker: a tap anywhere on the card chooses the upgrade. */
+  onSelect?: () => unknown;
 }) {
   const displayedWeightModifier = formatWeightModifier(upgrade.weightModifier);
 
@@ -174,6 +176,7 @@ export function UpgradeCard({
       name={upgrade.name}
       removeFrom="this weapon"
       editable={editable}
+      onSelect={onSelect}
       onRemove={() => onRemove(upgrade.id)}
       chips={
         <div className="flex flex-wrap gap-1 mt-1">
@@ -200,6 +203,9 @@ export function UpgradeCard({
 }
 
 // ─── Upgrade Picker ────────────────────────────────────────────────────────
+
+/** A card drawn in a picker has no Remove, so its handler does nothing. */
+const noopRemove = () => undefined;
 
 export function UpgradePicker({
   compatibleUpgrades,
@@ -229,29 +235,13 @@ export function UpgradePicker({
     >
       <PickerList>
         {compatibleUpgrades.map((upgrade) => (
-          <PickerRow key={upgrade.id} interactive={editable} onClick={() => onSelect(upgrade.id)}>
-            <PickerRowName
-              name={upgrade.name}
-              infoTitle={upgrade.name}
-              information={
-                upgrade.description ? (
-                  <InfoParagraph>{upgrade.description}</InfoParagraph>
-                ) : undefined
-              }
-            />
-            <PickerRowChips>
-              <Chip colour="slate">
-                <WeightIcon className={`${uiIconSize.inline} shrink-0`} />
-                <span className="leading-none">{formatWeightModifier(upgrade.weightModifier)}</span>
-              </Chip>
-              <ItemMetaChips
-                value={upgrade.value}
-                availability={upgrade.availability}
-                source={upgrade.source}
-                bare
-              />
-            </PickerRowChips>
-          </PickerRow>
+          <UpgradeCard
+            key={upgrade.id}
+            upgrade={upgrade}
+            editable={false}
+            onRemove={noopRemove}
+            onSelect={editable ? () => onSelect(upgrade.id) : undefined}
+          />
         ))}
       </PickerList>
     </PickerModal>

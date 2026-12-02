@@ -26,8 +26,12 @@ describe("ArcheotechTab CustomArcheotechForm", () => {
     const user = userEvent.setup();
     renderForm();
 
-    const deviceRow = screen.getByText("Device").closest("button")!;
-    expect(deviceRow.querySelector('[data-picker-arrow="right"]')).toBeNull();
+    const deviceRow = screen.getByRole("button", { name: "Device" });
+    expect(
+      deviceRow
+        .closest<HTMLElement>(".overflow-hidden")!
+        .querySelector('[data-picker-arrow="right"]')
+    ).toBeNull();
     await user.click(deviceRow);
 
     expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();

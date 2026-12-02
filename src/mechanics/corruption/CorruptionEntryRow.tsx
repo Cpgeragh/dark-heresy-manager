@@ -18,6 +18,9 @@ interface CorruptionEntryRowProps {
   editable: boolean;
   onRemove: () => unknown;
   onUpdateRolls: (rolledModifiers: Record<string, number>) => void;
+  /** Drawn in a picker: a flat card that `onSelect` chooses, with no Remove, Edit Rolls or Notes line. */
+  preview?: boolean;
+  onSelect?: () => unknown;
 }
 
 /** One Mutation or Malignancy on the Corruption tab. */
@@ -27,6 +30,8 @@ export function CorruptionEntryRow({
   editable,
   onRemove,
   onUpdateRolls,
+  preview = false,
+  onSelect,
 }: CorruptionEntryRowProps) {
   const [isEditingRolls, setIsEditingRolls] = useState(false);
   const ref =
@@ -45,6 +50,8 @@ export function CorruptionEntryRow({
       <OwnedEntryRow
         name={display.name}
         editable={editable}
+        preview={preview}
+        onSelect={onSelect}
         information={
           kind === "Mutation" ? (
             <MutationInfoContent mutation={display} notes={entry.notes} />
@@ -70,12 +77,14 @@ export function CorruptionEntryRow({
           </>
         }
         lines={{
-          notes: entryNotesLine(display.name, undefined, {
-            collection: kind === "Mutation" ? "mutations" : "malignancies",
-            id: entry.id,
-            notes: entry.personalNotes,
-            editable,
-          }),
+          notes: preview
+            ? undefined
+            : entryNotesLine(display.name, undefined, {
+                collection: kind === "Mutation" ? "mutations" : "malignancies",
+                id: entry.id,
+                notes: entry.personalNotes,
+                editable,
+              }),
         }}
         actions={
           editable && rollEntries.length > 0 ? (

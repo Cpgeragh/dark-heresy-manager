@@ -23,14 +23,18 @@ function setup(tier: "minor" | "major" = "minor", editable = true) {
 describe("MutationPicker rows", () => {
   it("puts the information icon beside the name, shows no arrow even when a roll is needed, and has no Rules line", () => {
     setup();
-    const flat = screen.getByText("Tough Hide", { selector: "span" }).closest("button")!;
-    const rolled = screen.getByText("Misshapen", { selector: "span" }).closest("button")!;
+    const flat = screen
+      .getByText("Tough Hide", { selector: "div" })
+      .closest<HTMLElement>(".overflow-hidden")!;
+    const rolled = screen
+      .getByText("Misshapen", { selector: "div" })
+      .closest<HTMLElement>(".overflow-hidden")!;
 
     expect(
       within(flat).getByRole("button", { name: "Show information about Tough Hide" })
     ).toBeInTheDocument();
-    expect(rolled.firstElementChild).not.toHaveClass("gap-3");
-    expect(flat.firstElementChild).not.toHaveClass("gap-3");
+    expect(rolled.querySelector('[data-picker-arrow="right"]')).toBeNull();
+    expect(flat.querySelector('[data-picker-arrow="right"]')).toBeNull();
     expect(screen.queryByText("Rules")).not.toBeInTheDocument();
   });
 });
@@ -40,7 +44,7 @@ describe("MutationPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Tough Hide", { selector: "span" }));
+    await user.click(screen.getByText("Tough Hide", { selector: "div" }));
 
     expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ referenceId: "tough-hide" }));
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
@@ -50,7 +54,7 @@ describe("MutationPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Misshapen", { selector: "span" }));
+    await user.click(screen.getByText("Misshapen", { selector: "div" }));
 
     const addButton = screen.getByRole("button", { name: "Add Minor Mutation" });
     expect(addButton).toBeDisabled();
@@ -69,7 +73,7 @@ describe("MutationPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Tox Blood", { selector: "span" }));
+    await user.click(screen.getByText("Tox Blood", { selector: "div" }));
 
     const addButton = screen.getByRole("button", { name: "Add Minor Mutation" });
     const [intInput, felInput] = screen.getAllByRole("spinbutton");
@@ -90,7 +94,7 @@ describe("MutationPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
-    await user.click(screen.getByText("Misshapen", { selector: "span" }));
+    await user.click(screen.getByText("Misshapen", { selector: "div" }));
     const addButton = screen.getByRole("button", { name: "Add Minor Mutation" });
 
     await user.type(screen.getByRole("spinbutton"), "11");
@@ -102,7 +106,7 @@ describe("MutationPicker roll-capture sub-screen", () => {
     const user = userEvent.setup();
     const { onAdd } = setup("major");
 
-    await user.click(screen.getByText("Aberration", { selector: "span" }));
+    await user.click(screen.getByText("Aberration", { selector: "div" }));
 
     // Strength/Agility/Fellowship are flat and need no input, only Intelligence rolls.
     expect(screen.getAllByRole("spinbutton")).toHaveLength(1);
@@ -129,7 +133,7 @@ describe("MutationPicker roll-capture sub-screen", () => {
       />
     );
 
-    expect(screen.queryByText("Tough Hide", { selector: "span" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Tough Hide", { selector: "div" })).not.toBeInTheDocument();
   });
 
   it("adds a custom mutation with a name, origin, and rules text", async () => {
@@ -166,7 +170,7 @@ describe("MutationPicker form screens", () => {
     const user = userEvent.setup();
     setup();
 
-    await user.click(screen.getByText("Misshapen", { selector: "span" }));
+    await user.click(screen.getByText("Misshapen", { selector: "div" }));
     expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close" }));
 
@@ -195,7 +199,7 @@ describe("MutationPicker editable=false", () => {
       screen.queryByRole("button", { name: "Add Custom Minor Mutation" })
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByText("Tough Hide", { selector: "span" }));
+    await user.click(screen.getByText("Tough Hide", { selector: "div" }));
     expect(onAdd).not.toHaveBeenCalled();
   });
 });

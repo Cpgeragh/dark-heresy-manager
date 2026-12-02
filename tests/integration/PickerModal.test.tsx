@@ -4,7 +4,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
-import { PickerModal, PickerRow } from "../../src/ui/pickers/PickerModal";
+import { PickerModal } from "../../src/ui/pickers/PickerModal";
+import { PickerCard } from "../../src/ui/pickers/PickerCard";
 
 function setup(overrides: Partial<React.ComponentProps<typeof PickerModal>> = {}) {
   const onClose = vi.fn();
@@ -70,22 +71,20 @@ describe("PickerModal", () => {
     expect(screen.getByText("Add custom")).toBeInTheDocument();
   });
 
-  it("gives interactive picker rows visible pressed feedback", () => {
-    const { rerender } = render(<PickerRow>Interactive row</PickerRow>);
-    expect(screen.getByRole("button", { name: "Interactive row" })).toHaveClass(
+  it("gives interactive picker cards visible pressed feedback", () => {
+    const { rerender } = render(<PickerCard name="Interactive card" onSelect={() => undefined} />);
+    expect(screen.getByRole("button", { name: "Interactive card" })).toHaveClass(
       "active:scale-press",
       "focus-visible:ring-red-500"
     );
-    expect(screen.getByRole("button", { name: "Interactive row" })).not.toHaveClass(
+    expect(screen.getByRole("button", { name: "Interactive card" })).not.toHaveClass(
       "active:!border-red-400",
       "active:!bg-slate-700",
       "active:ring-1"
     );
 
-    rerender(<PickerRow interactive={false}>Read-only row</PickerRow>);
-    expect(screen.getByRole("button", { name: "Read-only row" })).not.toHaveClass(
-      "active:scale-press"
-    );
+    rerender(<PickerCard name="Read-only card" />);
+    expect(screen.queryByRole("button", { name: "Read-only card" })).not.toBeInTheDocument();
   });
 
   it("does not treat every enabled button in a picker as a selectable card", () => {

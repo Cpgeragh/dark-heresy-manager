@@ -59,6 +59,7 @@ describe("OwnedEntryRow in a picker", () => {
       <OwnedEntryRow
         name="Test Item"
         editable
+        collapsible
         preview
         onSelect={onSelect}
         chips={<span>Chip text</span>}
@@ -95,6 +96,54 @@ describe("OwnedEntryRow in a picker", () => {
   it("still shows the status word of a custom item", () => {
     renderPreview();
     expect(screen.getByText("draft")).toBeInTheDocument();
+  });
+});
+
+describe("OwnedEntryRow in its flat choose form", () => {
+  function renderFlat(hasHandler = true) {
+    const onSelect = hasHandler ? vi.fn() : undefined;
+    const onRemove = vi.fn();
+    render(
+      <OwnedEntryRow
+        name="Flat Item"
+        editable
+        preview
+        onSelect={onSelect}
+        chips={<span>Chip text</span>}
+        pickerLines={<span>Picker line</span>}
+        actions={<button type="button">Do it</button>}
+        library={{ libraryItem: { status: "published" } as CampaignCustomItem<"gear"> }}
+        removal={{ kind: "Gear Item", onRemove }}
+      />
+    );
+    return { onSelect, onRemove };
+  }
+
+  it("shows the chips and picker lines straight away, with no chevron, action or Remove", () => {
+    renderFlat();
+
+    expect(screen.getByText("Chip text")).toBeInTheDocument();
+    expect(screen.getByText("Picker line")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Expand / })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Do it" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /remove/i })).not.toBeInTheDocument();
+    expect(screen.getByText("published")).toBeInTheDocument();
+  });
+
+  it("chooses on a tap anywhere on the card", async () => {
+    const user = userEvent.setup();
+    const { onSelect } = renderFlat();
+
+    await user.click(screen.getByText("Flat Item"));
+
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("only displays when there is no handler", () => {
+    renderFlat(false);
+
+    expect(screen.queryByRole("button", { name: "Select Flat Item" })).not.toBeInTheDocument();
+    expect(screen.getByText("Flat Item")).toBeInTheDocument();
   });
 });
 

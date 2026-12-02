@@ -718,7 +718,7 @@ describe("TalentsTab", () => {
 
     const rewardPicker = screen.getByRole("dialog", { name: "Granted Talent" });
     expect(within(rewardPicker).getAllByText("Owned")).toHaveLength(2);
-    await user.click(within(rewardPicker).getByRole("button", { name: /Chem Geld\s*Owned/ }));
+    await user.click(within(rewardPicker).getByRole("button", { name: "Chem Geld" }));
     await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
 
     expect(onUpdateCharacter).toHaveBeenCalledWith(
@@ -763,7 +763,7 @@ describe("TalentsTab", () => {
 
     const rewardPicker = screen.getByRole("dialog", { name: "Granted Talent" });
     expect(within(rewardPicker).getAllByText("Owned")).toHaveLength(4);
-    await user.click(within(rewardPicker).getByRole("button", { name: /Technical Knock\s*Owned/ }));
+    await user.click(within(rewardPicker).getByRole("button", { name: "Technical Knock" }));
     await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
 
     expect(onUpdateCharacter).toHaveBeenCalledWith(
@@ -797,7 +797,7 @@ describe("TalentsTab", () => {
 
     const trainingPicker = screen.getByRole("dialog", { name: "Melee Weapon Training" });
     expect(within(trainingPicker).getAllByText("Owned")).toHaveLength(4);
-    await user.click(within(trainingPicker).getByRole("button", { name: /Chain\s*Owned/ }));
+    await user.click(within(trainingPicker).getByRole("button", { name: "Chain" }));
     await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
 
     expect(onUpdateCharacter).toHaveBeenCalledWith(
@@ -831,7 +831,7 @@ describe("TalentsTab", () => {
 
     const peerPicker = screen.getByRole("dialog", { name: "Peer Group" });
     expect(within(peerPicker).getAllByText("Owned")).toHaveLength(2);
-    await user.click(within(peerPicker).getByRole("button", { name: /Academics\s*Owned/ }));
+    await user.click(within(peerPicker).getByRole("button", { name: "Academics" }));
     await user.click(screen.getByRole("button", { name: "Apply and add Talent" }));
 
     expect(onUpdateCharacter).toHaveBeenCalledWith(

@@ -1,25 +1,27 @@
 import type { ArmourUpgradeRef } from "../../../data/reference/armourUpgradeReference";
 import { Button } from "../../../ui/buttons/Button";
 import { NestedItemMetaChips } from "../../../ui/chips/ItemMetaChips";
-import { PickerList, PickerModal, PickerRow } from "../../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../../ui/pickers/PickerRowParts";
-import { InfoParagraph } from "../../../ui/InfoSection";
+import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
 import { UpgradeEntryCard } from "../../../ui/UpgradeEntryCard";
 
 export function ArmourUpgradeCard({
   upgrade,
   editable,
   onRemove,
+  onSelect,
 }: {
   upgrade: ArmourUpgradeRef;
   editable: boolean;
   onRemove: (upgradeId: string) => unknown;
+  /** Drawn in a picker: a tap anywhere on the card chooses the upgrade. */
+  onSelect?: () => unknown;
 }) {
   return (
     <UpgradeEntryCard
       name={upgrade.name}
       removeFrom="this armour"
       editable={editable}
+      onSelect={onSelect}
       onRemove={() => onRemove(upgrade.id)}
       chips={
         <NestedItemMetaChips
@@ -34,6 +36,9 @@ export function ArmourUpgradeCard({
     />
   );
 }
+
+/** A card drawn in a picker has no Remove, so its handler does nothing. */
+const noopRemove = () => undefined;
 
 export function ArmourUpgradePicker({
   upgrades,
@@ -63,26 +68,13 @@ export function ArmourUpgradePicker({
     >
       <PickerList>
         {upgrades.map((upgrade) => (
-          <PickerRow key={upgrade.id} interactive={editable} onClick={() => onSelect(upgrade.id)}>
-            <PickerRowName
-              name={upgrade.name}
-              infoTitle={upgrade.name}
-              information={
-                upgrade.description ? (
-                  <InfoParagraph>{upgrade.description}</InfoParagraph>
-                ) : undefined
-              }
-            />
-            <PickerRowChips>
-              <NestedItemMetaChips
-                weight={upgrade.weight}
-                value={upgrade.value}
-                availability={upgrade.availability}
-                source={upgrade.source}
-                bare
-              />
-            </PickerRowChips>
-          </PickerRow>
+          <ArmourUpgradeCard
+            key={upgrade.id}
+            upgrade={upgrade}
+            editable={false}
+            onRemove={noopRemove}
+            onSelect={editable ? () => onSelect(upgrade.id) : undefined}
+          />
         ))}
       </PickerList>
     </PickerModal>

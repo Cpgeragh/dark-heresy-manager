@@ -34,7 +34,7 @@ describe("AttendeePicker", () => {
 
     const names = within(screen.getByRole("dialog", { name: "Attendees" }))
       .getAllByRole("button")
-      .map((button) => button.textContent)
+      .map((button) => button.getAttribute("aria-label"))
       .filter((text) => text === "Cormac" || text === "Libby" || text === "Zara");
     expect(names).toEqual(["Cormac", "Zara"]);
   });

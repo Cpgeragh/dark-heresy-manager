@@ -29,6 +29,29 @@ if (typeof window !== "undefined") {
       dispatchEvent: () => true,
     }) as MediaQueryList;
 
+  // jsdom loads no stylesheet, so the `pointer-events-none` layer that sits over a card's tap
+  // button does nothing here, and a click on the card's name would never reach the button as it
+  // does in a browser. Send such a click to the card's own tap button, as the browser would.
+  document.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target as Element | null;
+      const inert = target?.closest?.(".pointer-events-none");
+      if (!target || !inert) return;
+      const interactive = target.closest(".pointer-events-auto");
+      if (interactive && inert.contains(interactive)) return;
+      const tapButton = Array.from(inert.parentElement?.children ?? []).find(
+        (child): child is HTMLButtonElement =>
+          child instanceof HTMLButtonElement && child.classList.contains("peer")
+      );
+      if (!tapButton || tapButton.disabled) return;
+      event.stopPropagation();
+      event.preventDefault();
+      tapButton.click();
+    },
+    true
+  );
+
   // jsdom doesn't implement <dialog>'s showModal()/close(), used directly via
   // ref by InfoModal, WeaponTrainingTab's exotic-weapon modal, etc. Stub them
   // to toggle the `open` attribute/fire the close event like a real browser.

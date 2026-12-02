@@ -10,17 +10,17 @@ import {
   PickerCustomAction,
   PickerList,
   PickerModal,
-  PickerRow,
 } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../ui/pickers/PickerRowParts";
 import { FormLabel } from "../../ui/forms/FormLabel";
-import { RollChip } from "../../ui/chips/RollChip";
 import { editableInputClass, editableTextareaClass } from "../../ui/styles/editableStyles";
-import { MalignancyInfoContent } from "./CorruptionReferenceModals";
+import { CorruptionEntryRow } from "./CorruptionEntryRow";
 import { CORRUPTION_MALIGNANCIES, type CorruptionMalignancyRef } from "./corruptionReference";
 import { createLocalId } from "../../utils/createLocalId";
 import { RollModifierFields } from "./RollModifierFields";
 import { areRollModifierValuesValid, getRoll1d10Modifiers } from "./rollModifierValues";
+
+/** A card drawn in a picker has no Remove or Edit Rolls, so those handlers do nothing. */
+const noop = () => undefined;
 
 export function CorruptionMalignancyPicker({
   existingReferenceIds,
@@ -206,27 +206,33 @@ export function CorruptionMalignancyPicker({
     >
       <PickerList>
         {filtered.map((ref) => (
-          <PickerRow
+          <CorruptionEntryRow
             key={ref.id}
-            interactive={editable}
-            onClick={() => {
-              if (getRoll1d10Modifiers(ref.modifiers).length === 0) {
-                addReferenceMalignancy(ref);
-              } else {
-                setRolls({});
-                setSelected(ref);
-              }
+            kind="Malignancy"
+            entry={{
+              id: `picker-${ref.id}`,
+              referenceId: ref.id,
+              roll: ref.roll,
+              name: ref.name,
+              effect: ref.effect,
             }}
-          >
-            <PickerRowName
-              name={ref.name}
-              infoTitle={ref.name}
-              information={<MalignancyInfoContent malignancy={ref} />}
-            />
-            <PickerRowChips>
-              <RollChip>{ref.roll}</RollChip>
-            </PickerRowChips>
-          </PickerRow>
+            editable={false}
+            onRemove={noop}
+            onUpdateRolls={noop}
+            preview
+            onSelect={
+              editable
+                ? () => {
+                    if (getRoll1d10Modifiers(ref.modifiers).length === 0) {
+                      addReferenceMalignancy(ref);
+                    } else {
+                      setRolls({});
+                      setSelected(ref);
+                    }
+                  }
+                : undefined
+            }
+          />
         ))}
       </PickerList>
     </PickerModal>

@@ -1,7 +1,6 @@
 // src/ui/styles/editableStyles.ts
 
 import {
-  colourGroupHoverTextStrong,
   colourPeerHoverTextStrong,
   colourAccentBar,
   colourAmberPlain,
@@ -214,7 +213,6 @@ export const uiItemNameTypography = "text-sm lg:text-base font-medium";
 /** Base and hover colour placed on content directly following a CardOverlayButton. */
 export const uiOverlayPeerHoverText = `${colourTextPrimary} ${colourPeerHoverTextStrong}`;
 export const uiItemName = `${uiItemNameTypography} ${colourTextPrimary}`;
-export const uiItemNameHover = `${uiItemName} ${colourGroupHoverTextStrong}`;
 export const uiOverlayItemNameHover = `${uiItemNameTypography} text-inherit`;
 /** The title of a card: the same style as an item name. */
 export const uiCardTitle = uiItemName;

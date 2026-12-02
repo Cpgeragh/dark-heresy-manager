@@ -5,8 +5,14 @@ import { CardOverlayButton } from "./buttons/CardOverlayButton";
 import { ExpandButton } from "./buttons/ExpandButton";
 import { CharacterEntryRowContent } from "./CharacterEntryRow";
 import { ExpandChevron } from "./icons/ExpandChevron";
+import { ArrowRight } from "./icons/PickerArrows";
 import { uiCardTapHeader } from "./styles/buttonStyles";
-import { colourNoticeAmber, colourNoticePink, colourNoticeRed } from "./styles/colourTokens";
+import {
+  colourNoticeAmber,
+  colourNoticePink,
+  colourNoticeRed,
+  colourPickerSelected,
+} from "./styles/colourTokens";
 import {
   uiCardHeaderPadding,
   uiInactiveItem,
@@ -42,10 +48,21 @@ interface AccordionCardProps {
   removeAction?: ReactNode;
   actions?: ReactNode;
   /** In a picker a tap on the card chooses it, and the chevron button expands it. */
-  onSelect?: () => void | Promise<unknown>;
+  onSelect?: () => unknown;
   selectLabel?: string;
   /** Shows the body with no overlay button and no chevron. */
   forceExpanded?: boolean;
+  /**
+   * A card with nothing to open, drawn in a picker: the whole card chooses, there is no chevron, and
+   * its body is always shown. With no `onSelect` it only displays.
+   */
+  flat?: boolean;
+  /** A chosen or not chosen card of a pick-one list, shown highlighted when chosen. */
+  selected?: boolean;
+  /** Choosing the flat card opens another screen, so it shows the forward arrow. */
+  opensScreen?: boolean;
+  /** A flat card that cannot be chosen right now, shown dimmed. */
+  disabled?: boolean;
   bodyId?: string;
   /** A callback defers detail construction until open; keep hooks in the parent card. */
   children?: ReactNode | (() => ReactNode);
@@ -67,24 +84,55 @@ export function AccordionCard({
   onSelect,
   selectLabel,
   forceExpanded = false,
+  flat = false,
+  selected,
+  opensScreen = false,
+  disabled = false,
   bodyId,
   children,
 }: AccordionCardProps) {
   const toggleLabel = `${expanded ? "Collapse" : "Expand"} ${label} details`;
-  const open = expanded || forceExpanded;
+  const open = expanded || forceExpanded || flat;
+  const tappable = flat ? Boolean(onSelect) && !disabled : !forceExpanded;
   const { pending: selecting, handleClick: handleSelect } = usePendingClick(
     onSelect ? (_event: MouseEvent<HTMLButtonElement>) => onSelect() : undefined
   );
+  const dimmed = inactive || (flat && disabled);
+
+  const expandControl = flat ? (
+    selecting ? (
+      <span
+        className={`${uiSpinner} relative ${uiLayerLocal} ${uiIconSize.px16}`}
+        aria-hidden="true"
+      />
+    ) : opensScreen ? (
+      <ArrowRight />
+    ) : undefined
+  ) : forceExpanded ? undefined : onSelect ? (
+    selecting ? (
+      <span
+        className={`${uiSpinner} relative ${uiLayerLocal} ${uiIconSize.px16}`}
+        aria-hidden="true"
+      />
+    ) : (
+      <ExpandButton expanded={expanded} label={toggleLabel} onClick={onToggle} />
+    )
+  ) : (
+    <ExpandChevron expanded={expanded} />
+  );
 
   return (
-    <div className={`${CARD_SHELL[tone]} overflow-hidden${inactive ? ` ${uiInactiveItem}` : ""}`}>
-      <div
-        className={`${forceExpanded ? "" : uiCardTapHeader} relative w-full ${uiCardHeaderPadding}`}
-      >
-        {!forceExpanded && (
+    <div
+      className={`${CARD_SHELL[tone]} overflow-hidden${dimmed ? ` ${uiInactiveItem}` : ""}${
+        selected ? ` ${colourPickerSelected}` : ""
+      }`}
+    >
+      <div className={`${tappable ? uiCardTapHeader : ""} relative w-full ${uiCardHeaderPadding}`}>
+        {tappable && (
           <CardOverlayButton
             label={onSelect ? (selectLabel ?? `Select ${label}`) : toggleLabel}
-            expanded={onSelect ? undefined : expanded}
+            expanded={flat || onSelect ? undefined : expanded}
+            aria-pressed={selected}
             pending={selecting}
             aria-controls={bodyId}
             onClick={onSelect ? handleSelect : onToggle}
@@ -99,20 +147,7 @@ export function AccordionCard({
           metadata={metadata}
           removeAction={removeAction}
           actions={actions}
-          expandControl={
-            forceExpanded ? undefined : onSelect ? (
-              selecting ? (
-                <span
-                  className={`${uiSpinner} relative ${uiLayerLocal} ${uiIconSize.px16}`}
-                  aria-hidden="true"
-                />
-              ) : (
-                <ExpandButton expanded={expanded} label={toggleLabel} onClick={onToggle} />
-              )
-            ) : (
-              <ExpandChevron expanded={expanded} />
-            )
-          }
+          expandControl={expandControl}
         />
       </div>
       {open && children && (

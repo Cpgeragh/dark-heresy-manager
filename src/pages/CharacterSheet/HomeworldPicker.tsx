@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import { InfoModal } from "../../components/InfoModal";
 import { SKILL_DESCRIPTIONS } from "../../data/reference/skillDescriptions";
 import { TRAIT_LIST } from "../../data/reference/traitData";
@@ -14,8 +15,7 @@ import {
   uiStackList,
   uiSplitRow,
 } from "../../ui/styles/editableStyles";
-import { PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { RollChip } from "../../ui/chips/RollChip";
 import { sourceChipColour } from "../../ui/styles/sourceStyles";
 
@@ -105,23 +105,22 @@ export function HomeworldPicker({
     >
       <PickerList>
         {homeworlds.map((homeworld) => (
-          <PickerRow
+          <PickerCard
             key={homeworld.id}
+            name={homeworld.name}
             selected={homeworld.id === selected}
-            onClick={() => onSelect(homeworld)}
-          >
-            <PickerRowName
-              name={homeworld.name}
-              infoTitle={homeworld.name}
-              information={<HomeworldInfoContent homeworld={homeworld} />}
-            />
-            <PickerRowChips>
-              <RollChip>{homeworld.roll}</RollChip>
-              <Chip colour={sourceChipColour(homeworld.source)} className="font-code">
-                {homeworld.source}
-              </Chip>
-            </PickerRowChips>
-          </PickerRow>
+            onSelect={() => onSelect(homeworld)}
+            infoTitle={homeworld.name}
+            information={<HomeworldInfoContent homeworld={homeworld} />}
+            chips={
+              <>
+                <RollChip>{homeworld.roll}</RollChip>
+                <Chip colour={sourceChipColour(homeworld.source)} className="font-code">
+                  {homeworld.source}
+                </Chip>
+              </>
+            }
+          />
         ))}
       </PickerList>
     </PickerModal>

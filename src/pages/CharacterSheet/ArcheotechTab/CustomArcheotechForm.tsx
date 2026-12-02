@@ -1,6 +1,7 @@
 // src/pages/CharacterSheet/ArcheotechTab/CustomArcheotechForm.tsx
 
 import { useWakeServer } from "../../../context/useServerWake";
+import { PickerCard } from "../../../ui/pickers/PickerCard";
 import { CUSTOM_ITEM_FORM_JOBS } from "../../../context/wakeJobs";
 import { useRef, useState } from "react";
 import type {
@@ -11,8 +12,8 @@ import type {
 import { uiTwoColumnGrid, editableInputClass } from "../../../ui/styles/editableStyles";
 import { formatWeightInput, sanitizeWeightInput } from "../../../ui/format/weightFormat";
 import { formatMoneyInput, sanitizeMoneyInput } from "../../../ui/format/moneyFormat";
-import { PickerList, PickerModal, PickerRow } from "../../../ui/pickers/PickerModal";
-import { PickerRowName, PickerRowText } from "../../../ui/pickers/PickerRowParts";
+import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
+import { PickerRowText } from "../../../ui/pickers/PickerRowParts";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
 import { ArrowLeft } from "../../../ui/icons/PickerArrows";
 import { ITEM_TYPES, type ItemType } from "./archeotechConstants";
@@ -205,16 +206,16 @@ export function CustomArcheotechForm({
       >
         <PickerList>
           {ITEM_TYPES.map((t) => (
-            <PickerRow
+            <PickerCard
               key={t}
-              onClick={() => {
+              name={t}
+              onSelect={() => {
                 setSelectedType(t);
                 setPhase("details");
               }}
             >
-              <PickerRowName name={t} />
               <PickerRowText>{TYPE_DESCRIPTIONS[t]}</PickerRowText>
-            </PickerRow>
+            </PickerCard>
           ))}
         </PickerList>
       </PickerModal>

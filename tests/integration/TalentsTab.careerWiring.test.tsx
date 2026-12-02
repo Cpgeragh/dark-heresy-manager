@@ -155,8 +155,8 @@ describe("TalentsTab and TraitsTab, career/rank wiring into the picker", () => {
     );
     const unlockedChoices = within(screen.getAllByRole("dialog").at(-1)!)
       .getAllByRole("button")
-      .map((button) => button.textContent ?? "")
-      .filter((text) => text !== "" && text !== "Close");
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent ?? "")
+      .filter((text) => text !== "" && text !== "Close" && text !== "Back");
     expect(unlockedChoices.length).toBeGreaterThan(0);
     await user.click(
       within(screen.getByRole("dialog", { name: "Characteristic" })).getAllByRole("button", {
@@ -174,8 +174,8 @@ describe("TalentsTab and TraitsTab, career/rank wiring into the picker", () => {
     );
     const allChoices = within(screen.getAllByRole("dialog").at(-1)!)
       .getAllByRole("button")
-      .map((button) => button.textContent ?? "")
-      .filter((text) => text !== "" && text !== "Close");
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent ?? "")
+      .filter((text) => text !== "" && text !== "Close" && text !== "Back");
 
     expect(allChoices.length).toBeGreaterThan(0);
     for (const choice of unlockedChoices) {

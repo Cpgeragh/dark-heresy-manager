@@ -439,7 +439,7 @@ describe("BackgroundTab", () => {
     await user.click(screen.getByRole("button", { name: "Select Career" }));
     await user.click(screen.getByText("Arbitrator"));
 
-    const row = screen.getByText("Arbitrator").closest("button")!;
+    const row = screen.getByRole("button", { name: "Arbitrator" });
     expect(row).toHaveAttribute("aria-busy", "true");
     expect(onUpdateCharacter).toHaveBeenCalledTimes(1);
     expect(onUpdateCharacter).toHaveBeenCalledWith(
@@ -474,7 +474,7 @@ describe("BackgroundTab", () => {
       settle(false);
     });
 
-    const row = screen.getByText("Arbitrator").closest("button")!;
+    const row = screen.getByRole("button", { name: "Arbitrator" });
     expect(row).not.toHaveAttribute("aria-busy");
     expect(row).toBeEnabled();
   });
@@ -792,7 +792,9 @@ describe("BackgroundTab", () => {
     const user = userEvent.setup();
     renderTab({ header: { characterName: "Brother Corvus", gender: "Ecclesiarchy-blessed" } });
     await user.click(screen.getAllByRole("button", { name: "Change Gender" })[0]);
-    expect(screen.getByRole("button", { name: "Other" })).toHaveClass("!bg-slate-800");
+    expect(
+      screen.getByRole("button", { name: "Other" }).closest<HTMLElement>(".overflow-hidden")
+    ).toHaveClass("!bg-slate-800");
     await user.click(screen.getByRole("button", { name: "Other" }));
     expect(screen.getByLabelText("Rename")).toHaveValue("Ecclesiarchy-blessed");
   });

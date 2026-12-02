@@ -48,8 +48,10 @@ describe("OptionPickerScreen", () => {
 
   it("highlights the currently selected option", () => {
     setup("Rare");
-    const rareButton = screen.getByText("Rare").closest("button")!;
-    expect(rareButton.className).toContain("bg-slate-800");
+    const rareCard = screen
+      .getByRole("button", { name: "Rare" })
+      .closest<HTMLElement>(".overflow-hidden")!;
+    expect(rareCard.className).toContain("bg-slate-800");
   });
 });
 
@@ -100,10 +102,10 @@ describe("OptionPickerScreen layout options", () => {
     );
 
     await user.click(screen.getByText("Rare"));
-    expect(screen.getByText("Rare").closest("button")).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Rare" })).toHaveAttribute("aria-busy", "true");
 
     await act(async () => finish());
-    expect(screen.getByText("Rare").closest("button")).not.toHaveAttribute("aria-busy");
+    expect(screen.getByRole("button", { name: "Rare" })).not.toHaveAttribute("aria-busy");
   });
 
   it("applies a width override to the dialog", () => {
@@ -153,8 +155,10 @@ describe("OptionPickerScreen with value/label pairs", () => {
         onClose={vi.fn()}
       />
     );
-    const rendingButton = screen.getByText("Rending").closest("button")!;
-    expect(rendingButton.className).toContain("bg-slate-800");
+    const rendingCard = screen
+      .getByRole("button", { name: "Rending" })
+      .closest<HTMLElement>(".overflow-hidden")!;
+    expect(rendingCard.className).toContain("bg-slate-800");
   });
 
   it("shows a numbered Owned chip when an option supplies an owned count", () => {

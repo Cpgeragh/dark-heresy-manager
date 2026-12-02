@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import { HOMEWORLD_LIST } from "../../data/reference/homeworldData";
 import { TALENT_LIST } from "shared-rules";
 import { CYBERNETICS_REFERENCE } from "../../data/reference/cyberneticsReference";
@@ -36,8 +37,8 @@ import { colourAmberPlain } from "../../ui/styles/colourTokens";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerField } from "../../ui/pickers/PickerField";
 import { ArrowLeft } from "../../ui/icons/PickerArrows";
-import { PickerBody, PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowName, PickerRowText } from "../../ui/pickers/PickerRowParts";
+import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
+import { PickerRowText } from "../../ui/pickers/PickerRowParts";
 import { getGrantedTalentEntries, getGrantedWeaponTrainingIds } from "./talentEffects";
 import { getPurityFatePoints, getPurityRemovalInventory } from "./purityOfFlesh";
 import { isInstalled } from "../../utils/cyberneticInstalled";
@@ -532,10 +533,12 @@ export function TalentAcquisitionModal({
           {filteredFatalRemovalItems.map((item) => {
             const selected = fatalRemovalKeys.includes(item.key);
             return (
-              <PickerRow
+              <PickerCard
                 key={item.key}
+                name={item.name}
                 selected={selected}
-                onClick={() =>
+                badges={selected && <Chip colour="amber">Life-critical</Chip>}
+                onSelect={() =>
                   setFatalRemovalKeys((current) =>
                     current.includes(item.key)
                       ? current.filter((key) => key !== item.key)
@@ -543,12 +546,8 @@ export function TalentAcquisitionModal({
                   )
                 }
               >
-                <PickerRowName
-                  name={item.name}
-                  badges={selected && <Chip colour="amber">Life-critical</Chip>}
-                />
                 <PickerRowText>{item.kind}</PickerRowText>
-              </PickerRow>
+              </PickerCard>
             );
           })}
         </PickerList>

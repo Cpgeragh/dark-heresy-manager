@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import {
   DIVINATION_LIST,
   findDivinationByResult,
@@ -6,8 +7,7 @@ import {
 } from "../../data/reference/divinationData";
 import { Chip } from "../../ui/chips/Chip";
 import { uiTextDescription } from "../../ui/styles/editableStyles";
-import { PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowChips, PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { RollChip } from "../../ui/chips/RollChip";
 import { sourceChipColour } from "../../ui/styles/sourceStyles";
 
@@ -45,23 +45,22 @@ export function DivinationPicker({
     >
       <PickerList>
         {divinations.map((divination) => (
-          <PickerRow
+          <PickerCard
             key={divination.id}
+            name={`“${divination.result}”`}
             selected={divination.id === selectedId}
-            onClick={() => onSelect(divination)}
-          >
-            <PickerRowName
-              name={`“${divination.result}”`}
-              infoTitle={divination.result}
-              information={<DivinationInfoContent divination={divination} />}
-            />
-            <PickerRowChips>
-              <RollChip>{divination.roll}</RollChip>
-              <Chip colour={sourceChipColour(divination.source)} className="font-code">
-                {divination.source}
-              </Chip>
-            </PickerRowChips>
-          </PickerRow>
+            onSelect={() => onSelect(divination)}
+            infoTitle={divination.result}
+            information={<DivinationInfoContent divination={divination} />}
+            chips={
+              <>
+                <RollChip>{divination.roll}</RollChip>
+                <Chip colour={sourceChipColour(divination.source)} className="font-code">
+                  {divination.source}
+                </Chip>
+              </>
+            }
+          />
         ))}
       </PickerList>
     </PickerModal>

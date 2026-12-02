@@ -1,10 +1,10 @@
 // src/pages/CharacterSheet/GenderPicker.tsx
 
 import { useState } from "react";
+import { PickerCard } from "../../ui/pickers/PickerCard";
 import { Button } from "../../ui/buttons/Button";
 import { editableInputClass } from "../../ui/styles/editableStyles";
-import { PickerBody, PickerList, PickerModal, PickerRow } from "../../ui/pickers/PickerModal";
-import { PickerRowName } from "../../ui/pickers/PickerRowParts";
+import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { FormLabel } from "../../ui/forms/FormLabel";
 
 const GENDER_OPTIONS = ["Male", "Female", "Other"] as const;
@@ -82,13 +82,12 @@ export function GenderPicker({
         {GENDER_OPTIONS.map((option) => {
           const rowSelected = option === "Other" ? isCustomGender(selected) : selected === option;
           return (
-            <PickerRow
+            <PickerCard
               key={option}
+              name={option}
               selected={rowSelected}
-              onClick={() => (option === "Other" ? setNaming(true) : onSelect(option))}
-            >
-              <PickerRowName name={option} />
-            </PickerRow>
+              onSelect={() => (option === "Other" ? setNaming(true) : onSelect(option))}
+            />
           );
         })}
       </PickerList>

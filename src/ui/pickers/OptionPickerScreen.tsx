@@ -1,8 +1,8 @@
 // src/ui/pickers/OptionPickerScreen.tsx
 
-import { PickerList, PickerModal, PickerRow } from "./PickerModal";
+import { PickerList, PickerModal } from "./PickerModal";
+import { PickerCard } from "./PickerCard";
 import { ArrowLeft } from "../icons/PickerArrows";
-import { PickerRowChips, PickerRowName } from "./PickerRowParts";
 import { Chip } from "../chips/Chip";
 import { uiTextBody } from "../styles/editableStyles";
 
@@ -63,13 +63,13 @@ export function OptionPickerScreen({
           const cost = typeof option === "string" ? undefined : option.cost;
           const rankChips = typeof option === "string" ? undefined : option.rankChips;
           return (
-            <PickerRow key={value} onClick={() => onSelect(value)} selected={value === selected}>
-              <PickerRowName name={label} />
-              {(cost !== undefined ||
-                (ownedCount !== undefined && ownedCount > 0) ||
-                owned ||
-                (rankChips && rankChips.length > 0)) && (
-                <PickerRowChips>
+            <PickerCard
+              key={value}
+              name={label}
+              selected={value === selected}
+              onSelect={() => onSelect(value)}
+              chips={
+                <>
                   {cost !== undefined && <Chip colour="amber">{cost} XP</Chip>}
                   {ownedCount !== undefined && ownedCount > 0 ? (
                     <Chip colour="amber">Owned: {ownedCount}</Chip>
@@ -81,9 +81,9 @@ export function OptionPickerScreen({
                       {rank}
                     </Chip>
                   ))}
-                </PickerRowChips>
-              )}
-            </PickerRow>
+                </>
+              }
+            />
           );
         })}
       </PickerList>
