@@ -7,6 +7,7 @@ import { isPendingMessage } from "../../utils/chatPending";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { LoadingDots } from "../../ui/LoadingDots";
 import {
+  uiDividerTop,
   uiInactiveItem,
   uiInlineRow,
   uiTextError,
@@ -16,7 +17,6 @@ import {
 import {
   colourAmberFill,
   colourAmberPlain,
-  colourDivider,
   colourFillRaised,
   colourMetadataLabelText,
   colourOnAmberDim,
@@ -86,9 +86,9 @@ export function ChatMessageList({
         if (item.kind === "divider") {
           return (
             <div key={item.key} className={`${uiInlineRow} py-1`}>
-              <span aria-hidden="true" className={`flex-1 border-t ${colourDivider}`} />
+              <span aria-hidden="true" className={`flex-1 ${uiDividerTop}`} />
               <span className={uiTextMeta}>{item.label}</span>
-              <span aria-hidden="true" className={`flex-1 border-t ${colourDivider}`} />
+              <span aria-hidden="true" className={`flex-1 ${uiDividerTop}`} />
             </div>
           );
         }

@@ -6,6 +6,7 @@
 // picker rows, or expandable card headers; those are their own components.
 
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
+import { glowPulseVars, uiGlowPulse, type GlowPulseColour } from "../styles/glowPulseStyles";
 import {
   colourButtonDanger,
   colourButtonGhost,
@@ -47,6 +48,8 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onC
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  /** Glows and fades in this colour to draw the eye to an action that is available. */
+  pulse?: GlowPulseColour;
   /** Shows moving dots after the label at full brightness and blocks clicks while work is in progress. */
   loading?: boolean;
   /** Label shown with the dots while loading. Defaults to the normal label. */
@@ -84,12 +87,14 @@ export function Button({
   variant = "primary",
   size = "md",
   fullWidth = false,
+  pulse,
   loading = false,
   loadingLabel,
   type = "button",
   className = "",
   disabled,
   onClick,
+  style,
   children,
   ...rest
 }: ButtonProps) {
@@ -109,8 +114,10 @@ export function Button({
         VARIANTS[variant],
         SIZES[size],
         fullWidth ? "w-full" : "",
+        pulse ? uiGlowPulse : "",
         className,
       ].join(" ")}
+      style={pulse ? { ...glowPulseVars(pulse), ...style } : style}
       onClick={handleClick}
       {...rest}
     >

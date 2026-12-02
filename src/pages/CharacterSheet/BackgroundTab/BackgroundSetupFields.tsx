@@ -34,7 +34,7 @@ import { homeworldNeedsTraitAcquisition } from "../../../mechanics/traits/traitE
 import { CareerStartingChoiceModal } from "../CareerStartingChoiceModal";
 import { HomeworldTraitAcquisitionModal } from "../HomeworldTraitAcquisitionModal";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
-import { colourDivider } from "../../../ui/styles/colourTokens";
+import { Divider } from "../../../ui/Divider";
 
 export interface BackgroundSetupFieldsProps {
   header: CharacterHeader;
@@ -286,7 +286,7 @@ export function BackgroundSetupFields({
           }
         />
 
-        <div className={`border-t ${colourDivider}`} />
+        <Divider />
 
         <BackgroundPickerField
           label="Career"

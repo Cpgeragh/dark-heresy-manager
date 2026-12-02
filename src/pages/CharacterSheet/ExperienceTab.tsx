@@ -42,6 +42,8 @@ import {
   uiSectionColumns,
   uiSplitRow,
   uiSplitRowTop,
+  uiDividerBottom,
+  uiDividerSection,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { Chip } from "../../ui/chips/Chip";
@@ -69,7 +71,6 @@ import {
   colourSuccessPlain,
   colourTextPrimary,
   type ChipColour,
-  colourDivider,
   colourMetadataLabelText,
   colourErrorText,
 } from "../../ui/styles/colourTokens";
@@ -664,9 +665,7 @@ function RankUpModal({
           ) : (
             <section className={`${uiSectionShell} ${uiStackList} p-3`}>
               <div className={uiTextLabel}>Applied Rank Up XP Cost</div>
-              <div
-                className={`flex flex-col gap-3 ${uiSectionShell} px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between lg:text-base`}
-              >
+              <div className={`${uiSplitRowTop} ${uiSectionShell} px-3 py-2 text-sm lg:text-base`}>
                 <div className="grid min-w-0 grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
                   <span className={uiTextLabel}>Amount</span>
                   <span className={`font-code ${colourTextPrimary}`}>
@@ -678,7 +677,7 @@ function RankUpModal({
                   </span>
                 </div>
                 <Button
-                  className="self-start sm:shrink-0 sm:self-auto"
+                  className="shrink-0"
                   variant="warningOutline"
                   size="sm"
                   onClick={() => setXpAction("spend")}
@@ -764,7 +763,7 @@ function RankEntryList({
           className={
             boxed
               ? `${uiSection} ${uiSplitRowTop}`
-              : `${uiSplitRowTop} border-b ${colourDivider} pb-2 last:border-b-0 last:pb-0`
+              : `${uiSplitRowTop} ${uiDividerBottom} pb-2 last:border-b-0 last:pb-0`
           }
         >
           <div className={`min-w-0 ${uiStackField}`}>
@@ -1091,29 +1090,32 @@ export function ExperienceTab({
             )}
 
             {canAddXp && (
-              <div
-                className={`${uiTwoColumnGrid} border-t ${colourDivider} pt-4 ${canManageRank ? "sm:grid-cols-3" : ""}`}
-              >
-                <Button variant="successOutline" onClick={() => setXpAction("add")}>
-                  Add XP
-                </Button>
-                {canRemoveXp && (
-                  <Button
-                    variant="warningOutline"
-                    onClick={() => setXpAction("remove")}
-                    disabled={remaining <= 0}
-                  >
-                    Remove XP
+              <div className={`${uiDividerSection} ${uiStackList}`}>
+                <div className={uiTwoColumnGrid}>
+                  <Button variant="successOutline" onClick={() => setXpAction("add")}>
+                    Add XP
                   </Button>
-                )}
+                  {canRemoveXp && (
+                    <Button
+                      variant="warningOutline"
+                      onClick={() => setXpAction("remove")}
+                      disabled={remaining <= 0}
+                    >
+                      Remove XP
+                    </Button>
+                  )}
+                </div>
                 {canManageRank && progression.nextBand && (
-                  <Button
-                    className="col-span-2 sm:col-span-1"
-                    onClick={() => setRankUpOpen(true)}
-                    disabled={!progression.canRankUp}
-                  >
-                    Rank Up
-                  </Button>
+                  <div className={uiDividerSection}>
+                    <Button
+                      fullWidth
+                      pulse={progression.canRankUp ? "red" : undefined}
+                      onClick={() => setRankUpOpen(true)}
+                      disabled={!progression.canRankUp}
+                    >
+                      Rank Up
+                    </Button>
+                  </div>
                 )}
               </div>
             )}

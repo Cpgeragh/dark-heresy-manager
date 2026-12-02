@@ -10,10 +10,9 @@ import { SectionDrawerRow } from "../ui/SectionDrawerRow";
 import {
   colourTextPrimary,
   colourPopoverSurface,
-  colourDivider,
   colourShadowStrong,
 } from "../ui/styles/colourTokens";
-import { uiSplitRow } from "../ui/styles/editableStyles";
+import { uiDividerBottom, uiPanelEdgePadding, uiSplitRow } from "../ui/styles/editableStyles";
 import { uiDrawerDuration, uiLayerForeground } from "../ui/styles/layerStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 
@@ -212,7 +211,7 @@ function SectionDrawerContent({
         inert={!isOpen}
       >
         {/* Drawer header */}
-        <div className={`${uiSplitRow} px-4 py-3 border-b ${colourDivider} shrink-0`}>
+        <div className={`${uiSplitRow} ${uiPanelEdgePadding} ${uiDividerBottom} shrink-0`}>
           <span className={`text-sm font-semibold ${colourTextPrimary} uppercase tracking-wide`}>
             Navigate
           </span>
@@ -226,7 +225,7 @@ function SectionDrawerContent({
               className={`absolute inset-0 overflow-y-auto transition-transform ${uiDrawerDuration} ease-in-out ${panelOffset(position, depth)}`}
             >
               {panel.label !== null && (
-                <div className={`border-b ${colourDivider}`}>
+                <div className={uiDividerBottom}>
                   <SectionDrawerRow
                     onClick={() => setDepth(position - 1)}
                     aria-label={`Back to ${panel.backTarget} from ${panel.label}`}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { WornArmourPiece } from "../../../types/Character";
 import {
+  uiDividerSection,
   uiSplitRow,
   uiTextLabel,
   uiTextPlaceholder,
@@ -28,7 +29,6 @@ import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { ARMOUR_UPGRADE_REFERENCE } from "../../../data/reference/armourUpgradeReference";
 import { ArmourUpgradeCard, ArmourUpgradePicker } from "./ArmourUpgradePicker";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
-import { colourDivider } from "../../../ui/styles/colourTokens";
 
 interface Props extends CustomItemLibraryActionProps<"armour"> {
   piece: WornArmourPiece;
@@ -153,7 +153,7 @@ export function PieceRow({
         }
         body={
           upgradeRefs.length > 0 || addableCompatible.length > 0 ? (
-            <div className={`border-t ${colourDivider} pt-2 ${uiStackList}`}>
+            <div className={`${uiDividerSection} ${uiStackList}`}>
               <div className={uiSplitRow}>
                 <span className={uiTextLabel}>Upgrades</span>
                 {editable ? (

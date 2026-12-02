@@ -16,6 +16,7 @@ import {
 } from "../../../data/reference/ammoReference";
 import {
   uiChipRow,
+  uiDividerSection,
   uiSplitRow,
   uiTextLabel,
   uiTextPlaceholder,
@@ -24,11 +25,7 @@ import {
   uiStackList,
 } from "../../../ui/styles/editableStyles";
 import { AccordionCard } from "../../../ui/AccordionCard";
-import {
-  colourToggleSelected,
-  colourTextPrimary,
-  colourDivider,
-} from "../../../ui/styles/colourTokens";
+import { colourToggleSelected, colourTextPrimary } from "../../../ui/styles/colourTokens";
 import { ToggleButton } from "../../../ui/buttons/ToggleButton";
 import { AddButton } from "../../../ui/buttons/AddButton";
 import { ViewButton } from "../../../ui/buttons/ViewButton";
@@ -425,11 +422,11 @@ export function MeleeCard({
           value={weapon.value}
           availability={weapon.availability}
           source={weapon.source}
-          className={`${uiChipRow} border-t ${colourDivider} pt-2 mt-1`}
+          className={`${uiChipRow} ${uiDividerSection} mt-2`}
         />
 
         {isPistolProfile && pistolProfile && (
-          <div className={`border-t ${colourDivider} pt-2 ${uiStackList}`}>
+          <div className={`${uiDividerSection} ${uiStackList}`}>
             <div className={`${uiSplitRow}`}>
               <span className={uiTextLabel}>Ammo</span>
               {editable && (
@@ -484,7 +481,7 @@ export function MeleeCard({
 
         {/* Upgrades */}
         {(upgradeRefs.length > 0 || visibleCompatible.length > 0) && (
-          <div className={`border-t ${colourDivider} pt-2 ${uiStackList}`}>
+          <div className={`${uiDividerSection} ${uiStackList}`}>
             <div className={uiSplitRow}>
               <span className={uiTextLabel}>Upgrades</span>
               {(editable

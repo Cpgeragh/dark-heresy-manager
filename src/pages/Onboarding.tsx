@@ -15,7 +15,9 @@ import {
   editableInputClass,
   uiCodeBox,
   uiCodeText,
+  uiDividerTop,
   uiInfoModalWrapper,
+  uiPanelEdgePadding,
   uiTextMeta,
   uiStackBody,
   uiStackList,
@@ -36,7 +38,6 @@ import {
   colourAmberPlain,
   colourTextPrimary,
   colourPageBackground,
-  colourDivider,
 } from "../ui/styles/colourTokens";
 import { RequiredFieldsNote } from "../ui/forms/CustomFormFooter";
 import { CheckboxRow } from "../ui/forms/CheckboxRow";
@@ -549,7 +550,7 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
                     </CheckboxRow>
                   </div>
 
-                  <div className={`border-t ${colourDivider} px-4 py-3 lg:px-5 lg:py-4`}>
+                  <div className={`${uiDividerTop} ${uiPanelEdgePadding}`}>
                     <div className={uiStackList}>
                       <Button
                         type="submit"

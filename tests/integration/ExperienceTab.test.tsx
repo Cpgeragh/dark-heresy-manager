@@ -6,6 +6,13 @@ import "@testing-library/jest-dom";
 import { ExperienceTab } from "../../src/pages/CharacterSheet/ExperienceTab";
 import { createEmptyCharacterData } from "../../src/utils/characterFactory";
 import type { Character } from "../../src/types/Character";
+import { colourGlowPulseRgb } from "../../src/ui/styles/colourTokens";
+import {
+  uiDividerSection,
+  uiSplitRowTop,
+  uiStackList,
+  uiTwoColumnGrid,
+} from "../../src/ui/styles/editableStyles";
 
 const mockUseXpHistory = vi.hoisted(() => vi.fn(() => ({ entries: [], error: null })));
 
@@ -348,6 +355,7 @@ describe("ExperienceTab named Career Rank ledger", () => {
   it("blocks Rank Up until the next Spent XP threshold", () => {
     renderTab();
     expect(screen.getByRole("button", { name: "Rank Up" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Rank Up" })).not.toHaveClass("animate-psy-pulse");
     expect(screen.getByText("7450 more Spent XP is required.")).toBeInTheDocument();
     expect(screen.getByText("7450 more Spent XP is required.")).not.toHaveClass("text-amber-300");
   });
@@ -366,6 +374,46 @@ describe("ExperienceTab named Career Rank ledger", () => {
         "The required Spent XP has been reached. The DM can now confirm one Rank Up."
       )
     ).toHaveClass("text-amber-300");
+  });
+
+  it("pulses the Rank Up button in red only while a Rank Up is available", () => {
+    const current = makeCharacter();
+    renderTab({
+      character: {
+        ...current,
+        header: { ...current.header, rank: "Guard", careerPath: undefined },
+        experience: { total: 1_500, spent: 1_000, ranks: [] },
+      },
+    });
+
+    const rankUp = screen.getByRole("button", { name: "Rank Up" });
+    expect(rankUp).toBeEnabled();
+    expect(rankUp).toHaveClass("animate-psy-pulse");
+    expect(rankUp.style.getPropertyValue("--glow-lo")).toContain(
+      `rgba(${colourGlowPulseRgb.red},1)`
+    );
+    expect(rankUp.style.getPropertyValue("--glow-hi")).toContain(
+      `rgba(${colourGlowPulseRgb.red},1)`
+    );
+  });
+
+  it("puts Rank Up on its own full-width line under the shared divider", () => {
+    renderTab();
+
+    const addXp = screen.getByRole("button", { name: "Add XP" });
+    const removeXp = screen.getByRole("button", { name: "Remove XP" });
+    const rankUp = screen.getByRole("button", { name: "Rank Up" });
+
+    expect(addXp.parentElement).toHaveClass(...uiTwoColumnGrid.split(" "));
+    expect(removeXp.parentElement).toBe(addXp.parentElement);
+    expect(rankUp.parentElement).not.toBe(addXp.parentElement);
+    expect(rankUp).toHaveClass("w-full");
+    expect(rankUp.parentElement).toHaveClass(...uiDividerSection.split(" "));
+    expect(addXp.parentElement?.parentElement).toHaveClass(
+      ...uiDividerSection.split(" "),
+      ...uiStackList.split(" ")
+    );
+    expect(addXp.parentElement?.parentElement).toBe(rankUp.parentElement?.parentElement);
   });
 
   it("requires a valid branch choice and confirms exactly one Rank Up", async () => {
@@ -700,8 +748,11 @@ describe("ExperienceTab named Career Rank ledger", () => {
     expect(dialog.queryByRole("button", { name: "Spend XP" })).not.toBeInTheDocument();
     const changeButton = dialog.getByRole("button", { name: "Change XP Cost" });
     expect(changeButton).not.toHaveClass("w-full");
-    expect(changeButton).toHaveClass("sm:shrink-0", "sm:self-auto");
+    expect(changeButton).toHaveClass("shrink-0");
+    expect(changeButton).not.toHaveClass("self-start", "sm:self-auto");
     expect(changeButton).toHaveClass("px-3", "py-1", "text-xs");
+    expect(changeButton.parentElement).toHaveClass(...uiSplitRowTop.split(" "));
+    expect(changeButton.parentElement).not.toHaveClass("flex-col");
 
     await user.click(changeButton);
     const changeDialog = within(screen.getByRole("dialog", { name: "Change XP Cost" }));

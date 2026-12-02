@@ -6,7 +6,10 @@ import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import {
   uiChipRow,
   editableInputClass,
+  uiDividerBottom,
+  uiDividerTop,
   uiInlineRow,
+  uiPanelEdgePadding,
   uiTextPlaceholder,
   uiStackBody,
   uiStackList,
@@ -17,7 +20,7 @@ import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../styles/butto
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { CHARACTER_SAVE_JOBS } from "../../context/wakeJobs";
 import { useWakeServer } from "../../context/useServerWake";
-import { colourDivider, colourPickerCustomAction } from "../styles/colourTokens";
+import { colourPickerCustomAction } from "../styles/colourTokens";
 import { uiCorner } from "../styles/shapeStyles";
 
 export function PickerBody({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
@@ -155,7 +158,7 @@ export function PickerModal({
 
       {/* Search */}
       {!hideSearch && (
-        <div className={`px-4 lg:px-5 py-2 lg:py-3 border-b ${colourDivider}`}>
+        <div className={`${uiPanelEdgePadding} ${uiDividerBottom}`}>
           <input
             type="search"
             name="picker-search"
@@ -175,9 +178,7 @@ export function PickerModal({
 
       {/* Optional filter row (e.g. discipline chips) */}
       {filterRow && (
-        <div
-          className={`px-4 lg:px-5 py-2 lg:py-3 border-b ${colourDivider} ${uiChipRow} justify-center`}
-        >
+        <div className={`${uiPanelEdgePadding} ${uiDividerBottom} ${uiChipRow} justify-center`}>
           {filterRow}
         </div>
       )}
@@ -199,9 +200,7 @@ export function PickerModal({
       </div>
 
       {/* Optional footer (e.g. "Add Custom" button or specialisation form) */}
-      {footer && (
-        <div className={`px-4 lg:px-5 py-3 lg:py-4 border-t ${colourDivider}`}>{footer}</div>
-      )}
+      {footer && <div className={`${uiPanelEdgePadding} ${uiDividerTop}`}>{footer}</div>}
     </ModalShell>
   );
 }

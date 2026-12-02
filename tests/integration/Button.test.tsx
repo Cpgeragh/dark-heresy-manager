@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "../../src/ui/buttons/Button";
+import { glowPulseVars, uiGlowPulse } from "../../src/ui/styles/glowPulseStyles";
 
 describe("Button", () => {
   it("runs onClick when idle", async () => {
@@ -28,6 +29,32 @@ describe("Button", () => {
       "enabled:hover:bg-red-900/70"
     );
     expect(screen.getByRole("button", { name: "Delete" })).not.toHaveClass("border-red-500");
+  });
+
+  it("pulses in the colour it is given, keeping its own style", () => {
+    render(
+      <Button pulse="red" style={{ marginTop: "4px" }}>
+        Rank Up
+      </Button>
+    );
+
+    const button = screen.getByRole("button", { name: "Rank Up" });
+    expect(button).toHaveClass(uiGlowPulse);
+    expect(button.style.getPropertyValue("--glow-lo")).toBe(
+      String((glowPulseVars("red") as Record<string, string>)["--glow-lo"])
+    );
+    expect(button.style.getPropertyValue("--glow-hi")).toBe(
+      String((glowPulseVars("red") as Record<string, string>)["--glow-hi"])
+    );
+    expect(button.style.marginTop).toBe("4px");
+  });
+
+  it("does not pulse unless asked to", () => {
+    render(<Button>Save</Button>);
+
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button).not.toHaveClass(uiGlowPulse);
+    expect(button.style.getPropertyValue("--glow-lo")).toBe("");
   });
 
   it("shows the loading label, marks itself busy and ignores clicks while loading", async () => {

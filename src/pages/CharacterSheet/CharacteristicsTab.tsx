@@ -29,6 +29,7 @@ import {
   makeCurrentRankPurchase,
 } from "shared-rules";
 import {
+  uiDividerSection,
   uiInlineRow,
   uiStatGrid,
   uiSectionColumns,
@@ -47,7 +48,6 @@ import {
 import {
   colourSuccessPlain,
   colourTextPrimary,
-  colourDivider,
   colourErrorText,
   colourGlowSilver,
 } from "../../ui/styles/colourTokens";
@@ -501,7 +501,7 @@ export function CharacteristicsTab({
                     <div>Run: AB × {MOVEMENT_RUN_MULTIPLIER}</div>
                   </div>
                   {movementEffects.sources.length > 0 && (
-                    <div className={`mt-2 pt-2 border-t ${colourDivider}`}>
+                    <div className={`mt-2 ${uiDividerSection}`}>
                       <div className={`font-semibold ${colourTextPrimary}`}>Movement effects</div>
                       <ul className={`mt-1 ${uiStackField}`}>
                         {movementEffects.sources.map((source, i) => (

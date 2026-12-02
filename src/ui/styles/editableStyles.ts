@@ -5,6 +5,7 @@ import {
   colourAccentBar,
   colourAmberPlain,
   colourBorderSurface,
+  colourDivider,
   colourFillCard,
   colourFillInset,
   colourSpinnerAccent,
@@ -61,6 +62,21 @@ export const uiSectionShell = `${uiCorner} border ${colourBorderSurface} ${colou
 
 /** The padding of a card header, shared by every card that is tapped to open, expand or choose. */
 export const uiCardHeaderPadding = "p-3 lg:p-4";
+
+/** The padding of a bar that marks the edge of a window, drawer or panel: a title bar, a search or filter row, or a footer. */
+export const uiPanelEdgePadding = "px-4 py-3 lg:px-5 lg:py-4";
+
+/** Grey line along the top edge of an element, with no padding under it. */
+export const uiDividerTop = `border-t ${colourDivider}`;
+
+/** Grey line along the bottom edge of an element, with no padding above it. */
+export const uiDividerBottom = `border-b ${colourDivider}`;
+
+/** Grey line along the left edge of an element, with no padding beside it. */
+export const uiDividerLeft = `border-l ${colourDivider}`;
+
+/** Grey line above a section inside a card, with the standard gap under it before the section's content. */
+export const uiDividerSection = `${uiDividerTop} pt-2`;
 
 /** Standard padded section card. */
 export const uiSection = `${uiSectionShell} ${uiCardHeaderPadding}`;

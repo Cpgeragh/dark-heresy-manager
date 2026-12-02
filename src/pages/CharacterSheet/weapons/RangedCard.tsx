@@ -27,6 +27,7 @@ import {
 import { resolveWeaponUpgrades } from "../../../data/reference/weaponUpgradeReference";
 import {
   uiChipRow,
+  uiDividerSection,
   uiSplitRow,
   uiCell,
   uiNoticeBox,
@@ -46,7 +47,6 @@ import {
   colourButtonOutlineOrange,
   colourNoticeAmber,
   colourToggleSelected,
-  colourDivider,
   colourFillInset,
 } from "../../../ui/styles/colourTokens";
 import { Button } from "../../../ui/buttons/Button";
@@ -573,7 +573,7 @@ export function RangedCard({
         </div>
 
         {/* Weight / Value / Availability / Source */}
-        <div className={`${uiChipRow} border-t ${colourDivider} pt-2 mt-1`}>
+        <div className={`${uiChipRow} ${uiDividerSection} mt-2`}>
           <ItemMetaChips
             weight={effective.weight}
             value={effective.value}
@@ -594,7 +594,7 @@ export function RangedCard({
 
         {/* Grenade launcher: ammo drawn from grenade inventory */}
         {isGrenadeLauncher && (
-          <div className={`border-t ${colourDivider} pt-2 ${uiStackList}`}>
+          <div className={`${uiDividerSection} ${uiStackList}`}>
             <span className={uiTextLabel}>Grenades</span>
             {(grenades ?? []).filter((g) => g.type !== "Mine").length === 0 &&
             (archeotechGrenades ?? []).length === 0 ? (
@@ -640,7 +640,7 @@ export function RangedCard({
         )}
 
         {usesMagazineSlots && (
-          <div className={`border-t ${colourDivider} pt-2 ${uiStackList}`}>
+          <div className={`${uiDividerSection} ${uiStackList}`}>
             <span className={uiTextLabel}>Magazines</span>
             {activeAmmoFamily && (
               <div className={`${uiChipRow} items-center`}>
@@ -749,7 +749,7 @@ export function RangedCard({
 
         {/* Regular weapon: ammo entries */}
         {hasAmmo && !usesMagazineSlots && (
-          <div className={`border-t ${colourDivider} pt-2 ${uiStackList}`}>
+          <div className={`${uiDividerSection} ${uiStackList}`}>
             <div className={uiSplitRow}>
               <span className={uiTextLabel}>Ammo</span>
               {editable ? (
@@ -812,7 +812,7 @@ export function RangedCard({
 
         {/* Upgrades */}
         {(upgradeRefs.length > 0 || visibleCompatible.length > 0) && (
-          <div className={`border-t ${colourDivider} pt-2 ${uiStackList}`}>
+          <div className={`${uiDividerSection} ${uiStackList}`}>
             <div className={uiSplitRow}>
               <span className={uiTextLabel}>Upgrades</span>
               {(editable

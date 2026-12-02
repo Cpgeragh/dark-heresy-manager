@@ -8,9 +8,8 @@ import { ARCHEOTECH_REFERENCE } from "../../../data/reference/archeotechReferenc
 import { Chip } from "../../../ui/chips/Chip";
 import { StatusBadge } from "../../../ui/chips/StatusBadge";
 import { ItemMetaChips } from "../../../ui/chips/ItemMetaChips";
-import { uiChipRow, uiStackField } from "../../../ui/styles/editableStyles";
+import { uiChipRow, uiDividerSection, uiStackField } from "../../../ui/styles/editableStyles";
 import { AccordionCard } from "../../../ui/AccordionCard";
-import { colourDivider } from "../../../ui/styles/colourTokens";
 import { CustomItemActionButtons } from "../../../ui/forms/CustomItemActionButtons";
 import { InfoModal } from "../../../components/InfoModal";
 import { StatChip } from "../../../ui/chips/StatChip";
@@ -222,7 +221,7 @@ export function ArcheotechWeaponCard({
             availability={availability}
             source={source}
             assignedLater={preview}
-            className={`${uiChipRow} border-t ${colourDivider} pt-2 mt-1`}
+            className={`${uiChipRow} ${uiDividerSection} mt-2`}
           />
           {previewNote}
         </>

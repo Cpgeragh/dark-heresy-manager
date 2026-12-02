@@ -22,6 +22,7 @@ import {
   uiSplitRow,
 } from "../../../ui/styles/editableStyles";
 import { colourGlowActive, colourPsychicText } from "../../../ui/styles/colourTokens";
+import { uiGlowPulse } from "../../../ui/styles/glowPulseStyles";
 import { AddButton } from "../../../ui/buttons/AddButton";
 import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { Chip } from "../../../ui/chips/Chip";
@@ -568,7 +569,7 @@ export function PsychicTab({
           <div className="relative inline-flex">
             <div
               className={`w-[26px] h-[26px] flex items-center justify-center ${uiCornerSmall} border ${colourGlowActive.indigo} transition-shadow${
-                psyRating > 0 ? " animate-psy-pulse" : ""
+                psyRating > 0 ? ` ${uiGlowPulse}` : ""
               }`}
               style={psyRatingPulseVars(psyRating)}
             >

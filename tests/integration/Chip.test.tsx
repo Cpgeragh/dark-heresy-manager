@@ -4,10 +4,11 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { Chip, NestedChip } from "../../src/ui/chips/Chip";
-import { GlowChip } from "../../src/ui/chips/GlowChip";
+import { GlowChip, type GlowChipColour } from "../../src/ui/chips/GlowChip";
 import { RemovableChip } from "../../src/ui/chips/RemovableChip";
 import {
   chipColours,
+  colourGlowActive,
   colourGlowPulseCore,
   colourGlowPulseRgb,
   type ChipColour,
@@ -85,7 +86,7 @@ describe("Chip", () => {
     expect(screen.getByText("Unknown")).toHaveClass("px-2.5", "py-1", "text-fuchsia-400/50");
   });
 
-  it.each(Object.keys(colourGlowPulseRgb) as (keyof typeof colourGlowPulseRgb)[])(
+  it.each(Object.keys(colourGlowActive) as GlowChipColour[])(
     "pulses a %s glow chip in the glow of its own colour",
     (colour) => {
       const rgb = colourGlowPulseRgb[colour];

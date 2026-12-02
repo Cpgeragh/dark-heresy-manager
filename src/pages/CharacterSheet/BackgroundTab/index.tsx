@@ -41,8 +41,8 @@ import {
   colourActiveRose,
   colourActiveSky,
   colourTextPrimary,
-  colourDivider,
 } from "../../../ui/styles/colourTokens";
+import { Divider } from "../../../ui/Divider";
 import { RollChip } from "../../../ui/chips/RollChip";
 import { sourceChipColour } from "../../../ui/styles/sourceStyles";
 import { useSwipeableTabs } from "../../../hooks/useSwipeableTabs";
@@ -355,7 +355,7 @@ export function BackgroundTab({
           </div>
         </div>
 
-        <div className={`border-t ${colourDivider}`} />
+        <Divider />
 
         <div className={`${uiTwoColumnGrid} sm:grid-cols-4`}>
           <BackgroundPickerField
@@ -400,7 +400,7 @@ export function BackgroundTab({
           />
         </div>
 
-        <div className={`border-t ${colourDivider}`} />
+        <Divider />
 
         <div>
           <FormLabel as="span" className="block mb-1.5">
@@ -440,7 +440,7 @@ export function BackgroundTab({
           </div>
         </div>
 
-        <div className={`border-t ${colourDivider}`} />
+        <Divider />
 
         <FormField
           label="Description"
@@ -471,7 +471,7 @@ export function BackgroundTab({
           onUpdateCharacter={onUpdateCharacter}
         />
 
-        <div className={`border-t ${colourDivider}`} />
+        <Divider />
 
         <BackgroundPickerField
           label="Divination"
@@ -505,7 +505,7 @@ export function BackgroundTab({
           }
         />
 
-        <div className={`border-t ${colourDivider}`} />
+        <Divider />
 
         <FormField
           label="Background Notes"

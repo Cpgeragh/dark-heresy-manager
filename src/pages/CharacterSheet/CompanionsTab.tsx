@@ -18,6 +18,7 @@ import { entryNotesLine } from "../../ui/entryNotesLine";
 import type { PatchOptions } from "../../hooks/useOptimisticOverlay";
 import {
   uiChipRow,
+  uiDividerSection,
   uiStackField,
   uiTextPlaceholder,
   uiStackSection,
@@ -30,7 +31,6 @@ import { TALENT_DESCRIPTIONS } from "../../data/reference/talentDescriptions";
 import { TALENT_LIST } from "shared-rules";
 import { TRAIT_DESCRIPTIONS } from "../../data/reference/traitDescriptions";
 import { GEAR_REFERENCE } from "../../data/reference/gearReference";
-import { colourDivider } from "../../ui/styles/colourTokens";
 
 const CHARACTERISTICS: { key: keyof CompanionRef["characteristics"]; label: string }[] = [
   { key: "ws", label: "WS" },
@@ -209,7 +209,7 @@ function CompanionProfileDetails({
         <StatChip label="Wounds" value={companionReference.wounds} />
       </div>
 
-      <div className={`${uiStackList} border-t ${colourDivider} pt-2 mt-2`}>
+      <div className={`${uiStackList} ${uiDividerSection} mt-2`}>
         <SectionHeader as="h3" className="mb-2">
           Abilities
         </SectionHeader>
@@ -236,7 +236,7 @@ function CompanionProfileDetails({
         />
       </div>
 
-      <div className={`${uiStackList} border-t ${colourDivider} pt-2 mt-2`}>
+      <div className={`${uiStackList} ${uiDividerSection} mt-2`}>
         <SectionHeader as="h3" className="mb-2">
           Equipment
         </SectionHeader>
@@ -263,7 +263,7 @@ function CompanionProfileDetails({
         />
       </div>
 
-      <div className={`${uiChipRow} border-t ${colourDivider} pt-2 mt-2`}>
+      <div className={`${uiChipRow} ${uiDividerSection} mt-2`}>
         <ItemMetaChips source={companionReference.source} bare />
       </div>
     </>

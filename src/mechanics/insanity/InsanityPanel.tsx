@@ -19,10 +19,11 @@ import {
   colourActiveRose,
   colourActiveSky,
   colourTerminalText,
-  colourDivider,
 } from "../../ui/styles/colourTokens";
 import {
   uiChipRow,
+  uiDividerLeft,
+  uiDividerSection,
   uiSummaryGrid,
   uiSectionColumns,
   uiInfoModalWrapper,
@@ -115,12 +116,12 @@ function InsanityStatusChips({ points }: { points: number }) {
 
       {entry.terminal ? (
         <p
-          className={`text-center text-xs lg:text-sm uppercase tracking-wide ${colourTerminalText} pt-3 border-t ${colourDivider}`}
+          className={`text-center text-xs lg:text-sm uppercase tracking-wide ${colourTerminalText} ${uiDividerSection}`}
         >
           Character retires from play
         </p>
       ) : (
-        <div className={`${uiSummaryGrid} grid-cols-2 pt-3 border-t ${colourDivider}`}>
+        <div className={`${uiSummaryGrid} grid-cols-2 ${uiDividerSection}`}>
           <div className={`flex flex-col items-center ${uiStackField}`}>
             <span className={uiTextLabel}>Status</span>
             <div className={`${uiChipRow} justify-center`}>
@@ -140,9 +141,7 @@ function InsanityStatusChips({ points }: { points: number }) {
               </span>
             </div>
           </div>
-          <div
-            className={`flex flex-col items-center ${uiStackField} border-l ${colourDivider} pl-3`}
-          >
+          <div className={`flex flex-col items-center ${uiStackField} ${uiDividerLeft} pl-3`}>
             <span className={uiTextLabel}>Thresholds</span>
             <div className="flex flex-col items-center gap-1">
               {next && (

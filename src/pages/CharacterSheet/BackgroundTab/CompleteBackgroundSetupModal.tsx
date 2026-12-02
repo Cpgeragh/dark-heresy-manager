@@ -8,12 +8,13 @@ import type {
 import { Button } from "../../../ui/buttons/Button";
 import { ModalShell } from "../../../ui/modals/ModalShell";
 import { CenteredTitleHeader } from "../../../ui/CenteredTitleHeader";
-import { uiTwoColumnGrid, uiStackBody } from "../../../ui/styles/editableStyles";
 import {
-  colourAmberPlain,
-  colourTextPrimary,
-  colourDivider,
-} from "../../../ui/styles/colourTokens";
+  uiDividerTop,
+  uiPanelEdgePadding,
+  uiTwoColumnGrid,
+  uiStackBody,
+} from "../../../ui/styles/editableStyles";
+import { colourAmberPlain, colourTextPrimary } from "../../../ui/styles/colourTokens";
 import { BackgroundSetupFields } from "./BackgroundSetupFields";
 
 interface CompleteBackgroundSetupModalProps {
@@ -74,7 +75,7 @@ export function CompleteBackgroundSetupModal({
         )}
       </div>
 
-      <div className={`${uiTwoColumnGrid} border-t ${colourDivider} px-4 py-4 lg:px-6 lg:py-5`}>
+      <div className={`${uiTwoColumnGrid} ${uiDividerTop} ${uiPanelEdgePadding}`}>
         <Button variant="neutral" onClick={onReturnToDashboard} disabled={saving}>
           Return
         </Button>

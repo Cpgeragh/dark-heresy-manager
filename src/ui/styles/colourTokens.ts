@@ -233,7 +233,10 @@ export const colourGlowInactive = {
 } as const;
 /** RGB of the white core shared by every glow pulse. */
 export const colourGlowPulseCore = "255,255,255";
-/** RGB of each colour's glow pulse, the 400 shade of that colour. */
+/**
+ * RGB of each colour's glow pulse, the 400 shade of that colour: one entry per glow pill colour,
+ * plus red for a button that pulses when its action is available.
+ */
 export const colourGlowPulseRgb = {
   teal: "45,212,191",
   violet: "167,139,250",
@@ -244,7 +247,8 @@ export const colourGlowPulseRgb = {
   cyan: "34,211,238",
   fuchsia: "232,121,249",
   indigo: "129,140,248",
-} as const satisfies Record<keyof typeof colourGlowActive, string>;
+  red: "248,113,113",
+} as const satisfies Record<keyof typeof colourGlowActive | "red", string>;
 
 /** Selected look of a pick-one button: the chip look of its colour in semi-bold text. */
 export const colourToggleSelected = Object.fromEntries(

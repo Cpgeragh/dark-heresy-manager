@@ -21,6 +21,7 @@ import { uiLayerLocal } from "../../ui/styles/layerStyles";
 import { DeleteConfirmModal } from "../../ui/modals/DeleteConfirmModal";
 import { uiCardTapHeader } from "../../ui/styles/buttonStyles";
 import {
+  uiDividerSection,
   uiInlineRow,
   uiSection,
   uiSplitRow,
@@ -31,7 +32,6 @@ import {
   uiTextMeta,
   uiTextNotice,
 } from "../../ui/styles/editableStyles";
-import { colourDivider } from "../../ui/styles/colourTokens";
 import { toSessionDate } from "../../utils/sessionDate";
 import { isSessionOpen } from "../../utils/sessionStatus";
 import { CloseSessionConfirmModal } from "./CloseSessionConfirmModal";
@@ -219,7 +219,7 @@ export function SessionCard({
         )}
 
         {isDM && session.dmNotes && (
-          <p className={`${uiTextMeta} border-t ${colourDivider} pt-2`}>DM: {session.dmNotes}</p>
+          <p className={`${uiTextMeta} ${uiDividerSection}`}>DM: {session.dmNotes}</p>
         )}
       </div>
 

@@ -6,7 +6,7 @@ import type { ShieldItem } from "../../../types/Character";
 import type { CustomItemLibraryActionProps } from "../../../types/CustomItemActions";
 import { CustomItemActionButtons } from "../../../ui/forms/CustomItemActionButtons";
 import { StatusBadge } from "../../../ui/chips/StatusBadge";
-import { uiChipRow, uiStackField } from "../../../ui/styles/editableStyles";
+import { uiChipRow, uiDividerSection, uiStackField } from "../../../ui/styles/editableStyles";
 import { AccordionCard } from "../../../ui/AccordionCard";
 import { Chip } from "../../../ui/chips/Chip";
 import { ItemMetaChips } from "../../../ui/chips/ItemMetaChips";
@@ -18,7 +18,6 @@ import { RemoveEntryButton } from "../../../ui/RemoveEntryButton";
 import { EntryLines } from "../../../ui/EntryLines";
 import { entryNotesLine } from "../../../ui/entryNotesLine";
 import { InfoParagraph } from "../../../ui/InfoSection";
-import { colourDivider } from "../../../ui/styles/colourTokens";
 
 export function ShieldCard({
   item,
@@ -152,7 +151,7 @@ export function ShieldCard({
             value={item.value}
             availability={item.availability}
             source={item.source}
-            className={`${uiChipRow} border-t ${colourDivider} pt-2 mt-1`}
+            className={`${uiChipRow} ${uiDividerSection} mt-2`}
           />
         </>
       )}

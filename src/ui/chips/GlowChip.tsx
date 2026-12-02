@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import {
   uiDisabledControl,
   uiFocusRing,
@@ -6,12 +6,8 @@ import {
   uiPressFeedback,
 } from "../styles/buttonStyles";
 import { chipClassName } from "../styles/chipStyles";
-import {
-  colourGlowActive,
-  colourGlowInactive,
-  colourGlowPulseCore,
-  colourGlowPulseRgb,
-} from "../styles/colourTokens";
+import { colourGlowActive, colourGlowInactive } from "../styles/colourTokens";
+import { glowPulseVars, uiGlowPulse } from "../styles/glowPulseStyles";
 
 export type GlowChipColour = keyof typeof colourGlowActive;
 
@@ -34,15 +30,6 @@ type GlowButtonProps = GlowChipOptions &
 
 type GlowChipProps = GlowSpanProps | GlowButtonProps;
 
-/** CSS custom properties driving the `animate-psy-pulse` keyframe (see tailwind.config.cjs). */
-function glowPulseVars(colour: GlowChipColour): CSSProperties {
-  const rgb = colourGlowPulseRgb[colour];
-  return {
-    "--glow-lo": `0 0 1px rgba(${colourGlowPulseCore},1), 0 0 4px rgba(${rgb},1), 0 0 14px rgba(${rgb},0.8)`,
-    "--glow-hi": `0 0 2px rgba(${colourGlowPulseCore},1), 0 0 6px rgba(${rgb},1), 0 0 22px rgba(${rgb},0.9)`,
-  } as CSSProperties;
-}
-
 function glowChipClassName({
   active,
   colour,
@@ -60,7 +47,7 @@ function glowChipClassName({
     className: [
       "transition",
       active ? colourGlowActive[colour] : colourGlowInactive[colour],
-      pulsing ? "animate-psy-pulse" : "",
+      pulsing ? uiGlowPulse : "",
       interactive ? uiHoverSurface : "",
       uiPressFeedback(interactive),
       interactive ? uiFocusRing : "",

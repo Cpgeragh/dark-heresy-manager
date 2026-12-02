@@ -1,13 +1,13 @@
 // src/ui/styles/tableStyles.ts
 
-import { colourDivideList, colourDivider, colourTextPrimary } from "./colourTokens";
-import { uiTextLabel } from "./editableStyles";
+import { colourDivideList, colourTextPrimary } from "./colourTokens";
+import { uiDividerBottom, uiTextLabel } from "./editableStyles";
 
 /** Shared table foundation. Column widths, alignment and typefaces stay with each table. */
 export const uiTable = `w-full border-collapse text-left text-sm lg:text-base ${colourTextPrimary}`;
 
 /** Shared heading row with the standard compact label and divider. */
-export const uiTableHeaderRow = `${uiTextLabel} border-b ${colourDivider}`;
+export const uiTableHeaderRow = `${uiTextLabel} ${uiDividerBottom}`;
 
 /** Shared body row dividers. */
 export const uiTableBody = `divide-y ${colourDivideList}`;

@@ -9,6 +9,7 @@ import { StatusBadge } from "../../../ui/chips/StatusBadge";
 import { resolveGrenadeReference } from "../../../data/reference/weaponReference";
 import {
   uiChipRow,
+  uiDividerSection,
   uiSplitRow,
   uiSection,
   uiInactiveItem,
@@ -18,7 +19,6 @@ import {
 } from "../../../ui/styles/editableStyles";
 import {
   colourAmberPlain,
-  colourDivider,
   colourTextMuted,
   colourFillInset,
 } from "../../../ui/styles/colourTokens";
@@ -252,7 +252,7 @@ export function GrenadeCard({
             value={item.value}
             availability={item.availability}
             source={item.source}
-            className={`${uiChipRow} border-t ${colourDivider} pt-2 mt-1`}
+            className={`${uiChipRow} ${uiDividerSection} mt-2`}
           />
         </>
       )}

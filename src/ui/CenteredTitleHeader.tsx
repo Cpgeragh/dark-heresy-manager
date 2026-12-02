@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
-import { uiModalTitle, uiModalTitleAccent } from "./styles/editableStyles";
-import { colourDivider } from "./styles/colourTokens";
+import {
+  uiDividerBottom,
+  uiModalTitle,
+  uiModalTitleAccent,
+  uiPanelEdgePadding,
+} from "./styles/editableStyles";
 
 interface CenteredTitleHeaderProps {
   as?: "h1" | "h2";
@@ -23,7 +27,7 @@ export function CenteredTitleHeader({
 
   return (
     <div
-      className={`grid grid-cols-[2rem_1fr_2rem] items-center border-b ${colourDivider} px-4 py-3 lg:px-5 lg:py-4 ${className}`.trim()}
+      className={`grid grid-cols-[2rem_1fr_2rem] items-center ${uiDividerBottom} ${uiPanelEdgePadding} ${className}`.trim()}
     >
       {left ?? <span aria-hidden />}
       <Heading className={`${uiModalTitle} ${titleSizeClass} ${uiModalTitleAccent}`}>

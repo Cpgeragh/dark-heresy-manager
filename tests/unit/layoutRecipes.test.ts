@@ -161,6 +161,51 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("draws every divider line from the shared divider tokens", () => {
+    const allowed = [
+      join("ui", "styles", "editableStyles.ts"),
+      join("ui", "styles", "colourTokens.ts"),
+    ];
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter(
+      (file) =>
+        !allowed.some((name) => file.endsWith(name)) &&
+        /\bcolourDivider\b/.test(readFileSync(file, "utf8"))
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("takes the padding of every window edge bar from one token", () => {
+    for (const file of [
+      "src/ui/CenteredTitleHeader.tsx",
+      "src/ui/pickers/PickerModal.tsx",
+      "src/components/SectionDrawer.tsx",
+      "src/pages/Onboarding.tsx",
+      "src/pages/CharacterSheet/BackgroundTab/CompleteBackgroundSetupModal.tsx",
+    ]) {
+      const text = readFileSync(join(__dirname, "../..", file), "utf8");
+      expect(text, file).toContain("uiPanelEdgePadding");
+    }
+
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter(
+      (file) =>
+        !file.endsWith(join("ui", "styles", "editableStyles.ts")) &&
+        readFileSync(file, "utf8").includes("px-4 py-3 lg:px-5 lg:py-4")
+    );
+    expect(offenders).toEqual([]);
+
+    const picker = readFileSync(join(__dirname, "../../src/ui/pickers/PickerModal.tsx"), "utf8");
+    expect(picker).not.toContain("py-2 lg:py-3");
+  });
+
+  it("keeps the glow pulse animation class in the shared glow pulse styles", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter(
+      (file) =>
+        !file.endsWith(join("ui", "styles", "glowPulseStyles.ts")) &&
+        readFileSync(file, "utf8").includes("animate-psy-pulse")
+    );
+    expect(offenders).toEqual([]);
+  });
+
   it("defines the standard row and field layouts", () => {
     expect(uiChipRow).toBe("flex flex-wrap gap-1.5");
     expect(uiInlineRow).toBe("flex items-center gap-2");
