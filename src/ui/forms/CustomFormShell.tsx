@@ -13,7 +13,8 @@ interface CustomFormShellProps {
   onCancel?: () => void;
   saving?: boolean;
   savingLabel?: string;
-  scrollPositionRef: { current: number };
+  /** Keeps the scroll place of a long form while a sub-picker replaces it. */
+  scrollPositionRef?: { current: number };
   closeLabel?: ReactNode;
   closeAriaLabel?: string;
   maxHeight?: string;
@@ -21,7 +22,11 @@ interface CustomFormShellProps {
   bodyClassName?: string;
 }
 
-/** Shared modal and scrollable body for custom-item detail forms. */
+/**
+ * Shared pop-up for a form: the window, the scrollable body, Enter to submit and the footer with
+ * the Required note, the submit button and Cancel. Custom item forms and the account, campaign
+ * and character pop-ups all use it.
+ */
 export function CustomFormShell({
   title,
   children,

@@ -443,7 +443,7 @@ describe("CampaignOverview: the DM's Party section", () => {
     renderPage("dm-1");
 
     const dialog = await openCreateWindow(user);
-    await user.type(within(dialog).getByRole("textbox", { name: "Character name" }), "Marcus");
+    await user.type(within(dialog).getByRole("textbox", { name: "Character Name" }), "Marcus");
     await user.click(within(dialog).getByRole("button", { name: "Create" }));
 
     expect(createNewCharacterMock).toHaveBeenCalledWith("campaign-1", "Marcus");
@@ -457,6 +457,36 @@ describe("CampaignOverview: the DM's Party section", () => {
     );
   });
 
+  it("draws the window with a required, focused name box and the Required note in its footer", async () => {
+    const user = userEvent.setup();
+    renderPage("dm-1");
+
+    const dialog = await openCreateWindow(user);
+    const input = within(dialog).getByRole("textbox", { name: "Character Name" });
+    expect(input).toHaveFocus();
+    expect(input).toBeRequired();
+    const create = within(dialog).getByRole("button", { name: "Create" });
+    const note = within(dialog).getByText("Required");
+    expect(create.closest("form")).toBeNull();
+    expect(note.closest("form")).toBeNull();
+    expect(create).toHaveAttribute("form", input.closest("form")!.id);
+  });
+
+  it("creates the character when Enter is pressed in the name box", async () => {
+    const user = userEvent.setup();
+    createNewCharacterMock.mockResolvedValue("DH-CCCC-DDDD");
+    renderPage("dm-1");
+
+    const dialog = await openCreateWindow(user);
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Character Name" }),
+      "Marcus{Enter}"
+    );
+
+    expect(createNewCharacterMock).toHaveBeenCalledOnce();
+    expect(createNewCharacterMock).toHaveBeenCalledWith("campaign-1", "Marcus");
+  });
+
   it("keeps Create disabled until a name is typed, so nothing is created without one", async () => {
     const user = userEvent.setup();
     renderPage("dm-1");
@@ -468,7 +498,7 @@ describe("CampaignOverview: the DM's Party section", () => {
     await user.click(createButton);
     expect(createNewCharacterMock).not.toHaveBeenCalled();
 
-    await user.type(within(dialog).getByRole("textbox", { name: "Character name" }), "Marcus");
+    await user.type(within(dialog).getByRole("textbox", { name: "Character Name" }), "Marcus");
     expect(createButton).toBeEnabled();
   });
 
@@ -478,7 +508,7 @@ describe("CampaignOverview: the DM's Party section", () => {
     renderPage("dm-1");
 
     const dialog = await openCreateWindow(user);
-    await user.type(within(dialog).getByRole("textbox", { name: "Character name" }), "Marcus");
+    await user.type(within(dialog).getByRole("textbox", { name: "Character Name" }), "Marcus");
     await user.click(within(dialog).getByRole("button", { name: "Create" }));
 
     expect(mockToastError).toHaveBeenCalledWith("Name already taken");
@@ -490,12 +520,12 @@ describe("CampaignOverview: the DM's Party section", () => {
     renderPage("dm-1");
 
     const dialog = await openCreateWindow(user);
-    await user.type(within(dialog).getByRole("textbox", { name: "Character name" }), "Marcus");
+    await user.type(within(dialog).getByRole("textbox", { name: "Character Name" }), "Marcus");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog", { name: "Create Character" })).not.toBeInTheDocument();
 
     const reopened = await openCreateWindow(user);
-    expect(within(reopened).getByRole("textbox", { name: "Character name" })).toHaveValue("");
+    expect(within(reopened).getByRole("textbox", { name: "Character Name" })).toHaveValue("");
     expect(createNewCharacterMock).not.toHaveBeenCalled();
   });
 

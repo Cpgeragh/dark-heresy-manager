@@ -1039,7 +1039,11 @@ Use a DM with active and archived campaigns, a player who belongs to multiple ca
 - [ ] Create Campaign is inside Your Campaigns and opens the standard custom-form modal with permanent labels in Campaign Name (required) then Inquisitor Name (optional) order, a required note, and a contained action button; blank/whitespace-only campaign names are rejected
 - [ ] Campaign names stop at 100 characters, and rapidly pressing Create still produces only one campaign
 - [ ] Create a campaign from another connected device: it belongs to the same permanent account and appears on both devices after refresh
-- [ ] Press Enter in Create Campaign and inline Edit Campaign: each submits once; while creation is pending, Escape/close/Cancel cannot hide its modal, while an edit keeps its Cancel action disabled; repeated Enter never starts another write
+- [ ] Press Enter in Create Campaign and Edit Campaign: each submits once; while creation is pending, Escape/close/Cancel cannot hide its modal, while an edit keeps its Cancel action disabled; repeated Enter never starts another write
+- [ ] Edit Display Name, Rename Device, Edit Campaign and Create Character each show a visible label above the box with a red asterisk, the cursor already in the first box, and the Required note with the submit button and Cancel in the pop-up footer; Edit Campaign shows Campaign Name above Inquisitor Name, as Create Campaign does (`CustomFormShell`, `FormField`)
+- [ ] In those four pop-ups, Enter saves once when the button is enabled and does nothing when it is disabled; the boxes look read-only while saving
+- [ ] Typing a new display name and pressing Cancel or the close cross, then opening Edit Display Name again, shows the saved name and not the typed one (`Settings.tsx`)
+- [ ] On a phone, opening each of those pop-ups brings up the keyboard without hiding the box or the footer buttons
 - [ ] Rename a campaign inline; Edit/Save/Cancel all behave
 - [ ] Archive a campaign: it moves out of the active list into a collapsed "Archived (N)" disclosure, collapsed by default
 - [ ] Restore an archived campaign: it reappears in the active list
@@ -1068,7 +1072,7 @@ Use a DM with active and archived campaigns, a player who belongs to multiple ca
 - [ ] Open the Dashboard with a malformed `?code=` value: no lookup request is sent, a specific invalid-link warning appears instead of a generic unexpected error, and closing the modal cleans the address
 - [ ] Recovery backup banner appears only under its intended account/device conditions; copying the code works, and rotating the code replaces any stale code shown by the banner
 - [ ] Entering an exact valid character recovery code still resolves normally; automated rule tests separately confirm that listing or querying the recovery index is denied
-- [ ] **Autofill, Android:** Campaign Name and Inquisitor Name in Create Campaign, the inline Edit Campaign name and Inquisitor name fields, the typed DELETE box and the Claim a character code field each show no autofill suggestion row above the keyboard (`Dashboard.tsx`, `RecoveryCodeInput.tsx`)
+- [ ] **Autofill, Android:** Campaign Name and Inquisitor Name in Create Campaign, the Campaign Name and Inquisitor Name fields in Edit Campaign, the typed DELETE box and the Claim a character code field each show no autofill suggestion row above the keyboard (`Dashboard.tsx`, `RecoveryCodeInput.tsx`)
 
 ## 26. Campaign Overview
 
@@ -1187,7 +1191,7 @@ Use one disposable account and several fresh browser profiles. Every browser is 
 - [ ] Unlink the final connected device: a second warning explains that the recovery code is required to regain access; cancelling leaves the connection intact and confirming returns this device to Create Your Account without deleting the account
 - [ ] Delete Account is available from every connected device, releases claimed characters, disconnects all devices, revokes recovery, and remains blocked until every owned campaign is deleted or transferred
 - [ ] Recovery backup banner and Settings always show the same current recovery code after reveal or rotation; an old code disappears from all visible surfaces and fails on a fresh device
-- [ ] **Autofill, Android:** First Name, the Device Name add and rename fields and the typed DELETE box for Delete Account each show no autofill suggestion row above the keyboard, and First Name offers no saved name suggestion (`Settings.tsx`)
+- [ ] **Autofill, Android:** Display Name, the Device Name add and rename fields and the typed DELETE box for Delete Account each show no autofill suggestion row above the keyboard, and Display Name offers no saved name suggestion (`Settings.tsx`)
 
 ## 29. Cross-cutting permission boundaries
 

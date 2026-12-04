@@ -22,6 +22,12 @@ interface FormFieldProps {
   debounceMs?: number;
   maxLength?: number;
   liveTransform?: (value: string) => string;
+  /** Marks the label with the red asterisk and the control as required. */
+  required?: boolean;
+  /** Takes the cursor when the field first appears, such as the first box of a pop-up. */
+  autoFocus?: boolean;
+  /** How a phone keyboard capitalises what is typed. */
+  autoCapitalize?: "words" | "sentences" | "none";
 }
 
 export function FormField({
@@ -39,6 +45,9 @@ export function FormField({
   debounceMs = 0,
   maxLength,
   liveTransform,
+  required = false,
+  autoFocus = false,
+  autoCapitalize,
 }: FormFieldProps) {
   const hasError = !!error && editable;
   const controlClass = fieldControlClass({
@@ -69,7 +78,9 @@ export function FormField({
 
   return (
     <div className={`flex flex-col gap-0.5 ${className}`}>
-      <FormLabel htmlFor={inputId}>{label}</FormLabel>
+      <FormLabel htmlFor={inputId} required={required}>
+        {label}
+      </FormLabel>
 
       {type === "textarea" ? (
         <textarea
@@ -83,6 +94,9 @@ export function FormField({
           placeholder={placeholder}
           rows={rows}
           maxLength={maxLength}
+          required={required}
+          autoFocus={autoFocus}
+          autoCapitalize={autoCapitalize}
           aria-label={label}
           aria-describedby={
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined
@@ -102,6 +116,9 @@ export function FormField({
           onBlur={handleBlur}
           placeholder={placeholder}
           maxLength={maxLength}
+          required={required}
+          autoFocus={autoFocus}
+          autoCapitalize={autoCapitalize}
           aria-label={label}
           aria-describedby={
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined

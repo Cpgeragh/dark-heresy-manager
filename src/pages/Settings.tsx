@@ -18,16 +18,12 @@ import { useToast } from "../components/Toast";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
 import { colourMetadataLabelText, colourTextPrimary } from "../ui/styles/colourTokens";
 import {
-  editableInputClass,
-  uiTwoColumnGrid,
   uiSection,
   uiTextBody,
   uiTextMeta,
-  uiStackBody,
   uiStackList,
   uiSplitRow,
 } from "../ui/styles/editableStyles";
-import { Button } from "../ui/buttons/Button";
 import { ManageDevicesButton } from "../ui/buttons/ManageDevicesButton";
 import { ViewButton } from "../ui/buttons/ViewButton";
 import { RemoveButton } from "../ui/buttons/RemoveButton";
@@ -40,6 +36,8 @@ import { formatFirstNameInput } from "../utils/firstName";
 import { ManageModal } from "../ui/modals/ManageModal";
 import { ManageActionRow } from "../ui/modals/ManageActionRow";
 import { ConfirmModal } from "../ui/modals/ConfirmModal";
+import { CustomFormShell } from "../ui/forms/CustomFormShell";
+import { FormField } from "../components/FormField";
 
 interface Props {
   effectiveUserId: string;
@@ -295,54 +293,40 @@ export default function Settings({
         label="Edit Display Name"
         info="Shown on your dashboard and character sheets. If you DM a campaign, it's also shown to your players as the GM's name."
       >
-        <EditButton label="Edit Display Name" onClick={() => setEditNameOpen(true)} />
+        <EditButton
+          label="Edit Display Name"
+          onClick={() => {
+            setNameDraft(firstName);
+            setEditNameOpen(true);
+          }}
+        />
       </ManageActionRow>
 
       {editNameOpen && (
-        <PickerModal
+        <CustomFormShell
           title="Edit Display Name"
-          query=""
-          onQueryChange={() => undefined}
+          canSubmit={Boolean(nameDraft.trim()) && nameDraft.trim() !== firstName}
+          submitLabel="Save"
+          saving={savingName}
+          onSubmit={async () => {
+            if (await handleSaveName()) setEditNameOpen(false);
+          }}
           onClose={() => !savingName && setEditNameOpen(false)}
-          isEmpty={false}
-          hideSearch
           maxWidth="max-w-sm"
         >
-          <PickerBody>
-            <form
-              className="flex gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void (async () => {
-                  if (await handleSaveName()) setEditNameOpen(false);
-                })();
-              }}
-            >
-              <input
-                id="settings-first-name"
-                type="text"
-                aria-label="First Name"
-                autoComplete="off"
-                autoCapitalize="words"
-                value={nameDraft}
-                onChange={(e) => setNameDraft(formatFirstNameInput(e.target.value))}
-                placeholder="e.g. David"
-                disabled={savingName}
-                maxLength={PRODUCT_LIMITS.firstNameCharacters}
-                className={`${editableInputClass(true)} min-w-0 flex-1`}
-              />
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={!nameDraft.trim() || nameDraft.trim() === firstName}
-                loading={savingName}
-                loadingLabel="Saving"
-              >
-                Save
-              </Button>
-            </form>
-          </PickerBody>
-        </PickerModal>
+          <FormField
+            label="Display Name"
+            value={nameDraft}
+            onChange={setNameDraft}
+            liveTransform={formatFirstNameInput}
+            autoCapitalize="words"
+            placeholder="e.g. David"
+            editable={!savingName}
+            maxLength={PRODUCT_LIMITS.firstNameCharacters}
+            required
+            autoFocus
+          />
+        </CustomFormShell>
       )}
 
       {/* ── Recovery Code ───────────────────────────────────────────────── */}
@@ -441,72 +425,35 @@ export default function Settings({
       )}
 
       {renameTarget && (
-        <PickerModal
+        <CustomFormShell
           title={renameTarget.name ? "Rename Device" : "Name This Device"}
-          query=""
-          onQueryChange={() => undefined}
+          canSubmit={Boolean(renameDraft.trim()) && renameDraft.trim() !== renameTarget.name}
+          submitLabel="Save"
+          saving={renamingDevice}
+          onSubmit={handleRenameDevice}
           onClose={() => {
             if (renamingDevice) return;
             setRenameTarget(null);
             setRenameDraft("");
           }}
-          isEmpty={false}
-          hideSearch
           maxWidth="max-w-sm"
         >
-          <PickerBody>
-            {!renameTarget.name && (
-              <p className={`text-sm ${uiTextBody} lg:text-base`}>
-                Give this device a name so you can recognise it in your connected devices list.
-              </p>
-            )}
-            <form
-              className={uiStackBody}
-              onSubmit={(event) => {
-                event.preventDefault();
-                void handleRenameDevice();
-              }}
-            >
-              <label htmlFor="settings-device-name" className="sr-only">
-                Device name
-              </label>
-              <input
-                id="settings-device-name"
-                type="text"
-                value={renameDraft}
-                onChange={(event) => setRenameDraft(event.target.value)}
-                disabled={renamingDevice}
-                maxLength={PRODUCT_LIMITS.deviceNameCharacters}
-                placeholder="e.g. Cormac's phone"
-                autoComplete="off"
-                className={editableInputClass(true)}
-                autoFocus
-              />
-              <div className={uiTwoColumnGrid}>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  disabled={!renameDraft.trim() || renameDraft.trim() === renameTarget.name}
-                  loading={renamingDevice}
-                  loadingLabel="Saving"
-                >
-                  Save
-                </Button>
-                <Button
-                  type="button"
-                  variant="neutral"
-                  disabled={renamingDevice}
-                  onClick={() => {
-                    setRenameTarget(null);
-                    setRenameDraft("");
-                  }}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          </PickerBody>
-        </PickerModal>
+          {!renameTarget.name && (
+            <p className={`text-sm ${uiTextBody} lg:text-base`}>
+              Give this device a name so you can recognise it in your connected devices list.
+            </p>
+          )}
+          <FormField
+            label="Device Name"
+            value={renameDraft}
+            onChange={setRenameDraft}
+            placeholder="e.g. Cormac's phone"
+            editable={!renamingDevice}
+            maxLength={PRODUCT_LIMITS.deviceNameCharacters}
+            required
+            autoFocus
+          />
+        </CustomFormShell>
       )}
 
       {remoteDisconnectTarget && (

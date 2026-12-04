@@ -166,6 +166,27 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("builds the account, campaign and character pop-ups from the shared form shell and field", () => {
+    for (const file of [
+      "src/pages/Settings.tsx",
+      "src/pages/Dashboard.tsx",
+      "src/pages/CampaignOverview/PartySection.tsx",
+    ]) {
+      const text = readFileSync(join(__dirname, "../..", file), "utf8");
+      expect(text, file).toContain("<CustomFormShell");
+      expect(text, file).toContain("<FormField");
+    }
+  });
+
+  it("builds a form footer button only in the shared form footer", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter(
+      (file) =>
+        !file.endsWith(join("ui", "forms", "CustomFormFooter.tsx")) &&
+        /\bform=["{]/.test(readFileSync(file, "utf8"))
+    );
+    expect(offenders).toEqual([]);
+  });
+
   it("draws the message box row from the shared field action row", () => {
     const text = readFileSync(join(__dirname, "../../src/components/MessageInput.tsx"), "utf8");
     expect(text).toContain("uiFieldActionRow");

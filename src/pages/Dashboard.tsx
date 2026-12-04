@@ -37,10 +37,8 @@ import {
 import type { CampaignWithId } from "../types/Firestore";
 import {
   uiInlineRow,
-  uiTwoColumnGrid,
   uiSectionColumns,
   uiSection,
-  editableInputClass,
   uiTextPlaceholder,
   uiInactiveItem,
   uiStackSection,
@@ -64,7 +62,7 @@ import { IconButton } from "../ui/buttons/IconButton";
 import { DisclosureButton } from "../ui/buttons/DisclosureButton";
 import { PageShell } from "../ui/PageShell";
 import { Panel } from "../ui/Panel";
-import { PickerBody, PickerModal } from "../ui/pickers/PickerModal";
+import { FormField } from "../components/FormField";
 import { useDeletionChatChoice } from "../components/chat/useDeletionChatChoice";
 import { DeleteConfirmModal } from "../ui/modals/DeleteConfirmModal";
 import { ManageActionRow } from "../ui/modals/ManageActionRow";
@@ -77,7 +75,6 @@ import { useRecoveryLookup } from "../hooks/useRecoveryLookup";
 import { claimCharacter } from "../services/characterService";
 import { CustomFormShell } from "../ui/forms/CustomFormShell";
 import { CustomFormSection } from "../ui/forms/CustomFormSection";
-import { FormLabel } from "../ui/forms/FormLabel";
 import { RecoveryCodeInput } from "../ui/forms/RecoveryCodeInput";
 import { formatRecoveryCodeInput } from "../utils/recoveryCode";
 import {
@@ -471,43 +468,29 @@ function DmCampaignList({
           maxWidth="max-w-lg"
         >
           <CustomFormSection title="Campaign Details">
-            <div>
-              <FormLabel htmlFor="new-campaign-name" required>
-                Campaign Name
-              </FormLabel>
-              <input
-                id="new-campaign-name"
-                name="new-campaign-name"
-                required
-                autoFocus
-                autoComplete="off"
-                className={`${editableInputClass(true)} mt-0.5`}
-                placeholder="Campaign name…"
-                value={newCampaignName}
-                maxLength={PRODUCT_LIMITS.campaignNameCharacters}
-                onChange={(event) => {
-                  createOperationIdRef.current = null;
-                  setNewCampaignName(event.target.value);
-                }}
-              />
-            </div>
+            <FormField
+              label="Campaign Name"
+              value={newCampaignName}
+              onChange={(value) => {
+                createOperationIdRef.current = null;
+                setNewCampaignName(value);
+              }}
+              placeholder="Campaign name…"
+              maxLength={PRODUCT_LIMITS.campaignNameCharacters}
+              required
+              autoFocus
+            />
 
-            <div>
-              <FormLabel htmlFor="new-inquisitor-name">Inquisitor Name</FormLabel>
-              <input
-                id="new-inquisitor-name"
-                name="new-inquisitor-name"
-                autoComplete="off"
-                className={`${editableInputClass(true)} mt-0.5`}
-                placeholder="Inquisitor name…"
-                value={newInquisitorName}
-                maxLength={PRODUCT_LIMITS.inquisitorNameCharacters}
-                onChange={(event) => {
-                  createOperationIdRef.current = null;
-                  setNewInquisitorName(event.target.value);
-                }}
-              />
-            </div>
+            <FormField
+              label="Inquisitor Name"
+              value={newInquisitorName}
+              onChange={(value) => {
+                createOperationIdRef.current = null;
+                setNewInquisitorName(value);
+              }}
+              placeholder="Inquisitor name…"
+              maxLength={PRODUCT_LIMITS.inquisitorNameCharacters}
+            />
           </CustomFormSection>
         </CustomFormShell>
       )}
@@ -623,82 +606,33 @@ function DmCampaignList({
       )}
 
       {editingId && (
-        <PickerModal
+        <CustomFormShell
           title="Edit Campaign"
-          query=""
-          onQueryChange={() => undefined}
+          canSubmit={editNameValid && editInquisitorNameValid}
+          submitLabel="Save"
+          saving={editing}
+          onSubmit={handleEditSave}
           onClose={closeEditForm}
-          isEmpty={false}
-          hideSearch
           maxWidth="max-w-sm"
-          footer={
-            <div className={uiTwoColumnGrid}>
-              <Button
-                type="submit"
-                form="edit-campaign-form"
-                variant="primary"
-                disabled={!editNameValid || !editInquisitorNameValid}
-                loading={editing}
-                loadingLabel="Saving"
-              >
-                Save
-              </Button>
-              <Button variant="neutral" disabled={editing} onClick={closeEditForm}>
-                Cancel
-              </Button>
-            </div>
-          }
         >
-          <PickerBody>
-            <form
-              id="edit-campaign-form"
-              className={uiStackBody}
-              onSubmit={(event) => {
-                event.preventDefault();
-                void handleEditSave();
-              }}
-            >
-              <div>
-                <FormLabel htmlFor="edit-inquisitor-name">Inquisitor Name</FormLabel>
-                <input
-                  id="edit-inquisitor-name"
-                  className={`${editableInputClass(true)} mt-0.5`}
-                  value={editInquisitorName}
-                  maxLength={PRODUCT_LIMITS.inquisitorNameCharacters}
-                  onChange={(event) => setEditInquisitorName(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
-                    event.preventDefault();
-                    void handleEditSave();
-                  }}
-                  disabled={editing}
-                  placeholder="Inquisitor Name"
-                  aria-label="Edit Inquisitor Name"
-                  autoComplete="off"
-                />
-              </div>
-              <div>
-                <FormLabel htmlFor="edit-campaign-name">Campaign Name</FormLabel>
-                <input
-                  id="edit-campaign-name"
-                  className={`${editableInputClass(true)} mt-0.5`}
-                  value={editName}
-                  maxLength={PRODUCT_LIMITS.campaignNameCharacters}
-                  onChange={(event) => setEditName(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key !== "Enter") return;
-                    event.preventDefault();
-                    void handleEditSave();
-                  }}
-                  disabled={editing}
-                  autoFocus
-                  aria-label="Edit Campaign Name"
-                  autoComplete="off"
-                />
-              </div>
-            </form>
-          </PickerBody>
-        </PickerModal>
+          <FormField
+            label="Campaign Name"
+            value={editName}
+            onChange={setEditName}
+            editable={!editing}
+            maxLength={PRODUCT_LIMITS.campaignNameCharacters}
+            required
+            autoFocus
+          />
+          <FormField
+            label="Inquisitor Name"
+            value={editInquisitorName}
+            onChange={setEditInquisitorName}
+            editable={!editing}
+            maxLength={PRODUCT_LIMITS.inquisitorNameCharacters}
+            placeholder="Inquisitor Name"
+          />
+        </CustomFormShell>
       )}
 
       {pendingCampaignAction?.kind === "archive" && (

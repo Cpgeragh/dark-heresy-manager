@@ -331,7 +331,7 @@ describe("Dashboard DM campaign list", () => {
       })
     );
     const editDialog = screen.getByRole("dialog", { name: "Edit Campaign" });
-    const input = within(editDialog).getByLabelText("Edit Campaign Name");
+    const input = within(editDialog).getByLabelText("Campaign Name");
     await user.clear(input);
     await user.type(input, "Renamed Crusade");
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -357,11 +357,70 @@ describe("Dashboard DM campaign list", () => {
         name: "Edit Campaign",
       })
     );
-    const input = screen.getByLabelText("Edit Campaign Name");
+    const input = screen.getByLabelText("Campaign Name");
     await user.clear(input);
     await user.type(input, "Renamed Crusade{Enter}");
 
     expect(updateCampaignDetailsMock).toHaveBeenCalledWith("campaign-1", "Renamed Crusade", "");
+    expect(updateCampaignDetailsMock).toHaveBeenCalledOnce();
+  });
+
+  it("lays out Edit Campaign like Create Campaign, with the required name first and focused", async () => {
+    const user = userEvent.setup();
+    useCampaignsContextMock.mockReturnValue({
+      dmCampaigns: [dmCampaign()],
+      playerCampaigns: [],
+      dmLoading: false,
+      playerLoading: false,
+      dmError: null,
+      playerError: null,
+    });
+    renderDashboard();
+
+    await user.click(screen.getByRole("button", { name: "Manage The Lathe Run" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Manage The Lathe Run" })).getByRole("button", {
+        name: "Edit Campaign",
+      })
+    );
+    const dialog = within(screen.getByRole("dialog", { name: "Edit Campaign" }));
+    const name = dialog.getByRole("textbox", { name: "Campaign Name" });
+    const inquisitor = dialog.getByRole("textbox", { name: "Inquisitor Name" });
+
+    expect(name).toHaveFocus();
+    expect(name).toBeRequired();
+    expect(inquisitor).not.toBeRequired();
+    expect(
+      name.compareDocumentPosition(inquisitor) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(dialog.getByText("Required")).toBeInTheDocument();
+    expect(dialog.getByRole("button", { name: "Save" })).toHaveAttribute("type", "submit");
+    expect(dialog.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+  });
+
+  it("does not save Edit Campaign with Enter while the name is empty", async () => {
+    const user = userEvent.setup();
+    useCampaignsContextMock.mockReturnValue({
+      dmCampaigns: [dmCampaign()],
+      playerCampaigns: [],
+      dmLoading: false,
+      playerLoading: false,
+      dmError: null,
+      playerError: null,
+    });
+    renderDashboard();
+
+    await user.click(screen.getByRole("button", { name: "Manage The Lathe Run" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Manage The Lathe Run" })).getByRole("button", {
+        name: "Edit Campaign",
+      })
+    );
+    const input = screen.getByRole("textbox", { name: "Campaign Name" });
+    await user.clear(input);
+    await user.type(input, "{Enter}");
+
+    expect(updateCampaignDetailsMock).not.toHaveBeenCalled();
   });
 
   it("keeps an active create request visible when Escape is pressed", async () => {
@@ -401,7 +460,7 @@ describe("Dashboard DM campaign list", () => {
         name: "Edit Campaign",
       })
     );
-    const inquisitorInput = screen.getByLabelText("Edit Inquisitor Name");
+    const inquisitorInput = screen.getByLabelText("Inquisitor Name");
     expect(inquisitorInput).toHaveValue("Inquisitor Vail");
     await user.clear(inquisitorInput);
     await user.type(inquisitorInput, "Inquisitor Rey");

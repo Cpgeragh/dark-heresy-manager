@@ -97,6 +97,55 @@ describe("Settings display name", () => {
     expect(screen.getByPlaceholderText("e.g. David")).toHaveValue("Alice");
   });
 
+  it("draws a labelled, required and focused box with Save and Cancel in the footer", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    await user.click(screen.getByRole("button", { name: "Edit Display Name" }));
+
+    const dialog = within(screen.getByRole("dialog", { name: "Edit Display Name" }));
+    const input = dialog.getByRole("textbox", { name: "Display Name" });
+    expect(input).toHaveFocus();
+    expect(input).toBeRequired();
+    expect(input).toHaveAttribute("autocapitalize", "words");
+    expect(input).toHaveAttribute("placeholder", "e.g. David");
+    expect(dialog.getByText("Required")).toBeInTheDocument();
+    const save = dialog.getByRole("button", { name: "Save" });
+    expect(save).toHaveAttribute("form", input.closest("form")!.id);
+    expect(save.closest("form")).toBeNull();
+    expect(dialog.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+  });
+
+  it("throws away the typed name when cancelled, and shows the saved name next time", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+    await user.click(screen.getByRole("button", { name: "Edit Display Name" }));
+    const input = screen.getByPlaceholderText("e.g. David");
+    await user.clear(input);
+    await user.type(input, "Cain");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog", { name: "Edit Display Name" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Edit Display Name" }));
+    expect(screen.getByPlaceholderText("e.g. David")).toHaveValue("Alice");
+    expect(saveFirstNameMock).not.toHaveBeenCalled();
+  });
+
+  it("saves once with Enter, and not while the name is unchanged", async () => {
+    const user = userEvent.setup();
+    saveFirstNameMock.mockResolvedValue(undefined);
+    renderSettings();
+    await user.click(screen.getByRole("button", { name: "Edit Display Name" }));
+    const input = screen.getByPlaceholderText("e.g. David");
+
+    await user.type(input, "{Enter}");
+    expect(saveFirstNameMock).not.toHaveBeenCalled();
+
+    await user.clear(input);
+    await user.type(input, "Cain{Enter}");
+    expect(saveFirstNameMock).toHaveBeenCalledOnce();
+    expect(saveFirstNameMock).toHaveBeenCalledWith("Cain");
+  });
+
   it("disables Save until the draft actually changes", async () => {
     const user = userEvent.setup();
     renderSettings();
@@ -316,6 +365,30 @@ describe("Settings linked device", () => {
     renameLinkedDeviceMock.mockResolvedValueOnce(undefined);
     await user.click(screen.getByRole("button", { name: "Save" }));
 
+    expect(renameLinkedDeviceMock).toHaveBeenCalledWith("device-2", "Home laptop");
+  });
+
+  it("draws Rename Device like the other name pop-ups, with Save and Cancel in the footer", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    await user.click(screen.getByRole("button", { name: "Manage Devices" }));
+    await user.click(await screen.findByRole("button", { name: "Rename Old laptop" }));
+
+    const dialog = within(screen.getByRole("dialog", { name: "Rename Device" }));
+    const input = dialog.getByRole("textbox", { name: "Device Name" });
+    expect(input).toHaveFocus();
+    expect(input).toBeRequired();
+    expect(input).toHaveValue("Old laptop");
+    expect(dialog.getByText("Required")).toBeInTheDocument();
+    const save = dialog.getByRole("button", { name: "Save" });
+    expect(save).toBeDisabled();
+    expect(save).toHaveAttribute("form", input.closest("form")!.id);
+    expect(save.closest("form")).toBeNull();
+
+    await user.clear(input);
+    await user.type(input, "Home laptop{Enter}");
+    expect(renameLinkedDeviceMock).toHaveBeenCalledOnce();
     expect(renameLinkedDeviceMock).toHaveBeenCalledWith("device-2", "Home laptop");
   });
 

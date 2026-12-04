@@ -11,17 +11,14 @@ import { IMPORTANT_TOAST_DURATION } from "../../constants/ui";
 import { PRODUCT_LIMITS } from "../../constants/productLimits";
 import {
   editableInputClass,
-  uiTwoColumnGrid,
   uiSplitRow,
-  uiStackBody,
   uiStackList,
   uiSummaryGrid,
   uiTextPlaceholder,
 } from "../../ui/styles/editableStyles";
 import { Button } from "../../ui/buttons/Button";
-import { RequiredFieldsNote } from "../../ui/forms/CustomFormFooter";
-import { FormLabel } from "../../ui/forms/FormLabel";
-import { PickerBody, PickerModal } from "../../ui/pickers/PickerModal";
+import { CustomFormShell } from "../../ui/forms/CustomFormShell";
+import { FormField } from "../../components/FormField";
 import { ErrorState } from "../../ui/ErrorState";
 import { RouteLoadError } from "../../ui/RouteLoadError";
 import { useRouteLoading } from "../../context/useRouteReady";
@@ -176,62 +173,26 @@ export function PartySection({
         </div>
         {deletionChatModals}
         {createOpen && (
-          <PickerModal
+          <CustomFormShell
             title="Create Character"
-            query=""
-            onQueryChange={() => undefined}
+            canSubmit={newCharacterNameValid}
+            submitLabel="Create"
+            savingLabel="Creating"
+            saving={creatingCharacter}
+            onSubmit={handleCreate}
             onClose={closeCreate}
-            isEmpty={false}
-            hideSearch
             maxWidth="max-w-sm"
-            footer={
-              <div className={uiTwoColumnGrid}>
-                <Button
-                  type="submit"
-                  form="create-character-form"
-                  variant="primary"
-                  disabled={!newCharacterNameValid}
-                  loading={creatingCharacter}
-                  loadingLabel="Creating"
-                >
-                  Create
-                </Button>
-                <Button variant="neutral" disabled={creatingCharacter} onClick={closeCreate}>
-                  Cancel
-                </Button>
-              </div>
-            }
           >
-            <PickerBody>
-              <form
-                id="create-character-form"
-                className={uiStackBody}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void handleCreate();
-                }}
-              >
-                <div>
-                  <FormLabel htmlFor="new-character-name" required>
-                    Character Name
-                  </FormLabel>
-                  <input
-                    id="new-character-name"
-                    className={`${editableInputClass(true)} mt-0.5`}
-                    value={newCharacterName}
-                    maxLength={PRODUCT_LIMITS.characterNameCharacters}
-                    onChange={(e) => setNewCharacterName(e.target.value)}
-                    disabled={creatingCharacter}
-                    autoFocus
-                    aria-required="true"
-                    aria-label="Character name"
-                    autoComplete="off"
-                  />
-                </div>
-                <RequiredFieldsNote />
-              </form>
-            </PickerBody>
-          </PickerModal>
+            <FormField
+              label="Character Name"
+              value={newCharacterName}
+              onChange={setNewCharacterName}
+              editable={!creatingCharacter}
+              maxLength={PRODUCT_LIMITS.characterNameCharacters}
+              required
+              autoFocus
+            />
+          </CustomFormShell>
         )}
       </div>
     );
