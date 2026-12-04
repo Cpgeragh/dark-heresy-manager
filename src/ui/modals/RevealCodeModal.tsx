@@ -7,6 +7,7 @@ import { PickerBody, PickerModal } from "../pickers/PickerModal";
 import { colourAmberPlain } from "../styles/colourTokens";
 import { uiTwoColumnGrid, uiCodeBox, uiCodeText } from "../styles/editableStyles";
 import { ConfirmModal } from "./ConfirmModal";
+import { uiWidthSmall } from "../styles/widthStyles";
 
 interface RevealCodeModalProps {
   code: string;
@@ -35,7 +36,7 @@ export function RevealCodeModal({
         onClose={onClose}
         isEmpty={false}
         hideSearch
-        maxWidth="max-w-sm"
+        maxWidth={uiWidthSmall}
         suspended={rotateConfirmOpen}
         footer={
           <div className={uiTwoColumnGrid}>

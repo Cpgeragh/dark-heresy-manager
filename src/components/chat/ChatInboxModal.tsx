@@ -19,6 +19,7 @@ import { ChatBinList } from "./ChatBinList";
 import { ChatConversation } from "./ChatConversation";
 import { ChatInboxList } from "./ChatInboxList";
 import { getChatId, type ChatTarget } from "./chatTarget";
+import { uiWidthMedium } from "../../ui/styles/widthStyles";
 
 type ListTab = "chats" | "bin";
 
@@ -67,7 +68,7 @@ export function ChatInboxModal({ accountId }: { accountId: string }) {
       ariaLabel={title}
       onClose={close}
       viewportAware
-      className="max-w-md lg:max-w-lg h-[80vh] max-h-[40rem] overflow-hidden open:flex flex-col"
+      className={`${uiWidthMedium} h-[80vh] max-h-[40rem] overflow-hidden open:flex flex-col`}
     >
       <CenteredTitleHeader
         className="shrink-0"

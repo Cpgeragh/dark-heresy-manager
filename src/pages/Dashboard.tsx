@@ -96,6 +96,7 @@ import { createLocalId } from "../utils/createLocalId";
 import { uiCorner } from "../ui/styles/shapeStyles";
 import { ConfirmModal } from "../ui/modals/ConfirmModal";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiWidthSmall, uiWidthMedium } from "../ui/styles/widthStyles";
 
 interface Props {
   user: User;
@@ -465,7 +466,7 @@ function DmCampaignList({
           onSubmit={handleCreate}
           onClose={closeCreateForm}
           onCancel={closeCreateForm}
-          maxWidth="max-w-lg"
+          maxWidth={uiWidthMedium}
         >
           <CustomFormSection title="Campaign Details">
             <FormField
@@ -613,7 +614,7 @@ function DmCampaignList({
           saving={editing}
           onSubmit={handleEditSave}
           onClose={closeEditForm}
-          maxWidth="max-w-sm"
+          maxWidth={uiWidthSmall}
         >
           <FormField
             label="Campaign Name"
@@ -781,7 +782,7 @@ function ClaimCharacterSection() {
           onSubmit={handleLookup}
           onClose={closeForm}
           onCancel={closeForm}
-          maxWidth="max-w-lg"
+          maxWidth={uiWidthMedium}
         >
           <CustomFormSection title="Character Code">
             <RecoveryCodeInput

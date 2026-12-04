@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { InfoModal } from "../../src/components/InfoModal";
+import { uiWidthLarge } from "../../src/ui/styles/widthStyles";
 
 describe("InfoModal", () => {
   it("renders a real button by default", () => {
@@ -23,6 +24,16 @@ describe("InfoModal", () => {
     await user.click(screen.getByRole("button", { name: "Show information about Frag Grenade" }));
     expect(screen.getByText("Frag Grenade")).toBeInTheDocument();
     expect(screen.getByText("Boom.")).toBeInTheDocument();
+  });
+
+  it("opens as a large pop-up", async () => {
+    const user = userEvent.setup();
+    render(<InfoModal title="Frag Grenade" content={<p>Boom.</p>} />);
+    await user.click(screen.getByRole("button", { name: "Show information about Frag Grenade" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Frag Grenade" });
+    expect(dialog).toHaveClass(...uiWidthLarge.split(" "));
+    expect(dialog).not.toHaveClass("max-w-sm");
   });
 
   it("says no description was recorded when it is given no content", async () => {

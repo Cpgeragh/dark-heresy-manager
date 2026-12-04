@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { QrModal } from "../../src/ui/modals/QrModal";
+import { uiWidthSmall } from "../../src/ui/styles/widthStyles";
 
 describe("QrModal", () => {
   it("shows a QR code without printing its URL", () => {
@@ -14,6 +15,14 @@ describe("QrModal", () => {
       within(screen.getByRole("dialog", { name: "Share App" })).getByRole("img")
     ).toBeInTheDocument();
     expect(screen.queryByText("https://example.com")).not.toBeInTheDocument();
+  });
+
+  it("is a small pop-up", () => {
+    render(<QrModal title="Share App" url="https://example.com" onClose={vi.fn()} />);
+
+    const dialog = screen.getByRole("dialog", { name: "Share App" });
+    expect(dialog).toHaveClass(uiWidthSmall);
+    expect(dialog.className).not.toContain("max-w-[21rem]");
   });
 
   it("calls onClose when the close button is clicked", async () => {

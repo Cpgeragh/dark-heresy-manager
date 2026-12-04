@@ -4,6 +4,7 @@ import { editableTextareaClass } from "../styles/editableStyles";
 import { CustomFormSection } from "./CustomFormSection";
 import { CustomFormShell } from "./CustomFormShell";
 import { FormLabel } from "./FormLabel";
+import { uiWidthMedium } from "../styles/widthStyles";
 
 interface PersonalNotesFormProps {
   value: string;
@@ -32,7 +33,7 @@ export function PersonalNotesForm({ value, onSave, onClose }: PersonalNotesFormP
   return (
     <CustomFormShell
       title="Edit Personal Notes"
-      maxWidth="max-w-lg"
+      maxWidth={uiWidthMedium}
       scrollPositionRef={scrollPositionRef}
       canSubmit={text.trim() !== value.trim()}
       submitLabel="Save"

@@ -13,6 +13,7 @@ import { ImplantRow } from "./ImplantRow";
 import { RangedCard } from "../weapons/RangedCard";
 import { MeleeCard } from "../weapons/MeleeCard";
 import { isInstalled } from "../../../utils/cyberneticInstalled";
+import { uiWidthMedium } from "../../../ui/styles/widthStyles";
 
 type WeaponChoice = { id: string; type: "ranged" | "melee"; name: string };
 
@@ -55,7 +56,7 @@ export function ConcealedWeaponBionicInstaller({
       onClose={onClose}
       isEmpty={false}
       hideSearch
-      maxWidth="max-w-md lg:max-w-lg"
+      maxWidth={uiWidthMedium}
       footer={
         <div className={uiTwoColumnGrid}>
           {!selectingArm && <Button onClick={() => setArmId(null)}>Back</Button>}

@@ -6,6 +6,7 @@ import { colourDivideList } from "../styles/colourTokens";
 import { PendingOverlay } from "../PendingOverlay";
 import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
+import { uiWidthMedium } from "../styles/widthStyles";
 
 interface ManageModalProps {
   title: string;
@@ -31,7 +32,7 @@ export function ManageModal({
       ariaLabel={ariaLabel}
       onClose={onClose}
       suspended={suspended}
-      className="relative min-h-0 max-h-[85vh] max-w-md flex flex-col overflow-hidden"
+      className={`relative min-h-0 max-h-[85vh] ${uiWidthMedium} flex flex-col overflow-hidden`}
       viewportAware
     >
       <ModalHeader title={title} onClose={onClose} />

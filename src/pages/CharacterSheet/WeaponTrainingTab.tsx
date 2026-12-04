@@ -39,6 +39,7 @@ import { XpCostForm } from "../../ui/forms/XpCostForm";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { ConfirmModal } from "../../ui/modals/ConfirmModal";
 import { RemoveEntryModal } from "../../ui/modals/RemoveEntryModal";
+import { uiWidthContent } from "../../ui/styles/widthStyles";
 
 const EXOTIC_WEAPON_TRAINING_OPTIONS = Array.from(
   new Set(
@@ -312,7 +313,7 @@ export function WeaponTrainingTab({
           Exotic Weapon Training
         </FormLabel>
 
-        <div className={`${uiChipRow} justify-center items-center max-w-xl mx-auto`}>
+        <div className={`${uiChipRow} justify-center items-center ${uiWidthContent} mx-auto`}>
           {weaponTraining.exoticWeapons.map((weapon, index) => (
             <GlowChip
               as="button"

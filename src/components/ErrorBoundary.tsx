@@ -17,6 +17,7 @@ import {
 import { colourPageBackground, colourStateRed } from "../ui/styles/colourTokens";
 import { uiLayerBackdrop } from "../ui/styles/layerStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiWidthContent } from "../ui/styles/widthStyles";
 
 interface Props {
   children: ReactNode;
@@ -108,7 +109,7 @@ function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
     <div
       className={`fixed inset-0 ${uiLayerBackdrop} flex overflow-y-auto ${colourPageBackground} p-4 pt-14`}
     >
-      <div className={`m-auto w-full max-w-md ${uiStackBody}`}>
+      <div className={`m-auto w-full ${uiWidthContent} ${uiStackBody}`}>
         {/* Error Icon */}
         <div className="flex justify-center">
           <div

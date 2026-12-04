@@ -48,6 +48,7 @@ import {
   readAccountConnection,
   rememberAccountConnection,
 } from "../services/accountConnectionMarker";
+import { uiWidthContent } from "../ui/styles/widthStyles";
 
 type Step = "welcome" | "show-code" | "link";
 
@@ -325,7 +326,7 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
       <AppHeaderShell />
 
       <main className="flex flex-1 items-center justify-center p-6">
-        <div className="max-w-sm lg:max-w-md w-full">
+        <div className={`${uiWidthContent} w-full`}>
           {/* ── Welcome ── */}
           {step === "welcome" && previousAccount && !createNewConfirmed && (
             <Panel spacing="none" padding="none" className="overflow-hidden">

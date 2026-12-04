@@ -37,6 +37,7 @@ import { RouteHolder } from "./components/RouteHolder";
 import { RouteLoadingHold } from "./components/RouteLoadingHold";
 import Dashboard from "./pages/Dashboard";
 import { colourTextPrimary, colourPageBackground } from "./ui/styles/colourTokens";
+import { uiWidthPage } from "./ui/styles/widthStyles";
 
 const Settings = lazy(loadSettings);
 const CharacterSheet = lazy(loadCharacterSheet);
@@ -239,7 +240,7 @@ function AppContent() {
               />
 
               {/* ROUTES */}
-              <main className="max-w-7xl mx-auto px-4 lg:px-6 py-6">
+              <main className={`${uiWidthPage} mx-auto px-4 lg:px-6 py-6`}>
                 <ErrorBoundary>
                   <RouteHolder
                     splashLabel={isPostUpgrade ? "Updating…" : "Loading…"}

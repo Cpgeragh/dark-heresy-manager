@@ -7,6 +7,7 @@ import { PickerField } from "../../ui/pickers/PickerField";
 import { sanitizePositiveIntegerInput } from "../../utils/formInput";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { CustomFormFooter } from "../../ui/forms/CustomFormFooter";
+import { uiWidthMedium } from "../../ui/styles/widthStyles";
 
 const NOBLE_PEER_OPTIONS: readonly PickerOption[] = [
   "Academics",
@@ -92,7 +93,7 @@ export function HomeworldTraitAcquisitionModal({
       onClose={onClose}
       hideSearch
       isEmpty={false}
-      maxWidth="max-w-lg"
+      maxWidth={uiWidthMedium}
     >
       <PickerBody>
         <div className={uiStackBody}>

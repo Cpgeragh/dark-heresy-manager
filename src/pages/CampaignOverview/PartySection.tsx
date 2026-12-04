@@ -27,6 +27,7 @@ import { MyCharacterCard } from "./MyCharacterCard";
 import { PartyRosterTile } from "./PartyRosterTile";
 import { RolePlaque } from "./RolePlaque";
 import { SectionPending } from "./SectionPending";
+import { uiWidthSmall } from "../../ui/styles/widthStyles";
 
 interface PartySectionProps {
   campaignId: string;
@@ -181,7 +182,7 @@ export function PartySection({
             saving={creatingCharacter}
             onSubmit={handleCreate}
             onClose={closeCreate}
-            maxWidth="max-w-sm"
+            maxWidth={uiWidthSmall}
           >
             <FormField
               label="Character Name"

@@ -16,6 +16,7 @@ import {
   uiStackList,
   uiTwoColumnGrid,
 } from "../../src/ui/styles/editableStyles";
+import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 const mockUseXpHistory = vi.hoisted(() => vi.fn(() => ({ entries: [], error: null })));
 
@@ -459,6 +460,57 @@ describe("ExperienceTab named Career Rank ledger", () => {
       ...uiStackList.split(" ")
     );
     expect(addXp.parentElement?.parentElement).toBe(rankUp.parentElement?.parentElement);
+  });
+
+  it("draws Confirm Rank Up as the shared form pop-up, with its buttons in the footer", async () => {
+    const user = userEvent.setup();
+    const current = makeCharacter();
+    renderTab({
+      character: {
+        ...current,
+        header: { ...current.header, rank: "Veteran", careerPath: undefined },
+        experience: { total: 7_000, spent: 6_000, ranks: [] },
+      },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Rank Up" }));
+    const element = screen.getByRole("dialog", { name: "Confirm Rank Up" });
+    const dialog = within(element);
+
+    expect(element).toHaveClass(uiWidthMedium);
+    const form = element.querySelector("form")!;
+    const confirm = dialog.getByRole("button", { name: "Confirm Rank Up" });
+    expect(confirm.closest("form")).toBeNull();
+    expect(confirm).toHaveAttribute("form", form.id);
+    expect(dialog.getByRole("button", { name: "Cancel" }).closest("form")).toBeNull();
+    expect(form).toContainElement(dialog.getByRole("button", { name: "Scout" }));
+    expect(dialog.queryByText("Required")).not.toBeInTheDocument();
+  });
+
+  it("only picks a choice when Enter is pressed on it, and confirms from the Confirm button", async () => {
+    const user = userEvent.setup();
+    const current = makeCharacter();
+    const { onUpdateCharacter } = renderTab({
+      character: {
+        ...current,
+        header: { ...current.header, rank: "Veteran", careerPath: undefined },
+        experience: { total: 7_000, spent: 6_000, ranks: [] },
+      },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Rank Up" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Confirm Rank Up" }));
+
+    // Picking Scout also offers a "Scout" rank type button, so the branch button is held here.
+    const branch = dialog.getByRole("button", { name: "Scout" });
+    branch.focus();
+    await user.keyboard("{Enter}");
+    expect(branch).toHaveAttribute("aria-pressed", "true");
+    expect(onUpdateCharacter).not.toHaveBeenCalled();
+
+    dialog.getByRole("button", { name: "Confirm Rank Up" }).focus();
+    await user.keyboard("{Enter}");
+    expect(onUpdateCharacter).toHaveBeenCalledOnce();
   });
 
   it("requires a valid branch choice and confirms exactly one Rank Up", async () => {

@@ -46,6 +46,7 @@ import { ServerWakeContext } from "../../src/context/useServerWake";
 import { DELETE_CHARACTER_JOBS, MANAGE_CHARACTER_JOBS } from "../../src/context/wakeJobs";
 import { useChatInbox } from "../../src/context/useChatInbox";
 import type { ClaimLogEntry } from "../../src/utils/claimLog";
+import { uiWidthSmall } from "../../src/ui/styles/widthStyles";
 
 function InboxProbe() {
   const { view } = useChatInbox();
@@ -497,6 +498,16 @@ describe("CharacterRow history modal", () => {
     await openHistory(user);
 
     expect(mockUseClaimLogs).toHaveBeenLastCalledWith("campaign-1", "char-1", true);
+  });
+
+  it("shows the History pop-up at the small size", async () => {
+    const user = userEvent.setup();
+    renderRow();
+    await openHistory(user);
+
+    const dialog = screen.getByRole("dialog", { name: "Character history" });
+    expect(dialog).toHaveClass(uiWidthSmall);
+    expect(dialog).not.toHaveClass("max-w-xs");
   });
 
   it("keeps the History pop-up closed and shows no loading text while the history loads", async () => {

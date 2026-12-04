@@ -8,6 +8,7 @@ import { colourToggleSelected } from "../../ui/styles/colourTokens";
 import { PickerBody, PickerModal } from "../../ui/pickers/PickerModal";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { uiStackBody, uiStackField } from "../../ui/styles/editableStyles";
+import { uiWidthSmall } from "../../ui/styles/widthStyles";
 
 const skillNameById = new Map(DEFAULT_SKILLS.map((skill) => [skill.id, skill.name]));
 const talentNameById = new Map(TALENT_LIST.map((talent) => [talent.id, talent.name]));
@@ -48,7 +49,7 @@ export function CareerStartingChoiceModal({
       onClose={onClose}
       isEmpty={false}
       hideSearch
-      maxWidth="max-w-sm"
+      maxWidth={uiWidthSmall}
       footer={
         <Button
           variant="primary"

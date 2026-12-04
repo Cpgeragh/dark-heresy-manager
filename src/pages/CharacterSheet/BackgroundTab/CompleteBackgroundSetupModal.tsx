@@ -16,6 +16,7 @@ import {
 } from "../../../ui/styles/editableStyles";
 import { colourAmberPlain, colourTextPrimary } from "../../../ui/styles/colourTokens";
 import { BackgroundSetupFields } from "./BackgroundSetupFields";
+import { uiWidthLarge } from "../../../ui/styles/widthStyles";
 
 interface CompleteBackgroundSetupModalProps {
   header: CharacterHeader;
@@ -49,7 +50,7 @@ export function CompleteBackgroundSetupModal({
       closeOnEscape={false}
       onClose={() => undefined}
       viewportAware
-      className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto"
+      className={`max-h-[calc(100dvh-2rem)] ${uiWidthLarge} overflow-y-auto`}
     >
       <CenteredTitleHeader size="page" title="Complete Background" />
 

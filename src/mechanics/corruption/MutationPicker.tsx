@@ -153,7 +153,7 @@ export function MutationPicker({
         isEmpty={false}
         footer={
           <Button
-            className="w-full"
+            fullWidth
             disabled={!canAdd}
             onClick={() => {
               onAdd({

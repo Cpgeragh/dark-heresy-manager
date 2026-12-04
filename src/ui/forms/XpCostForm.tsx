@@ -3,6 +3,7 @@ import { editableInputClass } from "../styles/editableStyles";
 import { CustomFormSection } from "./CustomFormSection";
 import { CustomFormShell } from "./CustomFormShell";
 import { FormLabel } from "./FormLabel";
+import { uiWidthSmall } from "../styles/widthStyles";
 
 interface XpCostFormProps {
   title: string;
@@ -44,7 +45,7 @@ export function XpCostForm({
   return (
     <CustomFormShell
       title={title}
-      maxWidth="max-w-sm"
+      maxWidth={uiWidthSmall}
       scrollPositionRef={scrollPositionRef}
       canSubmit={canSubmit && cost.trim() !== ""}
       submitLabel={submitLabel}

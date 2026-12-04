@@ -233,7 +233,7 @@ export function InsanityDisorderPicker({
         isEmpty={false}
         footer={
           <Button
-            className="w-full"
+            fullWidth
             onClick={() => {
               onAdd({
                 id: createLocalId("disorder"),

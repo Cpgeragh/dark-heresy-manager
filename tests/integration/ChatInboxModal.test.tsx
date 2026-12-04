@@ -97,6 +97,7 @@ vi.mock("../../src/components/chat/ChatConversation", () => ({
 import { ChatInboxModal } from "../../src/components/chat/ChatInboxModal";
 import { ChatInboxProvider } from "../../src/context/ChatInboxProvider";
 import { useChatInbox } from "../../src/context/useChatInbox";
+import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 const CHAT_ID = "c1__char-1__player-1";
 
@@ -181,6 +182,17 @@ describe("ChatInboxModal", () => {
     expect(screen.getByRole("dialog", { name: "Inbox" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "open Brother Kael" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Back to messages" })).not.toBeInTheDocument();
+  });
+
+  it("is a medium window", async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    await user.click(screen.getByRole("button", { name: "open inbox" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Inbox" });
+    expect(dialog).toHaveClass(uiWidthMedium);
+    expect(dialog).not.toHaveClass("max-w-md");
   });
 
   it("gives the list its loading state, its error state and its own scroll area", async () => {

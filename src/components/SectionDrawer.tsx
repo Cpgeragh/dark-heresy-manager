@@ -15,6 +15,7 @@ import {
 import { uiDividerBottom, uiPanelEdgePadding, uiSplitRow } from "../ui/styles/editableStyles";
 import { uiDrawerDuration, uiLayerForeground } from "../ui/styles/layerStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiWidthDrawer } from "../ui/styles/widthStyles";
 
 // ================================================================
 // NAVIGATION STRUCTURE
@@ -203,7 +204,7 @@ function SectionDrawerContent({
 
       {/* Drawer */}
       <div
-        className={`fixed inset-y-0 left-0 ${uiLayerForeground} w-72 max-w-[85vw] ${colourPopoverSurface} border-r flex flex-col ${colourShadowStrong} transition-transform ${uiDrawerDuration} ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 ${uiLayerForeground} ${uiWidthDrawer} ${colourPopoverSurface} border-r flex flex-col ${colourShadowStrong} transition-transform ${uiDrawerDuration} ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
         role="dialog"
         aria-modal="true"
         aria-label="Section navigation"

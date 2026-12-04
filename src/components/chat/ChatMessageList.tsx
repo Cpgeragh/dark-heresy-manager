@@ -24,6 +24,7 @@ import {
 } from "../../ui/styles/colourTokens";
 import { uiFocusRing, uiOpacityHover, uiPressFeedback } from "../../ui/styles/buttonStyles";
 import { uiCorner } from "../../ui/styles/shapeStyles";
+import { uiWidthChatBubble } from "../../ui/styles/widthStyles";
 
 interface ChatMessageListProps {
   messages: ChatMessage[];
@@ -103,7 +104,7 @@ export function ChatMessageList({
             className={`flex ${isOwn ? "justify-end" : "justify-start"} ${isPending ? uiInactiveItem : ""}`}
           >
             <div
-              className={`max-w-[75%] px-3 lg:px-4 py-2 lg:py-2.5 ${uiCorner} text-sm lg:text-base ${
+              className={`${uiWidthChatBubble} px-3 lg:px-4 py-2 lg:py-2.5 ${uiCorner} text-sm lg:text-base ${
                 isOwn ? colourAmberFill : `${colourFillRaised} ${colourTextPrimary}`
               }`}
             >

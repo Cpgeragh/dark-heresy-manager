@@ -8,6 +8,7 @@ import {
 } from "../ui/styles/colourTokens";
 import { uiSpinner, uiTextBody, uiTextPlaceholder } from "../ui/styles/editableStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiWidthSplashTitle } from "../ui/styles/widthStyles";
 
 interface SplashScreenProps {
   label: string;
@@ -32,7 +33,9 @@ export function SplashScreen({ label }: SplashScreenProps) {
           />
         </div>
 
-        <div className="h-[58px] max-w-[calc(100vw-2rem)] flex flex-col items-center justify-center gap-1 text-center">
+        <div
+          className={`h-[58px] ${uiWidthSplashTitle} flex flex-col items-center justify-center gap-1 text-center`}
+        >
           <span
             className={`font-cinzel text-4xl font-bold tracking-[0.1em] ${colourSplashTitle} leading-none whitespace-nowrap`}
           >

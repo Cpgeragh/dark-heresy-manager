@@ -38,6 +38,7 @@ import { ManageActionRow } from "../ui/modals/ManageActionRow";
 import { ConfirmModal } from "../ui/modals/ConfirmModal";
 import { CustomFormShell } from "../ui/forms/CustomFormShell";
 import { FormField } from "../components/FormField";
+import { uiWidthSmall, uiWidthMedium } from "../ui/styles/widthStyles";
 
 interface Props {
   effectiveUserId: string;
@@ -312,7 +313,7 @@ export default function Settings({
             if (await handleSaveName()) setEditNameOpen(false);
           }}
           onClose={() => !savingName && setEditNameOpen(false)}
-          maxWidth="max-w-sm"
+          maxWidth={uiWidthSmall}
         >
           <FormField
             label="Display Name"
@@ -374,7 +375,7 @@ export default function Settings({
           isEmpty={devices.length === 0}
           emptyMessage="No connected devices found."
           hideSearch
-          maxWidth="max-w-md"
+          maxWidth={uiWidthMedium}
           suspended={
             renameTarget !== null ||
             remoteDisconnectTarget !== null ||
@@ -436,7 +437,7 @@ export default function Settings({
             setRenameTarget(null);
             setRenameDraft("");
           }}
-          maxWidth="max-w-sm"
+          maxWidth={uiWidthSmall}
         >
           {!renameTarget.name && (
             <p className={`text-sm ${uiTextBody} lg:text-base`}>

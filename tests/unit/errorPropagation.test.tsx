@@ -75,6 +75,7 @@ vi.mock("../../src/components/Toast", () => ({
 
 import Onboarding from "../../src/pages/Onboarding";
 import { rememberAccountConnection } from "../../src/services/accountConnectionMarker";
+import { uiWidthContent } from "../../src/ui/styles/widthStyles";
 
 const user = { uid: "user-1" } as User;
 
@@ -145,6 +146,18 @@ describe("onboarding error propagation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reconnect account" }));
     expect(await screen.findByRole("heading", { name: "Connect Existing Account" })).toBeVisible();
     expect(mockCreateAccount).not.toHaveBeenCalled();
+  });
+
+  it("draws the welcome card at the content width", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Onboarding user={user} effectiveUserId="user-1" firstName={null} onComplete={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    const card = container.querySelector("main > div");
+    expect(card).toHaveClass(uiWidthContent, "w-full");
+    expect(card).not.toHaveClass("max-w-sm", "lg:max-w-md");
   });
 
   it("requires confirmation before a returning device starts a separate account", () => {

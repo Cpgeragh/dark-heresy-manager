@@ -22,6 +22,7 @@ import { CHARACTER_SAVE_JOBS } from "../../context/wakeJobs";
 import { useWakeServer } from "../../context/useServerWake";
 import { colourPickerCustomAction } from "../styles/colourTokens";
 import { uiCorner } from "../styles/shapeStyles";
+import { uiWidthLarge } from "../styles/widthStyles";
 
 export function PickerBody({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={`p-4 lg:p-5 ${uiStackBody} ${className}`.trim()} {...props} />;
@@ -124,7 +125,7 @@ export function PickerModal({
   footer,
   maxHeight = "max-h-[85vh]",
   fixedHeight = false,
-  maxWidth = "max-w-lg lg:max-w-2xl",
+  maxWidth = uiWidthLarge,
   scrollPositionRef,
   suspended = false,
   children,

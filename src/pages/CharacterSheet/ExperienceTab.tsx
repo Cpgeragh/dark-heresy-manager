@@ -53,6 +53,7 @@ import { ModalShell } from "../../ui/modals/ModalShell";
 import { ModalHeader } from "../../ui/modals/ModalHeader";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { RequiredFieldsNote } from "../../ui/forms/CustomFormFooter";
+import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { InfoModal } from "../../components/InfoModal";
 import { AccordionCard } from "../../ui/AccordionCard";
 import { OptionPickerScreen } from "../../ui/pickers/OptionPickerScreen";
@@ -84,6 +85,7 @@ import { MELEE_WEAPON_REFERENCE } from "../../data/reference/weaponReference";
 import { useXpHistory } from "../../hooks/useXpHistory";
 import { xpHistoryDate } from "../../utils/xpHistory";
 import { uiCorner } from "../../ui/styles/shapeStyles";
+import { uiWidthSmall, uiWidthMedium } from "../../ui/styles/widthStyles";
 
 interface ExperienceTabProps {
   campaignId: string;
@@ -231,7 +233,7 @@ function XpTransactionModal({
   };
 
   return (
-    <ModalShell ariaLabel={title} onClose={onClose} className="max-w-sm overflow-y-auto">
+    <ModalShell ariaLabel={title} onClose={onClose} className={`${uiWidthSmall} overflow-y-auto`}>
       <ModalHeader title={modalTitle} onClose={onClose} />
       <div className={`${uiStackBody} p-4 lg:p-5`}>
         {!isSpend && (
@@ -516,203 +518,184 @@ function RankUpModal({
 
   return (
     <>
-      <ModalShell
-        ariaLabel="Confirm Rank Up"
+      <CustomFormShell
+        title="Confirm Rank Up"
+        canSubmit={
+          Boolean(selectedRank) &&
+          !(selectedMeleeWeaponChoice !== undefined && !selectedMeleeWeaponReferenceId)
+        }
+        submitLabel="Confirm Rank Up"
+        saving={saving}
+        onSubmit={confirm}
         onClose={cancel}
-        className="max-w-lg overflow-y-auto"
         suspended={xpAction !== null || rankTypePickerOpen || saving}
+        showRequiredNote={false}
+        maxWidth={uiWidthMedium}
       >
-        <ModalHeader title="Confirm Rank Up" onClose={cancel} />
-        <div className={`${uiStackBody} p-4 lg:p-5`}>
-          <div>
-            <div className={uiTextLabel}>Current Rank</div>
-            <div className={`mt-1 text-lg ${colourTextPrimary} lg:text-xl`}>
-              {getRankDisplayName(
-                character.experience.alternateRanks ?? [],
-                progression.currentRank
-              )}
-            </div>
+        <div>
+          <div className={uiTextLabel}>Current Rank</div>
+          <div className={`mt-1 text-lg ${colourTextPrimary} lg:text-xl`}>
+            {getRankDisplayName(character.experience.alternateRanks ?? [], progression.currentRank)}
           </div>
+        </div>
 
-          <div className={uiStackField}>
-            <div className={uiTextLabel}>
-              {progression.requiresBranchChoice ? "Choose the next Career path" : "Next Rank"}
-            </div>
-            <div
-              className={`${uiOptionGrid} grid-cols-1 ${progression.nextRanks.length > 1 ? "sm:grid-cols-2" : ""}`}
-            >
-              {progression.nextRanks.length === 1 ? (
-                <div className={ACTIVE_RANK_CHOICE_CLASS} data-testid="single-next-rank">
-                  {progression.nextRanks[0].name}
-                </div>
-              ) : (
-                progression.nextRanks.map((rank) => (
-                  <Button
-                    key={rank.id}
-                    variant={selectedRankId === rank.id ? "careerBranch" : "careerBranchMuted"}
-                    onClick={() => {
-                      setSelectedRankId(rank.id);
-                      selectAlternateRank("");
-                      setRankTypePickerOpen(getAvailableAlternateRanks(rank).length >= 2);
-                    }}
-                    aria-pressed={selectedRankId === rank.id}
-                  >
-                    {rank.name}
-                  </Button>
-                ))
-              )}
-            </div>
+        <div className={uiStackField}>
+          <div className={uiTextLabel}>
+            {progression.requiresBranchChoice ? "Choose the next Career path" : "Next Rank"}
           </div>
-
-          {availableAlternateRanks.length === 1 && (
-            <div className={uiStackField}>
-              <div className={uiTextLabel}>Rank type</div>
-              <div className={`${uiOptionGrid} grid-cols-1 sm:grid-cols-2`}>
+          <div
+            className={`${uiOptionGrid} grid-cols-1 ${progression.nextRanks.length > 1 ? "sm:grid-cols-2" : ""}`}
+          >
+            {progression.nextRanks.length === 1 ? (
+              <div className={ACTIVE_RANK_CHOICE_CLASS} data-testid="single-next-rank">
+                {progression.nextRanks[0].name}
+              </div>
+            ) : (
+              progression.nextRanks.map((rank) => (
                 <Button
-                  variant={selectedAlternateRankId === "" ? "careerPath" : "careerPathMuted"}
-                  onClick={() => selectAlternateRank("")}
-                  aria-pressed={selectedAlternateRankId === ""}
+                  key={rank.id}
+                  variant={selectedRankId === rank.id ? "careerBranch" : "careerBranchMuted"}
+                  onClick={() => {
+                    setSelectedRankId(rank.id);
+                    selectAlternateRank("");
+                    setRankTypePickerOpen(getAvailableAlternateRanks(rank).length >= 2);
+                  }}
+                  aria-pressed={selectedRankId === rank.id}
                 >
-                  {selectedRank?.name ?? "Normal Career Rank"}
+                  {rank.name}
                 </Button>
-                {availableAlternateRanks.map((alternateRank) => (
+              ))
+            )}
+          </div>
+        </div>
+
+        {availableAlternateRanks.length === 1 && (
+          <div className={uiStackField}>
+            <div className={uiTextLabel}>Rank type</div>
+            <div className={`${uiOptionGrid} grid-cols-1 sm:grid-cols-2`}>
+              <Button
+                variant={selectedAlternateRankId === "" ? "careerPath" : "careerPathMuted"}
+                onClick={() => selectAlternateRank("")}
+                aria-pressed={selectedAlternateRankId === ""}
+              >
+                {selectedRank?.name ?? "Normal Career Rank"}
+              </Button>
+              {availableAlternateRanks.map((alternateRank) => (
+                <Button
+                  key={alternateRank.id}
+                  variant={
+                    selectedAlternateRankId === alternateRank.id ? "careerPath" : "careerPathMuted"
+                  }
+                  onClick={() => selectAlternateRank(alternateRank.id)}
+                  aria-pressed={selectedAlternateRankId === alternateRank.id}
+                >
+                  {alternateRank.name}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {availableAlternateRanks.length >= 2 && selectedRankTypeName && (
+          <div className={uiStackField}>
+            <div className={uiTextLabel}>Rank type</div>
+            <Button
+              fullWidth
+              variant="careerPath"
+              onClick={() => setRankTypePickerOpen(true)}
+              aria-haspopup="dialog"
+            >
+              {selectedRankTypeName}
+            </Button>
+          </div>
+        )}
+
+        {titleChoice && (
+          <RankTitleChoice
+            careerName={titleChoice.includesCareerName ? selectedRank?.name : undefined}
+            options={titleChoice.options}
+            value={selectedTitle || (titleChoice.includesCareerName ? "" : titleChoice.options[0])}
+            onChange={setSelectedTitle}
+          />
+        )}
+
+        {selectedMeleeWeaponChoice && (
+          <div className={uiStackField}>
+            <div className={uiTextLabel}>Choose {selectedMeleeWeaponChoice.label}</div>
+            <div className={`${uiOptionGrid} grid-cols-1 sm:grid-cols-3`}>
+              {selectedMeleeWeaponChoice.referenceIds.map((referenceId) => {
+                const weapon = MELEE_WEAPON_REFERENCE.find(
+                  (reference) => reference.id === referenceId
+                );
+                if (!weapon) return null;
+                return (
                   <Button
-                    key={alternateRank.id}
+                    key={referenceId}
                     variant={
-                      selectedAlternateRankId === alternateRank.id
+                      selectedMeleeWeaponReferenceId === referenceId
                         ? "careerPath"
                         : "careerPathMuted"
                     }
-                    onClick={() => selectAlternateRank(alternateRank.id)}
-                    aria-pressed={selectedAlternateRankId === alternateRank.id}
+                    onClick={() => setSelectedMeleeWeaponReferenceId(referenceId)}
+                    aria-pressed={selectedMeleeWeaponReferenceId === referenceId}
                   >
-                    {alternateRank.name}
+                    {weapon.name}
                   </Button>
-                ))}
-              </div>
+                );
+              })}
             </div>
-          )}
-
-          {availableAlternateRanks.length >= 2 && selectedRankTypeName && (
-            <div className={uiStackField}>
-              <div className={uiTextLabel}>Rank type</div>
-              <Button
-                className="w-full"
-                variant="careerPath"
-                onClick={() => setRankTypePickerOpen(true)}
-                aria-haspopup="dialog"
-              >
-                {selectedRankTypeName}
-              </Button>
-            </div>
-          )}
-
-          {titleChoice && (
-            <RankTitleChoice
-              careerName={titleChoice.includesCareerName ? selectedRank?.name : undefined}
-              options={titleChoice.options}
-              value={
-                selectedTitle || (titleChoice.includesCareerName ? "" : titleChoice.options[0])
-              }
-              onChange={setSelectedTitle}
-            />
-          )}
-
-          {selectedMeleeWeaponChoice && (
-            <div className={uiStackField}>
-              <div className={uiTextLabel}>Choose {selectedMeleeWeaponChoice.label}</div>
-              <div className={`${uiOptionGrid} grid-cols-1 sm:grid-cols-3`}>
-                {selectedMeleeWeaponChoice.referenceIds.map((referenceId) => {
-                  const weapon = MELEE_WEAPON_REFERENCE.find(
-                    (reference) => reference.id === referenceId
-                  );
-                  if (!weapon) return null;
-                  return (
-                    <Button
-                      key={referenceId}
-                      variant={
-                        selectedMeleeWeaponReferenceId === referenceId
-                          ? "careerPath"
-                          : "careerPathMuted"
-                      }
-                      onClick={() => setSelectedMeleeWeaponReferenceId(referenceId)}
-                      aria-pressed={selectedMeleeWeaponReferenceId === referenceId}
-                    >
-                      {weapon.name}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {appliedRankUpCosts.length === 0 ? (
-            <section className={`${uiSectionShell} ${uiStackSection} p-3`}>
-              <div>
-                <SectionHeader as="h3">Final XP Adjustments</SectionHeader>
-                <p className={`mt-1 text-sm lg:text-base ${uiTextBody}`}>
-                  The DM may apply an XP cost to ranking up.
-                </p>
-              </div>
-              <Button
-                className="w-full"
-                variant="warningOutline"
-                onClick={() => setXpAction("spend")}
-                disabled={remaining <= 0}
-              >
-                Spend XP
-              </Button>
-            </section>
-          ) : (
-            <section className={`${uiSectionShell} ${uiStackList} p-3`}>
-              <div className={uiTextLabel}>Applied Rank Up XP Cost</div>
-              <div className={`${uiSplitRowTop} ${uiSectionShell} px-3 py-2 text-sm lg:text-base`}>
-                <div className={uiLabelValueGrid}>
-                  <span className={uiTextLabel}>Amount</span>
-                  <span className={`font-code ${colourTextPrimary}`}>
-                    {appliedRankUpCostAmount} XP
-                  </span>
-                  <span className={uiTextLabel}>Reason</span>
-                  <span className={uiTextBody}>
-                    {appliedRankUpCostReason || "No reason provided"}
-                  </span>
-                </div>
-                <Button
-                  className="shrink-0"
-                  variant="warningOutline"
-                  size="sm"
-                  onClick={() => setXpAction("spend")}
-                >
-                  Change XP Cost
-                </Button>
-              </div>
-            </section>
-          )}
-
-          <div className={uiTwoColumnGrid}>
-            <Button
-              onClick={confirm}
-              disabled={
-                !selectedRank ||
-                (selectedMeleeWeaponChoice !== undefined && !selectedMeleeWeaponReferenceId)
-              }
-              loading={saving}
-              loadingLabel="Saving"
-            >
-              Confirm Rank Up
-            </Button>
-            <Button variant="neutral" onClick={cancel} disabled={saving}>
-              Cancel
-            </Button>
           </div>
-        </div>
-      </ModalShell>
+        )}
+
+        {appliedRankUpCosts.length === 0 ? (
+          <section className={`${uiSectionShell} ${uiStackSection} p-3`}>
+            <div>
+              <SectionHeader as="h3">Final XP Adjustments</SectionHeader>
+              <p className={`mt-1 text-sm lg:text-base ${uiTextBody}`}>
+                The DM may apply an XP cost to ranking up.
+              </p>
+            </div>
+            <Button
+              fullWidth
+              variant="warningOutline"
+              onClick={() => setXpAction("spend")}
+              disabled={remaining <= 0}
+            >
+              Spend XP
+            </Button>
+          </section>
+        ) : (
+          <section className={`${uiSectionShell} ${uiStackList} p-3`}>
+            <div className={uiTextLabel}>Applied Rank Up XP Cost</div>
+            <div className={`${uiSplitRowTop} ${uiSectionShell} px-3 py-2 text-sm lg:text-base`}>
+              <div className={uiLabelValueGrid}>
+                <span className={uiTextLabel}>Amount</span>
+                <span className={`font-code ${colourTextPrimary}`}>
+                  {appliedRankUpCostAmount} XP
+                </span>
+                <span className={uiTextLabel}>Reason</span>
+                <span className={uiTextBody}>
+                  {appliedRankUpCostReason || "No reason provided"}
+                </span>
+              </div>
+              <Button
+                className="shrink-0"
+                variant="warningOutline"
+                size="sm"
+                onClick={() => setXpAction("spend")}
+              >
+                Change XP Cost
+              </Button>
+            </div>
+          </section>
+        )}
+      </CustomFormShell>
 
       {rankTypePickerOpen && selectedRank && (
         <OptionPickerScreen
           standalone
           title="Choose Rank Type"
-          maxWidth="max-w-lg"
+          maxWidth={uiWidthMedium}
           options={[
             { value: "", label: selectedRank.name },
             ...availableAlternateRanks.map((rank) => ({ value: rank.id, label: rank.name })),

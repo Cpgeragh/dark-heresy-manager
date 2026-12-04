@@ -68,6 +68,7 @@ import { recordComponentRender } from "../../../performance/performanceMetrics";
 import { DESKTOP_LAYOUT_QUERY, useMediaQuery } from "../../../hooks/useMediaQuery";
 import { uiCornerSmall } from "../../../ui/styles/shapeStyles";
 import { FormLabel } from "../../../ui/forms/FormLabel";
+import { uiWidthSmall } from "../../../ui/styles/widthStyles";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -786,7 +787,7 @@ export function PsychicTab({
           onClose={() => setPurchaseChoiceTarget(null)}
           isEmpty={false}
           hideSearch
-          maxWidth="max-w-sm"
+          maxWidth={uiWidthSmall}
           suspended={pickerTarget !== null}
         >
           <PickerList>

@@ -49,6 +49,7 @@ import { useAssignedItemPick, type AssignedItemNeeds } from "../../../hooks/useA
 import { AssignedItemPickScreen } from "../../../ui/pickers/AssignedItemPickScreen";
 import { AssignedOnAddNote } from "../../../ui/pickers/AssignedOnAddNote";
 import { FormLabel } from "../../../ui/forms/FormLabel";
+import { uiWidthMedium } from "../../../ui/styles/widthStyles";
 
 interface Props {
   editable?: boolean;
@@ -165,7 +166,7 @@ export function ImplantPicker({
         confirmLabel="Continue"
         onBack={resetPicker}
         onConfirm={confirmCost}
-        maxWidth="max-w-md lg:max-w-lg"
+        maxWidth={uiWidthMedium}
       />
     );
   }
@@ -176,7 +177,7 @@ export function ImplantPicker({
       <ModalShell
         ariaLabel={selected.name}
         onClose={resetPicker}
-        className="max-w-md lg:max-w-lg overflow-y-auto"
+        className={`${uiWidthMedium} overflow-y-auto`}
       >
         <ModalHeader title={selected.name} onClose={resetPicker} />
 
@@ -243,7 +244,7 @@ export function ImplantPicker({
       <ModalShell
         ariaLabel={selected.name}
         onClose={resetPicker}
-        className="max-w-md lg:max-w-lg overflow-y-auto"
+        className={`${uiWidthMedium} overflow-y-auto`}
       >
         <ModalHeader title={selected.name} onClose={resetPicker} />
 
@@ -275,7 +276,7 @@ export function ImplantPicker({
       <ModalShell
         ariaLabel={selected.name}
         onClose={resetPicker}
-        className="max-w-md lg:max-w-lg overflow-y-auto"
+        className={`${uiWidthMedium} overflow-y-auto`}
       >
         <ModalHeader title={selected.name} onClose={resetPicker} />
 

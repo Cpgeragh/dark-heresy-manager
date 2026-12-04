@@ -5,6 +5,7 @@ import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
 import { colourQrBackground } from "../styles/colourTokens";
 import { uiCorner } from "../styles/shapeStyles";
+import { uiWidthSmall } from "../styles/widthStyles";
 
 interface Props {
   title: string;
@@ -14,7 +15,7 @@ interface Props {
 
 export function QrModal({ title, url, onClose }: Props) {
   return (
-    <ModalShell ariaLabel={title} onClose={onClose} className="max-w-[21rem] overflow-y-auto">
+    <ModalShell ariaLabel={title} onClose={onClose} className={`${uiWidthSmall} overflow-y-auto`}>
       <ModalHeader title={title} onClose={onClose} />
       <div className="p-5 lg:p-6">
         <div className={`mx-auto w-fit ${uiCorner} ${colourQrBackground} p-3`}>

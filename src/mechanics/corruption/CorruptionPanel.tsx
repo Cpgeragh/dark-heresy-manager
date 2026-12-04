@@ -66,6 +66,7 @@ import {
   corruptionStepperClass,
 } from "./corruptionUi";
 import { FormLabel } from "../../ui/forms/FormLabel";
+import { uiWidthContent } from "../../ui/styles/widthStyles";
 
 interface CorruptionPanelProps {
   corruption?: CorruptionBlock;
@@ -106,7 +107,7 @@ function CorruptionStatusChips({ points }: { points: number }) {
   const nextMalignancyTest = getNextMalignancyTestPoints(safePoints);
 
   return (
-    <div className={`w-full max-w-md ${uiStackSection}`}>
+    <div className={`w-full ${uiWidthContent} ${uiStackSection}`}>
       <SegmentedTimeline
         value={safePoints}
         segments={CORRUPTION_TIMELINE_SEGMENTS}

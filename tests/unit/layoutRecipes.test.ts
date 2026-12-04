@@ -187,6 +187,53 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("types no maximum width by hand outside the shared widths", () => {
+    const typed = /(?<![\w-])max-w-(?!full\b)/;
+    const offenders: string[] = [];
+
+    for (const file of sourceFiles(join(__dirname, "../../src"))) {
+      if (file.endsWith(join("ui", "styles", "widthStyles.ts"))) continue;
+      readFileSync(file, "utf8")
+        .split(/\r?\n/)
+        .forEach((line, index) => {
+          if (typed.test(line)) offenders.push(`${file}:${index + 1}`);
+        });
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("makes a button full width only through its own setting", () => {
+    const offenders: string[] = [];
+
+    for (const file of sourceFiles(join(__dirname, "../../src"))) {
+      const source = ts.createSourceFile(
+        file,
+        readFileSync(file, "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+        ts.ScriptKind.TSX
+      );
+      const visit = (node: ts.Node) => {
+        if (
+          (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+          node.tagName.getText(source) === "Button"
+        ) {
+          const classes = node.attributes.properties.find(
+            (property) => property.name?.getText(source) === "className"
+          );
+          const text = classes?.getText(source) ?? "";
+          // A button that is full width on a phone only has no setting of its own.
+          if (hasClass(text, "w-full") && !text.includes("sm:w-auto")) offenders.push(file);
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(source);
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
   it("draws the message box row from the shared field action row", () => {
     const text = readFileSync(join(__dirname, "../../src/components/MessageInput.tsx"), "utf8");
     expect(text).toContain("uiFieldActionRow");

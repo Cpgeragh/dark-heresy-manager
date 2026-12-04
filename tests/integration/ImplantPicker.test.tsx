@@ -8,6 +8,7 @@ import { ImplantPicker } from "../../src/pages/CharacterSheet/CyberneticsTab/Imp
 import { CYBERNETICS_REFERENCE } from "../../src/data/reference/cyberneticsReference";
 import { SkillSource } from "../../src/types/SkillSource";
 import { craftsmanshipValue } from "../../src/pages/CharacterSheet/CyberneticsTab/cyberneticsHelpers";
+import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 // "Auger Arrays" is a real reference entry with no requiresLocation and a
 // fixed (non-variable) cost, so clicking it goes straight to the
@@ -68,6 +69,27 @@ describe("ImplantPicker", () => {
       undefined,
       "0 kg"
     );
+  });
+
+  it("keeps the list and every step at the medium size", async () => {
+    const user = userEvent.setup();
+    renderPicker();
+    const shown = () => document.querySelector('dialog[data-modal-suspended="false"]');
+    expect(shown()).toHaveClass(uiWidthMedium);
+
+    await user.click(row(VARIABLE_LOCATION_IMPLANT_NAME));
+    expect(shown()).toHaveClass(uiWidthMedium);
+    await user.type(screen.getByLabelText(/Cost \(Thrones\)/), "2500");
+    await user.click(screen.getByLabelText(/Rarity/));
+    await user.click(screen.getByRole("button", { name: "Near Unique" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("Select installation side:")).toBeInTheDocument();
+    expect(shown()).toHaveClass(uiWidthMedium);
+
+    await user.click(screen.getByRole("button", { name: "Left Arm" }));
+    expect(screen.getByText("Select craftsmanship quality:")).toBeInTheDocument();
+    expect(shown()).toHaveClass(uiWidthMedium);
+    expect(shown()).not.toHaveClass("max-w-md");
   });
 
   it("adds the weight typed on the weight step as kilograms", async () => {

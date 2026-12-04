@@ -54,6 +54,7 @@ import {
   UNLOCKED_ALL_TABS_ID,
   type UnlockedAllTab,
 } from "../../ui/pickers/unlockedAllTabs";
+import { uiWidthMedium } from "../../ui/styles/widthStyles";
 
 export type AnyListItem = TalentData | TraitData;
 
@@ -614,7 +615,7 @@ export function TalentPickerModal({
         suspended={suspended}
         isEmpty={false}
         hideSearch
-        maxWidth="max-w-lg"
+        maxWidth={uiWidthMedium}
         scrollPositionRef={detailScrollPositionRef}
       >
         <PickerBody>

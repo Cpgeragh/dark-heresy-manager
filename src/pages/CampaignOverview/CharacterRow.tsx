@@ -39,6 +39,7 @@ import { ChatMessageButton } from "../../components/chat/ChatMessageButton";
 import { PortraitUpload } from "../../components/PortraitUpload";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { uiIconSize } from "../../ui/styles/iconStyles";
+import { uiWidthSmall } from "../../ui/styles/widthStyles";
 
 function formatAction(action: ClaimLogAction): string {
   switch (action) {
@@ -290,7 +291,7 @@ export function CharacterRow({
         <ModalShell
           ariaLabel="Character history"
           onClose={() => setHistoryRequested(false)}
-          className="max-w-xs lg:max-w-sm overflow-y-auto"
+          className={`${uiWidthSmall} overflow-y-auto`}
         >
           <ModalHeader title="History" onClose={() => setHistoryRequested(false)} />
           <div className={`p-4 lg:p-5 ${uiStackField}`}>

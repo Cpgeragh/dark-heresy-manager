@@ -22,6 +22,7 @@ vi.mock("../../src/components/Toast", () => ({
 }));
 
 import { PortraitUpload } from "../../src/components/PortraitUpload";
+import { uiWidthSmall } from "../../src/ui/styles/widthStyles";
 
 function renderUpload(props: Partial<React.ComponentProps<typeof PortraitUpload>> = {}) {
   render(<PortraitUpload campaignId="campaign-1" characterId="char-1" canEdit={true} {...props} />);
@@ -76,6 +77,9 @@ describe("PortraitUpload", () => {
     );
     expect(screen.getByText("Mock Cropper")).toBeInTheDocument();
     expect(screen.getByRole("slider")).toHaveClass("accent-red-500");
+    const dialog = screen.getByRole("dialog", { name: "Position Portrait" });
+    expect(dialog).toHaveClass(uiWidthSmall);
+    expect(dialog).not.toHaveClass("max-w-xs");
     expect(screen.getByRole("slider")).toHaveClass("focus-visible:ring-red-500");
     expect(screen.getByRole("slider")).not.toHaveClass("accent-red-600");
   });

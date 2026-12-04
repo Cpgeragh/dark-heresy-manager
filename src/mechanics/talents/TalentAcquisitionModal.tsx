@@ -52,6 +52,7 @@ import {
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { CheckboxRow } from "../../ui/forms/CheckboxRow";
 import { CustomFormFooter } from "../../ui/forms/CustomFormFooter";
+import { uiWidthMedium } from "../../ui/styles/widthStyles";
 
 export type { TalentAcquisitionResult } from "./talentAcquisitionResult";
 
@@ -522,7 +523,7 @@ export function TalentAcquisitionModal({
         onQueryChange={setFatalRemovalQuery}
         onClose={() => setShowFatalRemovalPicker(false)}
         isEmpty={filteredFatalRemovalItems.length === 0}
-        maxWidth="max-w-lg"
+        maxWidth={uiWidthMedium}
         footer={
           <Button fullWidth onClick={() => setShowFatalRemovalPicker(false)}>
             Done ({fatalRemovalItems.length} selected)
@@ -563,7 +564,7 @@ export function TalentAcquisitionModal({
       onClose={onClose}
       isEmpty={false}
       hideSearch
-      maxWidth="max-w-lg"
+      maxWidth={uiWidthMedium}
       scrollPositionRef={acquisitionScrollPositionRef}
       footer={
         <div className={uiStackList}>

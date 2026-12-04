@@ -28,6 +28,7 @@ import { RollChip } from "../../ui/chips/RollChip";
 import { sanitizePositiveIntegerInput } from "../../utils/formInput";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { CustomFormFooter } from "../../ui/forms/CustomFormFooter";
+import { uiWidthMedium } from "../../ui/styles/widthStyles";
 
 export interface TraitAcquisitionResult {
   entry: TalentEntry;
@@ -330,7 +331,7 @@ export function TraitAcquisitionModal({
         onClose={onClose}
         hideSearch
         isEmpty={false}
-        maxWidth="max-w-lg"
+        maxWidth={uiWidthMedium}
       >
         <PickerBody>
           <div className={uiStackBody}>
@@ -452,7 +453,7 @@ export function TraitAcquisitionModal({
         onClose={onClose}
         hideSearch
         isEmpty={false}
-        maxWidth="max-w-lg"
+        maxWidth={uiWidthMedium}
       >
         <PickerBody>
           <div className={uiStackBody}>
@@ -598,7 +599,7 @@ export function TraitAcquisitionModal({
       onClose={onClose}
       hideSearch
       isEmpty={false}
-      maxWidth="max-w-lg"
+      maxWidth={uiWidthMedium}
     >
       <PickerBody>
         <div className={uiStackBody}>

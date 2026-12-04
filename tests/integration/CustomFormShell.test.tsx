@@ -38,6 +38,72 @@ describe("CustomFormShell", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("presses a focused button inside the form on Enter, without sending the form", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onPick = vi.fn();
+    render(
+      <CustomFormShell
+        title="Choices"
+        canSubmit
+        submitLabel="Save"
+        onSubmit={onSubmit}
+        onClose={vi.fn()}
+      >
+        <button type="button" onClick={onPick}>
+          Pick one
+        </button>
+      </CustomFormShell>
+    );
+
+    screen.getByRole("button", { name: "Pick one" }).focus();
+    await user.keyboard("{Enter}");
+
+    expect(onPick).toHaveBeenCalledOnce();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("shows the Required note unless it is switched off", () => {
+    const shell = (showRequiredNote?: boolean) => (
+      <CustomFormShell
+        title="Note"
+        canSubmit
+        submitLabel="Save"
+        onSubmit={vi.fn()}
+        onClose={vi.fn()}
+        showRequiredNote={showRequiredNote}
+      >
+        <p>Body</p>
+      </CustomFormShell>
+    );
+    const view = render(shell());
+    expect(screen.getByText("Required")).toBeInTheDocument();
+
+    view.rerender(shell(false));
+    expect(screen.queryByText("Required")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
+  it("stays mounted but hidden while suspended", () => {
+    render(
+      <CustomFormShell
+        title="Behind"
+        canSubmit
+        submitLabel="Save"
+        onSubmit={vi.fn()}
+        onClose={vi.fn()}
+        suspended
+      >
+        <p>Body</p>
+      </CustomFormShell>
+    );
+
+    expect(document.querySelector('dialog[aria-label="Behind"]')).toHaveAttribute(
+      "data-modal-suspended",
+      "true"
+    );
+  });
+
   it.each([
     ["the form cannot be submitted", false, false],
     ["the form is saving", true, true],

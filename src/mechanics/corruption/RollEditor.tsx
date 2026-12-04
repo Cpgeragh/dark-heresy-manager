@@ -40,7 +40,7 @@ export function RollEditor({
       isEmpty={false}
       footer={
         <Button
-          className="w-full"
+          fullWidth
           disabled={!canSave}
           onClick={() =>
             onSave(

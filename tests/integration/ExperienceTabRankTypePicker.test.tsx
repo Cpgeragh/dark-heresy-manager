@@ -23,6 +23,7 @@ vi.mock("shared-rules", async (importOriginal) => {
 import { ExperienceTab } from "../../src/pages/CharacterSheet/ExperienceTab";
 import type { Character } from "../../src/types/Character";
 import { createEmptyCharacterData } from "../../src/utils/characterFactory";
+import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 function makeCleric(rank: string, spent: number): Character {
   const character = createEmptyCharacterData({
@@ -57,6 +58,19 @@ function renderTab(character: Character) {
 }
 
 describe("ExperienceTab Rank type picker", () => {
+  it("keeps Confirm Rank Up hidden behind the Rank Type list", async () => {
+    const user = userEvent.setup();
+    renderTab(makeCleric("Priest", 2_000));
+
+    await user.click(screen.getByRole("button", { name: "Rank Up" }));
+
+    expect(document.querySelector('dialog[aria-label="Confirm Rank Up"]')).toHaveAttribute(
+      "data-modal-suspended",
+      "true"
+    );
+    expect(screen.getByRole("dialog", { name: "Choose Rank Type" })).toHaveClass(uiWidthMedium);
+  });
+
   it("opens the standard closeable picker directly at a non-branching Rank with two alternatives", async () => {
     const user = userEvent.setup();
     const onUpdateCharacter = renderTab(makeCleric("Priest", 2_000));

@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 
 import { WeaponTrainingTab } from "../../src/pages/CharacterSheet/WeaponTrainingTab";
 import type { WeaponTrainingBlock } from "../../src/types/Character";
+import { uiWidthContent } from "../../src/ui/styles/widthStyles";
 
 function makeBlock(over: Partial<WeaponTrainingBlock> = {}): WeaponTrainingBlock {
   return { trained: [], exoticWeapons: [], ...over };
@@ -301,6 +302,16 @@ describe("WeaponTrainingTab", () => {
       weaponTraining: makeBlock({ exoticWeapons: [{ name: "Needle Pistol", cost: 200 }] }),
     });
     expect(screen.getByText("Needle Pistol")).toBeInTheDocument();
+  });
+
+  it("holds the exotic weapon pills in a row of the content width", () => {
+    renderTab({
+      weaponTraining: makeBlock({ exoticWeapons: [{ name: "Needle Pistol", cost: 200 }] }),
+    });
+
+    const row = screen.getByLabelText("Remove Needle Pistol").closest(".mx-auto");
+    expect(row).toHaveClass(uiWidthContent, "justify-center");
+    expect(row).not.toHaveClass("max-w-xl");
   });
 
   it("shows a confirm dialog and only calls onUpdate after confirming, when an exotic weapon chip is clicked", async () => {

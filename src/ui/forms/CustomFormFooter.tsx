@@ -21,6 +21,8 @@ interface CustomFormFooterProps {
   savingLabel?: string;
   className?: string;
   formId?: string;
+  /** Switch off for a form where nothing typed is required. */
+  showRequiredNote?: boolean;
 }
 
 /** Shared validation note and actions for custom-item forms. */
@@ -33,10 +35,11 @@ export function CustomFormFooter({
   savingLabel = "Saving",
   className = "",
   formId,
+  showRequiredNote = true,
 }: CustomFormFooterProps) {
   return (
     <div className={`${uiStackList} ${className}`.trim()}>
-      <RequiredFieldsNote />
+      {showRequiredNote && <RequiredFieldsNote />}
       <div className={uiTwoColumnGrid}>
         <Button
           type={formId ? "submit" : "button"}

@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CharacterHeader, TalentsAndTraitsBlock } from "../../src/types/Character";
 import { CompleteBackgroundSetupModal } from "../../src/pages/CharacterSheet/BackgroundTab/CompleteBackgroundSetupModal";
+import { uiWidthLarge } from "../../src/ui/styles/widthStyles";
 
 function modalProps(
   overrides: {
@@ -40,6 +41,14 @@ describe("CompleteBackgroundSetupModal", () => {
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(complete.onComplete).toHaveBeenCalledOnce();
+  });
+
+  it("is a large pop-up", () => {
+    render(<CompleteBackgroundSetupModal {...modalProps()} />);
+
+    const dialog = screen.getByRole("dialog", { name: "Complete Background" });
+    expect(dialog).toHaveClass(...uiWidthLarge.split(" "));
+    expect(dialog).not.toHaveClass("max-w-2xl");
   });
 
   it("provides an explicit dashboard exit", async () => {

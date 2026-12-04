@@ -92,7 +92,7 @@ export function IntegratedWeaponPicker({
         hideSearch
         footer={
           <Button
-            className="w-full"
+            fullWidth
             onClick={() => {
               if (selected.kind === "ranged") {
                 onSelectRanged(selected.ref, craftsmanship);

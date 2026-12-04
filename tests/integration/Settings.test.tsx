@@ -41,6 +41,7 @@ vi.mock("../../src/components/Toast", () => ({
 }));
 
 import Settings from "../../src/pages/Settings";
+import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -316,6 +317,17 @@ describe("Settings linked device", () => {
     for (const linkedDate of screen.getAllByText(/^Linked /)) {
       expect(linkedDate).toHaveClass("text-sky-300/85");
     }
+  });
+
+  it("opens Manage Devices at the medium size", async () => {
+    const user = userEvent.setup();
+    renderSettings();
+
+    await user.click(screen.getByRole("button", { name: "Manage Devices" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Manage Devices" });
+    expect(dialog).toHaveClass(uiWidthMedium);
+    expect(dialog).not.toHaveClass("max-w-md");
   });
 
   it("reports a device-list error when Manage Devices is requested", async () => {

@@ -4,6 +4,7 @@ import { CenteredTitleHeader } from "../CenteredTitleHeader";
 import { uiTwoColumnGrid, uiStackBody, uiTextBody } from "../styles/editableStyles";
 import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
+import { uiWidthSmall } from "../styles/widthStyles";
 
 interface ConfirmModalProps {
   title: string;
@@ -66,7 +67,7 @@ export function ConfirmModal({
       onClose={close}
       closeOnBackdrop={dismissible && !waiting}
       closeOnEscape={dismissible && !waiting}
-      className="max-w-sm"
+      className={uiWidthSmall}
     >
       {dismissible ? (
         <ModalHeader title={title} onClose={close} />

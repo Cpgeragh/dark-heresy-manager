@@ -20,6 +20,10 @@ interface CustomFormShellProps {
   maxHeight?: string;
   maxWidth?: string;
   bodyClassName?: string;
+  /** Keeps the form mounted but hidden while another pop-up stands in front of it. */
+  suspended?: boolean;
+  /** Switch off for a form where nothing typed is required. */
+  showRequiredNote?: boolean;
 }
 
 /**
@@ -43,11 +47,14 @@ export function CustomFormShell({
   maxHeight = "max-h-[92vh]",
   maxWidth,
   bodyClassName = "",
+  suspended = false,
+  showRequiredNote,
 }: CustomFormShellProps) {
   const formId = useId();
   return (
     <PickerModal
       title={title}
+      suspended={suspended}
       closeLabel={closeLabel}
       closeAriaLabel={closeAriaLabel}
       scrollPositionRef={scrollPositionRef}
@@ -67,6 +74,7 @@ export function CustomFormShell({
           saving={saving}
           savingLabel={savingLabel}
           formId={formId}
+          showRequiredNote={showRequiredNote}
         />
       }
     >
@@ -83,7 +91,9 @@ export function CustomFormShell({
               event.key !== "Enter" ||
               event.shiftKey ||
               event.nativeEvent.isComposing ||
-              event.target instanceof HTMLTextAreaElement
+              event.target instanceof HTMLTextAreaElement ||
+              // A button with focus takes Enter itself: it is pressed, and the form is not sent.
+              event.target instanceof HTMLButtonElement
             ) {
               return;
             }

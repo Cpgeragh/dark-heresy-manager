@@ -62,6 +62,7 @@ import {
   insanityStepperClass,
 } from "./insanityUi";
 import { FormLabel } from "../../ui/forms/FormLabel";
+import { uiWidthContent } from "../../ui/styles/widthStyles";
 
 interface InsanityPanelProps {
   insanity?: InsanityBlock;
@@ -95,7 +96,7 @@ function InsanityStatusChips({ points }: { points: number }) {
   const nextDegree = getNextInsanityDegreeEntry(safePoints);
 
   return (
-    <div className={`w-full max-w-md ${uiStackSection}`}>
+    <div className={`w-full ${uiWidthContent} ${uiStackSection}`}>
       <SegmentedTimeline
         value={safePoints}
         segments={INSANITY_TIMELINE_SEGMENTS}

@@ -7,8 +7,21 @@ import { DeleteConfirmModal } from "../../src/ui/modals/DeleteConfirmModal";
 import { ManageActionRow } from "../../src/ui/modals/ManageActionRow";
 import { ManageModal } from "../../src/ui/modals/ManageModal";
 import { uiSplitRow } from "../../src/ui/styles/editableStyles";
+import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 describe("ManageModal and ManageActionRow", () => {
+  it("is a medium window", () => {
+    render(
+      <ManageModal title="Manage Thing" ariaLabel="Manage Thing window" onClose={vi.fn()}>
+        <ManageActionRow label="First Action" info="Does the first thing." />
+      </ManageModal>
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Manage Thing window" });
+    expect(dialog).toHaveClass(uiWidthMedium);
+    expect(dialog).not.toHaveClass("max-w-md");
+  });
+
   it("draws a row as the shared split row, with the label side allowed to shrink", () => {
     render(
       <ManageActionRow label="First Action" info="Does the first thing.">

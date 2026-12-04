@@ -18,6 +18,7 @@ import { uiFocusRing, uiPressFeedback } from "../../ui/styles/buttonStyles";
 import { uiThreePartRow } from "../../ui/styles/editableStyles";
 import { uiCorner } from "../../ui/styles/shapeStyles";
 import { uiIconSize } from "../../ui/styles/iconStyles";
+import { uiWidthSmall } from "../../ui/styles/widthStyles";
 
 interface ToastItemProps {
   toast: Toast;
@@ -59,7 +60,7 @@ export function ToastItem({ toast }: ToastItemProps) {
         backdrop-blur-sm
         animate-slide-in-right
         ${uiThreePartRow} gap-3 overflow-hidden
-        w-full max-w-sm
+        w-full ${uiWidthSmall}
       `}
     >
       {/* Icon */}

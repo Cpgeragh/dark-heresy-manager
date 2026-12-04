@@ -9,6 +9,7 @@ import { uiInfoButton } from "../ui/styles/buttonStyles";
 import { uiTextBody, uiTextPlaceholder, uiStackBody } from "../ui/styles/editableStyles";
 import { colourFillPanel } from "../ui/styles/colourTokens";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiWidthLarge } from "../ui/styles/widthStyles";
 
 interface InfoModalProps {
   title: string;
@@ -65,7 +66,7 @@ export function InfoModal({ title, content, as = "button", suspended = false }: 
           ariaLabel={title}
           suspended={suspended}
           onClose={() => setOpen(false)}
-          className="max-w-sm lg:max-w-2xl max-h-[70vh] lg:max-h-[85vh] overflow-y-auto whitespace-normal"
+          className={`${uiWidthLarge} max-h-[70vh] lg:max-h-[85vh] overflow-y-auto whitespace-normal`}
         >
           <ModalHeader
             title={title}

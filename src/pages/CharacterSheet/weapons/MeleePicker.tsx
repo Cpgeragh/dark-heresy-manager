@@ -116,7 +116,7 @@ export function MeleePicker({
         hideSearch
         footer={
           <Button
-            className="w-full"
+            fullWidth
             onClick={() => {
               onSelect(selected, craftsmanship);
               resetPicker();

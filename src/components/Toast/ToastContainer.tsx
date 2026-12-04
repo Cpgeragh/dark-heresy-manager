@@ -6,6 +6,7 @@ import { MODAL_LAYER_CHANGED_EVENT, MODAL_OPENED_EVENT } from "../../ui/modals/M
 import { useToasts } from "./ToastContext";
 import { ToastItem } from "./ToastItem";
 import { uiLayerForeground } from "../../ui/styles/layerStyles";
+import { uiWidthSmall } from "../../ui/styles/widthStyles";
 
 export function ToastContainer() {
   const toasts = useToasts();
@@ -79,7 +80,7 @@ export function ToastContainer() {
     <div
       ref={containerRef}
       popover="manual"
-      className={`fixed bottom-4 left-1/2 right-auto top-auto ${uiLayerForeground} m-0 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 flex-col gap-2 overflow-visible border-0 bg-transparent p-0 sm:left-auto sm:right-4 sm:translate-x-0`}
+      className={`fixed bottom-4 left-1/2 right-auto top-auto ${uiLayerForeground} m-0 flex w-[calc(100%-2rem)] ${uiWidthSmall} -translate-x-1/2 flex-col gap-2 overflow-visible border-0 bg-transparent p-0 sm:left-auto sm:right-4 sm:translate-x-0`}
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />

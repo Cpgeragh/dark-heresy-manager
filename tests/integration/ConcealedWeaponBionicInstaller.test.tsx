@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { ConcealedWeaponBionicInstaller } from "../../src/pages/CharacterSheet/CyberneticsTab/ConcealedWeaponBionicInstaller";
 import type { CyberneticItem, RangedWeapon } from "../../src/types/Character";
+import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 // "cr-bionic-arm" is the real Bionic Arm reference id (src/data/reference/cyberneticsReference.ts).
 const BIONIC_ARM_REF_ID = "cr-bionic-arm";
@@ -29,6 +30,14 @@ function renderInstaller(
 }
 
 describe("ConcealedWeaponBionicInstaller", () => {
+  it("is a medium pop-up", () => {
+    renderInstaller();
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveClass(uiWidthMedium);
+    expect(dialog).not.toHaveClass("max-w-md");
+  });
+
   it("shows a placeholder when there is no Bionic Arm installed", () => {
     renderInstaller();
     expect(

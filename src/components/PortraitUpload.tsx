@@ -31,6 +31,7 @@ import {
 import { uiFocusRing, uiPressFeedback } from "../ui/styles/buttonStyles";
 import { uiCorner } from "../ui/styles/shapeStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiWidthSmall } from "../ui/styles/widthStyles";
 
 // ── Canvas helper ─────────────────────────────────────────────────────────────
 
@@ -193,7 +194,7 @@ export function PortraitUpload({
           ariaLabel="Position Portrait"
           onClose={handleCancel}
           closeOnBackdrop={false}
-          className="max-w-xs lg:max-w-sm overflow-y-auto"
+          className={`${uiWidthSmall} overflow-y-auto`}
         >
           <ModalHeader title="Position Portrait" onClose={handleCancel} />
           <div className={`p-4 lg:p-5 ${uiStackBody}`}>
