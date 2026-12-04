@@ -23,6 +23,8 @@ import {
   editableTextareaClass,
   uiDescriptionBox,
   uiTextBody,
+  uiButtonRow,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { DisorderRow } from "./InsanityEntryLists";
 import {
@@ -169,7 +171,7 @@ export function InsanityDisorderPicker({
               value={customName}
               onChange={(event) => setCustomName(event.target.value)}
               placeholder="Name the disorder…"
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -188,7 +190,7 @@ export function InsanityDisorderPicker({
             <FormLabel as="legend" required>
               Severity
             </FormLabel>
-            <div className={`mt-1 ${uiChipRow}`}>
+            <div className={`${uiUnderLabel} ${uiChipRow}`}>
               {customSeverityOptions.map((option) => (
                 <Chip
                   key={option}
@@ -213,7 +215,7 @@ export function InsanityDisorderPicker({
               onChange={(event) => setNotes(event.target.value)}
               placeholder="What this disorder does…"
               rows={4}
-              className={editableTextareaClass(true) + " mt-0.5"}
+              className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -252,7 +254,7 @@ export function InsanityDisorderPicker({
         <PickerBody>
           <div>
             <p className={`mb-2 text-sm lg:text-base ${uiTextBody} text-center`}>Choose Severity</p>
-            <div className="flex gap-2">
+            <div className={uiButtonRow}>
               {selected.severityOptions.map((option) => (
                 <ToggleButton
                   key={option}

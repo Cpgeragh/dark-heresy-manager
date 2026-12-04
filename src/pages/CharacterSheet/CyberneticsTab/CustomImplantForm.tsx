@@ -12,6 +12,7 @@ import {
   editableInputClass,
   uiOptionGrid,
   uiTwoColumnGrid,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import { formatMoneyInput, sanitizeMoneyInput } from "../../../ui/format/moneyFormat";
 import {
@@ -175,7 +176,7 @@ export function CustomImplantForm({
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Cybernetic name..."
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -183,7 +184,7 @@ export function CustomImplantForm({
             <FormLabel as="legend" required>
               Craftsmanship
             </FormLabel>
-            <div className={`mt-0.5 ${uiOptionGrid} grid-cols-3`}>
+            <div className={`${uiUnderLabel} ${uiOptionGrid} grid-cols-3`}>
               {CYBERNETIC_CRAFTSMANSHIP_OPTIONS.map((option) => (
                 <ToggleButton
                   key={option}
@@ -222,7 +223,7 @@ export function CustomImplantForm({
               inputMode="numeric"
               value={value}
               onChange={(event) => setValue(sanitizeMoneyInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -243,7 +244,7 @@ export function CustomImplantForm({
               value={weight}
               onChange={(event) => setWeight(sanitizeWeightInput(event.target.value))}
               placeholder="e.g. 2"
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

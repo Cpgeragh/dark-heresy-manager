@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { uiSectionShell, uiThreePartRow, uiToolbarTitle } from "./styles/editableStyles";
+import {
+  uiSectionShell,
+  uiThreePartRow,
+  uiToolbarTitle,
+  uiInlineRow,
+  uiInlineRowEnd,
+} from "./styles/editableStyles";
 
 interface TitleToolbarProps {
   title: ReactNode;
@@ -11,9 +17,9 @@ interface TitleToolbarProps {
 export function TitleToolbar({ title, left, right, className = "" }: TitleToolbarProps) {
   return (
     <div className={`${uiSectionShell} ${uiThreePartRow} p-2 ${className}`.trim()}>
-      <div className="flex items-center justify-start">{left}</div>
+      <div className={uiInlineRow}>{left}</div>
       <h2 className={uiToolbarTitle}>{title}</h2>
-      <div className="flex items-center justify-end">{right}</div>
+      <div className={uiInlineRowEnd}>{right}</div>
     </div>
   );
 }

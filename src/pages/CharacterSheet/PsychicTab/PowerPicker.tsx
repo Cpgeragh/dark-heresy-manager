@@ -15,6 +15,7 @@ import { PickerCustomAction, PickerList, PickerModal } from "../../../ui/pickers
 import { PowerCard } from "./PowerCard";
 import { normalisePowerName } from "./psychicPowerHelpers";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
+import { uiButtonRow } from "../../../ui/styles/editableStyles";
 
 function referencePowerPreview(ref: PsychicPowerRef): PsychicPower {
   return {
@@ -152,7 +153,7 @@ export function PowerPicker({
       scrollPositionRef={listScrollPositionRef}
       isEmpty={filtered.length === 0 && filteredCustom.length === 0}
       filterRow={
-        <div className="flex flex-wrap gap-2 w-full">
+        <div className={`${uiButtonRow} w-full`}>
           {!minorOnly && !requiredDiscipline && (
             <FilterButton className="flex-1" onClick={() => setShowDisciplineFilterPicker(true)}>
               {disciplineFilter ?? "All Disciplines"}

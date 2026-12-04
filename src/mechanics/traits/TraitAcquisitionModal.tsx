@@ -20,6 +20,7 @@ import {
   uiTextError,
   uiStackBody,
   uiStackList,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
@@ -344,7 +345,7 @@ export function TraitAcquisitionModal({
                 value={entity}
                 onChange={(event) => setEntity(event.target.value)}
                 placeholder="Enter entity…"
-                className={`${editableInputClass(true)} mt-0.5`}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -382,7 +383,7 @@ export function TraitAcquisitionModal({
                     setRolledValue(sanitizePositiveIntegerInput(event.target.value))
                   }
                   placeholder="1–10"
-                  className={`${editableInputClass(true)} mt-0.5`}
+                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
                   autoComplete="off"
                 />
               </div>
@@ -397,7 +398,7 @@ export function TraitAcquisitionModal({
                   value={mutationName}
                   onChange={(event) => setMutationName(event.target.value)}
                   placeholder="Enter mutation…"
-                  className={`${editableInputClass(true)} mt-0.5`}
+                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
                   autoComplete="off"
                 />
               </div>
@@ -479,7 +480,7 @@ export function TraitAcquisitionModal({
                     setRolledValue(sanitizePositiveIntegerInput(event.target.value))
                   }
                   placeholder={`${sanctionRange.min}–${sanctionRange.max}`}
-                  className={`${editableInputClass(true)} mt-0.5`}
+                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
                   autoComplete="off"
                 />
               </div>
@@ -497,7 +498,7 @@ export function TraitAcquisitionModal({
                   setAgeIncrease(sanitizePositiveIntegerInput(event.target.value))
                 }
                 placeholder="3–30"
-                className={`${editableInputClass(true)} mt-0.5`}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>

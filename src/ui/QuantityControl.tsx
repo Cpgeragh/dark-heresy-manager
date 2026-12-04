@@ -6,7 +6,7 @@ import { useReturnFocusAfterEdit } from "../hooks/useReturnFocusAfterEdit";
 import { MinusIcon } from "./icons/MinusIcon";
 import { PlusIcon } from "./icons/PlusIcon";
 import { uiEditableValueHover, uiFocusRing, uiStepButtonColour } from "./styles/buttonStyles";
-import { editableInputColour } from "./styles/editableStyles";
+import { counterFieldClass, type CounterFieldSize } from "./styles/fieldStyles";
 import { colourTextPrimary } from "./styles/colourTokens";
 import { uiCornerSmall } from "./styles/shapeStyles";
 import { uiIconSize } from "./styles/iconStyles";
@@ -17,33 +17,25 @@ interface Props {
   onUpdate: (qty: number) => void;
   /**
    * Visual size variant:
-   *  "sm" → w-5/h-5 buttons, text-xs button text, text-sm display  (consumables)
-   *  "md" → w-6/h-6 buttons, text-sm button text, text-base display (drugs)       [default]
-   *  "lg" → w-6/h-6 buttons, text-sm button text, text-lg display   (ammo/grenades)
+   *  "xs" → w-5/h-5 buttons, text-xs display             (ammo cells and magazine rounds)
+   *  "sm" → w-5/h-5 buttons from sm, text-sm display     (grenades and quantity rows)
+   *  "md" → w-6/h-6 buttons from sm, text-base display   (consumables and drugs)   [default]
    */
-  size?: "xs" | "sm" | "md" | "lg";
+  size?: CounterFieldSize;
 }
 
 const SIZE = {
   xs: {
     btn: "w-5 h-5 text-xs",
     display: "text-xs min-w-[1.25rem]",
-    input: "h-5 w-8 text-xs",
   },
   sm: {
     btn: "w-7 h-7 sm:w-5 sm:h-5 lg:w-7 lg:h-7 text-sm sm:text-xs lg:text-sm",
     display: "text-sm lg:text-base min-w-[2rem]",
-    input: "h-7 sm:h-auto lg:h-8 w-12 lg:w-14 text-sm lg:text-base",
   },
   md: {
     btn: "w-9 h-9 sm:w-6 sm:h-6 lg:w-8 lg:h-8 text-lg sm:text-sm lg:text-base",
     display: "text-base lg:text-lg min-w-[2rem]",
-    input: "h-9 sm:h-auto lg:h-9 w-14 lg:w-16 text-base lg:text-lg",
-  },
-  lg: {
-    btn: "w-10 h-10 sm:w-6 sm:h-6 lg:w-9 lg:h-9 text-lg sm:text-sm lg:text-lg",
-    display: "text-lg lg:text-xl min-w-[2.5rem]",
-    input: "h-10 sm:h-auto lg:h-10 w-16 lg:w-20 text-lg lg:text-xl",
   },
 } as const;
 
@@ -80,7 +72,7 @@ export function QuantityControl({ quantity, editable, onUpdate, size = "md" }: P
             markReturn(e);
             handleKeyDown(e);
           }}
-          className={`${sizeStyles.input} border text-center font-code ${editableInputColour(true)}`}
+          className={counterFieldClass(size)}
           autoComplete="off"
         />
       ) : editable ? (

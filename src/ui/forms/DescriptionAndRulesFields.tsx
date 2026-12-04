@@ -1,4 +1,4 @@
-import { editableTextareaClass } from "../styles/editableStyles";
+import { editableTextareaClass, uiUnderLabel } from "../styles/editableStyles";
 import { FormLabel } from "./FormLabel";
 import { ItemNotesField } from "./ItemNotesField";
 
@@ -36,7 +36,7 @@ export function DescriptionAndRulesFields({
           onChange={(event) => onDescriptionChange(event.target.value)}
           placeholder={descriptionPlaceholder}
           rows={3}
-          className={editableTextareaClass(true) + " mt-0.5"}
+          className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
           autoComplete="off"
         />
       </div>
@@ -48,7 +48,7 @@ export function DescriptionAndRulesFields({
           onChange={(event) => onRulesChange(event.target.value)}
           placeholder={rulesPlaceholder}
           rows={3}
-          className={editableTextareaClass(true) + " mt-0.5"}
+          className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
           autoComplete="off"
         />
       </div>

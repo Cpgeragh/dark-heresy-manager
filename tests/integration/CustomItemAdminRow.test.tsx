@@ -30,6 +30,7 @@ import type { CampaignCustomItem } from "../../src/types/CustomItems";
 import {
   archiveAndRemoveAllCustomItemCopies,
   permanentlyDeleteCustomItem,
+  preflightPermanentCustomItemDeletion,
 } from "../../src/services/customItemService";
 
 function makeItem(overrides: Partial<CampaignCustomItem> = {}): CampaignCustomItem {
@@ -154,6 +155,42 @@ describe("CustomItemAdminRow confirmations", () => {
       expect(within(dialog).getByRole("button", { name: "Archive" })).toBeEnabled()
     );
     expect(screen.getByRole("dialog", { name: "Archive Custom Item" })).toBeInTheDocument();
+  });
+
+  it("asks for DELETE in the shared pop-up, with the counts of what it affects", async () => {
+    const user = userEvent.setup();
+    renderRow(makeItem({ status: "archived", archivedAt: new Date(), archivedByUserId: "dm-1" }));
+
+    expect(screen.queryByPlaceholderText("DELETE")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    const dialog = within(screen.getByRole("dialog", { name: "Delete Custom Item" }));
+    expect(await dialog.findByText("Affects 2 documents.")).toBeInTheDocument();
+    const confirm = dialog.getByRole("button", { name: "Delete Permanently" });
+    expect(confirm).toBeDisabled();
+    await user.type(dialog.getByPlaceholderText("DELETE"), "DELETE");
+    expect(confirm).toBeEnabled();
+
+    await user.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(permanentlyDeleteCustomItem).not.toHaveBeenCalled();
+  });
+
+  it("keeps Delete Permanently blocked while the deletion is not safe, and says why", async () => {
+    const user = userEvent.setup();
+    vi.mocked(preflightPermanentCustomItemDeletion).mockResolvedValueOnce({
+      safe: false,
+      reason: "Copies still exist.",
+      affectedDocuments: 1,
+      affectedCopies: 1,
+    } as never);
+    renderRow(makeItem({ status: "archived", archivedAt: new Date(), archivedByUserId: "dm-1" }));
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("Copies still exist.")).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText("DELETE"), "DELETE");
+
+    expect(screen.getByRole("button", { name: "Delete Permanently" })).toBeDisabled();
   });
 
   it("keeps the permanent Delete question open when the delete fails", async () => {

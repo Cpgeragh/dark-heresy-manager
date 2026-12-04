@@ -20,6 +20,7 @@ import {
   editableTextareaClass,
   uiTwoColumnGrid,
   uiTextNotice,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { AttendeePicker } from "./AttendeePicker";
@@ -135,7 +136,7 @@ export function SessionForm({
                   required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className={`${editableInputClass(true)} mt-0.5`}
+                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
                   autoComplete="off"
                 />
               </div>
@@ -156,7 +157,7 @@ export function SessionForm({
                     setXpAwarded(next);
                   }
                 }}
-                className={`${editableInputClass(true)} mt-0.5`}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -183,7 +184,7 @@ export function SessionForm({
               maxLength={PRODUCT_LIMITS.sessionSummaryCharacters}
               onChange={(e) => setSummary(e.target.value)}
               rows={3}
-              className={`${editableTextareaClass(true)} mt-0.5`}
+              className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -195,7 +196,7 @@ export function SessionForm({
               maxLength={PRODUCT_LIMITS.sessionDmNotesCharacters}
               onChange={(e) => setDmNotes(e.target.value)}
               rows={2}
-              className={`${editableTextareaClass(true)} mt-0.5`}
+              className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

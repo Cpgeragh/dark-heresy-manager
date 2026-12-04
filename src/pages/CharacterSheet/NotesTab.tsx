@@ -12,7 +12,6 @@ import { RemoveEntryButton } from "../../ui/RemoveEntryButton";
 import { IndependentCardGrid } from "../../ui/layout/IndependentCardGrid";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import {
-  uiInlineRow,
   editableInputClass,
   editableTextareaClass,
   uiSectionShell,
@@ -21,6 +20,8 @@ import {
   uiTextPlaceholder,
   uiTextDescription,
   uiStackSection,
+  uiButtonRow,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { uiCardTapHeader } from "../../ui/styles/buttonStyles";
 import { uiLayerLocal } from "../../ui/styles/layerStyles";
@@ -123,7 +124,7 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
   return (
     <div className={uiStackSection}>
       {(editable || entries.length > 0) && (
-        <div className={`${uiInlineRow} justify-end`}>
+        <div className={`${uiButtonRow} justify-end`}>
           {entries.length > 0 && (
             <input
               type="search"
@@ -136,7 +137,7 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
-              className={editableInputClass(true) + " w-40 lg:w-56"}
+              className={editableInputClass(true, "fill")}
             />
           )}
           {editable && <AddButton label="Add Note" onClick={openAdd} />}
@@ -221,7 +222,7 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="e.g. Session 12, Inquisitor Varn…"
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -236,7 +237,7 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
               onChange={(event) => setText(event.target.value)}
               placeholder="What do you want to remember…"
               rows={10}
-              className={editableTextareaClass(true) + " mt-0.5"}
+              className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

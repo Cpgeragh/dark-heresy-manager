@@ -18,7 +18,7 @@ import {
   colourTextPlaceholder,
   colourTextPrimary,
 } from "./colourTokens";
-import { fieldColourClass, fieldControlClass } from "./fieldStyles";
+import { fieldControlClass, type FieldWidth } from "./fieldStyles";
 import { uiCorner } from "./shapeStyles";
 
 /**
@@ -33,18 +33,18 @@ import { uiCorner } from "./shapeStyles";
  * They only reflect a decision already made elsewhere.
  */
 
-export function editableInputClass(isEditable: boolean) {
-  return fieldControlClass({ editable: isEditable });
+export function editableInputClass(isEditable: boolean, width?: FieldWidth, invalid = false) {
+  return fieldControlClass({ editable: isEditable, width, invalid });
 }
 
-/** The larger text box, such as the chat message box, with no fixed width. */
-export function editableInputLargeClass(isEditable: boolean) {
-  return fieldControlClass({ editable: isEditable, size: "large" });
+/** The larger text box, such as the chat message box, with no width unless one is named. */
+export function editableInputLargeClass(isEditable: boolean, width?: FieldWidth) {
+  return fieldControlClass({ editable: isEditable, size: "large", width });
 }
 
-/** Fill, border and selected border of a text box, for boxes that set their own size. */
-export function editableInputColour(isEditable: boolean, invalid = false) {
-  return fieldColourClass({ editable: isEditable, invalid });
+/** The big centred number box for a total, such as total Wounds. */
+export function editableTotalClass() {
+  return fieldControlClass({ editable: true, size: "total" });
 }
 
 export function editableTextareaClass(isEditable: boolean) {
@@ -96,10 +96,16 @@ export const uiSplitRow = "flex items-center justify-between gap-2";
 export const uiSplitRowTop = "flex items-start justify-between gap-2";
 
 /**
- * A text box with its action button beside it. The row sets no vertical alignment, so the button
- * stretches to the height of the box.
+ * A row of buttons, or of a text box with its button. It moves what does not fit onto a new line,
+ * and sets no vertical alignment, so everything on a line is stretched to the same height.
  */
-export const uiFieldActionRow = "flex gap-2";
+export const uiButtonRow = "flex flex-wrap gap-2";
+
+/** Centred row pushed to the right edge that never wraps, for a top bar, toolbar, card or toast. */
+export const uiInlineRowEnd = `${uiInlineRow} justify-end`;
+
+/** The small gap between a form label and the control under it. */
+export const uiUnderLabel = "mt-0.5";
 
 /** Row of buttons pushed to the right edge, with their top edges level. */
 export const uiButtonRowEnd = "flex items-start justify-end gap-2";

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { PRODUCT_LIMITS } from "../../constants/productLimits";
-import { editableTextareaClass } from "../styles/editableStyles";
+import { editableTextareaClass, uiUnderLabel } from "../styles/editableStyles";
 import { CustomFormSection } from "./CustomFormSection";
 import { CustomFormShell } from "./CustomFormShell";
 import { FormLabel } from "./FormLabel";
@@ -52,7 +52,7 @@ export function PersonalNotesForm({ value, onSave, onClose }: PersonalNotesFormP
             maxLength={PRODUCT_LIMITS.characterFieldCharacters}
             placeholder="Your own notes on this entry..."
             rows={6}
-            className={editableTextareaClass(true) + " mt-0.5"}
+            className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
             autoComplete="off"
           />
         </div>

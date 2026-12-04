@@ -7,7 +7,8 @@ import { Button } from "../../ui/buttons/Button";
 import { RemovableChip } from "../../ui/chips/RemovableChip";
 import { OptionPickerScreen } from "../../ui/pickers/OptionPickerScreen";
 import { PickerField } from "../../ui/pickers/PickerField";
-import { uiChipRow, uiStackField } from "../../ui/styles/editableStyles";
+import { uiChipRow, uiStackField, uiButtonRow } from "../../ui/styles/editableStyles";
+import { uiFillWidth } from "../../ui/styles/fieldStyles";
 
 interface Character {
   id: string;
@@ -41,11 +42,11 @@ export function AttendeePicker({ characters, selected, onChange }: Props) {
 
   return (
     <div className={uiStackField}>
-      <div className="flex gap-2">
+      <div className={uiButtonRow}>
         <PickerField
           id="attendee-picker"
           ariaLabel="Attendees"
-          className="w-full"
+          className={uiFillWidth}
           value={pending?.characterName ?? ""}
           placeholder="Choose attendee…"
           onClick={() => setShowPicker(true)}

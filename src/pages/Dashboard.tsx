@@ -789,7 +789,6 @@ function ClaimCharacterSection() {
               value={code}
               onValueChange={setCode}
               disabled={loading || claiming}
-              appearance="form"
               required
             />
           </CustomFormSection>

@@ -9,7 +9,7 @@ import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { RequiredMark } from "../../ui/forms/RequiredMark";
 import { AttendeePicker } from "./AttendeePicker";
-import { editableInputClass } from "../../ui/styles/editableStyles";
+import { editableInputClass, uiUnderLabel } from "../../ui/styles/editableStyles";
 
 interface Character {
   id: string;
@@ -69,7 +69,7 @@ export function BeginSessionForm({ characters, onBegin, onClose }: Props) {
             required
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className={`${editableInputClass(true)} mt-0.5`}
+            className={`${editableInputClass(true)} ${uiUnderLabel}`}
             autoComplete="off"
           />
         </div>

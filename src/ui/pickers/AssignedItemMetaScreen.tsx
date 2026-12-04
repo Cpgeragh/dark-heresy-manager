@@ -5,6 +5,7 @@ import { PickerBody, PickerModal } from "./PickerModal";
 import { OptionPickerScreen } from "./OptionPickerScreen";
 import { EXTENDED_AVAILABILITY_OPTIONS } from "../../constants/availability";
 import { RequiredFieldsNote } from "../forms/CustomFormFooter";
+import { uiButtonRow } from "../styles/editableStyles";
 
 interface AssignedItemMetaScreenProps extends Omit<
   AssignedItemMetaFieldsProps,
@@ -72,7 +73,7 @@ export function AssignedItemMetaScreen({
 
         <RequiredFieldsNote />
 
-        <div className="flex gap-2 pt-1">
+        <div className={`${uiButtonRow} pt-1`}>
           <Button variant="neutral" onClick={onBack}>
             Cancel
           </Button>

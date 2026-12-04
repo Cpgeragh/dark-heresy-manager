@@ -15,7 +15,7 @@ import { armourPieceFromReference, buildArmourSnapshot } from "./armourSnapshotH
 import { ForceFieldRow } from "./ForceFieldRow";
 import { Button } from "../../../ui/buttons/Button";
 import { ToggleButton } from "../../../ui/buttons/ToggleButton";
-import { uiTextBody, uiDescriptionBox } from "../../../ui/styles/editableStyles";
+import { uiTextBody, uiDescriptionBox, uiButtonRow } from "../../../ui/styles/editableStyles";
 import { CRAFTSMANSHIP_OPTIONS, CRAFTSMANSHIP_STYLE } from "../../../ui/styles/craftsmanship";
 import { forceFieldCraftsmanshipDescription } from "./armourHelpers";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
@@ -88,7 +88,7 @@ export function ForceFieldPicker({
         <PickerBody>
           <div>
             <p className={`text-xs lg:text-sm ${uiTextBody} mb-2`}>Select field craftsmanship:</p>
-            <div className="flex gap-2">
+            <div className={uiButtonRow}>
               {CRAFTSMANSHIP_OPTIONS.map((q) => (
                 <ToggleButton
                   key={q}

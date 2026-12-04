@@ -15,7 +15,7 @@ import {
   getTalentWoundModifierSources,
 } from "../../mechanics/talents/talentEffects";
 import {
-  editableInputColour,
+  editableTotalClass,
   uiSummaryGrid,
   uiSection,
   uiCell,
@@ -51,7 +51,7 @@ interface VitalsTabProps {
   talents?: TalentsAndTraitsBlock;
 }
 
-const totalInputClass = `w-full border px-2 lg:px-3 py-1.5 lg:py-2 text-center text-xl lg:text-2xl font-semibold font-code ${editableInputColour(true)}`;
+const totalInputClass = editableTotalClass();
 
 export function VitalsTab({
   character,

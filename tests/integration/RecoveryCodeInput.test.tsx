@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { RecoveryCodeInput } from "../../src/ui/forms/RecoveryCodeInput";
+import { editableInputClass } from "../../src/ui/styles/editableStyles";
 
 function ControlledRecoveryCodeInput() {
   const [value, setValue] = useState("");
@@ -63,5 +64,15 @@ describe("RecoveryCodeInput", () => {
     await user.type(input, "DH-ABCD-1234");
 
     expect(input).toHaveValue("DH-ABCD-1234");
+  });
+});
+
+describe("RecoveryCodeInput box", () => {
+  it("is the shared text box in the code typeface, with no size of its own", () => {
+    render(<RecoveryCodeInput value="" onValueChange={() => undefined} />);
+
+    const input = screen.getByRole("textbox", { name: /Recovery Code/ });
+    expect(input).toHaveClass(...editableInputClass(true).split(" "), "font-code");
+    expect(input).not.toHaveClass("py-3", "lg:text-lg");
   });
 });

@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { QuantityControl } from "../../src/ui/QuantityControl";
+import { counterFieldClass } from "../../src/ui/styles/fieldStyles";
 
 describe("QuantityControl", () => {
   it("reaches the quantity with the keyboard, edits it, and returns focus after Enter", async () => {
@@ -59,5 +60,16 @@ describe("QuantityControl", () => {
 
     expect(screen.getByText("3")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+});
+
+describe("QuantityControl typing box", () => {
+  it.each(["xs", "sm", "md"] as const)("uses the shared %s counter box", async (size) => {
+    const user = userEvent.setup();
+    render(<QuantityControl quantity={3} editable size={size} onUpdate={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: /Edit quantity/ }));
+
+    expect(screen.getByRole("textbox").className).toBe(counterFieldClass(size));
   });
 });

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "../ui/buttons/Button";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
-import { editableInputLargeClass, uiFieldActionRow } from "../ui/styles/editableStyles";
+import { editableInputLargeClass, uiButtonRow } from "../ui/styles/editableStyles";
 
 export function MessageInput({
   onSend,
@@ -35,9 +35,9 @@ export function MessageInput({
   };
 
   return (
-    <div className={uiFieldActionRow}>
+    <div className={uiButtonRow}>
       <input
-        className={`flex-1 ${editableInputLargeClass(!disabled)}`}
+        className={editableInputLargeClass(!disabled, "fill")}
         placeholder={placeholder}
         value={text}
         maxLength={PRODUCT_LIMITS.messageCharacters}

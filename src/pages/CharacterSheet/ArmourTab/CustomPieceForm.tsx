@@ -13,6 +13,7 @@ import {
   uiOptionGrid,
   uiInfoModalWrapper,
   uiStackField,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
 import { formatWeightInput, sanitizeWeightInput } from "../../../ui/format/weightFormat";
@@ -188,7 +189,7 @@ export function CustomPieceForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={forceField ? "e.g. Refraction Field" : "e.g. Flak Jacket"}
-            className={editableInputClass(true) + " mt-0.5"}
+            className={`${editableInputClass(true)} ${uiUnderLabel}`}
             autoComplete="off"
           />
         </div>
@@ -263,7 +264,7 @@ export function CustomPieceForm({
               value={protectionRating}
               onChange={(e) => setProtectionRating(sanitizeNonNegativeIntegerInput(e.target.value))}
               placeholder="0"
-              className={editableInputClass(true) + " mt-0.5 w-24 font-code"}
+              className={`${editableInputClass(true)} ${uiUnderLabel} font-code`}
               autoComplete="off"
             />
           </div>
@@ -280,7 +281,7 @@ export function CustomPieceForm({
               value={ap}
               onChange={(e) => setAp(sanitizeNonNegativeIntegerInput(e.target.value))}
               placeholder="0"
-              className={editableInputClass(true) + " mt-0.5 w-24 font-code"}
+              className={`${editableInputClass(true)} ${uiUnderLabel} font-code`}
               autoComplete="off"
             />
           </div>
@@ -300,7 +301,7 @@ export function CustomPieceForm({
               inputMode="decimal"
               value={weight}
               onChange={(e) => setWeight(sanitizeWeightInput(e.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -315,7 +316,7 @@ export function CustomPieceForm({
               inputMode="numeric"
               value={value}
               onChange={(e) => setValue(sanitizeMoneyInput(e.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

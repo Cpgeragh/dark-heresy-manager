@@ -11,7 +11,7 @@ import { validateCharacteristicBase, validateCharacteristicTotal } from "../util
 import {
   uiInlineRow,
   uiStatGrid,
-  editableInputColour,
+  editableInputClass,
   uiSection,
   uiTextError,
 } from "../ui/styles/editableStyles";
@@ -177,7 +177,7 @@ export function CharacteristicField({
             aria-label={`${label} base value`}
             aria-invalid={!!error}
             aria-describedby={error ? `${label}-error` : undefined}
-            className={`w-20 lg:w-24 border px-2 lg:px-3 py-1 lg:py-1.5 text-sm lg:text-base ${editableInputColour(editable, !!error)}`}
+            className={editableInputClass(editable, "narrow", !!error)}
             autoComplete="off"
           />
         </div>

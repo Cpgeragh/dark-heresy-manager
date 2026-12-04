@@ -4,6 +4,7 @@ import { act, render, screen, fireEvent, waitFor } from "@testing-library/react"
 import "@testing-library/jest-dom";
 
 import { CharacteristicField } from "../../src/components/CharacteristicField";
+import { editableInputClass } from "../../src/ui/styles/editableStyles";
 
 describe("CharacteristicField", () => {
   it("renders with correct initial value", () => {
@@ -312,5 +313,22 @@ describe("CharacteristicField", () => {
     expect(
       screen.getByRole("button", { name: /^weapon skill advance 3 of 4$/i })
     ).toBeInTheDocument();
+  });
+});
+
+describe("CharacteristicField base box", () => {
+  it("is the compact box at the narrow width", () => {
+    render(
+      <CharacteristicField
+        label="Weapon Skill"
+        value={{ base: 30, advances: 0 }}
+        editable
+        onChange={() => {}}
+      />
+    );
+
+    const input = screen.getByRole("textbox", { name: /weapon skill base value/i });
+    expect(input).toHaveClass(...editableInputClass(true, "narrow").split(" "));
+    expect(input).not.toHaveClass("w-full", "w-20", "lg:px-3");
   });
 });

@@ -29,6 +29,7 @@ import {
   uiDescriptionBox,
   uiStackField,
   editableInputClass,
+  uiButtonRow,
 } from "../../../ui/styles/editableStyles";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import { formatMoneyInput } from "../../../ui/format/moneyFormat";
@@ -294,7 +295,7 @@ export function ImplantPicker({
             <p className={`text-sm lg:text-base ${uiTextBody} mb-2`}>
               Select craftsmanship quality:
             </p>
-            <div className="flex gap-2">
+            <div className={uiButtonRow}>
               {qualities.map((q) => (
                 <ToggleButton
                   key={q}

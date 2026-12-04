@@ -23,6 +23,7 @@ import {
   uiStackField,
   uiStackBody,
   uiStackList,
+  uiButtonRow,
 } from "../../../ui/styles/editableStyles";
 import { AccordionCard } from "../../../ui/AccordionCard";
 import { colourToggleSelected, colourTextPrimary } from "../../../ui/styles/colourTokens";
@@ -271,7 +272,7 @@ export function MeleeCard({
       <>
         {libraryItem && (
           <CustomItemActionButtons
-            className="flex flex-wrap gap-2"
+            className={uiButtonRow}
             libraryItem={libraryItem}
             isDM={isDM}
             canEditDefinition={canEditDefinition}
@@ -284,7 +285,7 @@ export function MeleeCard({
         )}
 
         {(pistolProfile || alternateMeleeProfiles.length > 0) && (
-          <div className="flex gap-2">
+          <div className={uiButtonRow}>
             {[
               weaponRef?.primaryMeleeProfileLabel ?? "Melee",
               ...alternateMeleeProfiles.map((profile) => profile.label),

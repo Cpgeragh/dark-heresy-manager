@@ -15,6 +15,7 @@ import {
 } from "../../ui/styles/editableStyles";
 import { ConfirmInline } from "../../ui/forms/ConfirmInline";
 import { ArchiveCustomItemButton } from "../../ui/forms/ArchiveCustomItemButton";
+import { DeleteConfirmModal } from "../../ui/modals/DeleteConfirmModal";
 import { useToast } from "../../components/Toast";
 import {
   permanentlyDeleteCustomItem,
@@ -67,6 +68,7 @@ export function CustomItemAdminRow({
     null
   );
   const [deletePreflight, setDeletePreflight] = useState<PreflightState>({ loading: false });
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const toast = useToast();
   const { publishDefinition, archiveDefinition, updateAllCopies, getBusyAction } =
     useCustomItemLibraryActions<CustomItemCategory>({
@@ -111,6 +113,7 @@ export function CustomItemAdminRow({
     try {
       await permanentlyDeleteCustomItem({ campaignId, customItemId: item.id });
       toast.success(`${item.name} permanently deleted.`);
+      setConfirmingDelete(false);
       return true;
     } catch (err) {
       console.error("Failed to delete item:", err);
@@ -119,6 +122,18 @@ export function CustomItemAdminRow({
     } finally {
       setManagementBusyAction(null);
     }
+  };
+
+  const openDelete = () => {
+    setConfirmingDelete(true);
+    void loadPreflight(setDeletePreflight, () =>
+      preflightPermanentCustomItemDeletion({ campaignId, customItemId: item.id })
+    );
+  };
+
+  const closeDelete = () => {
+    setConfirmingDelete(false);
+    setDeletePreflight({ loading: false });
   };
 
   return (
@@ -183,33 +198,25 @@ export function CustomItemAdminRow({
             </Button>
           )}
           {item.status === "archived" && (
-            <ConfirmInline
-              triggerLabel="Delete"
-              question="Permanently delete?"
-              requireText="DELETE"
-              requirePrompt="Type DELETE to permanently delete this custom definition"
-              confirmLabel="Delete Permanently"
-              cancelLabel="Cancel"
-              onConfirm={handleDelete}
-              busy={busyAction === "delete"}
-              busyLabel="Deleting"
-              variant="danger"
-              size="sm"
-              onArm={() =>
-                loadPreflight(setDeletePreflight, () =>
-                  preflightPermanentCustomItemDeletion({
-                    campaignId,
-                    customItemId: item.id,
-                  })
-                )
-              }
-              details={impactDetails(deletePreflight)}
-              confirmDisabled={!deletePreflight.result?.safe}
-            />
+            <Button variant="danger" size="sm" onClick={openDelete}>
+              Delete
+            </Button>
           )}
         </div>
       </div>
       <PendingOverlay active={deletePreflight.loading} />
+      {confirmingDelete && (
+        <DeleteConfirmModal
+          title="Delete Custom Item"
+          message={`This permanently deletes the custom definition ${item.name}. This cannot be undone.`}
+          typedLabel="Type DELETE to permanently delete this custom definition"
+          details={impactDetails(deletePreflight)}
+          ready={Boolean(deletePreflight.result?.safe)}
+          deleting={busyAction === "delete"}
+          onConfirm={handleDelete}
+          onCancel={closeDelete}
+        />
+      )}
     </div>
   );
 }

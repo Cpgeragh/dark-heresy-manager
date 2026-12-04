@@ -11,6 +11,7 @@ import {
   uiTextMeta,
   uiStackBody,
   uiStackList,
+  uiButtonRow,
 } from "../../ui/styles/editableStyles";
 import { QrModal } from "../../ui/modals/QrModal";
 import { useWakeServer } from "../../context/useServerWake";
@@ -82,7 +83,7 @@ export function CharacterKebabContent({
           <p className={uiSubheading}>Recovery Code</p>
           <div className={uiStackList}>
             <code className={`block w-full ${uiCodeBox} ${uiCodeText}`}>{recoveryCode}</code>
-            <div className="flex flex-wrap gap-2">
+            <div className={uiButtonRow}>
               <Button variant="secondary" size="sm" onClick={copyCode}>
                 {copied ? "Copied" : "Copy"}
               </Button>

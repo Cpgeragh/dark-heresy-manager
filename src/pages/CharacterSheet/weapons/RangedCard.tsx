@@ -40,6 +40,7 @@ import {
   uiStackField,
   uiStackBody,
   uiStackList,
+  uiButtonRow,
 } from "../../../ui/styles/editableStyles";
 import { AccordionCard } from "../../../ui/AccordionCard";
 import {
@@ -420,7 +421,7 @@ export function RangedCard({
       <>
         {libraryItem && (
           <CustomItemActionButtons
-            className="flex flex-wrap gap-2"
+            className={uiButtonRow}
             libraryItem={libraryItem}
             isDM={isDM}
             canEditDefinition={canEditDefinition}

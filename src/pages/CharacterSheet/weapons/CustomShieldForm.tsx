@@ -8,6 +8,7 @@ import {
   editableInputClass,
   uiTwoColumnGrid,
   uiInputRowGrid,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
 import { formatWeightInput, sanitizeWeightInput } from "../../../ui/format/weightFormat";
@@ -190,7 +191,7 @@ export function CustomShieldForm({
               required
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -204,7 +205,7 @@ export function CustomShieldForm({
               value={locations}
               onChange={(event) => setLocations(event.target.value)}
               placeholder="Arm & Body"
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -228,7 +229,7 @@ export function CustomShieldForm({
               inputMode="numeric"
               value={ap}
               onChange={(event) => setAp(sanitizeNonNegativeIntegerInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -243,7 +244,7 @@ export function CustomShieldForm({
               inputMode="numeric"
               value={pen}
               onChange={(event) => setPen(sanitizeNonNegativeIntegerInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -251,7 +252,7 @@ export function CustomShieldForm({
             <FormLabel as="legend" required>
               Bash Damage
             </FormLabel>
-            <div className={`${uiInputRowGrid} mt-0.5`}>
+            <div className={`${uiInputRowGrid} ${uiUnderLabel}`}>
               <input
                 aria-label="Bash damage dice"
                 required
@@ -298,7 +299,7 @@ export function CustomShieldForm({
               inputMode="decimal"
               value={weight}
               onChange={(event) => setWeight(sanitizeWeightInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -313,7 +314,7 @@ export function CustomShieldForm({
               inputMode="numeric"
               value={value}
               onChange={(event) => setValue(sanitizeMoneyInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

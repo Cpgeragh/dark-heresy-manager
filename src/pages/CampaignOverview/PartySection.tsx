@@ -11,10 +11,10 @@ import { IMPORTANT_TOAST_DURATION } from "../../constants/ui";
 import { PRODUCT_LIMITS } from "../../constants/productLimits";
 import {
   editableInputClass,
-  uiSplitRow,
   uiStackList,
   uiSummaryGrid,
   uiTextPlaceholder,
+  uiButtonRow,
 } from "../../ui/styles/editableStyles";
 import { Button } from "../../ui/buttons/Button";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
@@ -129,22 +129,20 @@ export function PartySection({
     return (
       <div>
         {plaques}
-        <div className={`${uiSplitRow} mb-3`}>
-          <div className="w-1/2">
-            <input
-              type="search"
-              name="character-search"
-              placeholder="Search…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className={editableInputClass(true) + " h-10"}
-              autoComplete="off"
-              enterKeyHint="search"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-          </div>
+        <div className={`${uiButtonRow} mb-3`}>
+          <input
+            type="search"
+            name="character-search"
+            placeholder="Search…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className={editableInputClass(true, "fill")}
+            autoComplete="off"
+            enterKeyHint="search"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
           <Button size="sm" onClick={() => setCreateOpen(true)}>
             Create Character
           </Button>

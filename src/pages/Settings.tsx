@@ -23,6 +23,7 @@ import {
   uiTextMeta,
   uiStackList,
   uiSplitRow,
+  uiButtonRow,
 } from "../ui/styles/editableStyles";
 import { ManageDevicesButton } from "../ui/buttons/ManageDevicesButton";
 import { ViewButton } from "../ui/buttons/ViewButton";
@@ -401,7 +402,7 @@ export default function Settings({
                     )}
                     {device.isPrimary && <p className={`mt-1 ${uiTextMeta}`}>Primary device</p>}
                   </div>
-                  <div className="flex shrink-0 gap-2">
+                  <div className={`${uiButtonRow} shrink-0`}>
                     <EditButton
                       label={`Rename ${device.name ?? "unnamed device"}`}
                       onClick={() => openRenameDevice(device)}

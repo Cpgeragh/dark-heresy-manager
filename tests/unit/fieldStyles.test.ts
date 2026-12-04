@@ -2,17 +2,24 @@
 import { describe, expect, it } from "vitest";
 import {
   editableInputClass,
-  editableInputColour,
   editableInputLargeClass,
+  editableTextareaClass,
+  editableTotalClass,
 } from "../../src/ui/styles/editableStyles";
+import {
+  counterFieldClass,
+  fieldColourClass,
+  uiFillWidth,
+  uiStepperField,
+} from "../../src/ui/styles/fieldStyles";
 
-const sizeClasses = ["w-full", "px-2", "py-1", "text-sm", "lg:text-base"];
+const sizeClasses = ["px-2", "py-1", "text-sm", "lg:text-base"];
+const colour = (editable: boolean, invalid = false) =>
+  fieldColourClass({ editable, invalid }).split(" ");
 
-describe("editableInputColour", () => {
+describe("field colours", () => {
   it("gives the dark fill, grey border and red focus ring with no size classes", () => {
-    const classes = editableInputColour(true).split(" ");
-
-    expect(classes).toEqual(
+    expect(colour(true)).toEqual(
       expect.arrayContaining([
         "bg-slate-900",
         "border-slate-500",
@@ -20,41 +27,75 @@ describe("editableInputColour", () => {
         "focus-visible:ring-red-500",
       ])
     );
-    for (const sizeClass of sizeClasses) {
-      expect(classes).not.toContain(sizeClass);
+    for (const sizeClass of ["w-full", ...sizeClasses]) {
+      expect(colour(true)).not.toContain(sizeClass);
     }
   });
 
   it("shows a red border when the value is invalid", () => {
-    expect(editableInputColour(true, true).split(" ")).toContain("border-red-500");
+    expect(editableInputClass(true, "narrow", true).split(" ")).toContain("border-red-500");
   });
 
   it("shows the not-allowed cursor when read-only", () => {
-    expect(editableInputColour(false).split(" ")).toEqual(
+    expect(editableInputClass(false).split(" ")).toEqual(
       expect.arrayContaining(["cursor-not-allowed", "opacity-50"])
     );
   });
-
-  it("is the colour part of the full text box class", () => {
-    const full = editableInputClass(true).split(" ");
-
-    expect(full).toEqual(expect.arrayContaining(editableInputColour(true).split(" ")));
-    expect(full).toEqual(expect.arrayContaining(sizeClasses));
-  });
 });
 
-describe("editableInputLargeClass", () => {
-  it("gives the larger padding and text with no fixed width, in the shared colours", () => {
+describe("text box sizes and widths", () => {
+  it("is compact and full width unless another width is named", () => {
+    const classes = editableInputClass(true).split(" ");
+
+    expect(classes).toEqual(expect.arrayContaining(["w-full", ...sizeClasses, ...colour(true)]));
+    expect(editableTextareaClass(true).split(" ")).toContain("resize-none");
+  });
+
+  it("swaps the full width for the narrow width, never adding one after it", () => {
+    const classes = editableInputClass(true, "narrow").split(" ");
+
+    expect(classes).toContain("w-24");
+    expect(classes).not.toContain("w-full");
+  });
+
+  it("takes the space beside a button when told to fill", () => {
+    const classes = editableInputClass(true, "fill").split(" ");
+
+    expect(classes).toEqual(expect.arrayContaining(uiFillWidth.split(" ")));
+    expect(classes).not.toContain("w-full");
+  });
+
+  it("gives the large box no width of its own", () => {
     const classes = editableInputLargeClass(true).split(" ");
 
     expect(classes).toEqual(
       expect.arrayContaining(["border", "px-3", "lg:px-4", "py-2", "lg:py-2.5", "text-sm"])
     );
     expect(classes).not.toContain("w-full");
-    expect(classes).toEqual(expect.arrayContaining(editableInputColour(true).split(" ")));
+    expect(editableInputLargeClass(true, "fill").split(" ")).toContain("flex-1");
   });
 
-  it("leaves the default text box size unchanged", () => {
-    expect(editableInputClass(true).split(" ")).toEqual(expect.arrayContaining(sizeClasses));
+  it("draws a total as a big centred number across its place", () => {
+    expect(editableTotalClass().split(" ")).toEqual(
+      expect.arrayContaining(["w-full", "text-center", "text-xl", "lg:text-2xl", "font-code"])
+    );
+  });
+
+  it.each([
+    ["xs", "w-8"],
+    ["sm", "w-12"],
+    ["md", "w-14"],
+  ] as const)("sizes the %s counter typing box to its buttons", (size, width) => {
+    const classes = counterFieldClass(size).split(" ");
+
+    expect(classes).toEqual(expect.arrayContaining([width, "text-center", "font-code"]));
+    expect(classes).toEqual(expect.arrayContaining(colour(true)));
+  });
+
+  it("leaves the border and fill of a stepper typing box to its pill", () => {
+    expect(uiStepperField.split(" ")).toEqual(
+      expect.arrayContaining(["h-full", "bg-transparent", "text-center", "font-code"])
+    );
+    expect(uiStepperField.split(" ")).not.toContain("border");
   });
 });

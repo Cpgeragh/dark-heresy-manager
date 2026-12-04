@@ -470,7 +470,6 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
                   flow={recoveryFlow}
                   deviceNoun="device"
                   checkLabel="Link device"
-                  inputAppearance="form"
                   inputLabelAside={
                     <span className={uiInfoModalWrapper}>
                       <InfoModal

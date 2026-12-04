@@ -194,6 +194,7 @@ vi.mock("../../src/pages/CampaignOverview/CustomItemLibraryAdmin", () => ({
 }));
 
 import CampaignOverview from "../../src/pages/CampaignOverview";
+import { editableInputClass, uiButtonRow } from "../../src/ui/styles/editableStyles";
 
 function character(over: Partial<CharacterListItem> = {}): CharacterListItem {
   return {
@@ -913,5 +914,19 @@ describe("CampaignOverview server wake-ups", () => {
     render(<ServerWakeContext.Provider value={wake}>{kebabContent}</ServerWakeContext.Provider>);
 
     expect(wake).toHaveBeenCalledWith(CAMPAIGN_MENU_JOBS);
+  });
+});
+
+describe("CampaignOverview: DM character search row", () => {
+  it("lets the search box fill the row beside Create Character", () => {
+    renderPage("dm-1");
+
+    const search = screen.getByPlaceholderText("Search…");
+    expect(search).toHaveClass(...editableInputClass(true, "fill").split(" "));
+    expect(search).not.toHaveClass("h-10", "w-full");
+    expect(search.parentElement).toHaveClass(...uiButtonRow.split(" "));
+    expect(search.parentElement).toContainElement(
+      screen.getByRole("button", { name: "Create Character" })
+    );
   });
 });

@@ -7,7 +7,9 @@ import {
   uiButtonRowEnd,
   uiChipRow,
   uiDesktopColumns,
-  uiFieldActionRow,
+  uiButtonRow,
+  uiInlineRowEnd,
+  uiUnderLabel,
   uiInlineRow,
   uiLabelValueGrid,
   uiInputRowGrid,
@@ -37,6 +39,73 @@ function sourceFiles(directory: string): string[] {
 function hasClass(line: string, className: string) {
   const escaped = className.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?:^|[\\s"'\\x60])${escaped}(?=$|[\\s"'\\x60])`).test(line);
+}
+
+type OpenElement = ts.JsxOpeningElement | ts.JsxSelfClosingElement;
+
+function openingOf(node: ts.Node): OpenElement | undefined {
+  if (ts.isJsxElement(node)) return node.openingElement;
+  return ts.isJsxSelfClosingElement(node) ? node : undefined;
+}
+
+function forEachElement(
+  visit: (source: ts.SourceFile, file: string, open: OpenElement, node: ts.Node) => void
+) {
+  for (const file of sourceFiles(join(__dirname, "../../src"))) {
+    const source = ts.createSourceFile(
+      file,
+      readFileSync(file, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX
+    );
+    const walk = (node: ts.Node) => {
+      const open = openingOf(node);
+      if (open) visit(source, file, open, node);
+      ts.forEachChild(node, walk);
+    };
+    walk(source);
+  }
+}
+
+/** The class names typed into an element's className, leaving out every shared name in it. */
+function literalClasses(source: ts.SourceFile, open: OpenElement) {
+  const attribute = open.attributes.properties.find(
+    (property) => property.name?.getText(source) === "className"
+  );
+  const parts: string[] = [];
+  const collect = (node: ts.Node) => {
+    if (
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node)
+    ) {
+      parts.push(node.text);
+    }
+    // The words inside a call such as editableInputClass(true, "fill") name a choice, not a class.
+    if (!ts.isCallExpression(node)) ts.forEachChild(node, collect);
+  };
+  if (attribute) ts.forEachChild(attribute, collect);
+  return parts.join(" ").split(/\s+/).filter(Boolean);
+}
+
+/** True when the element sits directly under a form label, or under a row that holds one. */
+function followsLabel(source: ts.SourceFile, node: ts.Node) {
+  const parent = node.parent;
+  if (!ts.isJsxElement(parent) && !ts.isJsxFragment(parent)) return false;
+  const siblings = parent.children.filter((child) => !ts.isJsxText(child) || child.text.trim());
+  const previous = siblings[siblings.indexOf(node as ts.JsxChild) - 1];
+  if (!previous) return false;
+  const name = openingOf(previous)?.tagName.getText(source);
+  if (name === "FormLabel") return true;
+  if (name !== "div" || !ts.isJsxElement(previous)) return false;
+  const inside = previous.children.map((child) => openingOf(child)?.tagName.getText(source));
+  return (
+    inside.includes("FormLabel") &&
+    !inside.some((tag) => /^(input|textarea|select|button)$/.test(tag ?? ""))
+  );
 }
 
 describe("shared layout recipes", () => {
@@ -234,9 +303,90 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("draws the message box row from the shared field action row", () => {
+  it("types no button row by hand, plain or wrapping", () => {
+    const typed = /className=.{1,3}flex (shrink-0 |flex-wrap )?gap-2\b/;
+    const offenders: string[] = [];
+
+    for (const file of sourceFiles(join(__dirname, "../../src"))) {
+      readFileSync(file, "utf8")
+        .split(/\r?\n/)
+        .forEach((line, index) => {
+          if (typed.test(line)) offenders.push(`${file}:${index + 1}`);
+        });
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("builds every former hand-typed row from the shared button row", () => {
+    for (const file of [
+      "components/RecoveryBackupBanner.tsx",
+      "mechanics/insanity/InsanityDisorderPicker.tsx",
+      "pages/CampaignOverview/AttendeePicker.tsx",
+      "pages/CampaignOverview/PartySection.tsx",
+      "pages/CharacterSheet/AdminTab.tsx",
+      "pages/CharacterSheet/AppearanceTraitPicker.tsx",
+      "pages/CharacterSheet/ArcheotechTab/CustomArcheotechForm.tsx",
+      "pages/CharacterSheet/ArmourTab/ArmourPicker.tsx",
+      "pages/CharacterSheet/ArmourTab/ForceFieldPicker.tsx",
+      "pages/CharacterSheet/CareerStartingChoiceModal.tsx",
+      "pages/CharacterSheet/CharacterKebabContent.tsx",
+      "pages/CharacterSheet/CyberneticsTab/ImplantPicker.tsx",
+      "pages/CharacterSheet/GenderPicker.tsx",
+      "pages/CharacterSheet/NotesTab.tsx",
+      "pages/CharacterSheet/PsychicTab/CustomPowerForm.tsx",
+      "pages/CharacterSheet/PsychicTab/PowerPicker.tsx",
+      "pages/CharacterSheet/weapons/AmmoPicker.tsx",
+      "pages/CharacterSheet/weapons/GrenadeCard.tsx",
+      "pages/CharacterSheet/weapons/IntegratedWeaponPicker.tsx",
+      "pages/CharacterSheet/weapons/MeleeCard.tsx",
+      "pages/CharacterSheet/weapons/MeleePicker.tsx",
+      "pages/CharacterSheet/weapons/RangedCard.tsx",
+      "pages/CharacterSheet/weapons/RangedPicker.tsx",
+      "pages/CharacterSheet/weapons/ShieldCard.tsx",
+      "pages/CharacterSheet/weapons/weaponShared.tsx",
+      "pages/Settings.tsx",
+      "ui/pickers/AssignedItemMetaScreen.tsx",
+    ]) {
+      expect(readFileSync(join(__dirname, "../../src", file), "utf8"), file).toContain(
+        "uiButtonRow"
+      );
+    }
+  });
+
+  it("types no text box size or width by hand", () => {
+    const sized =
+      /^(?:(?:sm|md|lg|xl):)?(?:w-|h-|min-w-|max-w-|p[xy]?-|flex-1$|text-(?:xs|sm|base|lg|xl|2xl|\[))/;
+    const offenders: string[] = [];
+
+    forEachElement((source, file, open) => {
+      if (!/^(input|textarea|select)$/.test(open.tagName.getText(source))) return;
+      if (/type="(checkbox|radio|file|range|hidden)"/.test(open.getText(source))) return;
+      const words = literalClasses(source, open);
+      if (words.some((word) => sized.test(word))) offenders.push(file);
+    });
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("types no gap under a form label by hand", () => {
+    const gap = /^mt-(0\.5|1)$/;
+    const offenders: string[] = [];
+
+    forEachElement((source, file, open, node) => {
+      if (!literalClasses(source, open).some((word) => gap.test(word))) return;
+      const tag = open.tagName.getText(source);
+      const tickBox = /type="(checkbox|radio|file)"/.test(open.getText(source));
+      const control = /^(input|textarea|select)$/.test(tag) && !tickBox;
+      if (control || followsLabel(source, node)) offenders.push(file);
+    });
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("draws the message box row from the shared button row", () => {
     const text = readFileSync(join(__dirname, "../../src/components/MessageInput.tsx"), "utf8");
-    expect(text).toContain("uiFieldActionRow");
+    expect(text).toContain("uiButtonRow");
     expect(text).not.toMatch(/lg:gap-3|\bmt-2\b/);
   });
 
@@ -291,7 +441,9 @@ describe("shared layout recipes", () => {
     expect(uiSplitRow).toBe("flex items-center justify-between gap-2");
     expect(uiSplitRowTop).toBe("flex items-start justify-between gap-2");
     expect(uiTwoColumnGrid).toBe("grid grid-cols-2 gap-2");
-    expect(uiFieldActionRow).toBe("flex gap-2");
+    expect(uiButtonRow).toBe("flex flex-wrap gap-2");
+    expect(uiInlineRowEnd).toBe("flex items-center gap-2 justify-end");
+    expect(uiUnderLabel).toBe("mt-0.5");
     expect(uiButtonRowEnd).toBe("flex items-start justify-end gap-2");
     expect(uiSummaryGrid).toBe("grid gap-3");
     expect(uiOptionGrid).toBe("grid gap-1.5");
@@ -362,6 +514,7 @@ describe("shared layout recipes", () => {
       ["flex", "items-center", "justify-between"],
       ["flex", "items-start", "justify-between"],
       ["flex", "items-start", "justify-end"],
+      ["flex", "items-center", "justify-end"],
       ["grid", "grid-cols-2", "gap-2"],
       ["grid", "grid-cols-3", "gap-2"],
       ["grid", "grid-cols-2", "gap-3"],

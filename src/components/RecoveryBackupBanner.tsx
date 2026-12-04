@@ -15,7 +15,13 @@ import {
   colourNoticeAmberTitle,
   colourNoticeAmberText,
 } from "../ui/styles/colourTokens";
-import { uiCodeBox, uiCodeText, uiNoticeBox, uiStackSection } from "../ui/styles/editableStyles";
+import {
+  uiCodeBox,
+  uiCodeText,
+  uiNoticeBox,
+  uiStackSection,
+  uiButtonRow,
+} from "../ui/styles/editableStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 
 interface Props {
@@ -86,7 +92,7 @@ export function RecoveryBackupBanner({
           <div className={uiCodeBox}>
             <span className={uiCodeText}>{code}</span>
           </div>
-          <div className="flex gap-2">
+          <div className={uiButtonRow}>
             <Button
               variant="ghost"
               onClick={() => {

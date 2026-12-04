@@ -10,6 +10,7 @@ import {
   uiInputRowGrid,
   uiOptionGrid,
   uiStackField,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
 import { formatWeightInput, sanitizeWeightInput } from "../../../ui/format/weightFormat";
@@ -224,7 +225,7 @@ export function CustomMeleeForm({
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -276,7 +277,7 @@ export function CustomMeleeForm({
             <FormLabel as="legend" required>
               Damage
             </FormLabel>
-            <div className={`${uiInputRowGrid} mt-0.5`}>
+            <div className={`${uiInputRowGrid} ${uiUnderLabel}`}>
               <input
                 aria-label="Damage dice"
                 required
@@ -322,7 +323,7 @@ export function CustomMeleeForm({
               inputMode="numeric"
               value={pen}
               onChange={(event) => setPen(sanitizeNonNegativeIntegerInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -342,7 +343,7 @@ export function CustomMeleeForm({
               inputMode="decimal"
               value={weight}
               onChange={(event) => setWeight(sanitizeWeightInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -358,7 +359,7 @@ export function CustomMeleeForm({
               inputMode="numeric"
               value={value}
               onChange={(event) => setValue(sanitizeMoneyInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

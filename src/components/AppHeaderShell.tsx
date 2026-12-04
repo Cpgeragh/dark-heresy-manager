@@ -1,4 +1,9 @@
-import { uiDividerBottom, uiInlineRow, uiThreePartRow } from "../ui/styles/editableStyles";
+import {
+  uiDividerBottom,
+  uiInlineRow,
+  uiThreePartRow,
+  uiInlineRowEnd,
+} from "../ui/styles/editableStyles";
 
 import type { ReactNode } from "react";
 import { colourTextPrimary, colourFillHeader } from "../ui/styles/colourTokens";
@@ -24,7 +29,7 @@ export function AppHeaderShell({ left, right }: AppHeaderShellProps) {
           </span>
         </div>
 
-        <div className={`${uiInlineRow} justify-end`}>{right}</div>
+        <div className={uiInlineRowEnd}>{right}</div>
       </div>
     </header>
   );

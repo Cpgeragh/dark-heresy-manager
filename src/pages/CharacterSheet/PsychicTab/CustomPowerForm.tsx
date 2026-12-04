@@ -24,6 +24,7 @@ import {
   uiTextError,
   uiTextMeta,
   uiStackField,
+  uiButtonRow,
 } from "../../../ui/styles/editableStyles";
 import { chipColours, colourToggleSelected } from "../../../ui/styles/colourTokens";
 import { disciplineColours } from "./psychicStyles";
@@ -293,7 +294,7 @@ export function CustomPowerForm({
                     : handlePositiveIntegerChange(e.target.value, setRangeValue)
                 }
                 placeholder={rangeMode === "km-radius" ? "e.g. 1.5" : "e.g. 10"}
-                className={editableInputClass(true) + " w-28 font-code"}
+                className={editableInputClass(true) + " font-code"}
                 autoComplete="off"
               />
               <span className={uiTextMeta}>
@@ -348,7 +349,7 @@ export function CustomPowerForm({
           className={uiStackField}
         />
 
-        <div className="flex gap-2 pt-1">
+        <div className={`${uiButtonRow} pt-1`}>
           <Button
             className="flex-1"
             onClick={handleAdd}

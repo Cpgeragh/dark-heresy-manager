@@ -9,7 +9,12 @@ import type {
   ArmourLocationKey,
   CyberneticCraftsmanship,
 } from "../../../types/Character";
-import { uiTwoColumnGrid, editableInputClass } from "../../../ui/styles/editableStyles";
+import {
+  uiTwoColumnGrid,
+  editableInputClass,
+  uiButtonRow,
+  uiUnderLabel,
+} from "../../../ui/styles/editableStyles";
 import { formatWeightInput, sanitizeWeightInput } from "../../../ui/format/weightFormat";
 import { formatMoneyInput, sanitizeMoneyInput } from "../../../ui/format/moneyFormat";
 import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
@@ -283,7 +288,7 @@ export function CustomArcheotechForm({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Item name…"
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoFocus
               autoComplete="off"
             />
@@ -298,7 +303,7 @@ export function CustomArcheotechForm({
                 value={weight}
                 onChange={(e) => setWeight(sanitizeWeightInput(e.target.value))}
                 placeholder="e.g. 2"
-                className={editableInputClass(true) + " mt-0.5"}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -311,7 +316,7 @@ export function CustomArcheotechForm({
                 value={value}
                 onChange={(e) => setValue(sanitizeMoneyInput(e.target.value))}
                 placeholder="e.g. 1000"
-                className={editableInputClass(true) + " mt-0.5"}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -332,7 +337,7 @@ export function CustomArcheotechForm({
             {isWeaponType && (
               <fieldset>
                 <FormLabel as="legend">Class</FormLabel>
-                <div className="flex gap-2 mt-0.5">
+                <div className={`${uiButtonRow} ${uiUnderLabel}`}>
                   {(["Ranged", "Melee"] as const).map((cls) => (
                     <ToggleButton
                       key={cls}
@@ -356,7 +361,7 @@ export function CustomArcheotechForm({
                   value={damage}
                   onChange={(e) => setDamage(e.target.value)}
                   placeholder="e.g. 1d10+3"
-                  className={editableInputClass(true) + " mt-0.5"}
+                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
                   autoComplete="off"
                 />
               </div>
@@ -368,7 +373,7 @@ export function CustomArcheotechForm({
                   value={pen}
                   onChange={(e) => setPen(e.target.value)}
                   placeholder="e.g. 4"
-                  className={editableInputClass(true) + " mt-0.5"}
+                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
                   autoComplete="off"
                 />
               </div>
@@ -384,7 +389,7 @@ export function CustomArcheotechForm({
                       value={range}
                       onChange={(e) => setRange(e.target.value)}
                       placeholder="e.g. 100m"
-                      className={editableInputClass(true) + " mt-0.5"}
+                      className={`${editableInputClass(true)} ${uiUnderLabel}`}
                       autoComplete="off"
                     />
                   </div>
@@ -396,7 +401,7 @@ export function CustomArcheotechForm({
                       value={rof}
                       onChange={(e) => setRof(e.target.value)}
                       placeholder="e.g. S/2/5"
-                      className={editableInputClass(true) + " mt-0.5"}
+                      className={`${editableInputClass(true)} ${uiUnderLabel}`}
                       autoComplete="off"
                     />
                   </div>
@@ -410,7 +415,7 @@ export function CustomArcheotechForm({
                       value={clip}
                       onChange={(e) => setClip(e.target.value)}
                       placeholder="e.g. 30"
-                      className={editableInputClass(true) + " mt-0.5"}
+                      className={`${editableInputClass(true)} ${uiUnderLabel}`}
                       autoComplete="off"
                     />
                   </div>
@@ -422,7 +427,7 @@ export function CustomArcheotechForm({
                       value={rld}
                       onChange={(e) => setRld(e.target.value)}
                       placeholder="e.g. Full"
-                      className={editableInputClass(true) + " mt-0.5"}
+                      className={`${editableInputClass(true)} ${uiUnderLabel}`}
                       autoComplete="off"
                     />
                   </div>
@@ -439,7 +444,7 @@ export function CustomArcheotechForm({
                 value={specialRules}
                 onChange={(e) => setSpecialRules(e.target.value)}
                 placeholder="e.g. Tearing, Accurate"
-                className={editableInputClass(true) + " mt-0.5"}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -458,7 +463,7 @@ export function CustomArcheotechForm({
                 value={ap}
                 onChange={(e) => setAp(e.target.value.replace(/[^0-9]/g, ""))}
                 placeholder="e.g. 6"
-                className={editableInputClass(true) + " mt-0.5"}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -466,7 +471,7 @@ export function CustomArcheotechForm({
               <FormLabel as="legend" className="block mb-1.5">
                 Locations
               </FormLabel>
-              <div className="flex flex-wrap gap-2">
+              <div className={uiButtonRow}>
                 {ARMOUR_LOCATION_ORDER.map((loc) => (
                   <ToggleButton
                     key={loc}
@@ -498,7 +503,7 @@ export function CustomArcheotechForm({
                 value={ap}
                 onChange={(e) => setAp(e.target.value.replace(/[^0-9]/g, ""))}
                 placeholder="e.g. 4"
-                className={editableInputClass(true) + " mt-0.5"}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -511,7 +516,7 @@ export function CustomArcheotechForm({
                   value={damage}
                   onChange={(e) => setDamage(e.target.value)}
                   placeholder="e.g. 1d5"
-                  className={editableInputClass(true) + " mt-0.5"}
+                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
                   autoComplete="off"
                 />
               </div>
@@ -523,7 +528,7 @@ export function CustomArcheotechForm({
                   value={pen}
                   onChange={(e) => setPen(e.target.value)}
                   placeholder="e.g. 0"
-                  className={editableInputClass(true) + " mt-0.5"}
+                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
                   autoComplete="off"
                 />
               </div>
@@ -541,7 +546,7 @@ export function CustomArcheotechForm({
                 value={specialRules}
                 onChange={(e) => setSpecialRules(e.target.value)}
                 placeholder="e.g. Primitive"
-                className={editableInputClass(true) + " mt-0.5"}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -563,7 +568,7 @@ export function CustomArcheotechForm({
               <FormLabel as="legend" className="block mb-1.5" supportingText="(optional)">
                 Body Location
               </FormLabel>
-              <div className="flex flex-wrap gap-2">
+              <div className={uiButtonRow}>
                 {ARMOUR_LOCATION_ORDER.map((loc) => (
                   <ToggleButton
                     key={loc}
@@ -592,7 +597,7 @@ export function CustomArcheotechForm({
                 value={protectionRating}
                 onChange={(e) => setProtectionRating(e.target.value.replace(/[^0-9]/g, ""))}
                 placeholder="e.g. 50"
-                className={editableInputClass(true) + " mt-0.5"}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>

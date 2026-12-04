@@ -13,7 +13,7 @@ import {
 } from "shared-rules";
 import { formatRecoveryCodeInputChange } from "../../utils/recoveryCode";
 import { validateRecoveryCode } from "../../utils/validation";
-import { editableInputClass, editableInputColour, uiTextMeta } from "../styles/editableStyles";
+import { editableInputClass, uiTextMeta } from "../styles/editableStyles";
 import { FormLabel } from "./FormLabel";
 import { colourSuccessPlain } from "../styles/colourTokens";
 
@@ -29,8 +29,6 @@ interface RecoveryCodeInputProps {
   required?: boolean;
   ariaLabel?: string;
   placeholder?: string;
-  size?: "standard" | "large";
-  appearance?: "recovery" | "form";
   showValidation?: boolean;
 }
 
@@ -43,8 +41,6 @@ export function RecoveryCodeInput({
   required = false,
   ariaLabel,
   placeholder = "DH-XXXX-XXXX",
-  size = "standard",
-  appearance = "recovery",
   showValidation = false,
 }: RecoveryCodeInputProps) {
   const inputId = useId();
@@ -53,10 +49,6 @@ export function RecoveryCodeInput({
   const fixedPrefix = `${RECOVERY_CODE_PREFIX}-`;
   const displayedValue = focused && !value ? fixedPrefix : value;
   const isValid = validateRecoveryCode(value).isValid;
-  const sizing =
-    size === "large"
-      ? "px-4 lg:px-5 py-3 lg:py-3.5 text-base lg:text-lg"
-      : "px-3 lg:px-4 py-2 lg:py-2.5 text-sm lg:text-base";
 
   useLayoutEffect(() => {
     if (!focused || value) return;
@@ -89,11 +81,7 @@ export function RecoveryCodeInput({
       disabled={disabled}
       required={required}
       aria-label={label ? undefined : ariaLabel}
-      className={
-        appearance === "form"
-          ? `${editableInputClass(!disabled)} font-code [font-feature-settings:'zero']`
-          : `w-full border font-code [font-feature-settings:'zero'] ${editableInputColour(!disabled)} ${sizing}`
-      }
+      className={`${editableInputClass(!disabled)} font-code [font-feature-settings:'zero']`}
     />
   );
 

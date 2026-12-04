@@ -1,4 +1,4 @@
-import { editableTextareaClass } from "../styles/editableStyles";
+import { editableTextareaClass, uiUnderLabel } from "../styles/editableStyles";
 import { FormLabel } from "./FormLabel";
 
 interface ItemNotesFieldProps {
@@ -24,7 +24,7 @@ export function ItemNotesField({
         onChange={(event) => onChange(event.target.value)}
         placeholder="Why it exists and any limits on its use..."
         rows={3}
-        className={editableTextareaClass(true) + " mt-0.5"}
+        className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
         autoComplete="off"
       />
     </div>

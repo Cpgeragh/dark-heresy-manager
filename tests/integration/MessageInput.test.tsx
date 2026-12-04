@@ -4,14 +4,14 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MessageInput } from "../../src/components/MessageInput";
-import { editableInputLargeClass, uiFieldActionRow } from "../../src/ui/styles/editableStyles";
+import { editableInputLargeClass, uiButtonRow } from "../../src/ui/styles/editableStyles";
 
 describe("MessageInput", () => {
-  it("lays the box and Send out in the shared field action row", () => {
+  it("lays the box and Send out in the shared button row", () => {
     render(<MessageInput onSend={vi.fn()} />);
 
     const row = screen.getByPlaceholderText("Message…").parentElement;
-    expect(row?.className).toBe(uiFieldActionRow);
+    expect(row?.className).toBe(uiButtonRow);
     expect(row).toContainElement(screen.getByRole("button", { name: "Send" }));
     expect(row).not.toHaveClass("items-center", "items-start", "lg:gap-3", "mt-2");
   });
@@ -57,8 +57,7 @@ describe("MessageInput", () => {
     render(<MessageInput onSend={vi.fn()} />);
 
     expect(screen.getByPlaceholderText("Message…")).toHaveClass(
-      ...editableInputLargeClass(true).split(" "),
-      "flex-1"
+      ...editableInputLargeClass(true, "fill").split(" ")
     );
   });
 

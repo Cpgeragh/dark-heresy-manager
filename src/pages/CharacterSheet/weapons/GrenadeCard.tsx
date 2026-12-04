@@ -16,6 +16,7 @@ import {
   uiTextLabel,
   uiStackField,
   uiItemNameTypography,
+  uiButtonRow,
 } from "../../../ui/styles/editableStyles";
 import {
   colourAmberPlain,
@@ -150,7 +151,7 @@ export function GrenadeCard({
         <>
           {libraryItem && (
             <CustomItemActionButtons
-              className="flex flex-wrap gap-2"
+              className={uiButtonRow}
               libraryItem={libraryItem}
               isDM={isDM}
               canEditDefinition={canEditDefinition}

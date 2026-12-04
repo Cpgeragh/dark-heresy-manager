@@ -3,7 +3,12 @@ import { AMMO_REFERENCE, formatAmmoName } from "../../../data/reference/ammoRefe
 import { Button } from "../../../ui/buttons/Button";
 import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
 import { AmmoPickerCard } from "./AmmoEntryRow";
-import { editableInputColour, uiTextBody, uiStackList } from "../../../ui/styles/editableStyles";
+import {
+  editableInputLargeClass,
+  uiTextBody,
+  uiStackList,
+  uiButtonRow,
+} from "../../../ui/styles/editableStyles";
 
 // ─── Ammo Picker ──────────────────────────────────────────────────────────────
 
@@ -51,13 +56,13 @@ export function AmmoPicker({
         editable && showCustom ? (
           <div className={uiStackList}>
             <p className={`text-xs lg:text-sm ${uiTextBody}`}>Custom / unlisted ammo</p>
-            <div className="flex gap-2">
+            <div className={uiButtonRow}>
               <input
                 type="text"
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 placeholder="Ammo name…"
-                className={`flex-1 border px-2 lg:px-3 py-1 lg:py-1.5 text-sm lg:text-base ${editableInputColour(true)}`}
+                className={editableInputLargeClass(true, "fill")}
                 autoComplete="off"
               />
               <Button

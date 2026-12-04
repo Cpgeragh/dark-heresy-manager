@@ -7,6 +7,7 @@ import {
   editableInputClass,
   editableTextareaClass,
   uiTwoColumnGrid,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { CustomFormSection } from "../../ui/forms/CustomFormSection";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
@@ -76,7 +77,7 @@ export function CustomTraitForm({
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Trait name..."
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -100,7 +101,7 @@ export function CustomTraitForm({
               onChange={(event) => setDescription(event.target.value)}
               placeholder="What this trait does..."
               rows={4}
-              className={editableTextareaClass(true) + " mt-0.5"}
+              className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

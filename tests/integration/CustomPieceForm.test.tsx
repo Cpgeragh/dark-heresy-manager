@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { CustomPieceForm } from "../../src/pages/CharacterSheet/ArmourTab/CustomPieceForm";
+import { uiUnderLabel } from "../../src/ui/styles/editableStyles";
 
 function renderForm(props: Partial<React.ComponentProps<typeof CustomPieceForm>> = {}) {
   const onAdd = vi.fn();
@@ -192,5 +193,18 @@ describe("CustomPieceForm cancel", () => {
     const { onCancel } = renderForm();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onCancel).toHaveBeenCalled();
+  });
+});
+
+describe("CustomPieceForm number boxes", () => {
+  it.each([
+    [false, "custom-armour-ap"],
+    [true, "custom-armour-protection-rating"],
+  ])("draws the number box full width (force field %s)", (forceField, id) => {
+    renderForm({ forceField });
+
+    const input = document.getElementById(id);
+    expect(input).toHaveClass("w-full", "font-code", uiUnderLabel);
+    expect(input).not.toHaveClass("w-24");
   });
 });

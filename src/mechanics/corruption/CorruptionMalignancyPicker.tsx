@@ -12,7 +12,11 @@ import {
   PickerModal,
 } from "../../ui/pickers/PickerModal";
 import { FormLabel } from "../../ui/forms/FormLabel";
-import { editableInputClass, editableTextareaClass } from "../../ui/styles/editableStyles";
+import {
+  editableInputClass,
+  editableTextareaClass,
+  uiUnderLabel,
+} from "../../ui/styles/editableStyles";
 import { CorruptionEntryRow } from "./CorruptionEntryRow";
 import { CORRUPTION_MALIGNANCIES, type CorruptionMalignancyRef } from "./corruptionReference";
 import { createLocalId } from "../../utils/createLocalId";
@@ -94,7 +98,7 @@ export function CorruptionMalignancyPicker({
               value={customName}
               onChange={(event) => setCustomName(event.target.value)}
               placeholder="Name the malignancy..."
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -120,7 +124,7 @@ export function CorruptionMalignancyPicker({
               onChange={(event) => setCustomDetails(event.target.value)}
               placeholder="What this malignancy does..."
               rows={4}
-              className={editableTextareaClass(true) + " mt-0.5"}
+              className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
-import { editableInputClass, uiSplitRow, uiTextPlaceholder } from "../styles/editableStyles";
+import {
+  editableInputClass,
+  uiSplitRow,
+  uiTextPlaceholder,
+  uiUnderLabel,
+} from "../styles/editableStyles";
 import { ArrowRight } from "../icons/PickerArrows";
 import { FormLabel } from "../forms/FormLabel";
 import { uiFieldButtonFeedback, uiFocusRing } from "../styles/buttonStyles";
@@ -58,7 +63,7 @@ export function PickerField({
         aria-required={required || undefined}
         onClick={onClick}
         className={`${editableInputClass(!disabled)} ${
-          label ? "mt-0.5" : ""
+          label ? uiUnderLabel : ""
         } appearance-none text-left ${uiSplitRow} ${uiFieldButtonFeedback(!disabled)} ${uiFocusRing} ${buttonClassName}`.trim()}
       >
         <span className={value ? "" : uiTextPlaceholder}>{value || placeholder}</span>

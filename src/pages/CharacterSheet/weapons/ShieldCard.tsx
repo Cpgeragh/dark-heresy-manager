@@ -6,7 +6,12 @@ import type { ShieldItem } from "../../../types/Character";
 import type { CustomItemLibraryActionProps } from "../../../types/CustomItemActions";
 import { CustomItemActionButtons } from "../../../ui/forms/CustomItemActionButtons";
 import { StatusBadge } from "../../../ui/chips/StatusBadge";
-import { uiChipRow, uiDividerSection, uiStackField } from "../../../ui/styles/editableStyles";
+import {
+  uiChipRow,
+  uiDividerSection,
+  uiStackField,
+  uiButtonRow,
+} from "../../../ui/styles/editableStyles";
 import { AccordionCard } from "../../../ui/AccordionCard";
 import { Chip } from "../../../ui/chips/Chip";
 import { ItemMetaChips } from "../../../ui/chips/ItemMetaChips";
@@ -88,7 +93,7 @@ export function ShieldCard({
         <>
           {libraryItem && (
             <CustomItemActionButtons
-              className="flex flex-wrap gap-2"
+              className={uiButtonRow}
               libraryItem={libraryItem}
               isDM={isDM}
               canEditDefinition={canEditDefinition}

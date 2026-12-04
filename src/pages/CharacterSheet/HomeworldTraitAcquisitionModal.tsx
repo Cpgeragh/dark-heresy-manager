@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { HomeworldTraitChoices } from "../../types/Character";
-import { editableInputClass, uiStackBody } from "../../ui/styles/editableStyles";
+import { editableInputClass, uiStackBody, uiUnderLabel } from "../../ui/styles/editableStyles";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerBody, PickerModal } from "../../ui/pickers/PickerModal";
 import { PickerField } from "../../ui/pickers/PickerField";
@@ -141,7 +141,7 @@ export function HomeworldTraitAcquisitionModal({
                   setStartingInsanity(sanitizePositiveIntegerInput(event.target.value))
                 }
                 placeholder="3–7"
-                className={`${editableInputClass(true)} mt-0.5`}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>

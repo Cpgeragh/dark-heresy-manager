@@ -7,6 +7,7 @@ import { VitalsTab } from "../../src/pages/CharacterSheet/VitalsTab";
 import { COUNTER_PATCH_OPTIONS } from "../../src/hooks/useOptimisticOverlay";
 import { createEmptyCharacterData } from "../../src/utils/characterFactory";
 import type { Character, WoundsBlock, FateBlock } from "../../src/types/Character";
+import { editableTotalClass } from "../../src/ui/styles/editableStyles";
 
 function makeCharacter(
   overrides: Partial<{ wounds: WoundsBlock; fate: FateBlock }> = {}
@@ -137,5 +138,13 @@ describe("VitalsTab", () => {
     );
     expect(screen.getByText("= 22 (+2)")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Total wounds" })).toHaveValue("20");
+  });
+});
+
+describe("VitalsTab total boxes", () => {
+  it.each(["Total wounds", "Total fate points"])("draws %s as the shared total box", (name) => {
+    renderTab();
+
+    expect(screen.getByRole("textbox", { name }).className).toBe(editableTotalClass());
   });
 });

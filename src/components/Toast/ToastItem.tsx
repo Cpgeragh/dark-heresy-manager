@@ -15,7 +15,7 @@ import {
   toastColours,
 } from "../../ui/styles/colourTokens";
 import { uiFocusRing, uiPressFeedback } from "../../ui/styles/buttonStyles";
-import { uiThreePartRow } from "../../ui/styles/editableStyles";
+import { uiThreePartRow, uiInlineRowEnd } from "../../ui/styles/editableStyles";
 import { uiCorner } from "../../ui/styles/shapeStyles";
 import { uiIconSize } from "../../ui/styles/iconStyles";
 import { uiWidthSmall } from "../../ui/styles/widthStyles";
@@ -72,7 +72,7 @@ export function ToastItem({ toast }: ToastItemProps) {
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-1">
+      <div className={uiInlineRowEnd}>
         {toast.copyText && (
           <button
             type="button"

@@ -5,6 +5,8 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { AttendeePicker } from "../../src/pages/CampaignOverview/AttendeePicker";
 import { addAttendee } from "../utils/attendeePicker";
+import { uiButtonRow } from "../../src/ui/styles/editableStyles";
+import { uiFillWidth } from "../../src/ui/styles/fieldStyles";
 
 const characters = [
   { id: "c3", characterName: "Zara" },
@@ -81,5 +83,17 @@ describe("AttendeePicker", () => {
     await addAttendee(user, "Libby");
 
     expect(onChange).toHaveBeenCalledWith(["c2"]);
+  });
+});
+
+describe("AttendeePicker row", () => {
+  it("keeps Add beside the field, which fills the space left", () => {
+    renderPicker();
+
+    const field = screen.getByRole("button", { name: "Attendees" }).parentElement!;
+    expect(field).toHaveClass(...uiFillWidth.split(" "));
+    expect(field).not.toHaveClass("w-full");
+    expect(field.parentElement).toHaveClass(...uiButtonRow.split(" "));
+    expect(field.parentElement).toContainElement(screen.getByRole("button", { name: "Add" }));
   });
 });

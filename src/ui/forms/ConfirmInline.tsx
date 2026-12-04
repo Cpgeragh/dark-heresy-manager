@@ -1,13 +1,12 @@
 // src/ui/forms/ConfirmInline.tsx
 // Inline confirm affordance: a resting trigger button that arms into a
-// "[question] [Yes] [No]" group, or a "type X to confirm" group when
-// `requireText` is set. Owns its own armed/typed state.
+// "[question] [Yes] [No]" group and owns its own armed state. A permanent delete, which asks for
+// DELETE to be typed, uses DeleteConfirmModal instead.
 //
 // Internal clicks call preventDefault so the component is safe inside a <Link>.
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { Button } from "../buttons/Button";
-import { editableInputColour } from "../styles/editableStyles";
 import { colourAmberPlain, colourErrorText } from "../styles/colourTokens";
 
 interface ConfirmInlineProps {
@@ -21,18 +20,11 @@ interface ConfirmInlineProps {
   question?: string;
   /** Runs the action. Returning false leaves the question open. */
   onConfirm: () => unknown;
-  onArm?: () => void | Promise<void>;
-  details?: ReactNode;
-  confirmDisabled?: boolean;
   /** Red (destructive, default) or amber (reversible, e.g. Archive). */
   variant?: "danger" | "warning";
   /** Shows the loading style and disables the buttons while an action runs. */
   busy?: boolean;
   size?: "xs" | "sm" | "md";
-  /** When set, the user must type this exact text before Yes is enabled. */
-  requireText?: string;
-  /** Prompt shown above the input in type-to-confirm mode. */
-  requirePrompt?: string;
   confirmLabel: string;
   cancelLabel: string;
   /** Label shown with the loading dots on the confirm button. Defaults to the confirm label. */
@@ -45,21 +37,14 @@ export function ConfirmInline({
   triggerLoadingLabel,
   question,
   onConfirm,
-  onArm,
-  details,
-  confirmDisabled: externallyDisabled = false,
   variant = "danger",
   busy = false,
   size = "md",
-  requireText,
-  requirePrompt,
   confirmLabel,
   cancelLabel,
   busyLabel,
 }: ConfirmInlineProps) {
   const [armed, setArmed] = useState(false);
-  const [arming, setArming] = useState(false);
-  const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
 
@@ -72,20 +57,8 @@ export function ConfirmInline({
     fn();
   };
 
-  const disarm = () => {
-    setArmed(false);
-    setText("");
-  };
-
-  const arm = async () => {
-    if (arming) return;
-    if (onArm) {
-      setArming(true);
-      await Promise.resolve(onArm()).catch(() => undefined);
-      setArming(false);
-    }
-    setArmed(true);
-  };
+  const disarm = () => setArmed(false);
+  const arm = () => setArmed(true);
 
   // Run the action, then collapse back to the resting trigger once it has succeeded. An action
   // that returns false leaves the question armed so it can be tried again or cancelled.
@@ -116,46 +89,6 @@ export function ConfirmInline({
   }
 
   const effectiveBusy = busy || submitting;
-  const confirmDisabled =
-    effectiveBusy || externallyDisabled || (requireText !== undefined && text !== requireText);
-
-  if (requireText !== undefined) {
-    return (
-      <div className="flex flex-col gap-1 items-start" onClick={(e) => e.preventDefault()}>
-        <span className={`text-xs lg:text-sm ${accent}`}>
-          {requirePrompt ?? `Type ${requireText} to confirm`}
-        </span>
-        {details}
-        <div className="flex items-center gap-1">
-          <input
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={requireText}
-            autoFocus
-            disabled={effectiveBusy}
-            className={`w-24 lg:w-32 border px-2 lg:px-3 py-1 lg:py-1.5 text-xs lg:text-sm font-code ${editableInputColour(
-              !effectiveBusy
-            )}`}
-            autoComplete="off"
-          />
-          <Button
-            variant={confirmVariant}
-            size={size}
-            disabled={confirmDisabled}
-            loading={effectiveBusy}
-            loadingLabel={busyLabel}
-            onClick={handle(runConfirm)}
-          >
-            {confirmLabel}
-          </Button>
-          <Button variant="ghost" size={size} disabled={effectiveBusy} onClick={handle(disarm)}>
-            {cancelLabel}
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-col items-start gap-1" onClick={(e) => e.preventDefault()}>
@@ -164,7 +97,7 @@ export function ConfirmInline({
         <Button
           variant={confirmVariant}
           size={size}
-          disabled={confirmDisabled}
+          disabled={effectiveBusy}
           loading={effectiveBusy}
           loadingLabel={busyLabel}
           onClick={handle(runConfirm)}
@@ -175,7 +108,6 @@ export function ConfirmInline({
           {cancelLabel}
         </Button>
       </div>
-      {details}
     </div>
   );
 }

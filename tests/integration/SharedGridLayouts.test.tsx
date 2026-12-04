@@ -21,6 +21,7 @@ import { SegmentedTabs } from "../../src/ui/SegmentedTabs";
 import { TitleToolbar } from "../../src/ui/TitleToolbar";
 import { uiEqualColumns } from "../../src/ui/styles/segmentedTabStyles";
 import { uiChipRow, uiThreePartRow } from "../../src/ui/styles/editableStyles";
+import { uiInlineRowEnd } from "../../src/ui/styles/editableStyles";
 
 const oldWidths = /2rem_1fr_2rem|2rem_minmax|2\.75rem|4\.25rem|\[1fr_auto_1fr\]/;
 
@@ -115,5 +116,29 @@ describe("the power stat chips", () => {
     expect(row).toHaveClass(...uiChipRow.split(" "));
     expect(row.className).not.toMatch(/grid|clamp|lg:flex/);
     expect(row).toContainElement(screen.getByText("Sustained"));
+  });
+});
+
+describe("the right-aligned rows", () => {
+  it("are the shared right-end row in the app header and page toolbar", () => {
+    render(
+      <>
+        <AppHeaderShell left={<span>Left</span>} right={<span>Header end</span>} />
+        <TitleToolbar title="Toolbar" right={<span>Toolbar end</span>} />
+      </>
+    );
+
+    for (const text of ["Header end", "Toolbar end"]) {
+      const row = screen.getByText(text).parentElement;
+      expect(row?.className).toBe(uiInlineRowEnd);
+      expect(row).not.toHaveClass("flex-wrap");
+    }
+  });
+
+  it("is the shared right-end row for the toast buttons", () => {
+    render(<ToastItem toast={{ id: "t1", message: "Saved.", type: "success" }} />);
+
+    const row = screen.getByRole("button", { name: "Dismiss notification" }).parentElement;
+    expect(row?.className).toBe(uiInlineRowEnd);
   });
 });

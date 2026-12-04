@@ -1,4 +1,4 @@
-import { editableInputClass } from "../../ui/styles/editableStyles";
+import { editableInputClass, uiUnderLabel } from "../../ui/styles/editableStyles";
 import { CHARACTERISTIC_LABELS, type CharacteristicModifier } from "./characteristicModifiers";
 import type { RollValues } from "./rollModifierValues";
 import { FormLabel } from "../../ui/forms/FormLabel";
@@ -32,7 +32,7 @@ export function RollModifierFields({
           value={rolls[modifier.characteristic] ?? ""}
           onChange={(event) => onRollChange(modifier.characteristic, event.target.value)}
           placeholder="Enter rolled value..."
-          className={editableInputClass(true) + " mt-0.5"}
+          className={`${editableInputClass(true)} ${uiUnderLabel}`}
           autoComplete="off"
         />
       </div>

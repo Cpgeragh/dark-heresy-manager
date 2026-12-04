@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from "react";
-import { editableInputClass } from "../styles/editableStyles";
+import { editableInputClass, uiUnderLabel } from "../styles/editableStyles";
 import { CustomFormSection } from "./CustomFormSection";
 import { CustomFormShell } from "./CustomFormShell";
 import { FormLabel } from "./FormLabel";
@@ -68,7 +68,7 @@ export function XpCostForm({
             value={cost}
             onChange={(event) => onCostChange(event.target.value)}
             placeholder="0"
-            className={editableInputClass(true) + " mt-0.5"}
+            className={`${editableInputClass(true)} ${uiUnderLabel}`}
             autoComplete="off"
           />
         </div>

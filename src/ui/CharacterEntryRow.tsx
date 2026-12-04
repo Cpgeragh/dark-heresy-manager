@@ -3,7 +3,6 @@ import { colourNoticeAmber } from "./styles/colourTokens";
 import {
   uiInactiveItem,
   uiInfoModalWrapper,
-  uiInlineRow,
   uiItemName,
   uiNoticeBox,
   uiOverlayPeerHoverText,
@@ -11,6 +10,7 @@ import {
   uiSplitRow,
   uiStackField,
   uiSplitRowTop,
+  uiInlineRowEnd,
 } from "./styles/editableStyles";
 import { uiLayerLocal } from "./styles/layerStyles";
 
@@ -74,7 +74,7 @@ export function CharacterEntryRowContent({
         {children}
       </div>
       {(removeAction || actions || expandControl) && (
-        <div className={`${uiInlineRow} shrink-0 flex-wrap justify-end`}>
+        <div className={`${uiInlineRowEnd} shrink-0 flex-wrap`}>
           {removeAction && (
             <div
               className={interactive ? `relative ${uiLayerLocal} pointer-events-auto` : undefined}

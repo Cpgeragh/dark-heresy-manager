@@ -7,7 +7,11 @@ import { OriginSelector } from "../../ui/forms/OriginSelector";
 import { PickerCustomAction, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { OptionPickerScreen } from "../../ui/pickers/OptionPickerScreen";
 import { FormLabel } from "../../ui/forms/FormLabel";
-import { editableInputClass, editableTextareaClass } from "../../ui/styles/editableStyles";
+import {
+  editableInputClass,
+  editableTextareaClass,
+  uiUnderLabel,
+} from "../../ui/styles/editableStyles";
 import { TraumaRow } from "./InsanityEntryLists";
 import { MENTAL_TRAUMAS, type MentalTraumaEntry } from "./insanityReference";
 import { createLocalId } from "../../utils/createLocalId";
@@ -112,7 +116,7 @@ export function InsanityTraumaPicker({
               value={customName}
               onChange={(event) => setCustomName(event.target.value)}
               placeholder="Name the trauma..."
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -138,7 +142,7 @@ export function InsanityTraumaPicker({
               onChange={(event) => setCustomDetails(event.target.value)}
               placeholder="What this trauma does..."
               rows={4}
-              className={editableTextareaClass(true) + " mt-0.5"}
+              className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

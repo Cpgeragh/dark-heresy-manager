@@ -74,67 +74,21 @@ describe("ConfirmInline", () => {
     expect(screen.getByText("Delete")).toBeInTheDocument(); // back to the resting trigger
   });
 
-  it("keeps the permanent deletion action disabled until the text matches", async () => {
+  it("has no typed box: a permanent delete uses the DELETE pop-up instead", async () => {
     const user = userEvent.setup();
-    const onConfirm = vi.fn();
     render(
       <ConfirmInline
         triggerLabel="Delete"
-        requireText="DELETE"
-        confirmLabel="Delete Permanently"
-        cancelLabel="Cancel"
-        onConfirm={onConfirm}
-      />
-    );
-
-    const trigger = screen.getByRole("button", { name: "Delete" });
-    expect(trigger).toHaveClass("bg-red-900/40", "text-red-400");
-    await user.click(trigger);
-
-    const confirm = screen.getByText("Delete Permanently");
-    expect(confirm).toBeDisabled();
-    expect(confirm).toHaveClass("bg-red-900/40", "text-red-400");
-
-    await user.type(screen.getByPlaceholderText("DELETE"), "DELETE");
-    expect(confirm).toBeEnabled();
-
-    await user.click(confirm);
-    expect(onConfirm).toHaveBeenCalledTimes(1);
-  });
-
-  it("starts a preflight when armed and keeps confirmation disabled until it is safe", async () => {
-    const user = userEvent.setup();
-    const onArm = vi.fn();
-    const onConfirm = vi.fn();
-    const { rerender } = render(
-      <ConfirmInline
-        triggerLabel="Delete"
         question="Delete?"
         confirmLabel="Delete"
         cancelLabel="Cancel"
-        onArm={onArm}
-        details={<span>Checking affected documents…</span>}
-        confirmDisabled
-        onConfirm={onConfirm}
+        onConfirm={vi.fn()}
       />
     );
 
-    await user.click(screen.getByText("Delete"));
-    expect(onArm).toHaveBeenCalledOnce();
-    expect(screen.getByText("Checking affected documents…")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Delete" }));
 
-    rerender(
-      <ConfirmInline
-        triggerLabel="Delete"
-        question="Delete?"
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
-        details={<span>Affects 4 documents.</span>}
-        onConfirm={onConfirm}
-      />
-    );
-    expect(screen.getByText("Affects 4 documents.")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
   });
 

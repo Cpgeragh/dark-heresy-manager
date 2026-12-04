@@ -10,6 +10,7 @@ import {
   uiInputRowGrid,
   uiOptionGrid,
   uiStackField,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
 import { formatWeightInput, sanitizeWeightInput } from "../../../ui/format/weightFormat";
@@ -343,7 +344,7 @@ export function CustomRangedForm({
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -401,7 +402,7 @@ export function CustomRangedForm({
               inputMode="numeric"
               value={rangeMeters}
               onChange={(event) => setRangeMeters(sanitizePositiveIntegerInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -419,7 +420,7 @@ export function CustomRangedForm({
             <FormLabel as="legend" required>
               Rate of Fire
             </FormLabel>
-            <div className={`${uiOptionGrid} grid-cols-3 mt-0.5`}>
+            <div className={`${uiOptionGrid} grid-cols-3 ${uiUnderLabel}`}>
               <ToggleButton
                 selected={singleShot}
                 selectedClassName={colourToggleSelected.slate}
@@ -455,7 +456,7 @@ export function CustomRangedForm({
             <FormLabel as="legend" required>
               Damage
             </FormLabel>
-            <div className={`${uiInputRowGrid} mt-0.5`}>
+            <div className={`${uiInputRowGrid} ${uiUnderLabel}`}>
               <input
                 aria-label="Damage dice"
                 required
@@ -501,7 +502,7 @@ export function CustomRangedForm({
               inputMode="numeric"
               value={pen}
               onChange={(event) => setPen(sanitizeNonNegativeIntegerInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -517,7 +518,7 @@ export function CustomRangedForm({
               inputMode="numeric"
               value={clip}
               onChange={(event) => setClip(sanitizeNonNegativeIntegerInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -526,7 +527,7 @@ export function CustomRangedForm({
             <FormLabel as="legend" required>
               Reload
             </FormLabel>
-            <div className={`${uiTwoColumnGrid} mt-0.5`}>
+            <div className={`${uiTwoColumnGrid} ${uiUnderLabel}`}>
               <input
                 aria-label="Reload amount"
                 type="text"
@@ -582,7 +583,7 @@ export function CustomRangedForm({
               inputMode="decimal"
               value={weight}
               onChange={(event) => setWeight(sanitizeWeightInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -598,7 +599,7 @@ export function CustomRangedForm({
               inputMode="numeric"
               value={value}
               onChange={(event) => setValue(sanitizeMoneyInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

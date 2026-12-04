@@ -6,7 +6,6 @@ import { MinusIcon } from "../ui/icons/MinusIcon";
 import { PlusIcon } from "../ui/icons/PlusIcon";
 import {
   uiEditableValueHover,
-  uiFocusRing,
   uiFocusRingInset,
   uiStepButtonColour,
   uiStepButtonDisabled,
@@ -20,6 +19,7 @@ import {
   colourTextPrimary,
 } from "../ui/styles/colourTokens";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiStepperField } from "../ui/styles/fieldStyles";
 
 interface StepperProps {
   value: number;
@@ -131,7 +131,7 @@ export function Stepper({
             markReturn(e);
             handleKeyDown(e);
           }}
-          className={`h-full px-1 text-center bg-transparent text-base lg:text-lg font-code ${colourTextPrimary} ${uiFocusRing} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
+          className={uiStepperField}
           autoComplete="off"
         />
       ) : editable ? (

@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 
 import { NotesTab } from "../../src/pages/CharacterSheet/NotesTab";
 import type { NoteEntry } from "../../src/types/Character";
+import { editableInputClass, uiButtonRow } from "../../src/ui/styles/editableStyles";
 
 function NotesWiring({ initial, editable = true }: { initial: NoteEntry[]; editable?: boolean }) {
   const [notes, setNotes] = useState<NoteEntry[]>(initial);
@@ -290,5 +291,29 @@ describe("NotesTab editing and deleting", () => {
 
     await waitFor(() => expect(onSave).toHaveBeenCalledWith([]));
     expect(screen.getByRole("dialog", { name: "Delete Note" })).toBeInTheDocument();
+  });
+});
+
+describe("NotesTab search row", () => {
+  it("lets the search box fill the row beside Add Note", () => {
+    render(
+      <NotesWiring
+        initial={[{ id: "n1", title: "One", text: "", updatedAt: "2026-01-02T00:00:00.000Z" }]}
+      />
+    );
+
+    const search = screen.getByPlaceholderText("Search notes…");
+    expect(search).toHaveClass(...editableInputClass(true, "fill").split(" "));
+    expect(search).not.toHaveClass("w-full", "w-40", "lg:w-56");
+    expect(search.parentElement).toHaveClass(...uiButtonRow.split(" "), "justify-end");
+    expect(search.parentElement).toContainElement(screen.getByRole("button", { name: "Add Note" }));
+  });
+
+  it("keeps Add Note at the right when there is nothing to search", () => {
+    render(<NotesWiring initial={[]} />);
+
+    expect(screen.getByRole("button", { name: "Add Note" }).parentElement).toHaveClass(
+      "justify-end"
+    );
   });
 });

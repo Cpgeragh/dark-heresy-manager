@@ -17,16 +17,18 @@ import { UpgradeEntryCard } from "../../../ui/UpgradeEntryCard";
 import { WeightIcon } from "../../../ui/icons/WeightIcon";
 import {
   uiChipRow,
-  editableInputColour,
+  editableInputClass,
   uiTextPlaceholder,
   uiTextDescription,
   uiStackField,
   uiStackBody,
+  uiButtonRow,
 } from "../../../ui/styles/editableStyles";
 import { sanitizePositiveIntegerInput } from "../../../utils/formInput";
 import { parseDamageType, getKnownSpecialRuleNames } from "./weaponDamageFormatting";
 import { FormLabel } from "../../../ui/forms/FormLabel";
 import { uiIconSize } from "../../../ui/styles/iconStyles";
+import { uiFillWidth } from "../../../ui/styles/fieldStyles";
 
 export function WeaponQualitySelector({
   selected,
@@ -52,11 +54,11 @@ export function WeaponQualitySelector({
   return (
     <div className={`col-span-2 ${uiStackField}`}>
       <FormLabel htmlFor="weapon-quality-picker">Qualities</FormLabel>
-      <div className="flex gap-2">
+      <div className={uiButtonRow}>
         <PickerField
           id="weapon-quality-picker"
           ariaLabel="Qualities"
-          className="w-full"
+          className={uiFillWidth}
           value={pendingQuality ?? ""}
           placeholder="Choose quality…"
           onClick={onOpenPicker}
@@ -71,7 +73,7 @@ export function WeaponQualitySelector({
             }
             aria-label={`${pendingQuality} value`}
             placeholder="Value"
-            className={`w-20 border px-2 py-1 text-sm lg:text-base ${editableInputColour(true)}`}
+            className={editableInputClass(true, "narrow")}
             autoComplete="off"
           />
         )}

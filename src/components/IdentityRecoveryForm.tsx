@@ -7,7 +7,12 @@ import { Button } from "../ui/buttons/Button";
 import { RecoveryCodeInput } from "../ui/forms/RecoveryCodeInput";
 import { FormLabel } from "../ui/forms/FormLabel";
 import { validateRecoveryCode } from "../utils/validation";
-import { editableInputClass, uiTextBody, uiStackBody } from "../ui/styles/editableStyles";
+import {
+  editableInputClass,
+  uiTextBody,
+  uiStackBody,
+  uiUnderLabel,
+} from "../ui/styles/editableStyles";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
 import { useWakeServer } from "../context/useServerWake";
 import { LINK_DEVICE_JOBS } from "../context/wakeJobs";
@@ -16,7 +21,6 @@ interface IdentityRecoveryFormProps {
   flow: IdentityRecoveryFlow;
   deviceNoun: "device" | "browser";
   description?: ReactNode;
-  inputAppearance?: "recovery" | "form";
   inputLabelAside?: ReactNode;
   checkLabel?: string;
   onLinked?: () => void | Promise<void>;
@@ -32,7 +36,6 @@ export function IdentityRecoveryForm({
   flow,
   deviceNoun: _deviceNoun,
   description,
-  inputAppearance = "recovery",
   inputLabelAside,
   checkLabel = "Link device",
   onLinked,
@@ -71,8 +74,6 @@ export function IdentityRecoveryForm({
         onValueChange={flow.setCode}
         disabled={busy || flow.linkRequestPending}
         placeholder="DH-XXXX-YYYY"
-        size="large"
-        appearance={inputAppearance}
         labelAside={inputLabelAside}
       />
 
@@ -89,7 +90,7 @@ export function IdentityRecoveryForm({
           maxLength={PRODUCT_LIMITS.deviceNameCharacters}
           placeholder="e.g. My phone"
           autoComplete="off"
-          className={`${editableInputClass(true)} mt-1`}
+          className={`${editableInputClass(true)} ${uiUnderLabel}`}
         />
       </div>
 

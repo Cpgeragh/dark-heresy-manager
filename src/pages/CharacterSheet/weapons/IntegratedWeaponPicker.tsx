@@ -11,7 +11,12 @@ import {
   PickerList,
   PickerModal,
 } from "../../../ui/pickers/PickerModal";
-import { uiTwoColumnGrid, uiTextBody, uiDescriptionBox } from "../../../ui/styles/editableStyles";
+import {
+  uiTwoColumnGrid,
+  uiTextBody,
+  uiDescriptionBox,
+  uiButtonRow,
+} from "../../../ui/styles/editableStyles";
 import { CRAFTSMANSHIP_OPTIONS, CRAFTSMANSHIP_STYLE } from "../../../ui/styles/craftsmanship";
 import { MeleePickerCard, RangedPickerCard } from "./WeaponPickerCards";
 import {
@@ -109,7 +114,7 @@ export function IntegratedWeaponPicker({
         <PickerBody>
           <div>
             <p className={`text-xs lg:text-sm ${uiTextBody} mb-2`}>Select weapon craftsmanship:</p>
-            <div className="flex gap-2">
+            <div className={uiButtonRow}>
               {CRAFTSMANSHIP_OPTIONS.map((option) => (
                 <ToggleButton
                   key={option}

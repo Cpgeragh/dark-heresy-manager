@@ -5,6 +5,7 @@ import "@testing-library/jest-dom";
 
 import { Stepper } from "../../src/components/Stepper";
 import { colourControlShadow } from "../../src/ui/styles/colourTokens";
+import { uiStepperField } from "../../src/ui/styles/fieldStyles";
 
 describe("Stepper", () => {
   it("renders the current value", () => {
@@ -165,5 +166,17 @@ describe("Stepper", () => {
     await user.click(screen.getByText("elsewhere"));
 
     expect(onChange).toHaveBeenCalledWith(7);
+  });
+});
+
+describe("Stepper typing box", () => {
+  it("takes its look from the shared field styles", async () => {
+    const user = userEvent.setup();
+    render(<Stepper value={5} editable onChange={vi.fn()} />);
+
+    await user.click(screen.getByText("5"));
+
+    expect(screen.getByRole("textbox")).toHaveClass("h-full", "bg-transparent", "font-code");
+    expect(screen.getByRole("textbox").className).toBe(uiStepperField);
   });
 });

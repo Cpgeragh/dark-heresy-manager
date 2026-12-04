@@ -12,7 +12,11 @@ import {
   PickerModal,
 } from "../../ui/pickers/PickerModal";
 import { FormLabel } from "../../ui/forms/FormLabel";
-import { editableInputClass, editableTextareaClass } from "../../ui/styles/editableStyles";
+import {
+  editableInputClass,
+  editableTextareaClass,
+  uiUnderLabel,
+} from "../../ui/styles/editableStyles";
 import { CorruptionEntryRow } from "./CorruptionEntryRow";
 import { MAJOR_MUTATIONS, MINOR_MUTATIONS, type MutationRef } from "./mutationsReference";
 import { createLocalId } from "../../utils/createLocalId";
@@ -104,7 +108,7 @@ export function MutationPicker({
               value={customName}
               onChange={(event) => setCustomName(event.target.value)}
               placeholder="Name the mutation..."
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -130,7 +134,7 @@ export function MutationPicker({
               onChange={(event) => setCustomDetails(event.target.value)}
               placeholder="What this mutation does..."
               rows={4}
-              className={editableTextareaClass(true) + " mt-0.5"}
+              className={`${editableTextareaClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

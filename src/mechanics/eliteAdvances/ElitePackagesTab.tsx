@@ -28,6 +28,7 @@ import {
   uiSplitRow,
   uiStackList,
   uiTextPlaceholder,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { EntryCard } from "../talents/TalentEntryCards";
@@ -106,7 +107,7 @@ function PackagePurchaseModal({
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder="1–5"
-        className={`${editableInputClass(true)} mt-1`}
+        className={`${editableInputClass(true)} ${uiUnderLabel}`}
         autoComplete="off"
       />
     </div>

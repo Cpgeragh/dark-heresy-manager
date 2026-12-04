@@ -17,6 +17,7 @@ import {
   uiStackField,
   uiStackList,
   uiSplitRow,
+  uiButtonRow,
 } from "../../ui/styles/editableStyles";
 import { PlayerPicker } from "./PlayerPicker";
 import { colourMetadataLabelText, colourTextPrimary } from "../../ui/styles/colourTokens";
@@ -113,7 +114,7 @@ export function AdminTab({
         </div>
 
         {/* ACTIONS */}
-        <div className="flex flex-wrap gap-2 mt-4">
+        <div className={`${uiButtonRow} mt-4`}>
           <Button
             variant="danger"
             onClick={onDMForceRelease}

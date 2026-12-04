@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PickerCard } from "../../ui/pickers/PickerCard";
 import { Button } from "../../ui/buttons/Button";
-import { editableInputClass } from "../../ui/styles/editableStyles";
+import { editableInputClass, uiButtonRow, uiUnderLabel } from "../../ui/styles/editableStyles";
 import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { FormLabel } from "../../ui/forms/FormLabel";
 
@@ -35,7 +35,7 @@ export function GenderPicker({
         hideSearch
         isEmpty={false}
         footer={
-          <div className="flex gap-2">
+          <div className={uiButtonRow}>
             <Button variant="neutral" size="sm" onClick={() => setNaming(false)}>
               Cancel
             </Button>
@@ -60,7 +60,7 @@ export function GenderPicker({
               value={customName}
               onChange={(e) => setCustomName(e.target.value)}
               placeholder="Leave blank to use 'Other'"
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

@@ -8,7 +8,7 @@ import { formatMoneyInput, sanitizeMoneyInput } from "../format/moneyFormat";
 import { formatWeightInput, sanitizeWeightInput } from "../format/weightFormat";
 import { OptionPickerScreen } from "../pickers/OptionPickerScreen";
 import { PickerField } from "../pickers/PickerField";
-import { editableInputClass, uiTwoColumnGrid } from "../styles/editableStyles";
+import { editableInputClass, uiTwoColumnGrid, uiUnderLabel } from "../styles/editableStyles";
 import { CustomFormSection } from "./CustomFormSection";
 import { CustomFormShell } from "./CustomFormShell";
 import { DescriptionAndRulesFields } from "./DescriptionAndRulesFields";
@@ -162,7 +162,7 @@ export function CustomInventoryItemForm({
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder={namePlaceholder}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -179,7 +179,7 @@ export function CustomInventoryItemForm({
                 value={quantity}
                 onChange={(event) => setQuantity(sanitizePositiveIntegerInput(event.target.value))}
                 placeholder="1+"
-                className={editableInputClass(true) + " mt-0.5"}
+                className={`${editableInputClass(true)} ${uiUnderLabel}`}
                 autoComplete="off"
               />
             </div>
@@ -209,7 +209,7 @@ export function CustomInventoryItemForm({
               inputMode="decimal"
               value={weight}
               onChange={(event) => setWeight(sanitizeWeightInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -224,7 +224,7 @@ export function CustomInventoryItemForm({
               inputMode="numeric"
               value={value}
               onChange={(event) => setValue(sanitizeMoneyInput(event.target.value))}
-              className={editableInputClass(true) + " mt-0.5"}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>

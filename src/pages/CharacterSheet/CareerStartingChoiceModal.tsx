@@ -7,7 +7,7 @@ import { ToggleButton } from "../../ui/buttons/ToggleButton";
 import { colourToggleSelected } from "../../ui/styles/colourTokens";
 import { PickerBody, PickerModal } from "../../ui/pickers/PickerModal";
 import { FormLabel } from "../../ui/forms/FormLabel";
-import { uiStackBody, uiStackField } from "../../ui/styles/editableStyles";
+import { uiStackBody, uiStackField, uiButtonRow } from "../../ui/styles/editableStyles";
 import { uiWidthSmall } from "../../ui/styles/widthStyles";
 
 const skillNameById = new Map(DEFAULT_SKILLS.map((skill) => [skill.id, skill.name]));
@@ -65,7 +65,7 @@ export function CareerStartingChoiceModal({
           {skillGrants.map(({ grant, index }) => (
             <fieldset key={`skill-${index}`} className={uiStackField}>
               <FormLabel as="legend">Starting Skill</FormLabel>
-              <div className="flex flex-wrap gap-2">
+              <div className={uiButtonRow}>
                 {grant.options.map((option, optionIndex) => (
                   <ToggleButton
                     key={option.skillId}
@@ -83,7 +83,7 @@ export function CareerStartingChoiceModal({
           {talentGrants.map(({ grant, index }) => (
             <fieldset key={`talent-${index}`} className={uiStackField}>
               <FormLabel as="legend">Starting Talent</FormLabel>
-              <div className="flex flex-wrap gap-2">
+              <div className={uiButtonRow}>
                 {grant.options.map((option, optionIndex) => (
                   <ToggleButton
                     key={`${option.talentId}-${option.specialisation ?? ""}`}
