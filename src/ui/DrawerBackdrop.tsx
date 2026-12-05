@@ -1,4 +1,4 @@
-import { colourDrawerBackdrop } from "./styles/colourTokens";
+import { colourDimming } from "./styles/colourTokens";
 import { uiBackdropBlur, uiDrawerDuration, uiLayerBackdrop } from "./styles/layerStyles";
 
 interface DrawerBackdropProps {
@@ -9,7 +9,7 @@ interface DrawerBackdropProps {
 export function DrawerBackdrop({ isOpen, onClose }: DrawerBackdropProps) {
   return (
     <div
-      className={`fixed inset-0 ${uiLayerBackdrop} ${colourDrawerBackdrop} ${uiBackdropBlur.page} transition-opacity ${uiDrawerDuration} ${
+      className={`fixed inset-0 ${uiLayerBackdrop} ${colourDimming} ${uiBackdropBlur.page} transition-opacity ${uiDrawerDuration} ${
         isOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       }`}
       onClick={onClose}

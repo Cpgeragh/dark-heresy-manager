@@ -1,11 +1,6 @@
 import { PendingOverlay } from "../ui/PendingOverlay";
-import { uiLayerForeground } from "../ui/styles/layerStyles";
 
-/** Keep the shared delayed indicator visible even when the page is scrolled. */
+/** The loading cover over the whole screen while Settings or the inbox is first fetched. */
 export function AppPanelLoading() {
-  return (
-    <div className={`fixed inset-0 pointer-events-none ${uiLayerForeground}`}>
-      <PendingOverlay active />
-    </div>
-  );
+  return <PendingOverlay active cover="screen" />;
 }

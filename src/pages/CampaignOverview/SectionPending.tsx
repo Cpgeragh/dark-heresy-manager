@@ -10,8 +10,8 @@ export function SectionPending() {
   if (timedOut) return <RouteLoadError resource="campaign" />;
 
   return (
-    <div className="relative min-h-40">
-      <PendingOverlay active />
+    <div className="min-h-40">
+      <PendingOverlay active cover="page" />
     </div>
   );
 }

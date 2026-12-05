@@ -70,8 +70,8 @@ confusing output:
       `aria-haspopup`, or `aria-controls`: confirm whether a screen reader user has
       any way to know the button opens a menu, or whether it's currently open.
 - [ ] `PendingOverlay.tsx` is a `role="status"` layer labelled "Loading": confirm a
-      screen reader announces it when it appears, and that the page underneath cannot be
-      reached by keyboard while it covers the page.
+      screen reader announces it when it appears, that what it covers cannot be reached
+      by keyboard while it is up, and that focus returns to the control that had it.
 - [ ] `PartySection.tsx`'s Search input (DM's character list) and Character Name
       input both rely only on `placeholder` text with no `aria-label`/`<label>`.
 - [ ] `CustomItemLibraryAdmin.tsx`'s category and status filter chips communicate the

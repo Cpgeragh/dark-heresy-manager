@@ -164,8 +164,8 @@ describe("CustomItemAdminRow confirmations", () => {
     expect(screen.queryByPlaceholderText("DELETE")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Delete" }));
 
-    const dialog = within(screen.getByRole("dialog", { name: "Delete Custom Item" }));
-    expect(await dialog.findByText("Affects 2 documents.")).toBeInTheDocument();
+    const dialog = within(await screen.findByRole("dialog", { name: "Delete Custom Item" }));
+    expect(dialog.getByText("Affects 2 documents.")).toBeInTheDocument();
     const confirm = dialog.getByRole("button", { name: "Delete Permanently" });
     expect(confirm).toBeDisabled();
     await user.type(dialog.getByPlaceholderText("DELETE"), "DELETE");
@@ -174,6 +174,30 @@ describe("CustomItemAdminRow confirmations", () => {
     await user.click(dialog.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(permanentlyDeleteCustomItem).not.toHaveBeenCalled();
+  });
+
+  it("covers the row while it counts, and asks only once the count has loaded", async () => {
+    const user = userEvent.setup();
+    let finishCount: (value: unknown) => void = () => undefined;
+    vi.mocked(preflightPermanentCustomItemDeletion).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishCount = resolve;
+      }) as never
+    );
+    renderRow(makeItem({ status: "archived", archivedAt: new Date(), archivedByUserId: "dm-1" }));
+
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    const cover = await screen.findByRole("status", { name: "Loading" });
+    expect(cover).toHaveClass("absolute", "inset-0", "rounded-lg");
+    expect(cover.parentElement).toHaveTextContent("Custom Auspex");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    finishCount({ safe: true, affectedDocuments: 3, affectedCopies: 0 });
+
+    const dialog = await screen.findByRole("dialog", { name: "Delete Custom Item" });
+    expect(within(dialog).getByText("Affects 3 documents.")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
   });
 
   it("keeps Delete Permanently blocked while the deletion is not safe, and says why", async () => {

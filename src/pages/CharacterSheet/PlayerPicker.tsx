@@ -52,7 +52,7 @@ export function PlayerPicker({ memberIds, onSelect, onClose }: Props) {
   const loading = resolvedPlayers?.memberIdsKey !== memberIdsKey;
   const players = resolvedPlayers?.memberIdsKey === memberIdsKey ? resolvedPlayers.players : [];
 
-  if (loading) return <PendingOverlay active />;
+  if (loading) return <PendingOverlay active cover="screen" />;
 
   return (
     <PickerModal

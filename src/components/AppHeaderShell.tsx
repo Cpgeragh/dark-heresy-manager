@@ -18,6 +18,7 @@ interface AppHeaderShellProps {
 export function AppHeaderShell({ left, right }: AppHeaderShellProps) {
   return (
     <header
+      data-app-header=""
       className={`sticky top-0 ${uiLayerForeground} ${uiDividerBottom} ${colourFillHeader} backdrop-blur`}
     >
       <div className={`mx-auto ${uiWidthPage} ${uiThreePartRow} px-4 py-2 lg:px-6`}>

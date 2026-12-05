@@ -139,12 +139,21 @@ describe("RouteHolder", () => {
       vi.advanceTimersByTime(PENDING_OVERLAY_DELAY_MS);
     });
 
-    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading" })).toHaveClass(
+      "fixed",
+      "inset-x-0",
+      "bottom-0"
+    );
     expect(screen.getByText("Home page")).toBeVisible();
+    expect(screen.getByText("Home page").closest("[inert]")).not.toBeNull();
+    expect(document.body.style.overflow).toBe("hidden");
 
     await act(async () => {
       releaseSlowPage();
     });
+
+    expect(screen.getByText("Slow page ready").closest("[inert]")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
 
     expect(screen.getByText("Slow page ready")).toBeVisible();
     expect(screen.getByText("Slow active")).toBeInTheDocument();

@@ -69,7 +69,7 @@ export function AdminTab({
   const latestActorLabel = (character.userId && ownerName) || latest?.actorUid;
 
   return (
-    <div className={`relative ${uiStackPage}`}>
+    <div className={uiStackPage}>
       {/* CONTEXT NOTE */}
       <p className={uiTextMeta}>DM-only controls. Changes here immediately affect player access.</p>
 
@@ -157,7 +157,7 @@ export function AdminTab({
       )}
 
       {/* CLAIM HISTORY */}
-      <section className={uiSection}>
+      <section className={`${uiSection} relative`}>
         <div className={`${uiSplitRow} mb-2`}>
           <SectionHeader as="h3">Claim History</SectionHeader>
           <Chip colour="slate">Immutable</Chip>
@@ -198,9 +198,9 @@ export function AdminTab({
             )}
           </div>
         )}
-      </section>
 
-      <PendingOverlay active={claimHistoryRequested && claimLogLoading} />
+        <PendingOverlay active={claimHistoryRequested && claimLogLoading} />
+      </section>
     </div>
   );
 }

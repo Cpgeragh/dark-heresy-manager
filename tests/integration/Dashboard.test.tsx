@@ -581,6 +581,28 @@ describe("Dashboard DM campaign list", () => {
     expect(screen.queryByText("Retired Crusade")).not.toBeInTheDocument();
   });
 
+  it("covers only the archived row while it counts, without fading the cover with the row", async () => {
+    const user = userEvent.setup();
+    preflightCampaignDeletionMock.mockReturnValue(new Promise(() => {}));
+    archivedStateMock.mockReturnValue({
+      campaigns: [dmCampaign({ id: "campaign-2", name: "Retired Crusade" })],
+      loading: false,
+      error: null,
+    });
+    renderDashboard();
+
+    await user.click(screen.getByRole("button", { name: /Archived/ }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    const cover = await screen.findByRole("status", { name: "Loading" });
+    expect(cover).toHaveClass("absolute", "inset-0", "rounded-lg");
+    expect(cover.closest(".opacity-60")).toBeNull();
+    expect(cover.parentElement).toHaveTextContent("Retired Crusade");
+    expect(screen.getByText("Retired Crusade").closest(".opacity-60")).not.toBeNull();
+    expect(screen.getByText("Retired Crusade").closest("[inert]")).not.toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Delete Campaign" })).not.toBeInTheDocument();
+  });
+
   it("uses the same named deletion confirmation for an archived campaign", async () => {
     const user = userEvent.setup();
     preflightCampaignDeletionMock.mockResolvedValue({ jobId: "archived-job", totalCount: 5 });

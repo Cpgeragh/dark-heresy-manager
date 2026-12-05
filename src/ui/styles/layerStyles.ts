@@ -15,3 +15,6 @@ export const uiBackdropBlur = {
 
 /** How long the section drawer, its inner panels and its backdrop take to slide or fade. */
 export const uiDrawerDuration = "duration-300";
+
+/** Fades a loading cover in over the same time as the drawer backdrop. */
+export const uiDimFadeIn = "animate-dim-in";

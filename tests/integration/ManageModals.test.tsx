@@ -22,6 +22,21 @@ describe("ManageModal and ManageActionRow", () => {
     expect(dialog).not.toHaveClass("max-w-md");
   });
 
+  it("covers only its own rounded window while it is busy, and blocks what is under it", async () => {
+    render(
+      <ManageModal title="Manage Thing" ariaLabel="Manage Thing window" onClose={vi.fn()} pending>
+        <ManageActionRow label="First Action" info="Does the first thing.">
+          <button type="button">Run first</button>
+        </ManageActionRow>
+      </ManageModal>
+    );
+
+    const cover = await screen.findByRole("status", { name: "Loading" });
+    expect(cover).toHaveClass("absolute", "inset-0", "rounded-lg");
+    expect(cover.parentElement).toBe(screen.getByRole("dialog", { name: "Manage Thing window" }));
+    expect(screen.getByText("Run first").closest("[inert]")).not.toBeNull();
+  });
+
   it("draws a row as the shared split row, with the label side allowed to shrink", () => {
     render(
       <ManageActionRow label="First Action" info="Does the first thing.">

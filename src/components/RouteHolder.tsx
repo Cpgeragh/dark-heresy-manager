@@ -41,7 +41,7 @@ export function RouteHolder({ routes, splashLabel, onShownChange }: RouteHolderP
           </RouteReadyProvider>
         </div>
       ))}
-      <PendingOverlay active={shown !== null && waiting} />
+      <PendingOverlay active={shown !== null && waiting} cover="page" />
       {shown === null && (
         <div className={`fixed inset-0 ${uiLayerForeground}`}>
           <SplashScreen label={splashLabel} />

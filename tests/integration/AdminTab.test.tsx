@@ -134,3 +134,26 @@ describe("AdminTab claim-history listener", () => {
     );
   });
 });
+
+describe("AdminTab claim-history loading cover", () => {
+  it("covers only the Claim History card while the entries load", async () => {
+    const user = userEvent.setup();
+    const idle = { logs: [], loading: false, error: null };
+    mockUseClaimLogs.mockImplementation((...args: unknown[]) =>
+      args[2] ? { ...idle, loading: true } : idle
+    );
+    renderAdminTab();
+
+    await user.click(screen.getByRole("button", { name: "Open History" }));
+
+    const cover = await screen.findByRole("status", { name: "Loading" });
+    const card = cover.closest("section")!;
+    expect(card).toHaveTextContent("Claim History");
+    expect(card).not.toHaveTextContent("Ownership");
+    expect(card).toHaveClass("relative");
+    expect(cover).toHaveClass("absolute", "inset-0", "rounded-lg");
+    expect(screen.getByText("Force Release Ownership").closest("[inert]")).toBeNull();
+
+    mockUseClaimLogs.mockImplementation(() => idle);
+  });
+});

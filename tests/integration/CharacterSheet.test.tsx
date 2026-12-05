@@ -10,7 +10,7 @@
 import { ServerWakeContext } from "../../src/context/useServerWake";
 import { CHARACTER_SHEET_JOBS } from "../../src/context/wakeJobs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import "@testing-library/jest-dom";
@@ -95,7 +95,10 @@ vi.mock("../../src/pages/CharacterSheet/BackgroundTab/CompleteBackgroundSetupMod
 
 vi.mock("../../src/components/SectionDrawer", () => ({
   SectionDrawer: ({ onPageChange }: { onPageChange: (id: string) => void }) => (
-    <button onClick={() => onPageChange("skills")}>Mock Switch To Skills</button>
+    <div>
+      <button onClick={() => onPageChange("skills")}>Mock Switch To Skills</button>
+      <button onClick={() => onPageChange("archeotech")}>Mock Switch To Archeotech</button>
+    </div>
   ),
 }));
 
@@ -182,8 +185,22 @@ vi.mock("../../src/pages/CharacterSheet/AdminTab", () => ({
     </div>
   ),
 }));
+// Suspends until a test lets it through, to stand in for a tab that is still downloading.
+const archeotechDownload = vi.hoisted(() => {
+  const state = { finished: false, finish: () => {}, done: Promise.resolve() };
+  state.done = new Promise<void>((resolve) => {
+    state.finish = () => {
+      state.finished = true;
+      resolve();
+    };
+  });
+  return state;
+});
 vi.mock("../../src/pages/CharacterSheet/ArcheotechTab", () => ({
-  ArcheotechTab: () => <div>Mock ArcheotechTab</div>,
+  ArcheotechTab: () => {
+    if (!archeotechDownload.finished) throw archeotechDownload.done;
+    return <div>Mock ArcheotechTab</div>;
+  },
 }));
 vi.mock("../../src/pages/CharacterSheet/BackgroundTab", () => ({
   BackgroundTab: (props: Record<string, unknown>) => {
@@ -333,7 +350,11 @@ describe("CharacterSheet loading/error states", () => {
     );
     renderSheet();
 
-    expect(await screen.findByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(await screen.findByRole("status", { name: "Loading" })).toHaveClass(
+      "fixed",
+      "inset-x-0",
+      "bottom-0"
+    );
     expect(screen.queryByText("Releasing character…")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Unable to Load This Character" })
@@ -494,6 +515,31 @@ describe("CharacterSheet tabs", () => {
     await user.click(screen.getByRole("button", { name: "Mock Switch To Skills" }));
 
     expect(screen.getByText("Mock SkillsTab")).toBeInTheDocument();
+  });
+
+  it("covers everything below the top bar while a tab downloads, the side menu included", async () => {
+    const user = userEvent.setup();
+    renderSheet("/campaign/campaign-1/character/char-1?tab=stats");
+
+    await user.click(screen.getByRole("button", { name: "Mock Switch To Archeotech" }));
+
+    expect(await screen.findByRole("status", { name: "Loading" })).toHaveClass(
+      "fixed",
+      "inset-x-0",
+      "bottom-0"
+    );
+    expect(screen.getByText("Mock CharacteristicsTab")).toBeInTheDocument();
+    expect(screen.getByText("Mock Switch To Skills").closest("[inert]")).not.toBeNull();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await act(async () => {
+      archeotechDownload.finish();
+    });
+
+    expect(await screen.findByText("Mock ArcheotechTab")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
+    expect(screen.getByText("Mock Switch To Skills").closest("[inert]")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
   });
 
   it("shows the character's name as the page title and the tab name as the subordinate heading", () => {

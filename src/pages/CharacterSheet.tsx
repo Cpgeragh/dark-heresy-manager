@@ -177,8 +177,8 @@ const WeaponTrainingTab = lazy(() =>
 
 function ReleasingFrame() {
   return (
-    <div className="relative min-h-48">
-      <PendingOverlay active />
+    <div className="min-h-48">
+      <PendingOverlay active cover="page" />
     </div>
   );
 }
@@ -186,8 +186,8 @@ function ReleasingFrame() {
 function TabSuspenseFallback() {
   useRouteLoading(true);
   return (
-    <div className="relative min-h-48">
-      <PendingOverlay active />
+    <div className="min-h-48">
+      <PendingOverlay active cover="page" />
     </div>
   );
 }
@@ -1262,7 +1262,7 @@ export default function CharacterSheet({
                 />
               )}
             </Suspense>
-            <PendingOverlay active={tabPending} />
+            <PendingOverlay active={tabPending} cover="page" />
           </ErrorBoundary>
         </div>
 

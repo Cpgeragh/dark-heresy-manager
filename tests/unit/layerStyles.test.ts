@@ -1,13 +1,20 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-  colourDrawerBackdrop,
-  colourModalBackdrop,
-  colourModalBackdropSuspended,
+  colourDimming,
+  colourDimmingDialog,
+  colourDimmingDialogNone,
 } from "../../src/ui/styles/colourTokens";
-import { uiLayerBackdrop, uiLayerForeground, uiLayerLocal } from "../../src/ui/styles/layerStyles";
+import {
+  uiDimFadeIn,
+  uiDrawerDuration,
+  uiLayerBackdrop,
+  uiLayerForeground,
+  uiLayerLocal,
+} from "../../src/ui/styles/layerStyles";
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -33,16 +40,30 @@ describe("application layers", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("keeps drawer and modal backdrop colours in colour tokens", () => {
-    expect(colourDrawerBackdrop).toBe("bg-black/50");
-    expect(colourModalBackdrop).toBe("backdrop:bg-black/70");
-    expect(colourModalBackdropSuspended).toBe("backdrop:bg-transparent");
+  it("uses one dimming for the drawer, the loading covers and the pop-ups", () => {
+    expect(colourDimming).toBe("bg-black/70");
+    expect(colourDimmingDialog).toBe(`backdrop:${colourDimming}`);
+    expect(colourDimmingDialogNone).toBe("backdrop:bg-transparent");
+  });
 
+  it("types no screen dimming by hand outside the colour tokens", () => {
     const offenders = sourceFiles(join(__dirname, "../../src")).filter((file) => {
       if (file.endsWith(join("ui", "styles", "colourTokens.ts"))) return false;
-      return /(bg-black\/(50|70)|backdrop:bg-transparent)/.test(readFileSync(file, "utf8"));
+      return /bg-black\/[2-9]0|bg-slate-950\/60|backdrop:bg-/.test(readFileSync(file, "utf8"));
     });
 
     expect(offenders).toEqual([]);
+  });
+
+  it("fades a loading cover in over the same time as the drawer", () => {
+    const tailwind = createRequire(__filename)("../../tailwind.config.cjs");
+
+    expect(uiDimFadeIn).toBe("animate-dim-in");
+    expect(tailwind.theme.extend.animation["dim-in"]).toBe("dimIn 300ms ease-out");
+    expect(tailwind.theme.extend.keyframes.dimIn).toEqual({
+      from: { opacity: "0" },
+      to: { opacity: "1" },
+    });
+    expect(uiDrawerDuration).toBe("duration-300");
   });
 });

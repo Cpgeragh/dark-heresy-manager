@@ -24,10 +24,15 @@ module.exports = {
         marchingDashes: {
           to: { strokeDashoffset: -22 },
         },
+        dimIn: {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
       },
       animation: {
         'psy-pulse': 'psyPulse 2.4s ease-in-out infinite',
         'marching-dashes': 'marchingDashes 0.6s linear infinite',
+        'dim-in': 'dimIn 300ms ease-out',
       },
     },
   },

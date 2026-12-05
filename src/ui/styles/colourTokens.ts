@@ -65,10 +65,11 @@ export const colourControlShadow = `${colourShadowRaised} shadow-black/40`;
 export const colourGlowSilver = "shadow-[0_0_10px_1px_rgba(203,213,225,0.25)]";
 export const colourSplashRule = "border-slate-800";
 export const colourEditOverrideSurface = `border-amber-400 ${colourFillAmberFaint}`;
-export const colourOverlayBackdrop = "bg-slate-950/60";
-export const colourDrawerBackdrop = "bg-black/50";
-export const colourModalBackdrop = "backdrop:bg-black/70";
-export const colourModalBackdropSuspended = "backdrop:bg-transparent";
+/** The one dimming, laid behind the side menu and over anything that is loading. */
+export const colourDimming = "bg-black/70";
+/** The same dimming for the browser's own pop-up backdrop, which only accepts the `backdrop:` spelling. */
+export const colourDimmingDialog = "backdrop:bg-black/70";
+export const colourDimmingDialogNone = "backdrop:bg-transparent";
 export const colourRequiredText = colourHeadingAccent;
 export const colourDivideList = "divide-slate-700";
 export const colourAccentBar = "border-red-700";

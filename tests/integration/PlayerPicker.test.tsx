@@ -33,6 +33,13 @@ describe("PlayerPicker", () => {
     expect(screen.queryByText("Loading players…")).not.toBeInTheDocument();
   });
 
+  it("covers the whole screen while the names load, because a pop-up is about to open", async () => {
+    mockGetFirstName.mockReturnValue(new Promise(() => {}));
+    renderPicker(["uid-1"]);
+
+    expect(await screen.findByRole("status", { name: "Loading" })).toHaveClass("fixed", "inset-0");
+  });
+
   it("shows an empty message when the campaign has no members", async () => {
     renderPicker([]);
     await waitFor(() =>

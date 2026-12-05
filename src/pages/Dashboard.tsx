@@ -508,37 +508,36 @@ function DmCampaignList({
           {showArchived && (
             <div className="flex flex-col gap-2 mt-2">
               {archivedCampaigns.map((campaign) => (
-                <div
-                  key={campaign.id}
-                  className={`${uiSection} relative ${uiSplitRow} ${uiInactiveItem}`}
-                >
-                  <span className={`flex-1 ${colourTextMuted} lg:text-lg`}>{campaign.name}</span>
+                <div key={campaign.id} className="relative">
+                  <div className={`${uiSection} ${uiSplitRow} ${uiInactiveItem}`}>
+                    <span className={`flex-1 ${colourTextMuted} lg:text-lg`}>{campaign.name}</span>
 
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleRestore(campaign.id)}
-                    disabled={restoring && restoringId !== campaign.id}
-                    loading={restoringId === campaign.id}
-                    loadingLabel="Restoring"
-                  >
-                    Restore
-                  </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleRestore(campaign.id)}
+                      disabled={restoring && restoringId !== campaign.id}
+                      loading={restoringId === campaign.id}
+                      loadingLabel="Restoring"
+                    >
+                      Restore
+                    </Button>
 
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={async () => {
-                      await loadDeletePreflight(campaign.id);
-                      setPendingCampaignAction({
-                        campaignId: campaign.id,
-                        campaignName: campaign.name,
-                        kind: "delete",
-                      });
-                    }}
-                  >
-                    Delete
-                  </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={async () => {
+                        await loadDeletePreflight(campaign.id);
+                        setPendingCampaignAction({
+                          campaignId: campaign.id,
+                          campaignName: campaign.name,
+                          kind: "delete",
+                        });
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  </div>
                   <PendingOverlay active={Boolean(deletePreflights[campaign.id]?.loading)} />
                 </div>
               ))}

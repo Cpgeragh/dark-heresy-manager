@@ -124,11 +124,12 @@ export function CustomItemAdminRow({
     }
   };
 
-  const openDelete = () => {
-    setConfirmingDelete(true);
-    void loadPreflight(setDeletePreflight, () =>
+  // The count loads first, under the row's loading cover, and then the question opens with it.
+  const openDelete = async () => {
+    await loadPreflight(setDeletePreflight, () =>
       preflightPermanentCustomItemDeletion({ campaignId, customItemId: item.id })
     );
+    setConfirmingDelete(true);
   };
 
   const closeDelete = () => {

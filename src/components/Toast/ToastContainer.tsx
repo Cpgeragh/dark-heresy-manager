@@ -80,6 +80,7 @@ export function ToastContainer() {
     <div
       ref={containerRef}
       popover="manual"
+      data-toast-layer=""
       className={`fixed bottom-4 left-1/2 right-auto top-auto ${uiLayerForeground} m-0 flex w-[calc(100%-2rem)] ${uiWidthSmall} -translate-x-1/2 flex-col gap-2 overflow-visible border-0 bg-transparent p-0 sm:left-auto sm:right-4 sm:translate-x-0`}
     >
       {toasts.map((toast) => (

@@ -472,3 +472,15 @@ describe("ChatConversation server wake-ups", () => {
     expect(wakeServer).toHaveBeenCalledWith(CHAT_CONVERSATION_JOBS);
   });
 });
+
+describe("ChatConversation loading cover", () => {
+  it("covers the area under the chat title with square corners and blocks the message box", async () => {
+    useChatMessagesMock.mockReturnValue(messagesState({ loading: true }));
+    renderConversation();
+
+    const cover = await screen.findByRole("status", { name: "Loading" });
+    expect(cover).toHaveClass("absolute", "inset-0");
+    expect(cover).not.toHaveClass("rounded-lg", "fixed");
+    expect(screen.getByRole("textbox").closest("[inert]")).not.toBeNull();
+  });
+});

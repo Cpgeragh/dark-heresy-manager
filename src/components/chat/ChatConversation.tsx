@@ -131,7 +131,7 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <PendingOverlay active={loading} />
+      <PendingOverlay active={loading} cover="flat" />
       <div className="min-h-0 flex-1 overflow-y-auto px-4">
         {error ? (
           <ErrorState className="py-10 text-center">Unable to load this conversation.</ErrorState>

@@ -2,7 +2,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { DrawerBackdrop } from "../../src/ui/DrawerBackdrop";
-import { colourDrawerBackdrop } from "../../src/ui/styles/colourTokens";
+import { colourDimming } from "../../src/ui/styles/colourTokens";
 import { uiLayerBackdrop } from "../../src/ui/styles/layerStyles";
 
 describe("DrawerBackdrop", () => {
@@ -14,7 +14,7 @@ describe("DrawerBackdrop", () => {
     expect(backdrop).toHaveAttribute("aria-hidden", "true");
     expect(backdrop).toHaveClass(
       uiLayerBackdrop,
-      colourDrawerBackdrop,
+      colourDimming,
       "backdrop-blur-sm",
       "transition-opacity",
       "duration-300",

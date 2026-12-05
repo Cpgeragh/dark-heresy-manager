@@ -5,14 +5,15 @@ import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import {
-  colourModalBackdrop,
-  colourModalBackdropSuspended,
+  colourDimmingDialog,
+  colourDimmingDialogNone,
   colourModalSurface,
   colourShadowStrong,
   colourTextPrimary,
 } from "../styles/colourTokens";
 import { uiBackdropBlur } from "../styles/layerStyles";
 import { uiCorner } from "../styles/shapeStyles";
+import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 
 export const MODAL_OPENED_EVENT = "dhm:modal-opened";
 export const MODAL_LAYER_CHANGED_EVENT = "dhm:modal-layer-changed";
@@ -68,26 +69,6 @@ function useVisualViewport(enabled: boolean) {
   }, [enabled]);
 
   return viewport;
-}
-
-let modalScrollLockCount = 0;
-let previousBodyOverflow = "";
-
-function useBodyScrollLock() {
-  useEffect(() => {
-    if (modalScrollLockCount === 0) {
-      previousBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-    }
-    modalScrollLockCount += 1;
-
-    return () => {
-      modalScrollLockCount = Math.max(0, modalScrollLockCount - 1);
-      if (modalScrollLockCount === 0) {
-        document.body.style.overflow = previousBodyOverflow;
-      }
-    };
-  }, []);
 }
 
 interface ModalShellProps {
@@ -183,8 +164,8 @@ export function ModalShell({
       }}
       className={`m-auto w-[calc(100%-2rem)] ${colourModalSurface} border ${uiCorner} ${colourShadowStrong} p-0${colourTextPrimary} ${
         suspended
-          ? `invisible ${colourModalBackdropSuspended} ${uiBackdropBlur.dialogNone}`
-          : `${colourModalBackdrop} ${uiBackdropBlur.dialog}`
+          ? `invisible ${colourDimmingDialogNone} ${uiBackdropBlur.dialogNone}`
+          : `${colourDimmingDialog} ${uiBackdropBlur.dialog}`
       } ${className}`.trim()}
       style={{ ...style, ...viewportStyle }}
     >
