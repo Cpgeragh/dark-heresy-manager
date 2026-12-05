@@ -1,9 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AppHeaderShell } from "../../src/components/AppHeaderShell";
 import { SectionDrawer, type SectionNavigation } from "../../src/components/SectionDrawer";
 import { getSheetNavigation } from "../../src/pages/CharacterSheet/sectionNavigation";
 import { colourShadowStrong } from "../../src/ui/styles/colourTokens";
+import { uiLayerForeground } from "../../src/ui/styles/layerStyles";
 
 const sharedRowClasses = [
   "flex",
@@ -349,5 +351,152 @@ describe("SectionDrawer", () => {
     await user.click(screen.getByRole("button", { name: "Extra" }));
 
     expect(onPageChange).toHaveBeenCalledWith("extra");
+  });
+});
+
+function renderInPage() {
+  return render(
+    <div>
+      <AppHeaderShell left={<button type="button">Home</button>} />
+      <main>
+        <SectionDrawer navigation={groupedNavigation} activePage="psychic" onPageChange={vi.fn()} />
+        <button type="button">Page button</button>
+      </main>
+    </div>
+  );
+}
+
+const menuButton = () => screen.getByRole("button", { name: "Open section navigation" });
+const drawer = () => document.querySelector('[aria-label="Section navigation"]') as HTMLElement;
+const dimming = () => document.querySelector("[data-drawer-backdrop]") as HTMLElement;
+const isBlocked = (element: Element) => element.closest("[inert]") !== null;
+
+describe("SectionDrawer over the page", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.style.overflow = "";
+  });
+
+  it("lays its dimming over the top bar, and a tap there closes the drawer", async () => {
+    const user = userEvent.setup();
+    renderInPage();
+    const topBar = document.querySelector("[data-app-header]") as HTMLElement;
+
+    await user.click(menuButton());
+
+    expect(topBar).toHaveClass(uiLayerForeground);
+    expect(dimming()).toHaveClass(uiLayerForeground, "opacity-100", "pointer-events-auto");
+    // Both are on the front layer, so the one that comes later in the page is drawn on top.
+    expect(topBar.compareDocumentPosition(dimming())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(dimming().compareDocumentPosition(drawer())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(isBlocked(dimming())).toBe(false);
+
+    await user.click(dimming());
+
+    expect(drawer()).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("holds the page still while it is open", async () => {
+    const user = userEvent.setup();
+    renderInPage();
+    expect(document.body.style.overflow).toBe("");
+
+    await user.click(menuButton());
+
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(dimming()).toHaveClass("touch-none");
+    expect(screen.getByRole("button", { name: "Abilities" }).closest(".absolute")).toHaveClass(
+      "overscroll-contain"
+    );
+
+    await user.keyboard("{Escape}");
+
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("keeps the keyboard inside the drawer and gives it back to the menu button", async () => {
+    const user = userEvent.setup();
+    renderInPage();
+    const home = screen.getByRole("button", { name: "Home" });
+    const pageButton = screen.getByRole("button", { name: "Page button" });
+    const opener = menuButton();
+
+    await user.click(opener);
+
+    expect(drawer()).toHaveFocus();
+    expect(isBlocked(home)).toBe(true);
+    expect(isBlocked(pageButton)).toBe(true);
+    expect(isBlocked(opener)).toBe(true);
+    expect(isBlocked(drawer())).toBe(false);
+
+    await user.click(screen.getByRole("button", { name: "Close navigation" }));
+
+    expect(opener).toHaveFocus();
+    expect(isBlocked(home)).toBe(false);
+    expect(isBlocked(pageButton)).toBe(false);
+    expect(isBlocked(opener)).toBe(false);
+  });
+
+  it("lets the keyboard reach only the list in view, and follows it into a sub menu", async () => {
+    const user = userEvent.setup();
+    renderInPage();
+    await user.click(menuButton());
+    const abilities = screen.getByRole("button", { name: "Abilities" });
+    const rootPanel = panelOf(abilities) as HTMLElement;
+    expect(rootPanel).not.toHaveAttribute("inert");
+
+    await user.click(abilities);
+
+    const back = screen.getByRole("button", { name: "Back to categories from Abilities" });
+    expect(rootPanel).toHaveAttribute("inert");
+    expect(panelOf(back)).not.toHaveAttribute("inert");
+    expect(panelOf(back)).toHaveFocus();
+
+    await user.click(back);
+
+    expect(rootPanel).not.toHaveAttribute("inert");
+    expect(rootPanel).toHaveFocus();
+    expect(panelOf(back)).toHaveAttribute("inert");
+  });
+
+  it("draws a new sub menu off to the right first, then slides it in", async () => {
+    const user = userEvent.setup();
+    const startedAt: string[] = [];
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement
+    ) {
+      if (this.hasAttribute("data-drawer-panel")) startedAt.push(this.className);
+      return {} as DOMRect;
+    });
+    renderInPage();
+    await user.click(menuButton());
+
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+    await user.click(screen.getByRole("button", { name: "Elite Advances" }));
+
+    expect(startedAt).toHaveLength(2);
+    for (const classes of startedAt) {
+      expect(classes.split(" ")).toContain("translate-x-full");
+    }
+    expect(panelOf(screen.getByRole("button", { name: "Packages" }))).toHaveClass("translate-x-0");
+  });
+
+  it("leaves a sub menu where it is while closing, and starts at the main list next time", async () => {
+    const user = userEvent.setup();
+    renderInPage();
+    await user.click(menuButton());
+    await user.click(screen.getByRole("button", { name: "Abilities" }));
+    const subPanel = panelOf(screen.getByRole("button", { name: "Psychic" })) as HTMLElement;
+
+    await user.click(screen.getByRole("button", { name: "Close navigation" }));
+
+    expect(subPanel).toBeInTheDocument();
+    expect(subPanel).toHaveClass("translate-x-0");
+
+    await user.click(menuButton());
+
+    expect(subPanel).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Psychic" })).not.toBeInTheDocument();
+    expect(panelOf(screen.getByRole("button", { name: "Abilities" }))).toHaveClass("translate-x-0");
   });
 });

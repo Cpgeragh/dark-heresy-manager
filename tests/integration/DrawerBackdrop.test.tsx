@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { DrawerBackdrop } from "../../src/ui/DrawerBackdrop";
 import { colourDimming } from "../../src/ui/styles/colourTokens";
-import { uiLayerBackdrop } from "../../src/ui/styles/layerStyles";
+import { uiLayerForeground } from "../../src/ui/styles/layerStyles";
 
 describe("DrawerBackdrop", () => {
   it("shows the shared dimmed, blurred backdrop and closes from it", () => {
@@ -13,14 +13,17 @@ describe("DrawerBackdrop", () => {
 
     expect(backdrop).toHaveAttribute("aria-hidden", "true");
     expect(backdrop).toHaveClass(
-      uiLayerBackdrop,
+      uiLayerForeground,
       colourDimming,
+      "touch-none",
       "backdrop-blur-sm",
       "transition-opacity",
       "duration-300",
       "pointer-events-auto",
       "opacity-100"
     );
+
+    expect(backdrop).toHaveAttribute("data-drawer-backdrop");
 
     fireEvent.click(backdrop as Element);
     expect(onClose).toHaveBeenCalledOnce();

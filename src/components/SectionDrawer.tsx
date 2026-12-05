@@ -1,6 +1,8 @@
 // src/components/SectionDrawer.tsx
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
+import { useBlockBehind } from "../hooks/useBlockBehind";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { CloseButton } from "../ui/buttons/CloseButton";
 import { IconButton } from "../ui/buttons/IconButton";
 import { MenuIcon } from "../ui/icons/MenuIcon";
@@ -153,24 +155,74 @@ function SectionDrawerContent({
     hasExternalCategory ? [externalCategoryIndex] : []
   );
   const [depth, setDepth] = useState(hasExternalCategory ? 1 : 0);
+  // Counts openings, so that each one draws fresh panels already in place, with nothing sliding.
+  const [visit, setVisit] = useState(0);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const incomingDepth = useRef<number | null>(null);
+  const focusedDepth = useRef(depth);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   const panels = getPanels(rootEntries, rootName, trail);
 
+  // The list goes back to the top level when the drawer opens, not when it closes, so that nothing
+  // changes under the reader's eyes while it slides away.
   const open = useCallback(() => {
+    openerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setTrail([]);
+    setDepth(0);
+    focusedDepth.current = 0;
+    setVisit((current) => current + 1);
     setIsOpen(true);
   }, []);
 
   const close = useCallback(() => {
     setIsOpen(false);
-    setTrail([]);
-    setDepth(0);
     onExternalClose?.();
   }, [onExternalClose]);
 
   const openGroup = useCallback((position: number, index: number) => {
+    incomingDepth.current = position + 1;
     setTrail((current) => [...current.slice(0, position), index]);
-    setDepth(position + 1);
   }, []);
+
+  // A new panel is first drawn off to the right and only then moved, so that it slides in beside the
+  // one leaving instead of appearing on top of it.
+  useLayoutEffect(() => {
+    const next = incomingDepth.current;
+    if (next === null) return;
+    incomingDepth.current = null;
+    // Measuring makes the browser settle the starting position before the panel moves.
+    panelRefs.current[next]?.getBoundingClientRect();
+    setDepth(next);
+  }, [trail]);
+
+  useBodyScrollLock(isOpen);
+  useBlockBehind(drawerRef, isOpen, "screen");
+
+  // Focus returns to the control that opened the drawer. This waits until React has finished the
+  // update, because during it React puts focus back where it was, inside the closing drawer.
+  useEffect(() => {
+    if (isOpen) return;
+    const opener = openerRef.current;
+    openerRef.current = null;
+    if (!opener?.isConnected) return;
+    const current = document.activeElement;
+    if (!current || current === document.body || drawerRef.current?.contains(current)) {
+      opener.focus({ preventScroll: true });
+    }
+  }, [isOpen]);
+
+  // The keyboard starts in the drawer, then follows each list that slides into view.
+  useLayoutEffect(() => {
+    if (isOpen) drawerRef.current?.focus({ preventScroll: true });
+  }, [isOpen]);
+  useLayoutEffect(() => {
+    if (!isOpen || focusedDepth.current === depth) return;
+    focusedDepth.current = depth;
+    panelRefs.current[depth]?.focus({ preventScroll: true });
+  }, [isOpen, depth]);
 
   const selectPage = useCallback(
     (id: string) => {
@@ -204,7 +256,9 @@ function SectionDrawerContent({
 
       {/* Drawer */}
       <div
-        className={`fixed inset-y-0 left-0 ${uiLayerForeground} ${uiWidthDrawer} ${colourPopoverSurface} border-r flex flex-col ${colourShadowStrong} transition-transform ${uiDrawerDuration} ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
+        ref={drawerRef}
+        tabIndex={-1}
+        className={`fixed inset-y-0 left-0 ${uiLayerForeground} ${uiWidthDrawer} ${colourPopoverSurface} border-r flex flex-col outline-none ${colourShadowStrong} transition-transform ${uiDrawerDuration} ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
         role="dialog"
         aria-modal="true"
         aria-label="Section navigation"
@@ -222,8 +276,14 @@ function SectionDrawerContent({
         <div className="relative overflow-hidden flex-1">
           {panels.map((panel, position) => (
             <div
-              key={`${position}:${panel.label ?? "root"}`}
-              className={`absolute inset-0 overflow-y-auto transition-transform ${uiDrawerDuration} ease-in-out ${panelOffset(position, depth)}`}
+              key={`${visit}:${position}:${panel.label ?? "root"}`}
+              ref={(element) => {
+                panelRefs.current[position] = element;
+              }}
+              tabIndex={-1}
+              inert={position !== depth}
+              data-drawer-panel=""
+              className={`absolute inset-0 overflow-y-auto overscroll-contain outline-none transition-transform ${uiDrawerDuration} ease-in-out ${panelOffset(position, depth)}`}
             >
               {panel.label !== null && (
                 <div className={uiDividerBottom}>

@@ -1,5 +1,5 @@
 // src/hooks/useBlockBehind.ts
-// Stops the keyboard and taps reaching whatever a loading cover hides.
+// Stops the keyboard and taps reaching whatever a loading cover or the open side menu hides.
 
 import { useLayoutEffect, type RefObject } from "react";
 
@@ -32,7 +32,11 @@ function release(element: Element) {
 }
 
 function staysUsable(element: Element, reach: BlockReach): boolean {
-  if (element.matches("[data-toast-layer], [data-loading-cover]")) return true;
+  // Toasts stay in use, covers must still be able to block, and the side menu's dimming must still
+  // be able to close it.
+  if (element.matches("[data-toast-layer], [data-loading-cover], [data-drawer-backdrop]")) {
+    return true;
+  }
   if (reach !== "page") return false;
   return (
     element.matches("[data-app-header]") || element.querySelector("[data-app-header]") !== null

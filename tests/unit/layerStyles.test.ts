@@ -40,6 +40,15 @@ describe("application layers", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("draws the top bar before the page, and the offline strip after it", () => {
+    // The drawer's dimming shares the front layer with both, so page order decides what it covers.
+    const app = readFileSync(join(__dirname, "../../src/App.tsx"), "utf8");
+    const order = ["<AppHeader", "<main", "<OfflineIndicator"].map((tag) => app.indexOf(tag));
+
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
   it("uses one dimming for the drawer, the loading covers and the pop-ups", () => {
     expect(colourDimming).toBe("bg-black/70");
     expect(colourDimmingDialog).toBe(`backdrop:${colourDimming}`);
