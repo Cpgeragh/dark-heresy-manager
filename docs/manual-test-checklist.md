@@ -29,6 +29,9 @@ Use an editable character with Total Wounds above 5, Current Wounds in the middl
 - [ ] Fatigue turns red and shows "Unconscious" exactly when it exceeds Toughness Bonus, not at or below it
 - [ ] Fate Total accepts 0, rejects negative
 - [ ] Fate Current stepper capped at Fate Total, turns red at exactly 0
+- [ ] Combat Status is one box whose four values are split by thin lines, two by two on a phone and four across on a wider screen, and Fate Points is one box with a line between Total and Current; neither holds a box inside a box (`VitalsTab.tsx`)
+- [ ] Type a Total Wounds or Total Fate Points lower than the current value and leave the box: the current value drops to match, counting any talent bonus; typing a two-digit total does not disturb the current value part way, and leaving a box without typing changes nothing
+- [ ] Remove or change a talent so that the Wounds or Fate Point total falls below the current value, such as removing Sound Constitution: the current value falls with it (`vitalsTotals.ts`)
 - [ ] **Autofill, Android:** Total Wounds, Total Fate Points and the typed number inside each Current Wounds, Critical Damage, Fatigue and Current Fate counter each show no autofill suggestion row above the keyboard (`VitalsTab.tsx`, `Stepper.tsx`)
 
 **Watch for:** changing Toughness on the Characteristics page should move
@@ -938,6 +941,8 @@ Keep the DM on Admin and the owning player on the same character in a second pro
 - [ ] Force Assign To… is disabled when the character is already claimed or when the campaign has no members yet; the current owner is never offered as an assignment target
 - [ ] Tab is genuinely invisible/inaccessible to non-DM players
 - [ ] Pressing Open History keeps the list closed until the entries have loaded, with no loading text; on a slow connection a dimmed cover with dots lies over the Claim History card only until the history opens complete (`AdminTab.tsx`)
+- [ ] XP History is one box with a thin line between changes, and the opened claim history separates its events with the same lines, with no box around each one (`ExperienceTab.tsx`, `AdminTab.tsx`)
+- [ ] In Confirm Rank Up an applied XP cost shows its amount, reason and Change XP Cost button straight inside the box under its title, with no second box (`ExperienceTab.tsx`)
 - [ ] Pressing Force Assign To… opens the player picker only once the member names have resolved, with no loading text (`PlayerPicker.tsx`)
 - [ ] Pressing Delete on a character row, on a campaign, or on an archived custom item shows nothing new until the count of affected documents is ready, then the "Delete?" question appears with the number in it; on a slow connection a dimmed cover with dots lies over the row or window that was pressed, an archived custom item included (`DeleteConfirmModal.tsx`)
 - [ ] Releasing a character as a player, or having the DM take the character while the sheet is open, shows the overlay with dots over an empty area, with no "Releasing character" or "Returning to dashboard" text, until the Dashboard appears

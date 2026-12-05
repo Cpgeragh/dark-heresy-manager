@@ -1,6 +1,7 @@
 // src/ui/styles/tableStyles.ts
 
-import { colourDivideList, colourTextPrimary } from "./colourTokens";
+import { colourTextPrimary } from "./colourTokens";
+import { uiDividedList } from "./editableStyles";
 import { uiDividerBottom, uiTextLabel } from "./editableStyles";
 
 /** Shared table foundation. Column widths, alignment and typefaces stay with each table. */
@@ -10,7 +11,7 @@ export const uiTable = `w-full border-collapse text-left text-sm lg:text-base ${
 export const uiTableHeaderRow = `${uiTextLabel} ${uiDividerBottom}`;
 
 /** Shared body row dividers. */
-export const uiTableBody = `divide-y ${colourDivideList}`;
+export const uiTableBody = uiDividedList;
 
 /** Shared vertical spacing and weight for a heading cell. */
 export const uiTableHeaderCell = "py-1.5 font-medium";

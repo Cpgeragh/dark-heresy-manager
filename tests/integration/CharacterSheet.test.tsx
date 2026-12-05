@@ -139,7 +139,20 @@ vi.mock("../../src/pages/CharacterSheet/SkillsTab", async () => {
   };
 });
 vi.mock("../../src/mechanics/talents/TalentsTab", () => ({
-  TalentsTab: () => <div>Mock TalentsTab</div>,
+  TalentsTab: (props: { onUpdateCharacter: (partial: Record<string, unknown>) => void }) => (
+    <div>
+      Mock TalentsTab
+      <button
+        onClick={() =>
+          props.onUpdateCharacter({
+            talentsAndTraits: { homeworld: "", talents: [], traits: [] },
+          })
+        }
+      >
+        Mock Drop Talents
+      </button>
+    </div>
+  ),
 }));
 vi.mock("../../src/mechanics/eliteAdvances/ElitePackagesTab", () => ({
   ElitePackagesTab: () => <div>Mock ElitePackagesTab</div>,
@@ -986,5 +999,54 @@ describe("CharacterSheet personal notes", () => {
 
     expect(await screen.findByText("saved: false")).toBeInTheDocument();
     expect(patchFieldWithResult).not.toHaveBeenCalled();
+  });
+});
+
+describe("CharacterSheet talent saves", () => {
+  const hardy = {
+    homeworld: "",
+    talents: [{ uid: "s1", talentId: "sound-constitution", name: "Sound Constitution" }],
+    traits: [],
+  };
+  const wounds = { total: 10, current: 11, criticalDamage: 0, fatigue: 0 };
+  const hurt = () => character({ talentsAndTraits: hardy, wounds, fate: { total: 2, current: 1 } });
+
+  it("lowers current Wounds in the same save as a talent change that lowers the total", async () => {
+    const user = userEvent.setup();
+    const patchFieldsWithResult = vi.fn().mockResolvedValue(true);
+    useCharacterSheetMock.mockReturnValue(
+      baseSheetResult({ character: hurt(), patchFieldsWithResult })
+    );
+    renderSheet("/campaign/campaign-1/character/char-1?tab=talents");
+
+    await user.click(await screen.findByRole("button", { name: "Mock Drop Talents" }));
+
+    expect(patchFieldsWithResult).toHaveBeenCalledWith({
+      talentsAndTraits: { homeworld: "", talents: [], traits: [] },
+      wounds: { ...wounds, current: 10 },
+    });
+  });
+
+  it("does the same for a talent block saved on its own", async () => {
+    const patchField = vi.fn().mockResolvedValue(true);
+    const patchFields = vi.fn().mockResolvedValue(undefined);
+    const patchFieldsWithResult = vi.fn().mockResolvedValue(true);
+    useCharacterSheetMock.mockReturnValue(
+      baseSheetResult({ character: hurt(), patchField, patchFields, patchFieldsWithResult })
+    );
+    renderSheet("/campaign/campaign-1/character/char-1?tab=background");
+    await screen.findByText("Mock BackgroundTab");
+    const props = backgroundTabPropsMock.mock.lastCall![0] as {
+      onUpdateTalents: (next: unknown) => unknown;
+    };
+
+    await act(async () => {
+      await props.onUpdateTalents({ homeworld: "", talents: [], traits: [] });
+    });
+
+    expect(patchFieldsWithResult).toHaveBeenCalledWith(
+      expect.objectContaining({ wounds: { ...wounds, current: 10 } })
+    );
+    expect(patchField).not.toHaveBeenCalled();
   });
 });

@@ -390,6 +390,15 @@ describe("shared layout recipes", () => {
     expect(text).not.toMatch(/lg:gap-3|\bmt-2\b/);
   });
 
+  it("separates list entries with lines only through the shared divided list", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter(
+      (file) =>
+        !file.endsWith(join("ui", "styles", "editableStyles.ts")) &&
+        /(?<![\w-])divide-y(?![\w-])/.test(readFileSync(file, "utf8"))
+    );
+    expect(offenders).toEqual([]);
+  });
+
   it("draws every divider line from the shared divider tokens", () => {
     const allowed = [
       join("ui", "styles", "editableStyles.ts"),

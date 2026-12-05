@@ -6,6 +6,7 @@ import {
   colourAmberPlain,
   colourBorderSurface,
   colourDivider,
+  colourDivideList,
   colourFillCard,
   colourFillInset,
   colourSpinnerAccent,
@@ -77,6 +78,26 @@ export const uiDividerLeft = `border-l ${colourDivider}`;
 
 /** Grey line above a section inside a card, with the standard gap under it before the section's content. */
 export const uiDividerSection = `${uiDividerTop} pt-2`;
+
+/** A list whose entries are separated by a thin grey line instead of each having its own box. */
+export const uiDividedList = `divide-y ${colourDivideList}`;
+
+/** The space around one entry of a divided list, with none above the first or below the last. */
+export const uiDividedEntry = "py-2 first:pt-0 last:pb-0";
+
+/** One value in a box that is split by thin lines into side by side values. */
+export const uiSplitCell = "flex flex-col p-2 text-center lg:p-3";
+
+/** Two values side by side, split by a line. */
+export const uiTwoSplitCells = [uiSplitCell, `${uiSplitCell} ${uiDividerLeft}`] as const;
+
+/** Four values: two by two on a narrow screen, and four across from the small breakpoint up. */
+export const uiFourSplitCells = [
+  uiSplitCell,
+  `${uiSplitCell} ${uiDividerLeft}`,
+  `${uiSplitCell} ${uiDividerTop} sm:border-l sm:border-t-0`,
+  `${uiSplitCell} ${uiDividerLeft} ${uiDividerTop} sm:border-t-0`,
+] as const;
 
 /** Standard padded section card. */
 export const uiSection = `${uiSectionShell} ${uiCardHeaderPadding}`;

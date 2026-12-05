@@ -34,6 +34,8 @@ import {
   uiStackBody,
   uiStackField,
   uiStackList,
+  uiDividedList,
+  uiDividedEntry,
   uiStackSection,
   uiStackPage,
   uiTwoColumnGrid,
@@ -667,7 +669,7 @@ function RankUpModal({
         ) : (
           <section className={`${uiSectionShell} ${uiStackList} p-3`}>
             <div className={uiTextLabel}>Applied Rank Up XP Cost</div>
-            <div className={`${uiSplitRowTop} ${uiSectionShell} px-3 py-2 text-sm lg:text-base`}>
+            <div className={`${uiSplitRowTop} text-sm lg:text-base`}>
               <div className={uiLabelValueGrid}>
                 <span className={uiTextLabel}>Amount</span>
                 <span className={`font-code ${colourTextPrimary}`}>
@@ -996,7 +998,7 @@ export function ExperienceTab({
 
       <section className={uiStackSection}>
         <SectionHeader>XP History</SectionHeader>
-        <div className={`${uiSection} ${uiStackList}`}>
+        <div className={`${uiSection} ${uiDividedList}`}>
           {xpHistoryError ? (
             <p className={`text-sm ${uiTextError} lg:text-base`}>XP history could not be loaded.</p>
           ) : xpHistory.length === 0 ? (
@@ -1006,7 +1008,7 @@ export function ExperienceTab({
               const date = xpHistoryDate(entry.createdAt);
               const actor = entry.actorName ?? (entry.actorRole === "dm" ? "DM" : "Player");
               return (
-                <article key={entry.id} className={`${uiSection} ${uiSplitRowTop}`}>
+                <article key={entry.id} className={`${uiDividedEntry} ${uiSplitRowTop}`}>
                   <div className={`min-w-0 ${uiStackField}`}>
                     <div
                       className={`font-code text-lg font-semibold ${

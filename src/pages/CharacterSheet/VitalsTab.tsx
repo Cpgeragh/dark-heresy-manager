@@ -1,6 +1,6 @@
 // src/pages/CharacterSheet/VitalsTab.tsx
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Stepper } from "../../components/Stepper";
 import { InfoModal } from "../../components/InfoModal";
 import { COUNTER_PATCH_OPTIONS, type PatchOptions } from "../../hooks/useOptimisticOverlay";
@@ -14,11 +14,12 @@ import {
   getTalentFateEffects,
   getTalentWoundModifierSources,
 } from "../../mechanics/talents/talentEffects";
+import { effectiveFateTotal, effectiveWoundsTotal } from "../../mechanics/talents/vitalsTotals";
 import {
   editableTotalClass,
-  uiSummaryGrid,
   uiSection,
-  uiCell,
+  uiFourSplitCells,
+  uiTwoSplitCells,
   uiCellValue,
   uiInfoModalWrapper,
   uiTextDescription,
@@ -46,8 +47,8 @@ interface VitalsTabProps {
   character: Character;
   editable: boolean;
   toughnessBonus: number;
-  onUpdateWounds: (next: WoundsBlock, options?: PatchOptions) => void;
-  onUpdateFate: (next: FateBlock, options?: PatchOptions) => void;
+  onUpdateWounds: (next: WoundsBlock, options?: PatchOptions) => unknown;
+  onUpdateFate: (next: FateBlock, options?: PatchOptions) => unknown;
   talents?: TalentsAndTraitsBlock;
 }
 
@@ -65,19 +66,15 @@ export function VitalsTab({
   const { wounds, fate } = character;
   const woundSources = talents ? getTalentWoundModifierSources(talents) : [];
   const woundAdjustment = woundSources.reduce((total, source) => total + source.amount, 0);
-  const effectiveWoundsTotal = Math.max(1, wounds.total + woundAdjustment);
+  const woundsLimit = effectiveWoundsTotal(wounds.total, talents);
   const fateEffects = talents ? getTalentFateEffects(talents) : { modifierSources: [] };
-  const fateAdjustment = fateEffects.modifierSources.reduce(
-    (total, source) => total + source.amount,
-    0
-  );
-  const effectiveFateTotal = Math.max(
-    0,
-    (fateEffects.overrideTotal ?? fate.total) + fateAdjustment
-  );
+  const fateLimit = effectiveFateTotal(fate.total, talents);
 
   const [woundsTotalDraft, setWoundsTotalDraft] = useState<string | null>(null);
   const [fateTotalDraft, setFateTotalDraft] = useState<string | null>(null);
+  // The total typed since the box was entered, and its save, kept until the box is left.
+  const typedWounds = useRef<{ total: number; saved: unknown } | null>(null);
+  const typedFate = useRef<{ total: number; saved: unknown } | null>(null);
 
   const handleCurrentWoundsChange = useCallback(
     (v: number) => onUpdateWounds({ ...wounds, current: v }, COUNTER_PATCH_OPTIONS),
@@ -101,7 +98,7 @@ export function VitalsTab({
       const n = parseInt(raw, 10);
       if (!isNaN(n) && n >= 1) {
         setWoundsTotalDraft(null);
-        onUpdateWounds({ ...wounds, total: n });
+        typedWounds.current = { total: n, saved: onUpdateWounds({ ...wounds, total: n }) };
       }
     },
     [wounds, onUpdateWounds]
@@ -120,8 +117,31 @@ export function VitalsTab({
     const n = parseInt(raw, 10);
     if (!isNaN(n) && n >= 0) {
       setFateTotalDraft(null);
-      onUpdateFate({ ...fate, total: n });
+      typedFate.current = { total: n, saved: onUpdateFate({ ...fate, total: n }) };
     }
+  };
+
+  // A total is judged when its box is left, because typing "12" passes through "1". The lowering is
+  // sent after the typed total has been saved, so that the older save cannot undo it.
+  const leaveWoundsTotal = async () => {
+    setWoundsTotalDraft(null);
+    const typed = typedWounds.current;
+    typedWounds.current = null;
+    if (!typed) return;
+    const limit = effectiveWoundsTotal(typed.total, talents);
+    if (wounds.current <= limit) return;
+    await typed.saved;
+    onUpdateWounds({ ...wounds, total: typed.total, current: limit });
+  };
+  const leaveFateTotal = async () => {
+    setFateTotalDraft(null);
+    const typed = typedFate.current;
+    typedFate.current = null;
+    if (!typed) return;
+    const limit = effectiveFateTotal(typed.total, talents);
+    if (fate.current <= limit) return;
+    await typed.saved;
+    onUpdateFate({ ...fate, total: typed.total, current: limit });
   };
 
   function dangerClass(value: number, criticalThreshold: number): string {
@@ -137,8 +157,8 @@ export function VitalsTab({
       <div>
         <SectionHeader className="mb-2">Combat Status</SectionHeader>
         <section className={uiSection}>
-          <div className={`${uiSummaryGrid} grid-cols-2 sm:grid-cols-4`}>
-            <div className={uiCell + " text-center p-2 lg:p-3 flex flex-col"}>
+          <div className="grid grid-cols-2 sm:grid-cols-4">
+            <div className={uiFourSplitCells[0]}>
               <div
                 className={`flex items-center justify-center gap-1 text-xs lg:text-base ${colourTextPrimary} mb-2`}
               >
@@ -174,32 +194,32 @@ export function VitalsTab({
                         : "")
                     }
                     onChange={handleWoundsTotalChange}
-                    onBlur={() => setWoundsTotalDraft(null)}
+                    onBlur={() => void leaveWoundsTotal()}
                     onFocus={(e) => e.target.select()}
                     placeholder="1+"
                     aria-label="Total wounds"
                     autoComplete="off"
                   />
                 ) : (
-                  <div className={uiCellValue}>{effectiveWoundsTotal}</div>
+                  <div className={uiCellValue}>{woundsLimit}</div>
                 )}
                 {editable && woundAdjustment !== 0 && (
                   <span
                     className={`ml-1 text-xs font-code ${woundAdjustment > 0 ? colourSuccessPlain : colourErrorText}`}
                   >
-                    = {effectiveWoundsTotal} ({woundAdjustment > 0 ? "+" : ""}
+                    = {woundsLimit} ({woundAdjustment > 0 ? "+" : ""}
                     {woundAdjustment})
                   </span>
                 )}
               </div>
             </div>
 
-            <div className={uiCell + " text-center p-2 lg:p-3 flex flex-col"}>
+            <div className={uiFourSplitCells[1]}>
               <div className={`text-xs lg:text-base ${colourTextPrimary} mb-2`}>Current Wounds</div>
               <div className="flex-1 flex items-center justify-center">
                 <Stepper
                   value={wounds.current}
-                  max={effectiveWoundsTotal}
+                  max={woundsLimit}
                   editable={editable}
                   onChange={handleCurrentWoundsChange}
                   dangerClassName={dangerClass(wounds.current, WOUNDS_CRITICAL_THRESHOLD)}
@@ -207,7 +227,7 @@ export function VitalsTab({
               </div>
             </div>
 
-            <div className={uiCell + " text-center p-2 lg:p-3 flex flex-col"}>
+            <div className={uiFourSplitCells[2]}>
               <div className="flex items-center justify-center gap-1 mb-2">
                 <span className={`text-xs lg:text-base ${colourTextPrimary}`}>Critical Damage</span>
                 <span className={uiInfoModalWrapper}>
@@ -226,7 +246,7 @@ export function VitalsTab({
               </div>
             </div>
 
-            <div className={uiCell + " text-center p-2 lg:p-3 flex flex-col"}>
+            <div className={uiFourSplitCells[3]}>
               <div className="flex items-center justify-center gap-1 mb-2">
                 <span className={`text-xs lg:text-base ${colourTextPrimary}`}>Fatigue</span>
                 <span className={uiInfoModalWrapper}>
@@ -286,8 +306,8 @@ export function VitalsTab({
           </span>
         </div>
         <section className={uiSection}>
-          <div className={`${uiSummaryGrid} grid-cols-2`}>
-            <div className={uiCell + " text-center p-2 lg:p-3 flex flex-col"}>
+          <div className="grid grid-cols-2">
+            <div className={uiTwoSplitCells[0]}>
               <div
                 className={`flex items-center justify-center gap-1 text-xs lg:text-base ${colourTextPrimary} mb-2`}
               >
@@ -324,29 +344,29 @@ export function VitalsTab({
                     className={totalInputClass}
                     value={fateTotalDraft ?? String(fate.total)}
                     onChange={handleFateTotalChange}
-                    onBlur={() => setFateTotalDraft(null)}
+                    onBlur={() => void leaveFateTotal()}
                     onFocus={(e) => e.target.select()}
                     placeholder="0+"
                     aria-label="Total fate points"
                     autoComplete="off"
                   />
                 ) : (
-                  <div className={uiCellValue}>{effectiveFateTotal}</div>
+                  <div className={uiCellValue}>{fateLimit}</div>
                 )}
-                {editable && effectiveFateTotal !== fate.total && (
+                {editable && fateLimit !== fate.total && (
                   <span className={`ml-1 text-xs font-code ${colourSuccessPlain}`}>
-                    = {effectiveFateTotal}
+                    = {fateLimit}
                   </span>
                 )}
               </div>
             </div>
 
-            <div className={uiCell + " text-center p-2 lg:p-3 flex flex-col"}>
+            <div className={uiTwoSplitCells[1]}>
               <div className={`text-xs lg:text-base ${colourTextPrimary} mb-2`}>Current</div>
               <div className="flex-1 flex items-center justify-center">
                 <Stepper
                   value={fate.current}
-                  max={effectiveFateTotal}
+                  max={fateLimit}
                   editable={editable}
                   onChange={handleCurrentFateChange}
                   dangerClassName={dangerClass(fate.current, FATE_CRITICAL_THRESHOLD)}

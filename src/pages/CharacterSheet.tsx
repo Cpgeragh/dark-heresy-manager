@@ -9,6 +9,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useTransition,
 } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
@@ -102,6 +103,7 @@ import { useCampaignsContext } from "../context/useCampaignsContext";
 import { PersonalNotesContext, type SavePersonalNotes } from "../context/PersonalNotesContext";
 import { useToast } from "../components/Toast";
 import { buildPersonalNotesChange } from "../utils/personalNotes";
+import { withVitalsWithinTotals } from "../mechanics/talents/vitalsTotals";
 import { ToggleButton } from "../ui/buttons/ToggleButton";
 import {
   colourAmberPlain,
@@ -583,9 +585,32 @@ export default function CharacterSheet({
     [patchFieldWithResult]
   );
 
+  // Read at save time, so that the save callbacks keep one identity while the character changes.
+  const savedCharacter = useRef(character);
+  useLayoutEffect(() => {
+    savedCharacter.current = character;
+  });
+
+  // A save that changes talents goes through here, so that a lowered Wounds or Fate Point total
+  // takes the current value down with it in the same save.
+  const saveCharacterFields = useCallback(
+    (partial: Record<string, unknown>) => {
+      const current = savedCharacter.current;
+      return patchFieldsWithResult(current ? withVitalsWithinTotals(current, partial) : partial);
+    },
+    [patchFieldsWithResult]
+  );
+
   const handleUpdateTalents = useCallback(
-    (next: TalentsAndTraitsBlock) => patchField("talentsAndTraits", next),
-    [patchField]
+    (next: TalentsAndTraitsBlock) => {
+      const current = savedCharacter.current;
+      const partial = { talentsAndTraits: next };
+      const within = current ? withVitalsWithinTotals(current, partial) : partial;
+      return Object.keys(within).length === 1
+        ? patchField("talentsAndTraits", next)
+        : patchFieldsWithResult(within);
+    },
+    [patchField, patchFieldsWithResult]
   );
 
   const handleUpdateWeaponTraining = useCallback(
@@ -802,7 +827,7 @@ export default function CharacterSheet({
         saving={isUpdating}
         cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
         gear={character.gear ?? EMPTY_GEAR}
-        onUpdateCharacter={patchFieldsWithResult}
+        onUpdateCharacter={saveCharacterFields}
         onReturnToDashboard={() => navigate(ROUTES.DASHBOARD)}
         onComplete={() => {
           void updateField("backgroundComplete", true);
@@ -986,7 +1011,7 @@ export default function CharacterSheet({
                   weaponTraining={character.weaponTraining}
                   isDM={isDM}
                   editable={allowedToEdit}
-                  onUpdateCharacter={patchFieldsWithResult}
+                  onUpdateCharacter={saveCharacterFields}
                 />
               )}
 
@@ -1006,7 +1031,7 @@ export default function CharacterSheet({
                   rank={character.header.rank}
                   isDM={isDM}
                   editable={allowedToEdit}
-                  onUpdateCharacter={patchFieldsWithResult}
+                  onUpdateCharacter={saveCharacterFields}
                 />
               )}
 
@@ -1022,7 +1047,7 @@ export default function CharacterSheet({
                   editable={allowedToEdit}
                   getCharField={getCharField}
                   modifierTotals={characteristicModifierTotals}
-                  onUpdateCharacter={patchFieldsWithResult}
+                  onUpdateCharacter={saveCharacterFields}
                 />
               )}
 
@@ -1043,7 +1068,7 @@ export default function CharacterSheet({
                   rank={character.header.rank}
                   isDM={isDM}
                   editable={allowedToEdit}
-                  onUpdateCharacter={patchFieldsWithResult}
+                  onUpdateCharacter={saveCharacterFields}
                 />
               )}
 
@@ -1069,7 +1094,7 @@ export default function CharacterSheet({
                   cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
                   gear={character.gear ?? EMPTY_GEAR}
                   editable={allowedToEdit}
-                  onUpdateCharacter={patchFieldsWithResult}
+                  onUpdateCharacter={saveCharacterFields}
                   campaignId={path.campaignId}
                   characterId={character.id}
                   userId={effectiveUserId}
@@ -1139,7 +1164,7 @@ export default function CharacterSheet({
                   onUpdate={handleUpdateCybernetics}
                   onUpdateRanged={handleUpdateRangedWeapons}
                   onUpdateMelee={handleUpdateMeleeWeapons}
-                  onUpdateCharacter={patchFieldsWithResult}
+                  onUpdateCharacter={saveCharacterFields}
                   archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
                   onUpdateArcheotech={handleUpdateArcheotech}
                 />
@@ -1204,7 +1229,7 @@ export default function CharacterSheet({
                   editable={allowedToEdit}
                   onUpdate={handleUpdateExperience}
                   onAdjustXp={adjustXp}
-                  onUpdateCharacter={patchFieldsWithResult}
+                  onUpdateCharacter={saveCharacterFields}
                 />
               )}
 
@@ -1230,7 +1255,7 @@ export default function CharacterSheet({
                   gear={character.gear ?? EMPTY_GEAR}
                   experience={character.experience}
                   insanity={character.insanity}
-                  onUpdateCharacter={patchFieldsWithResult}
+                  onUpdateCharacter={saveCharacterFields}
                 />
               )}
 

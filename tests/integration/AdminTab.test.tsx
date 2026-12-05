@@ -21,6 +21,7 @@ vi.mock("../../src/services/profileService", () => ({
 }));
 
 import { AdminTab } from "../../src/pages/CharacterSheet/AdminTab";
+import { uiDividedEntry, uiDividedList } from "../../src/ui/styles/editableStyles";
 import { ToastProvider } from "../../src/components/Toast";
 import type { Character } from "../../src/types/Character";
 
@@ -153,6 +154,33 @@ describe("AdminTab claim-history loading cover", () => {
     expect(card).toHaveClass("relative");
     expect(cover).toHaveClass("absolute", "inset-0", "rounded-lg");
     expect(screen.getByText("Force Release Ownership").closest("[inert]")).toBeNull();
+
+    mockUseClaimLogs.mockImplementation(() => idle);
+  });
+});
+
+describe("AdminTab claim-history entries", () => {
+  it("separates the entries with lines instead of boxing each one", async () => {
+    const user = userEvent.setup();
+    const idle = { logs: [], loading: false, error: null };
+    const logs = [
+      { id: "one", action: "claim", actorUid: "uid-1" },
+      { id: "two", action: "release", actorUid: "uid-2" },
+    ];
+    mockUseClaimLogs.mockImplementation((...args: unknown[]) =>
+      args[2] ? ({ ...idle, logs } as never) : idle
+    );
+    renderAdminTab();
+
+    await user.click(screen.getByRole("button", { name: "Open History" }));
+
+    const entries = screen.getAllByRole("listitem");
+    expect(entries).toHaveLength(2);
+    for (const entry of entries) {
+      expect(entry).toHaveClass(...uiDividedEntry.split(" "));
+      expect(entry).not.toHaveClass("border", "rounded-lg");
+    }
+    expect(screen.getByRole("list")).toHaveClass(...uiDividedList.split(" "));
 
     mockUseClaimLogs.mockImplementation(() => idle);
   });

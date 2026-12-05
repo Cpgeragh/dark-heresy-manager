@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
@@ -7,7 +7,12 @@ import { VitalsTab } from "../../src/pages/CharacterSheet/VitalsTab";
 import { COUNTER_PATCH_OPTIONS } from "../../src/hooks/useOptimisticOverlay";
 import { createEmptyCharacterData } from "../../src/utils/characterFactory";
 import type { Character, WoundsBlock, FateBlock } from "../../src/types/Character";
-import { editableTotalClass } from "../../src/ui/styles/editableStyles";
+import {
+  editableTotalClass,
+  uiCell,
+  uiFourSplitCells,
+  uiTwoSplitCells,
+} from "../../src/ui/styles/editableStyles";
 
 function makeCharacter(
   overrides: Partial<{ wounds: WoundsBlock; fate: FateBlock }> = {}
@@ -146,5 +151,148 @@ describe("VitalsTab total boxes", () => {
     renderTab();
 
     expect(screen.getByRole("textbox", { name }).className).toBe(editableTotalClass());
+  });
+});
+
+describe("VitalsTab split boxes", () => {
+  const boxOf = (text: string) => screen.getByText(text).closest("section")!;
+  const cellsOf = (text: string) => Array.from(boxOf(text).firstElementChild!.children);
+
+  it("splits Combat Status into four values by lines, with no box inside the box", () => {
+    renderTab();
+
+    const cells = cellsOf("Critical Damage");
+    expect(cells).toHaveLength(4);
+    cells.forEach((cell, index) => expect(cell.className).toBe(uiFourSplitCells[index]));
+    expect(boxOf("Critical Damage").firstElementChild).toHaveClass("grid-cols-2", "sm:grid-cols-4");
+  });
+
+  it("splits Fate Points into Total and Current by one line", () => {
+    renderTab();
+
+    const cells = cellsOf("Current");
+    expect(cells).toHaveLength(2);
+    cells.forEach((cell, index) => expect(cell.className).toBe(uiTwoSplitCells[index]));
+  });
+
+  it("draws no box inside either of the two boxes", () => {
+    renderTab();
+
+    for (const text of ["Critical Damage", "Current"]) {
+      expect(boxOf(text).querySelector(`[class*="${uiCell}"]`)).toBeNull();
+    }
+  });
+});
+
+describe("VitalsTab lowering a total", () => {
+  const type = (name: string, value: string) =>
+    fireEvent.change(screen.getByRole("textbox", { name }), { target: { value } });
+  const leave = async (name: string) => {
+    await act(async () => {
+      fireEvent.blur(screen.getByRole("textbox", { name }));
+    });
+  };
+
+  it("lowers current Wounds to the new total once the box is left", async () => {
+    const { onUpdateWounds } = renderTab();
+
+    type("Total wounds", "8");
+    expect(onUpdateWounds).toHaveBeenCalledTimes(1);
+
+    await leave("Total wounds");
+
+    expect(onUpdateWounds).toHaveBeenLastCalledWith(
+      expect.objectContaining({ total: 8, current: 8 })
+    );
+  });
+
+  it("judges only the finished number, not the digits typed on the way", async () => {
+    const { onUpdateWounds } = renderTab();
+
+    type("Total wounds", "1");
+    type("Total wounds", "12");
+    await leave("Total wounds");
+
+    expect(onUpdateWounds).toHaveBeenCalledTimes(2);
+    expect(onUpdateWounds).toHaveBeenLastCalledWith(
+      expect.objectContaining({ total: 12, current: 10 })
+    );
+  });
+
+  it("lowers current Fate Points in the same way", async () => {
+    const { onUpdateFate } = renderTab({ fate: { total: 3, current: 3 } });
+
+    type("Total fate points", "1");
+    await leave("Total fate points");
+
+    expect(onUpdateFate).toHaveBeenLastCalledWith({ total: 1, current: 1 });
+  });
+
+  it("changes nothing when a box is left without typing", async () => {
+    const { onUpdateWounds, onUpdateFate } = renderTab({ fate: { total: 1, current: 3 } });
+
+    await leave("Total wounds");
+    await leave("Total fate points");
+
+    expect(onUpdateWounds).not.toHaveBeenCalled();
+    expect(onUpdateFate).not.toHaveBeenCalled();
+  });
+
+  it("allows for a talent bonus when judging the new total", async () => {
+    const onUpdateWounds = vi.fn();
+    render(
+      <VitalsTab
+        character={makeCharacter({
+          wounds: { total: 20, current: 22, criticalDamage: 0, fatigue: 0 },
+        })}
+        editable
+        toughnessBonus={4}
+        talents={{
+          homeworld: "",
+          talents: [
+            { uid: "s1", talentId: "sound-constitution", name: "Sound Constitution" },
+            { uid: "s2", talentId: "sound-constitution", name: "Sound Constitution" },
+          ],
+          traits: [],
+        }}
+        onUpdateWounds={onUpdateWounds}
+        onUpdateFate={vi.fn()}
+      />
+    );
+
+    type("Total wounds", "15");
+    await leave("Total wounds");
+
+    expect(onUpdateWounds).toHaveBeenLastCalledWith(
+      expect.objectContaining({ total: 15, current: 17 })
+    );
+  });
+
+  it("waits for the typed total to save before sending the lowering", async () => {
+    let finish: () => void = () => undefined;
+    const onUpdateWounds = vi.fn().mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      })
+    );
+    render(
+      <VitalsTab
+        character={makeCharacter()}
+        editable
+        toughnessBonus={4}
+        onUpdateWounds={onUpdateWounds}
+        onUpdateFate={vi.fn()}
+      />
+    );
+
+    type("Total wounds", "8");
+    await leave("Total wounds");
+    expect(onUpdateWounds).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finish();
+    });
+
+    expect(onUpdateWounds).toHaveBeenCalledTimes(2);
   });
 });

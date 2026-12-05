@@ -15,7 +15,8 @@ import {
   uiTextBody,
   uiStackPage,
   uiStackField,
-  uiStackList,
+  uiDividedList,
+  uiDividedEntry,
   uiSplitRow,
   uiButtonRow,
 } from "../../ui/styles/editableStyles";
@@ -179,9 +180,9 @@ export function AdminTab({
                 No claim events recorded yet.
               </p>
             ) : (
-              <ul className={`${uiStackList} max-h-64 overflow-y-auto pr-1`}>
+              <ul className={`${uiDividedList} max-h-64 overflow-y-auto pr-1`}>
                 {claimLog.map((entry, index) => (
-                  <li key={entry.id ?? index} className={uiSection + " text-xs lg:text-sm"}>
+                  <li key={entry.id ?? index} className={`${uiDividedEntry} text-xs lg:text-sm`}>
                     <div className={`font-code ${colourTextPrimary}`}>
                       {entry.action} @
                       {entry.timestamp && "toDate" in entry.timestamp

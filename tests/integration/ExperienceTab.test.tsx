@@ -8,6 +8,9 @@ import { createEmptyCharacterData } from "../../src/utils/characterFactory";
 import type { Character } from "../../src/types/Character";
 import { colourGlowPulseRgb } from "../../src/ui/styles/colourTokens";
 import {
+  uiCardTitle,
+  uiDividedEntry,
+  uiDividedList,
   uiDividerSection,
   uiLabelValueGrid,
   uiSplitRow,
@@ -178,6 +181,9 @@ describe("ExperienceTab named Career Rank ledger", () => {
     const row = screen.getByText("+200 XP").closest("article")!;
     expect(row).toHaveClass(...uiSplitRowTop.split(" "));
     expect(row.className).not.toMatch(/grid|sm:/);
+    expect(row).toHaveClass(...uiDividedEntry.split(" "));
+    expect(row).not.toHaveClass("border", "rounded-lg");
+    expect(row.parentElement).toHaveClass(...uiDividedList.split(" "), "border", "rounded-lg");
     const left = screen.getByText("+200 XP").parentElement!;
     expect(left).toHaveClass("min-w-0", ...uiStackField.split(" "));
     expect(left).toContainElement(screen.getByText("Recovered the relic"));
@@ -850,6 +856,7 @@ describe("ExperienceTab named Career Rank ledger", () => {
     expect(changeButton).toHaveClass("px-3", "py-1", "text-xs");
     expect(changeButton.parentElement).toHaveClass(...uiSplitRowTop.split(" "));
     expect(changeButton.parentElement).not.toHaveClass("flex-col");
+    expect(changeButton.parentElement).not.toHaveClass("border", "rounded-lg");
     expect(dialog.getByText("Amount").parentElement).toHaveClass(...uiLabelValueGrid.split(" "));
 
     await user.click(changeButton);
@@ -1191,5 +1198,16 @@ describe("ExperienceTab alternate rank titles", () => {
   it("hides the title choice while editing is disabled", () => {
     renderTab({ character: makeTechPriest("Tech-Priest"), editable: false });
     expect(screen.queryByText("Rank title")).not.toBeInTheDocument();
+  });
+});
+
+describe("ExperienceTab rank titles", () => {
+  it("uses the shared card title with no size of its own", () => {
+    renderTab();
+
+    const card = screen.getByRole("article", { name: "Scout Rank Card" });
+    expect(within(card).getByRole("heading", { level: 3, name: "Scout" }).className).toBe(
+      uiCardTitle
+    );
   });
 });

@@ -6,7 +6,7 @@ import "@testing-library/jest-dom";
 import { DeleteConfirmModal } from "../../src/ui/modals/DeleteConfirmModal";
 import { ManageActionRow } from "../../src/ui/modals/ManageActionRow";
 import { ManageModal } from "../../src/ui/modals/ManageModal";
-import { uiSplitRow } from "../../src/ui/styles/editableStyles";
+import { uiDividedList, uiSplitRow } from "../../src/ui/styles/editableStyles";
 import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 describe("ManageModal and ManageActionRow", () => {
@@ -35,6 +35,18 @@ describe("ManageModal and ManageActionRow", () => {
     expect(cover).toHaveClass("absolute", "inset-0", "rounded-lg");
     expect(cover.parentElement).toBe(screen.getByRole("dialog", { name: "Manage Thing window" }));
     expect(screen.getByText("Run first").closest("[inert]")).not.toBeNull();
+  });
+
+  it("separates its rows with the shared list lines", () => {
+    render(
+      <ManageModal title="Manage Thing" ariaLabel="Manage Thing window" onClose={vi.fn()}>
+        <ManageActionRow label="First Action" info="Does the first thing." />
+      </ManageModal>
+    );
+
+    expect(screen.getByText("First Action").closest("section")!.parentElement).toHaveClass(
+      ...uiDividedList.split(" ")
+    );
   });
 
   it("draws a row as the shared split row, with the label side allowed to shrink", () => {
