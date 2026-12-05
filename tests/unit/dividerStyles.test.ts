@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { colourDivider } from "../../src/ui/styles/colourTokens";
 import {
+  uiDesktopColumnDivider,
+  uiDesktopColumnsPageHeight,
   uiDividerBottom,
   uiDividerLeft,
   uiDividerSection,
@@ -18,6 +20,14 @@ describe("shared divider tokens", () => {
 
   it("leaves the standard gap under a section line", () => {
     expect(uiDividerSection).toBe(`${uiDividerTop} pt-2`);
+  });
+
+  it("draws the line between side by side columns only on a wide screen", () => {
+    expect(uiDesktopColumnDivider).toBe(`lg:self-stretch lg:border-l lg:pl-6 ${colourDivider}`);
+  });
+
+  it("keeps those columns tall enough for the line to run down a short page", () => {
+    expect(uiDesktopColumnsPageHeight).toBe("min-h-[calc(100vh-12rem)]");
   });
 
   it("pads every window edge bar the same", () => {

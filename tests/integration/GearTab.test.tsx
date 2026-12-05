@@ -149,6 +149,14 @@ beforeEach(() => {
 });
 
 describe("GearTab", () => {
+  it("draws the line down the side of the Consumables column only", () => {
+    renderTab();
+    const column = (name: string) => screen.getByRole("heading", { name }).closest("section");
+
+    expect(column("Consumables")).toHaveClass("lg:self-stretch", "lg:border-l", "lg:pl-6");
+    expect(column("Items")).not.toHaveClass("lg:border-l");
+  });
+
   it("does not rebuild owned rows when the gear picker opens and closes", async () => {
     const user = userEvent.setup();
     useCampaignCustomItemsMock.mockImplementation(({ enabled }) => ({

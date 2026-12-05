@@ -14,6 +14,7 @@ import {
 } from "../../mechanics/corruption/characteristicModifierTotals";
 import { CharacteristicField } from "../../components/CharacteristicField";
 import type { PatchOptions } from "../../hooks/useOptimisticOverlay";
+import { isTouchOnSwipeSurface } from "../../hooks/useSwipeableTabs";
 import { InfoModal } from "../../components/InfoModal";
 import {
   CHARACTERISTIC_BONUS_DIVISOR,
@@ -320,6 +321,7 @@ export function CharacteristicsTab({
     const onTouchStart = (event: TouchEvent) => {
       const touch = event.touches[0];
       if (!touch) return;
+      if (!isTouchOnSwipeSurface(element, event.target)) return;
       const rect = element.getBoundingClientRect();
       if (touch.clientY < rect.top || touch.clientY > rect.bottom) return;
       finishPendingCommit();

@@ -21,6 +21,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { Button } from "../ui/buttons/Button";
 import { IconButton } from "../ui/buttons/IconButton";
 import { uiLayerLocal } from "../ui/styles/layerStyles";
+import { uiFloatingEdge } from "../ui/styles/floatingStyles";
 
 import { VitalsTab } from "./CharacterSheet/VitalsTab";
 import { InsanityTab } from "./CharacterSheet/InsanityTab";
@@ -1295,7 +1296,7 @@ export default function CharacterSheet({
           <IconButton
             label="Scroll to top"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className={`fixed bottom-6 right-4 ${uiLayerLocal} h-9 w-9 ${colourFillFloating} ${colourShadowRaised}`}
+            className={`fixed bottom-6 ${uiFloatingEdge} ${uiLayerLocal} h-9 w-9 ${colourFillFloating} ${colourShadowRaised}`}
             icon={<ChevronUpIcon className={uiIconSize.px18} />}
           />
         )}

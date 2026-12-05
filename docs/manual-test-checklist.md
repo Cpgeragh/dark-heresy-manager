@@ -717,6 +717,7 @@ General equipment, split into Items and Consumables.
 Add one fixed-price item, one variable-price item, one normal consumable, and Lumenmould. Search with full names, partial names, mixed case, and no-result text in both tabs. Exercise quantities around 0 and through several increments, refresh, then remove the entries. Complete the custom-item lifecycle with a uniquely named disposable item.
 
 - [ ] Items / Consumables tabs both list, add, and remove correctly
+- [ ] On a wide screen, one grey line runs between the Items and Consumables columns (`uiDesktopColumnDivider`)
 - [ ] Consumables carry their own quantity control (e.g. doses of Panimune): confirm it increments/decrements and doesn't get confused with a plain gear item's lack of quantity
 - [ ] On every Gear item and Consumable row the trash button comes first among the action buttons, the info icon beside the name is always shown (saying "No description recorded." when empty), and a "Rules" line sits below the chips showing "-" until the item has rules text
 - [ ] The Remove pop-up is titled `Remove Gear Item` on a Gear item and `Remove Consumable` on a Consumable
@@ -1046,7 +1047,10 @@ Use a DM with active and archived campaigns, a player who belongs to multiple ca
 
 **DM section:**
 
-- [ ] On desktop, Your Campaigns and Campaigns You Play In use the same side-by-side layout as the two Psychic Powers groups; on phone, only one group is visible at a time and the standard swipe/tab control switches between them
+- [ ] On a wide screen, Your Campaigns and Campaigns You Play In sit side by side with no boxes round them, split by one grey line that runs down the page, with Create Campaign and Claim a Character as small buttons on their heading rows; on a phone only one group shows at a time with no box round it, and the swipe or tab control switches between them (`Dashboard.tsx`)
+- [ ] On a phone, the open tab's button floats on the right a sixth of the way up the screen, stays still while you swipe between the tabs, and a long list scrolls far enough for its last card to sit above it (`FloatingAction.tsx`)
+- [ ] On a phone, a sideways swipe anywhere below the tabs, right down to the bottom of the screen, changes tab (`useSwipeableTabs.ts`)
+- [ ] On a phone, swiping sideways on Create Campaign, Claim a Character, Share App or Settings leaves the tab behind unchanged and keeps anything typed
 - [ ] Create Campaign is inside Your Campaigns and opens the standard custom-form modal with permanent labels in Campaign Name (required) then Inquisitor Name (optional) order, a required note, and a contained action button; blank/whitespace-only campaign names are rejected
 - [ ] Campaign names stop at 100 characters, and rapidly pressing Create still produces only one campaign
 - [ ] Create a campaign from another connected device: it belongs to the same permanent account and appears on both devices after refresh
@@ -1071,7 +1075,7 @@ Use a DM with active and archived campaigns, a player who belongs to multiple ca
 - [ ] Selecting a campaign opens the campaign page on its Party section, where the player's own character and the permitted roster are shown as covered in §26
 - [ ] Membership in several campaigns produces one link for each campaign without duplicates
 
-**Claim a Character (button and modal inside Campaigns You Play In):**
+**Claim a Character (button on the Campaigns You Play In heading, floating on a phone, and its modal):**
 
 - [ ] "Claim a character" opens the standard custom-form modal; the code field validates the DH-XXXX-XXXX shape before "Find character" enables at all, and Cancel/close clears the previous code, preview, and errors
 - [ ] Press Enter with a complete code to run Find Character once; closing while lookup is pending invalidates its late result/error so nothing reopens or toasts afterwards, while Escape/close/Cancel during the actual claim keeps the visible modal mounted until the claim settles
@@ -1565,6 +1569,8 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] While Settings, the inbox or the player list is first fetched, the darkness covers the whole screen right into its corners, and nothing behind it can be tapped, scrolled or reached with the keyboard (`AppPanelLoading.tsx`, `PlayerPicker.tsx`)
 - [ ] While a delete is counted on an archived campaign or archived custom item, only that row darkens, with its dots inside the row and at full strength although the campaign row is pale; the custom item's question opens only after the count (`Dashboard.tsx`, `CustomItemAdminRow.tsx`)
 - [ ] While a chat loads, the area below its title darkens with square upper corners and the window rounds the lower ones (`ChatConversation.tsx`)
+- [ ] On every screen that swipes, Characteristics included, a swipe on a pop-up, the side menu, the header options menu, the top bar or a notice leaves the page behind unchanged, while the Talent and Elite pop-ups still swipe between their own tabs (`isTouchOnSwipeSurface`)
+- [ ] Scroll to top on a long character sheet sits 8 pixels from the right edge of a phone screen (`floatingStyles.ts`)
 
 ## 36. Waiting and Instant Saves
 

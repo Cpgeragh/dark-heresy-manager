@@ -162,6 +162,12 @@ export const uiSectionColumns = "gap-6 items-start";
 /** Sections shown side by side from the wide-screen breakpoint up; the caller sets `lg:grid-cols-N`. */
 export const uiDesktopColumns = `${uiSectionColumns} hidden lg:grid`;
 
+/** The grey line down between two columns shown side by side from the wide-screen breakpoint up. */
+export const uiDesktopColumnDivider = `lg:self-stretch lg:border-l lg:pl-6 ${colourDivider}`;
+
+/** Keeps side by side columns tall on a short page, so the line between them runs down the screen. */
+export const uiDesktopColumnsPageHeight = "min-h-[calc(100vh-12rem)]";
+
 /** Gap between the top-level sections of a tab or page. */
 export const uiStackPage = "space-y-6";
 

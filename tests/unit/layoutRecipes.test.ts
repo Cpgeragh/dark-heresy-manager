@@ -683,6 +683,17 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("checks where every swipe starts through the shared surface check", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter((file) => {
+      const text = readFileSync(file, "utf8");
+      return (
+        /addEventListener\("touchstart"/.test(text) && !text.includes("isTouchOnSwipeSurface(")
+      );
+    });
+
+    expect(offenders).toEqual([]);
+  });
+
   it("keeps the swipe panel minimum height in the shared swipe class", () => {
     const offenders: string[] = [];
 

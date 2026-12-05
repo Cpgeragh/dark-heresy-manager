@@ -10,11 +10,12 @@
 import { ServerWakeContext } from "../../src/context/useServerWake";
 import { CHARACTER_SHEET_JOBS } from "../../src/context/wakeJobs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import "@testing-library/jest-dom";
 import type { Character } from "../../src/types/Character";
+import { uiFloatingEdge } from "../../src/ui/styles/floatingStyles";
 
 const useCampaignCustomItemsRawMock = vi.fn(() => ({ items: [], loading: false, error: null }));
 vi.mock("../../src/hooks/useCampaignCustomItems", () => ({
@@ -643,6 +644,23 @@ describe("CharacterSheet tabs", () => {
     view.unmount();
 
     expect(clearChatTargetMock).toHaveBeenCalled();
+  });
+});
+
+describe("CharacterSheet Scroll to top", () => {
+  it("appears once the sheet is scrolled down, 8 pixels from the right edge", () => {
+    renderSheet();
+    expect(screen.queryByRole("button", { name: "Scroll to top" })).not.toBeInTheDocument();
+
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 300 });
+    fireEvent.scroll(window);
+
+    expect(screen.getByRole("button", { name: "Scroll to top" })).toHaveClass(
+      "fixed",
+      "bottom-6",
+      uiFloatingEdge
+    );
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
   });
 });
 

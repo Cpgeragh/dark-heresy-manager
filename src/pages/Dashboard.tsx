@@ -39,6 +39,8 @@ import {
   uiInlineRow,
   uiSectionColumns,
   uiSection,
+  uiDesktopColumnDivider,
+  uiDesktopColumnsPageHeight,
   uiTextPlaceholder,
   uiInactiveItem,
   uiStackSection,
@@ -51,7 +53,9 @@ import { Button } from "../ui/buttons/Button";
 import { EditButton } from "../ui/buttons/EditButton";
 import { ArchiveButton } from "../ui/buttons/ArchiveButton";
 import { RemoveButton } from "../ui/buttons/RemoveButton";
+import { FloatingAction } from "../ui/FloatingAction";
 import { uiLayerLocal } from "../ui/styles/layerStyles";
+import { uiFloatingActionRoom } from "../ui/styles/floatingStyles";
 import { GearIcon } from "../ui/icons/GearIcon";
 import {
   uiCardLinkFeedback,
@@ -61,7 +65,6 @@ import {
 import { IconButton } from "../ui/buttons/IconButton";
 import { DisclosureButton } from "../ui/buttons/DisclosureButton";
 import { PageShell } from "../ui/PageShell";
-import { Panel } from "../ui/Panel";
 import { FormField } from "../components/FormField";
 import { useDeletionChatChoice } from "../components/chat/useDeletionChatChoice";
 import { DeleteConfirmModal } from "../ui/modals/DeleteConfirmModal";
@@ -179,11 +182,14 @@ function DmCampaignList({
   campaigns,
   error,
   accountId,
+  floatingSpot,
 }: {
   campaigns: CampaignWithId[];
   error: Error | null;
   accountId: string;
+  floatingSpot: HTMLElement | null;
 }) {
+  const isWide = useMediaQuery(DESKTOP_LAYOUT_QUERY);
   const { archivedCampaigns, archivedError } = useCampaignsContext();
   const { ask: askAboutChats, modals: deletionChatModals } = useDeletionChatChoice({
     accountId,
@@ -408,7 +414,14 @@ function DmCampaignList({
   return (
     <section className={uiStackSection}>
       {/* Active campaigns */}
-      <SectionHeader>Your Campaigns</SectionHeader>
+      <div className={uiSplitRow}>
+        <SectionHeader>Your Campaigns</SectionHeader>
+        {isWide && (
+          <Button size="sm" onClick={() => setShowCreateForm(true)}>
+            Create Campaign
+          </Button>
+        )}
+      </div>
 
       {error ? (
         <ErrorState>Unable to load campaigns. Please refresh the page.</ErrorState>
@@ -452,7 +465,11 @@ function DmCampaignList({
         <CampaignListLimitNotice />
       )}
 
-      <Button onClick={() => setShowCreateForm(true)}>Create Campaign</Button>
+      {!isWide && (
+        <FloatingAction spot={floatingSpot} onClick={() => setShowCreateForm(true)}>
+          Create Campaign
+        </FloatingAction>
+      )}
 
       {showCreateForm && <WakeServer jobs={CREATE_CAMPAIGN_JOBS} />}
       {showCreateForm && (
@@ -685,7 +702,8 @@ function DmCampaignList({
 
 // ─── Claim a character (inline) ───────────────────────────────────────────────
 
-function ClaimCharacterSection() {
+function ClaimCharacterSection({ floatingSpot }: { floatingSpot: HTMLElement | null }) {
+  const isWide = useMediaQuery(DESKTOP_LAYOUT_QUERY);
   const [code, setCode] = useState("");
   const [open, setOpen] = useState(false);
   const [claiming, setClaiming] = useState(false);
@@ -767,7 +785,15 @@ function ClaimCharacterSection() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Claim a Character</Button>
+      {isWide ? (
+        <Button size="sm" onClick={() => setOpen(true)}>
+          Claim a Character
+        </Button>
+      ) : (
+        <FloatingAction spot={floatingSpot} onClick={() => setOpen(true)}>
+          Claim a Character
+        </FloatingAction>
+      )}
 
       {open && <WakeServer jobs={CLAIM_CHARACTER_JOBS} />}
       {open && (
@@ -809,13 +835,18 @@ function ClaimCharacterSection() {
 function PlayerCampaignSection({
   campaigns,
   error,
+  floatingSpot,
 }: {
   campaigns: CampaignWithId[];
   error: Error | null;
+  floatingSpot: HTMLElement | null;
 }) {
   return (
     <section className={uiStackSection}>
-      <SectionHeader>Campaigns You Play In</SectionHeader>
+      <div className={uiSplitRow}>
+        <SectionHeader>Campaigns You Play In</SectionHeader>
+        <ClaimCharacterSection floatingSpot={floatingSpot} />
+      </div>
 
       {error ? <ErrorState>Unable to load campaigns. Please refresh the page.</ErrorState> : null}
 
@@ -839,7 +870,6 @@ function PlayerCampaignSection({
       {!error && campaigns.length === FIRESTORE_QUERY_LIMITS.activeCampaignsPerRole && (
         <CampaignListLimitNotice />
       )}
-      <ClaimCharacterSection />
     </section>
   );
 }
@@ -851,19 +881,32 @@ export default function Dashboard({ user, effectiveUserId, firstName }: Props) {
   const { needsRecoveryBackup } = useStartupStatus();
   const isDesktopLayout = useMediaQuery(DESKTOP_LAYOUT_QUERY);
   const [activeCampaignGroup, setActiveCampaignGroup] = useState<CampaignGroup>("yours");
+  // The phone's floating buttons are drawn here, outside the sliding list, so a swipe cannot move them.
+  const [floatingSpot, setFloatingSpot] = useState<HTMLDivElement | null>(null);
   const {
     containerRef,
     transitionClass,
     switchTo: switchCampaignGroup,
-  } = useSwipeableTabs(CAMPAIGN_GROUPS, activeCampaignGroup, setActiveCampaignGroup);
+  } = useSwipeableTabs(CAMPAIGN_GROUPS, activeCampaignGroup, setActiveCampaignGroup, {
+    toScreenBottom: true,
+  });
 
   const yourCampaignsSection = (
     <div className={`min-w-0 ${uiStackPage}`}>
-      <DmCampaignList campaigns={dmCampaigns} error={dmError} accountId={effectiveUserId} />
+      <DmCampaignList
+        campaigns={dmCampaigns}
+        error={dmError}
+        accountId={effectiveUserId}
+        floatingSpot={floatingSpot}
+      />
     </div>
   );
   const playingCampaignsSection = (
-    <PlayerCampaignSection campaigns={playerCampaigns} error={playerError} />
+    <PlayerCampaignSection
+      campaigns={playerCampaigns}
+      error={playerError}
+      floatingSpot={floatingSpot}
+    />
   );
 
   return (
@@ -875,32 +918,31 @@ export default function Dashboard({ user, effectiveUserId, firstName }: Props) {
       />
 
       {isDesktopLayout ? (
-        <div className={`${uiSectionColumns} grid grid-cols-2`}>
-          <div className={`${uiSection} min-w-0`}>{yourCampaignsSection}</div>
-          <div className={`${uiSection} min-w-0`}>{playingCampaignsSection}</div>
+        <div className={`${uiSectionColumns} ${uiDesktopColumnsPageHeight} grid grid-cols-2`}>
+          <div className="min-w-0">{yourCampaignsSection}</div>
+          <div className={`min-w-0 ${uiDesktopColumnDivider}`}>{playingCampaignsSection}</div>
         </div>
       ) : (
-        <Panel>
-          <div ref={containerRef} className={uiStackBody}>
-            <SegmentedTabs
-              id={CAMPAIGN_GROUP_TABS_ID}
-              ariaLabel="Campaign groups"
-              options={CAMPAIGN_GROUP_TABS}
-              value={activeCampaignGroup}
-              onChange={switchCampaignGroup}
-            />
+        <div ref={containerRef} className={uiStackBody}>
+          <SegmentedTabs
+            id={CAMPAIGN_GROUP_TABS_ID}
+            ariaLabel="Campaign groups"
+            options={CAMPAIGN_GROUP_TABS}
+            value={activeCampaignGroup}
+            onChange={switchCampaignGroup}
+          />
 
-            <div
-              key={activeCampaignGroup}
-              id={segmentedTabPanelId(CAMPAIGN_GROUP_TABS_ID, activeCampaignGroup)}
-              aria-labelledby={segmentedTabId(CAMPAIGN_GROUP_TABS_ID, activeCampaignGroup)}
-              className={[uiSwipeableTabPanel, transitionClass].join(" ")}
-              role="tabpanel"
-            >
-              {activeCampaignGroup === "yours" ? yourCampaignsSection : playingCampaignsSection}
-            </div>
+          <div
+            key={activeCampaignGroup}
+            id={segmentedTabPanelId(CAMPAIGN_GROUP_TABS_ID, activeCampaignGroup)}
+            aria-labelledby={segmentedTabId(CAMPAIGN_GROUP_TABS_ID, activeCampaignGroup)}
+            className={[uiSwipeableTabPanel, uiFloatingActionRoom, transitionClass].join(" ")}
+            role="tabpanel"
+          >
+            {activeCampaignGroup === "yours" ? yourCampaignsSection : playingCampaignsSection}
           </div>
-        </Panel>
+          <div ref={setFloatingSpot} className="!mt-0" />
+        </div>
       )}
     </PageShell>
   );

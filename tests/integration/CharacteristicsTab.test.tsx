@@ -1,6 +1,6 @@
 // tests/integration/CharacteristicsTab.test.tsx
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
@@ -390,5 +390,50 @@ describe("CharacteristicsTab mobile peek carousel", () => {
     renderTab();
 
     expect(document.getElementsByClassName(colourGlowSilver)).toHaveLength(1);
+  });
+
+  describe("under a finger", () => {
+    beforeEach(() => {
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          constructor(private report: (entries: unknown[]) => void) {}
+          observe() {
+            this.report([{ contentRect: { width: 400 } }]);
+          }
+          unobserve() {}
+          disconnect() {}
+        }
+      );
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    /** Drags a finger to the left from `target` and gives the row of cards before and after. */
+    function drag(target: (area: HTMLElement) => Element) {
+      renderTab();
+      const area = document.querySelector<HTMLElement>(".overflow-x-hidden.py-3")!;
+      area.getBoundingClientRect = () => ({ top: 100, bottom: 300 }) as DOMRect;
+      const track = area.firstElementChild as HTMLElement;
+      const before = track.style.transform;
+      const finger = target(area);
+      fireEvent.touchStart(finger, { touches: [{ clientX: 200, clientY: 200 }] });
+      fireEvent.touchMove(finger, { touches: [{ clientX: 100, clientY: 200 }] });
+      return { before, after: track.style.transform };
+    }
+
+    it("moves the cards with a finger on them", () => {
+      const { before, after } = drag((area) => area.firstElementChild!);
+      expect(after).not.toBe(before);
+    });
+
+    it("leaves the cards still under anything laid over them", () => {
+      const cover = document.body.appendChild(document.createElement("div"));
+      const { before, after } = drag(() => cover);
+      cover.remove();
+      expect(after).toBe(before);
+    });
   });
 });

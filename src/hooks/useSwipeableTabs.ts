@@ -3,21 +3,34 @@ import { useCallback, useEffect, useState } from "react";
 type TransitionState = "idle" | "sliding";
 
 /**
+ * Whether a touch that started on `target` was aimed at `area` or at the bare page around it,
+ * rather than at anything laid over the page, such as a pop-up or a menu.
+ */
+export function isTouchOnSwipeSurface(area: Element, target: EventTarget | null) {
+  const node = target as Node;
+  return area.contains(node) || node.contains(area);
+}
+
+/**
  * Drives a swipeable, tab-switched group of panels (e.g. mobile "swipe between
  * Trauma/Disorders" or "Malignancies/Minor Mutations/Major Mutations" cards).
  *
  * Claims the gesture properly via `preventDefault` once a drag is recognised
  * as horizontal, instead of only comparing touch start/end position; that
  * matters because otherwise the browser/OS's own edge-swipe navigation
- * competes for the same touch the whole time and can win. Reacts to touches
- * starting anywhere in the container, including on top of buttons/links/
- * inputs, and only reacts within the container's own vertical bounds so it
- * doesn't steal touches meant for page chrome above or below it.
+ * competes for the same touch the whole time and can win.
+ *
+ * A swipe counts when it starts level with the container (or anywhere below it,
+ * with `toScreenBottom`), either on the container, including on top of its
+ * buttons/links/inputs, or on the bare page around it. Anything laid over the
+ * page, such as a pop-up or a menu, is ignored.
  */
 export function useSwipeableTabs<T extends string>(
   groups: readonly T[],
   activeGroup: T,
-  onChange: (next: T) => void
+  onChange: (next: T) => void,
+  /** Also takes swipes below the container, down to the bottom of the screen. */
+  { toScreenBottom = false }: { toScreenBottom?: boolean } = {}
 ) {
   const [containerElement, setContainerElement] = useState<HTMLDivElement | null>(null);
   const [transition, setTransition] = useState<TransitionState>("idle");
@@ -47,7 +60,11 @@ export function useSwipeableTabs<T extends string>(
       const touch = event.touches[0];
       if (!touch) return;
       const rect = element.getBoundingClientRect();
-      if (touch.clientY < rect.top || touch.clientY > rect.bottom) {
+      if (
+        !isTouchOnSwipeSurface(element, event.target) ||
+        touch.clientY < rect.top ||
+        (!toScreenBottom && touch.clientY > rect.bottom)
+      ) {
         startX = NaN;
         return;
       }
@@ -94,7 +111,7 @@ export function useSwipeableTabs<T extends string>(
       document.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("touchend", onTouchEnd);
     };
-  }, [containerElement, groups, activeGroup, switchTo]);
+  }, [containerElement, groups, activeGroup, switchTo, toScreenBottom]);
 
   const activeIndex = groups.indexOf(activeGroup);
   const transitionClass =

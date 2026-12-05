@@ -19,6 +19,7 @@ import {
   uiSectionColumns,
   uiTextPlaceholder,
   uiStackSection,
+  uiDesktopColumnDivider,
   uiStackPage,
   uiStackList,
   uiSplitRow,
@@ -660,7 +661,7 @@ export function GearTab({
           active={activeGearSection === "consumables"}
           transitionClass={transitionClass}
           showOnLarge
-          className={uiStackSection}
+          className={`${uiStackSection} ${uiDesktopColumnDivider}`}
         >
           <div className={uiSplitRow}>
             <SectionHeader>Consumables</SectionHeader>

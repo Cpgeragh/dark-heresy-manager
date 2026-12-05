@@ -101,6 +101,12 @@ import {
   MANAGE_CAMPAIGN_JOBS,
 } from "../../src/context/wakeJobs";
 import type { CampaignWithId } from "../../src/types/Firestore";
+import { swipeLeft } from "../utils/swipe";
+import {
+  uiDesktopColumnDivider,
+  uiDesktopColumnsPageHeight,
+} from "../../src/ui/styles/editableStyles";
+import { uiFloatingActionRoom } from "../../src/ui/styles/floatingStyles";
 
 const user1 = { uid: "user-1" } as User;
 const desktopMatchMedia = window.matchMedia;
@@ -783,11 +789,8 @@ describe("Dashboard player section", () => {
     expect(playerEmptyState).toHaveClass("text-slate-500");
     expect(dmEmptyState.parentElement).toHaveClass("space-y-3");
     expect(playerEmptyState.parentElement).toHaveClass("space-y-3");
-    expect(dmEmptyState.closest(".rounded-lg")).toHaveClass("border-slate-500", "bg-slate-900/60");
-    expect(playerEmptyState.closest(".rounded-lg")).toHaveClass(
-      "border-slate-500",
-      "bg-slate-900/60"
-    );
+    expect(dmEmptyState.closest(".rounded-lg")).toBeNull();
+    expect(playerEmptyState.closest(".rounded-lg")).toBeNull();
     expect(screen.getByRole("button", { name: "Claim a Character" })).toBeVisible();
     expect(screen.queryByText("No archived campaigns.")).not.toBeInTheDocument();
   });
@@ -853,6 +856,105 @@ describe("Dashboard player section", () => {
 
     expect(screen.getByRole("heading", { name: "Campaigns You Play In" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Your Campaigns" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Dashboard side by side on a wide screen", () => {
+  it("puts each button, in the small size, on its own heading row", () => {
+    renderDashboard();
+
+    for (const [heading, button] of [
+      ["Your Campaigns", "Create Campaign"],
+      ["Campaigns You Play In", "Claim a Character"],
+    ]) {
+      const row = screen.getByRole("heading", { name: heading }).closest(".justify-between");
+      const control = within(row as HTMLElement).getByRole("button", { name: button });
+      expect(control).toHaveClass("px-3", "py-1");
+      expect(control.closest(".fixed")).toBeNull();
+    }
+  });
+
+  it("separates the two columns with a line that runs down the page, and no boxes", () => {
+    renderDashboard();
+
+    const second = screen
+      .getByRole("heading", { name: "Campaigns You Play In" })
+      .closest(".min-w-0") as HTMLElement;
+    expect(second).toHaveClass(...uiDesktopColumnDivider.split(" "));
+    expect(second.closest(".rounded-lg")).toBeNull();
+    expect(second.parentElement).toHaveClass(uiDesktopColumnsPageHeight, "grid-cols-2");
+  });
+});
+
+describe("Dashboard on a phone", () => {
+  beforeEach(() => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => true,
+      }) as MediaQueryList;
+  });
+
+  /** jsdom lays nothing out, so the swipe area is given a place from 100 to 300 pixels down. */
+  function placeSwipeArea() {
+    const area = screen.getByRole("tabpanel").parentElement as HTMLElement;
+    area.getBoundingClientRect = () => ({ top: 100, bottom: 300 }) as DOMRect;
+  }
+
+  const selected = (name: string) =>
+    screen.getByRole("tab", { name }).getAttribute("aria-selected");
+
+  it("floats the button of the open tab outside the sliding list, with no box round the list", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
+
+    const create = screen.getByRole("button", { name: "Create Campaign" });
+    expect(screen.getByRole("tabpanel")).not.toContainElement(create);
+    expect(create.parentElement).toHaveClass("fixed", "right-2", "bottom-[calc(100svh/6)]");
+    expect(screen.getByRole("tabpanel").closest(".rounded-lg")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Claim a Character" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Playing In" }));
+
+    const claim = screen.getByRole("button", { name: "Claim a Character" });
+    expect(screen.getByRole("tabpanel")).not.toContainElement(claim);
+    expect(claim.parentElement).toHaveClass("fixed", "right-2", "bottom-[calc(100svh/6)]");
+    expect(screen.queryByRole("button", { name: "Create Campaign" })).not.toBeInTheDocument();
+  });
+
+  it("leaves room under a long list for the floating button", () => {
+    renderDashboard();
+
+    expect(screen.getByRole("tabpanel")).toHaveClass(uiFloatingActionRoom);
+  });
+
+  it("changes tab for a swipe below the list, down at the bottom of the screen", () => {
+    renderDashboard();
+    placeSwipeArea();
+
+    swipeLeft(document.body, 700);
+
+    expect(selected("Playing In")).toBe("true");
+  });
+
+  it("keeps Create Campaign and its typing through a swipe on the pop-up", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Create Campaign" }));
+    const form = screen.getByRole("dialog", { name: "Create Campaign" });
+    await user.type(within(form).getByLabelText("Campaign Name *"), "New Crusade");
+    placeSwipeArea();
+
+    swipeLeft(form, 200);
+
+    expect(selected("Your Campaigns")).toBe("true");
+    expect(within(form).getByLabelText("Campaign Name *")).toHaveValue("New Crusade");
   });
 });
 
