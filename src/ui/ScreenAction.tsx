@@ -6,25 +6,23 @@ import { ViewButton } from "./buttons/ViewButton";
 import { FloatingAction } from "./FloatingAction";
 
 /**
- * A heading's main button: the glowing plus, or the eye where nothing can be changed. It sits on
+ * A heading's main button: the plus, or the eye where nothing can be changed, in the primary look. It sits on
  * the heading on a wide screen and floats on a phone.
  */
 export function ScreenAction({
   label,
   view = false,
-  size,
   onClick,
 }: {
   label: string;
   view?: boolean;
-  size?: "sm" | "md";
   onClick: () => void;
 }) {
   const isWide = useMediaQuery(DESKTOP_LAYOUT_QUERY);
   const spot = useContext(FloatingSpotContext);
   if (isWide) {
     const ActionButton = view ? ViewButton : AddButton;
-    return <ActionButton label={label} size={size} glow="red" onClick={onClick} />;
+    return <ActionButton label={label} primary onClick={onClick} />;
   }
   return <FloatingAction spot={spot} label={label} view={view} onClick={onClick} />;
 }
@@ -34,16 +32,12 @@ export function ScreenAddButton({
   editable,
   add,
   view,
-  size,
   onClick,
 }: {
   editable: boolean;
   add: string;
   view: string;
-  size?: "sm" | "md";
   onClick: () => void;
 }) {
-  return (
-    <ScreenAction label={editable ? add : view} view={!editable} size={size} onClick={onClick} />
-  );
+  return <ScreenAction label={editable ? add : view} view={!editable} onClick={onClick} />;
 }

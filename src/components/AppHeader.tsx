@@ -9,7 +9,7 @@ import { GearIcon } from "../ui/icons/GearIcon";
 import { HomeIcon } from "../ui/icons/HomeIcon";
 import { QrCodeIcon } from "../ui/icons/QrCodeIcon";
 import { QrModal } from "../ui/modals/QrModal";
-import { uiIconButton, uiIconButtonIconSize, uiPressFeedback } from "../ui/styles/buttonStyles";
+import { uiIconButtonIconSize, uiIconButtonLink } from "../ui/styles/buttonStyles";
 import { AppHeaderShell } from "./AppHeaderShell";
 import { HeaderMessagesButton } from "./chat/HeaderMessagesButton";
 import { colourPopoverSurface, colourShadowStrong } from "../ui/styles/colourTokens";
@@ -62,7 +62,7 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
             {(backHref || currentPath !== ROUTES.DASHBOARD) && (
               <Link
                 to={backHref ?? ROUTES.DASHBOARD}
-                className={`${uiIconButton} ${uiPressFeedback()}`}
+                className={uiIconButtonLink}
                 aria-label={backHref ? "Back" : "Dashboard"}
               >
                 <HomeIcon className={uiIconButtonIconSize.md} />
@@ -71,6 +71,7 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
             {isOnDashboard && (
               <IconButton
                 label="Share App"
+                borderless
                 onClick={() => setShareOpen(true)}
                 icon={<QrCodeIcon className={uiIconSize.px18} />}
               />
@@ -86,6 +87,7 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
             {isOnDashboard && (
               <IconButton
                 label="Settings"
+                borderless
                 onClick={onOpenSettings}
                 icon={<GearIcon className={uiIconSize.px18} />}
               />
@@ -96,6 +98,7 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
               <div className="relative flex" ref={kebabRef}>
                 <IconButton
                   label="Options"
+                  borderless
                   onClick={() => setKebabOpen((v) => !v)}
                   icon={<GearIcon className={uiIconSize.px18} />}
                 />

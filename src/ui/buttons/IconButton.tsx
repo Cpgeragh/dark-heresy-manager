@@ -5,13 +5,13 @@
 
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
 import {
-  uiButtonGlowClass,
   uiDisabledControl,
   uiIconButton,
+  uiIconButtonBorderless,
   uiIconButtonCompact,
   uiIconButtonIconSize,
   uiPressFeedback,
-  type ButtonGlow,
+  uiPrimaryActionButton,
 } from "../styles/buttonStyles";
 import { uiSpinner } from "../styles/editableStyles";
 import { usePendingClick } from "../usePendingClick";
@@ -23,8 +23,10 @@ export type IconButtonProps = Omit<
   label: string;
   /** Compact size for controls inside cards. */
   size?: "md" | "sm";
-  /** A steady glow in this colour around a screen's main action, off while the button cannot be pressed. */
-  glow?: ButtonGlow;
+  /** Hides the outline while preserving the button size and focus ring. */
+  borderless?: boolean;
+  /** The look of a screen's main action: 44px square, with corner brackets for an outline and a glowing icon. */
+  primary?: boolean;
   /** Shows a spinner in place of the icon and blocks clicks while the action is in progress. */
   loading?: boolean;
   /** A handler that returns a promise keeps the button in its loading state until it settles. */
@@ -34,7 +36,8 @@ export type IconButtonProps = Omit<
 export function IconButton({
   label,
   size = "md",
-  glow,
+  borderless = false,
+  primary = false,
   loading = false,
   className = "",
   disabled,
@@ -51,9 +54,9 @@ export function IconButton({
       aria-label={label}
       aria-busy={busy || undefined}
       disabled={disabled || busy}
-      className={`${size === "sm" ? uiIconButtonCompact : uiIconButton} ${
-        busy ? "cursor-wait" : uiDisabledControl
-      } ${uiPressFeedback(!disabled && !busy)} ${uiButtonGlowClass(glow, !disabled && !busy)} ${className}`.trim()}
+      className={`${size === "sm" ? uiIconButtonCompact : uiIconButton} ${borderless ? uiIconButtonBorderless : ""} ${
+        primary ? uiPrimaryActionButton : ""
+      } ${busy ? "cursor-wait" : uiDisabledControl} ${uiPressFeedback(!disabled && !busy)} ${className}`.trim()}
       onClick={handleClick}
       {...buttonProps}
     >

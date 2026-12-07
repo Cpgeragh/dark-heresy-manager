@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { AddButton } from "./buttons/AddButton";
 import { ViewButton } from "./buttons/ViewButton";
-import { uiFloatingActionPosition } from "./styles/floatingStyles";
+import { uiFloatingActionBackdrop, uiFloatingActionPosition } from "./styles/floatingStyles";
 
 /**
  * A screen's main button on a phone, floating over the page: the plus, or the eye where nothing can
@@ -23,8 +23,8 @@ export function FloatingAction({
   if (spot === null) return null;
   const ActionButton = view ? ViewButton : AddButton;
   const button = (
-    <div className={uiFloatingActionPosition}>
-      <ActionButton label={label} glow="red" onClick={onClick} />
+    <div className={`${uiFloatingActionPosition} ${uiFloatingActionBackdrop}`}>
+      <ActionButton label={label} primary onClick={onClick} />
     </div>
   );
   return spot ? createPortal(button, spot) : button;

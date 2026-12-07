@@ -4,6 +4,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * The look of a screen's main Add or View button (`uiPrimaryActionButton`): the outline is drawn as
+ * four corner brackets inside the button, and a floating button gets a blurred backing.
+ */
+@layer components {
+  .primary-action-corners {
+    isolation: isolate;
+  }
+
+  .primary-action-corners::before,
+  .primary-action-corners::after {
+    position: absolute;
+    /* The button's transparent 1 px border is already outside this inset. */
+    inset: calc(var(--primary-action-edge-inset) - 1px);
+    border-radius: var(--primary-action-corner-radius);
+    pointer-events: none;
+    content: "";
+  }
+
+  .primary-action-corners::before {
+    border: 2px solid currentColor;
+    opacity: 0.65;
+    mask:
+      linear-gradient(#000 0 0) top left / 8px 8px,
+      linear-gradient(#000 0 0) top right / 8px 8px,
+      linear-gradient(#000 0 0) bottom left / 8px 8px,
+      linear-gradient(#000 0 0) bottom right / 8px 8px;
+    mask-repeat: no-repeat;
+  }
+
+  .primary-action-corners::after {
+    z-index: -1;
+  }
+
+  .primary-action-backdrop::before {
+    position: absolute;
+    inset: var(--primary-action-edge-inset);
+    border-radius: var(--primary-action-corner-radius);
+    pointer-events: none;
+    content: "";
+  }
+}
+
 @font-face {
   font-family: "Cinzel";
   font-style: normal;
@@ -27,6 +70,9 @@
   -moz-osx-font-smoothing: grayscale;
 
   --scrollbar-thumb: #475569; /* slate-600, the same grey family as the card borders */
+  --primary-action-edge-inset: 4px;
+  /* The same corner as `uiCorner`, read from the Tailwind theme so the two cannot drift apart. */
+  --primary-action-corner-radius: theme("borderRadius.lg");
 }
 
 * {

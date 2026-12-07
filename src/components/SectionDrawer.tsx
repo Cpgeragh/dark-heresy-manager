@@ -247,6 +247,7 @@ function SectionDrawerContent({
       {/* Trigger: hamburger only */}
       <IconButton
         label="Open section navigation"
+        borderless
         onClick={open}
         className="h-10 w-10"
         icon={<MenuIcon className={uiIconSize.px18} />}

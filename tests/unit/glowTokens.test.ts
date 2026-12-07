@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { psyRatingPulseVars } from "../../src/pages/CharacterSheet/PsychicTab/psychicStyles";
 import {
   colourControlShadow,
-  colourGlowRed,
   colourGlowSilver,
+  colourPrimaryActionIconGlow,
   colourShadowRaised,
   colourShadowStrong,
 } from "../../src/ui/styles/colourTokens";
@@ -15,7 +15,9 @@ describe("shadow and glow tokens", () => {
     expect(colourShadowRaised).toBe("shadow-lg");
     expect(colourControlShadow).toBe("shadow-lg shadow-black/40");
     expect(colourGlowSilver).toBe("shadow-[0_0_10px_1px_rgba(203,213,225,0.25)]");
-    expect(colourGlowRed).toBe("shadow-[0_0_10px_1px_rgba(239,68,68,0.5)]");
+    expect(colourPrimaryActionIconGlow).toBe(
+      "enabled:[&>svg]:drop-shadow-[0_0_3px_rgba(239,68,68,0.5)]"
+    );
   });
 
   it("builds the Psy Rating pulse from the shared indigo colour", () => {

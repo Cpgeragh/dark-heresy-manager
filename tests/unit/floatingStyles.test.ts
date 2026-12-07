@@ -2,13 +2,13 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { colourPageBackground } from "../../src/ui/styles/colourTokens";
 import {
+  uiFloatingActionBackdrop,
   uiFloatingActionPosition,
   uiFloatingActionRoom,
   uiFloatingEdge,
 } from "../../src/ui/styles/floatingStyles";
-import { uiLayerLocal } from "../../src/ui/styles/layerStyles";
+import { uiBackdropBlur, uiLayerLocal } from "../../src/ui/styles/layerStyles";
 
 const root = join(__dirname, "../../src");
 
@@ -24,9 +24,14 @@ describe("floating buttons", () => {
   it("floats the phone action a sixth of the way up, in from the shared edge", () => {
     expect(uiFloatingEdge).toBe("right-2");
     expect(uiFloatingActionPosition).toBe(
-      `fixed bottom-[calc(100svh/6)] ${uiFloatingEdge} ${uiLayerLocal} ${colourPageBackground}`
+      `fixed bottom-[calc(100svh/6)] ${uiFloatingEdge} ${uiLayerLocal}`
     );
     expect(uiFloatingActionRoom).toBe("pb-[calc(100svh/6_+_1rem)]");
+  });
+
+  it("blurs the backing of a floating button with the shared blur", () => {
+    expect(uiFloatingActionBackdrop).toBe(`primary-action-backdrop ${uiBackdropBlur.behind}`);
+    expect(uiBackdropBlur.behind).toBe("before:backdrop-blur-sm");
   });
 
   it("types the floating height only in the shared floating styles", () => {

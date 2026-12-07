@@ -6,8 +6,11 @@ import "@testing-library/jest-dom";
 import { useState } from "react";
 
 import { FloatingAction } from "../../src/ui/FloatingAction";
-import { colourGlowRed } from "../../src/ui/styles/colourTokens";
-import { uiFloatingActionPosition } from "../../src/ui/styles/floatingStyles";
+import { uiPrimaryActionButton } from "../../src/ui/styles/buttonStyles";
+import {
+  uiFloatingActionBackdrop,
+  uiFloatingActionPosition,
+} from "../../src/ui/styles/floatingStyles";
 
 function Harness({ onClick = () => {}, view = false }: { onClick?: () => void; view?: boolean }) {
   const [spot, setSpot] = useState<HTMLDivElement | null>(null);
@@ -35,15 +38,16 @@ describe("FloatingAction", () => {
     expect(screen.getByTestId("spot")).toContainElement(button);
     expect(screen.getByTestId("list")).not.toContainElement(button);
     expect(button.parentElement).toHaveClass(...uiFloatingActionPosition.split(" "));
+    expect(button.parentElement).toHaveClass(...uiFloatingActionBackdrop.split(" "));
   });
 
-  it("shows the plus with the label as its name, and the glow", () => {
+  it("shows the plus with the label as its name, in the main action look", () => {
     render(<Harness />);
 
     const button = screen.getByRole("button", { name: "Create" });
     expect(button.querySelector("svg")).not.toBeNull();
     expect(button).not.toHaveTextContent("Create");
-    expect(button).toHaveClass(colourGlowRed);
+    expect(button).toHaveClass(...uiPrimaryActionButton.split(" "));
   });
 
   it("shows the eye instead of the plus where nothing can be changed", () => {
@@ -56,7 +60,7 @@ describe("FloatingAction", () => {
 
     expect(eye.querySelector("svg")).not.toBeNull();
     expect(eye.innerHTML).not.toBe(plus);
-    expect(eye).toHaveClass(colourGlowRed);
+    expect(eye).toHaveClass(...uiPrimaryActionButton.split(" "));
   });
 
   it("runs its action when pressed", async () => {

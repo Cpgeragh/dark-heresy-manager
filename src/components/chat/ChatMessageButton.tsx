@@ -20,6 +20,7 @@ export function ChatMessageButton({ target }: { target: ChatTarget }) {
   return (
     <IconButton
       label="Message"
+      borderless
       onClick={handleClick}
       icon={<MessageIcon className={uiIconButtonIconSize.md} />}
     />

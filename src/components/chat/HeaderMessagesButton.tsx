@@ -30,6 +30,7 @@ export function HeaderMessagesButton() {
     <div className="relative flex">
       <IconButton
         label={unreadTotal > 0 ? `${name}, ${unreadTotal} unread` : name}
+        borderless
         onClick={handleClick}
         icon={
           opensChat ? (

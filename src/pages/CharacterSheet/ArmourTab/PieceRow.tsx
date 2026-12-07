@@ -155,12 +155,14 @@ export function PieceRow({
                   {editable ? (
                     <AddButton
                       label="Add Upgrade"
+                      borderless
                       size="sm"
                       onClick={() => setShowUpgradePicker(true)}
                     />
                   ) : (
                     <ViewButton
                       label="View Upgrades"
+                      borderless
                       size="sm"
                       onClick={() => setShowUpgradePicker(true)}
                     />

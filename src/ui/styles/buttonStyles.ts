@@ -10,12 +10,17 @@ import {
   colourEnabledHoverSlateSurface,
   colourEnabledHoverTextBody,
   colourFillRaised,
-  colourGlowRed,
   colourHeadingAccent,
+  colourHoverAccentTint,
   colourHoverRaised,
   colourHoverSurface,
   colourHoverTextPrimary,
   colourOverlayHoverSurface,
+  colourPrimaryActionHoverTint,
+  colourPrimaryActionIconGlow,
+  colourRowFocusSurface,
+  colourRowFocusWithinSurface,
+  colourRowHoverSurface,
   colourTextBody,
   colourTextMuted,
   colourTextPlaceholder,
@@ -44,21 +49,17 @@ export const uiDisabledControl = "disabled:cursor-not-allowed disabled:opacity-5
 
 export const uiDisabledLook = "cursor-not-allowed opacity-50";
 
-/** The steady glows a button can take to draw the eye to its screen's main action. */
-export const uiButtonGlow = { red: colourGlowRed } as const;
-
-export type ButtonGlow = keyof typeof uiButtonGlow;
-
-/** The glow class for a button, or nothing while the button cannot be pressed. */
-export function uiButtonGlowClass(glow: ButtonGlow | undefined, pressable: boolean): string {
-  return glow && pressable ? uiButtonGlow[glow] : "";
-}
-
 /** Hover and press feedback for a card that is one big link: the neutral button's slate fill and shrink. */
 export const uiCardLinkFeedback = `${colourHoverSurface} ${uiPressFeedback()} ${uiFocusRing} transition`;
 
 /** The same feedback for a card whose link is an overlay, so the card reacts to the link under it. */
 export const uiCardOverlayLinkFeedback = `${colourOverlayHoverSurface} has-[a:active]:scale-press motion-reduce:has-[a:active]:scale-100 transition`;
+
+/** The feedback of a row that is one big link: the card link feedback, but no fill while a button in the row is hovered, and a fill on keyboard focus. */
+export const uiRowLinkFeedback = `${colourRowHoverSurface} ${colourRowFocusSurface} ${uiPressFeedback()} ${uiFocusRing} transition`;
+
+/** The feedback of a row whose link is an overlay: the card overlay feedback, plus a fill while the link has keyboard focus. */
+export const uiRowOverlayLinkFeedback = `${uiCardOverlayLinkFeedback} ${colourRowFocusWithinSurface}`;
 
 export const uiDismissButton = `inline-flex items-center justify-center ${colourTextMuted} ${colourHoverTextPrimary} transition ${uiPressFeedback()} ${uiFocusRing}`;
 
@@ -102,6 +103,22 @@ const uiIconButtonBase = `inline-flex items-center justify-center ${uiCorner} bo
 export const uiIconButtonCompact = `${uiIconButtonBase} p-1`;
 
 export const uiIconButton = `${uiIconButtonBase} p-1.5`;
+
+/** With no outline to fill the space, the icon inside is drawn a sixth larger, so an 18px icon reads as 21px. */
+const uiBorderlessIconScale = "[&>svg]:scale-[1.166667]";
+
+/** An icon button with no outline. It keeps its size and its focus ring. */
+export const uiIconButtonBorderless = `!border-transparent ${uiBorderlessIconScale}`;
+
+/** The borderless icon button look for a link, which has no enabled state to hang the hover tint on. */
+export const uiIconButtonLink = `${uiIconButton} ${uiIconButtonBorderless} ${colourHoverAccentTint} ${uiPressFeedback()}`;
+
+/**
+ * A screen's main Add or View button: 44px square, with its outline drawn as four corner brackets
+ * (`primary-action-corners` in `index.css`), a larger icon with a small red glow, and a faint red
+ * tint behind the icon on hover.
+ */
+export const uiPrimaryActionButton = `primary-action-corners relative h-11 w-11 !border-transparent after:transition-colors enabled:hover:!bg-transparent enabled:hover:before:opacity-100 ${colourPrimaryActionHoverTint} ${colourPrimaryActionIconGlow}`;
 
 /** Same shape as uiIconButton, fuchsia instead of red, for a DM's off-catalog custom-entry action. */
 export const uiIconButtonCustom = `inline-flex items-center justify-center ${uiCorner} border ${colourBorderFuchsia} ${colourCustomEntryText} ${colourEnabledHoverFuchsiaTint} ${uiPressFeedback()} transition p-1.5 shrink-0 ${uiFocusRing}`;

@@ -6,7 +6,7 @@ import "@testing-library/jest-dom";
 
 import { FloatingSpot } from "../../src/ui/FloatingSpot";
 import { ScreenAction, ScreenAddButton } from "../../src/ui/ScreenAction";
-import { colourGlowRed } from "../../src/ui/styles/colourTokens";
+import { uiPrimaryActionButton } from "../../src/ui/styles/buttonStyles";
 import { uiFloatingActionPosition } from "../../src/ui/styles/floatingStyles";
 
 const originalMatchMedia = window.matchMedia;
@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 describe("ScreenAction", () => {
-  it("is a glowing plus on the heading on a wide screen, named by its label", async () => {
+  it("is a plus in the main action look on the heading on a wide screen, named by its label", async () => {
     setWide(true);
     const onClick = vi.fn();
     render(<ScreenAction label="Create Character" onClick={onClick} />);
@@ -38,14 +38,14 @@ describe("ScreenAction", () => {
     const button = screen.getByRole("button", { name: "Create Character" });
     expect(button.querySelector("svg")).not.toBeNull();
     expect(button).not.toHaveTextContent("Create Character");
-    expect(button).toHaveClass(colourGlowRed);
+    expect(button).toHaveClass(...uiPrimaryActionButton.split(" "));
     expect(button.closest(".fixed")).toBeNull();
 
     await userEvent.setup().click(button);
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("floats the same glowing plus on a phone, in the shared spot", async () => {
+  it("floats the same plus on a phone, in the shared spot", async () => {
     setWide(false);
     const onClick = vi.fn();
     render(
@@ -57,14 +57,14 @@ describe("ScreenAction", () => {
     const button = screen.getByRole("button", { name: "Create Character" });
     expect(button.querySelector("svg")).not.toBeNull();
     expect(button).not.toHaveTextContent("Create Character");
-    expect(button).toHaveClass(colourGlowRed);
+    expect(button).toHaveClass(...uiPrimaryActionButton.split(" "));
     expect(button.parentElement).toHaveClass(...uiFloatingActionPosition.split(" "));
 
     await userEvent.setup().click(button);
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("draws the eye, with the glow, where nothing can be changed, at both widths", () => {
+  it("draws the eye, in the same look, where nothing can be changed, at both widths", () => {
     for (const wide of [true, false]) {
       setWide(wide);
       const { unmount } = render(
@@ -77,7 +77,7 @@ describe("ScreenAction", () => {
       const eye = screen.getByRole("button", { name: "View" });
       const plus = screen.getByRole("button", { name: "Equip" });
       expect(eye.innerHTML).not.toBe(plus.innerHTML);
-      expect(eye).toHaveClass(colourGlowRed);
+      expect(eye).toHaveClass(...uiPrimaryActionButton.split(" "));
       unmount();
     }
   });
@@ -93,7 +93,7 @@ describe("ScreenAddButton", () => {
         </FloatingSpot>
       );
       const plus = screen.getByRole("button", { name: "Add Skill" });
-      expect(plus).toHaveClass(colourGlowRed);
+      expect(plus).toHaveClass(...uiPrimaryActionButton.split(" "));
       expect(screen.queryByRole("button", { name: "View Skills" })).not.toBeInTheDocument();
 
       rerender(
@@ -102,7 +102,7 @@ describe("ScreenAddButton", () => {
         </FloatingSpot>
       );
       const eye = screen.getByRole("button", { name: "View Skills" });
-      expect(eye).toHaveClass(colourGlowRed);
+      expect(eye).toHaveClass(...uiPrimaryActionButton.split(" "));
       expect(eye.innerHTML).not.toBe(plus.innerHTML);
       expect(screen.queryByRole("button", { name: "Add Skill" })).not.toBeInTheDocument();
       unmount();

@@ -2,7 +2,6 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "../../src/ui/buttons/Button";
-import { colourGlowRed } from "../../src/ui/styles/colourTokens";
 import { glowPulseVars, uiGlowPulse } from "../../src/ui/styles/glowPulseStyles";
 
 describe("Button", () => {
@@ -56,30 +55,6 @@ describe("Button", () => {
     const button = screen.getByRole("button", { name: "Save" });
     expect(button).not.toHaveClass(uiGlowPulse);
     expect(button.style.getPropertyValue("--glow-lo")).toBe("");
-  });
-
-  it("glows in the colour it is given, and not otherwise", () => {
-    const { rerender } = render(<Button glow="red">Create</Button>);
-    expect(screen.getByRole("button", { name: "Create" })).toHaveClass(colourGlowRed);
-
-    rerender(<Button>Create</Button>);
-    expect(screen.getByRole("button", { name: "Create" })).not.toHaveClass(colourGlowRed);
-  });
-
-  it("drops the glow while disabled or busy", () => {
-    const { rerender } = render(
-      <Button glow="red" disabled>
-        Create
-      </Button>
-    );
-    expect(screen.getByRole("button", { name: "Create" })).not.toHaveClass(colourGlowRed);
-
-    rerender(
-      <Button glow="red" loading>
-        Create
-      </Button>
-    );
-    expect(screen.getByRole("button", { name: "Create" })).not.toHaveClass(colourGlowRed);
   });
 
   it("shows the loading label, marks itself busy and ignores clicks while loading", async () => {

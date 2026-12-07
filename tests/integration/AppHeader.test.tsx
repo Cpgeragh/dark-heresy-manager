@@ -13,6 +13,7 @@ vi.mock("../../src/context/useHeaderExtension", () => ({
 import { AppHeader } from "../../src/components/AppHeader";
 import { ChatInboxProvider } from "../../src/context/ChatInboxProvider";
 import { useChatInbox } from "../../src/context/useChatInbox";
+import { uiIconButtonBorderless, uiIconButtonLink } from "../../src/ui/styles/buttonStyles";
 import { colourShadowStrong } from "../../src/ui/styles/colourTokens";
 
 function InboxViewProbe() {
@@ -53,6 +54,24 @@ describe("AppHeader", () => {
   it("shows a Dashboard link when off the dashboard with no backHref", () => {
     renderHeader("/settings");
     expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/");
+  });
+
+  it("draws the Dashboard link as a borderless icon button", () => {
+    renderHeader("/settings");
+
+    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveClass(
+      ...uiIconButtonLink.split(" ")
+    );
+  });
+
+  it("draws the header buttons as borderless icon buttons", () => {
+    renderHeader("/");
+
+    for (const name of ["Share App", "Settings"]) {
+      expect(screen.getByRole("button", { name })).toHaveClass(
+        ...uiIconButtonBorderless.split(" ")
+      );
+    }
   });
 
   it("shows a Back link to the explicit backHref when one is set, even on the dashboard", () => {

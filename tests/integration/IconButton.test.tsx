@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { AddButton } from "../../src/ui/buttons/AddButton";
 import { EditButton } from "../../src/ui/buttons/EditButton";
 import { ViewButton } from "../../src/ui/buttons/ViewButton";
-import { colourGlowRed } from "../../src/ui/styles/colourTokens";
+import {
+  uiIconButtonBorderless,
+  uiIconButtonIconSize,
+  uiPrimaryActionButton,
+} from "../../src/ui/styles/buttonStyles";
+import { uiIconSize } from "../../src/ui/styles/iconStyles";
 
 describe("icon buttons", () => {
   it("shows the icon and runs onClick when idle", async () => {
@@ -19,20 +24,50 @@ describe("icon buttons", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("glows in the colour it is given, and not otherwise", () => {
-    const { rerender } = render(<AddButton label="Add item" glow="red" />);
-    expect(screen.getByRole("button", { name: "Add item" })).toHaveClass(colourGlowRed);
+  it("takes the main action look only when it is primary, with a larger icon", () => {
+    const { rerender } = render(<AddButton label="Add item" primary />);
+    const primary = screen.getByRole("button", { name: "Add item" });
+    expect(primary).toHaveClass(...uiPrimaryActionButton.split(" "));
+    expect(primary.querySelector("svg")).toHaveClass(...uiIconSize.px24.split(" "));
 
     rerender(<AddButton label="Add item" />);
-    expect(screen.getByRole("button", { name: "Add item" })).not.toHaveClass(colourGlowRed);
+    const plain = screen.getByRole("button", { name: "Add item" });
+    expect(plain).not.toHaveClass("primary-action-corners");
+    expect(plain.querySelector("svg")).toHaveClass(...uiIconButtonIconSize.md.split(" "));
   });
 
-  it("drops the glow while disabled or busy", () => {
-    const { rerender } = render(<ViewButton label="View items" glow="red" disabled />);
-    expect(screen.getByRole("button", { name: "View items" })).not.toHaveClass(colourGlowRed);
+  it("gives the View button the same main action look as the Add button", () => {
+    render(
+      <>
+        <AddButton label="Add item" primary />
+        <ViewButton label="View items" primary />
+      </>
+    );
 
-    rerender(<ViewButton label="View items" glow="red" loading />);
-    expect(screen.getByRole("button", { name: "View items" })).not.toHaveClass(colourGlowRed);
+    expect(screen.getByRole("button", { name: "View items" })).toHaveClass(
+      ...uiPrimaryActionButton.split(" ")
+    );
+    expect(screen.getByRole("button", { name: "View items" }).querySelector("svg")).toHaveClass(
+      ...uiIconSize.px24.split(" ")
+    );
+  });
+
+  it("keeps the main action look while disabled, dimmed like any disabled button", () => {
+    render(<ViewButton label="View items" primary disabled />);
+
+    const button = screen.getByRole("button", { name: "View items" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveClass("primary-action-corners", "disabled:opacity-50");
+  });
+
+  it("drops its outline but keeps its size and ring when borderless", () => {
+    const { rerender } = render(<AddButton label="Add item" borderless />);
+    expect(screen.getByRole("button", { name: "Add item" })).toHaveClass(
+      ...uiIconButtonBorderless.split(" ")
+    );
+
+    rerender(<AddButton label="Add item" />);
+    expect(screen.getByRole("button", { name: "Add item" })).not.toHaveClass("!border-transparent");
   });
 
   it("swaps the icon for a spinner, marks itself busy and ignores clicks while loading", async () => {
