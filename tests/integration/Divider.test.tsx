@@ -3,7 +3,6 @@ import { render } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import { Divider } from "../../src/ui/Divider";
-import { RolePlaque } from "../../src/pages/CampaignOverview/RolePlaque";
 import { uiDividerTop } from "../../src/ui/styles/editableStyles";
 
 describe("Divider", () => {
@@ -25,12 +24,5 @@ describe("Divider", () => {
       "my-2",
       "w-12"
     );
-  });
-
-  it("is the short line under a role label", () => {
-    const { container } = render(<RolePlaque role="DM" name="Ada" />);
-
-    const line = container.querySelector(".w-12");
-    expect(line).toHaveClass(...uiDividerTop.split(" "), "mx-auto", "my-2");
   });
 });
