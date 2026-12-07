@@ -15,28 +15,15 @@ const makeCharacter = (overrides: Partial<Character> = {}): Character =>
 
 describe("useCharacterPermissions", () => {
   describe("allowedToEdit", () => {
-    it("DM with dmReadOnly=false can edit", () => {
+    it("DM can edit", () => {
       const { result } = renderHook(() =>
         useCharacterPermissions({
           character: makeCharacter(),
           userId: "dm-1",
           isDM: true,
-          dmReadOnly: false,
         })
       );
       expect(result.current.allowedToEdit).toBe(true);
-    });
-
-    it("DM with dmReadOnly=true cannot edit", () => {
-      const { result } = renderHook(() =>
-        useCharacterPermissions({
-          character: makeCharacter(),
-          userId: "dm-1",
-          isDM: true,
-          dmReadOnly: true,
-        })
-      );
-      expect(result.current.allowedToEdit).toBe(false);
     });
 
     it("player who owns and character is editable can edit", () => {
@@ -45,7 +32,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "player-1", isEditableByPlayer: true }),
           userId: "player-1",
           isDM: false,
-          dmReadOnly: true,
         })
       );
       expect(result.current.allowedToEdit).toBe(true);
@@ -57,7 +43,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "player-1", isEditableByPlayer: false }),
           userId: "player-1",
           isDM: false,
-          dmReadOnly: true,
         })
       );
       expect(result.current.allowedToEdit).toBe(false);
@@ -69,7 +54,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "player-2", isEditableByPlayer: true }),
           userId: "player-1",
           isDM: false,
-          dmReadOnly: true,
         })
       );
       expect(result.current.allowedToEdit).toBe(false);
@@ -81,7 +65,6 @@ describe("useCharacterPermissions", () => {
           character: null,
           userId: "player-1",
           isDM: false,
-          dmReadOnly: false,
         })
       );
       expect(result.current.allowedToEdit).toBe(false);
@@ -95,7 +78,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "player-1" }),
           userId: "player-1",
           isDM: false,
-          dmReadOnly: false,
         })
       );
       expect(result.current.isOwner).toBe(true);
@@ -107,7 +89,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "player-2" }),
           userId: "player-1",
           isDM: false,
-          dmReadOnly: false,
         })
       );
       expect(result.current.isOwner).toBe(false);
@@ -119,7 +100,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "player-1" }),
           userId: null,
           isDM: false,
-          dmReadOnly: false,
         })
       );
       expect(result.current.isOwner).toBe(false);
@@ -133,7 +113,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "player-1" }),
           userId: "player-1",
           isDM: false,
-          dmReadOnly: false,
         })
       );
       expect(result.current.canPlayerRelease).toBe(true);
@@ -145,7 +124,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "dm-1" }),
           userId: "dm-1",
           isDM: true,
-          dmReadOnly: false,
         })
       );
       expect(result.current.canPlayerRelease).toBe(false);
@@ -157,7 +135,6 @@ describe("useCharacterPermissions", () => {
           character: makeCharacter({ userId: "player-2" }),
           userId: "player-1",
           isDM: false,
-          dmReadOnly: false,
         })
       );
       expect(result.current.canPlayerRelease).toBe(false);

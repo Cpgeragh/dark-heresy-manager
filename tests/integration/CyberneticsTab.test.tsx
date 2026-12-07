@@ -331,7 +331,7 @@ describe("CyberneticsTab", () => {
 
     expect(screen.queryByText("Mechanicus Implants")).not.toBeInTheDocument();
     expect(screen.queryByText("Granted by Mechanicus Implants")).not.toBeInTheDocument();
-    const implants = screen.getByText("Implants").closest("section");
+    const implants = screen.getByRole("heading", { name: "Implants" }).closest("section");
     for (const name of [
       "Electro-Graft",
       "Electoo Inductors",

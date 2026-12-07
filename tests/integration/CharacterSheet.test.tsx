@@ -17,7 +17,11 @@ import "@testing-library/jest-dom";
 import type { Character } from "../../src/types/Character";
 import { uiFloatingEdge } from "../../src/ui/styles/floatingStyles";
 
-const useCampaignCustomItemsRawMock = vi.fn(() => ({ items: [], loading: false, error: null }));
+const useCampaignCustomItemsRawMock = vi.fn<(...args: unknown[]) => unknown>(() => ({
+  items: [],
+  loading: false,
+  error: null,
+}));
 vi.mock("../../src/hooks/useCampaignCustomItems", () => ({
   useCampaignCustomItemsRaw: (...args: unknown[]) => useCampaignCustomItemsRawMock(...args),
   CampaignCustomItemsScope: ({ children }: { children: React.ReactNode }) => children,
@@ -120,9 +124,21 @@ vi.mock("../../src/pages/CharacterSheet/InsanityTab", () => ({
 vi.mock("../../src/pages/CharacterSheet/CorruptionTab", () => ({
   CorruptionTab: () => <div>Mock CorruptionTab</div>,
 }));
-vi.mock("../../src/pages/CharacterSheet/CharacteristicsTab", () => ({
-  CharacteristicsTab: () => <div>Mock CharacteristicsTab</div>,
-}));
+vi.mock("../../src/pages/CharacterSheet/CharacteristicsTab", async () => {
+  const { useContext } = await import("react");
+  const { FloatingSpotContext } = await import("../../src/context/FloatingSpotContext");
+  return {
+    CharacteristicsTab: () => {
+      const spot = useContext(FloatingSpotContext);
+      return (
+        <>
+          <div>Mock CharacteristicsTab</div>
+          <output aria-label="floating spot">{spot ? "offered" : "none"}</output>
+        </>
+      );
+    },
+  };
+});
 vi.mock("../../src/pages/CharacterSheet/SkillsTab", async () => {
   const { useState } = await import("react");
   const { usePersonalNotesSaver } = await import("../../src/context/usePersonalNotesSaver");
@@ -244,7 +260,7 @@ function character(over: Partial<Character> = {}): Character {
     backgroundComplete: true,
     header: { characterName: "Vex", career: "Guardsman", rank: "Trooper" },
     talentsAndTraits: { homeworld: "", talents: [], traits: [] },
-    experience: { total: 500, spent: 200 },
+    experience: { ranks: [], total: 500, spent: 200 },
     ...over,
   } as Character;
 }
@@ -258,8 +274,6 @@ function baseSheetResult(overrides: Record<string, unknown> = {}) {
     isDM: false,
     isDMLoading: false,
     memberIds: [],
-    dmReadOnly: true,
-    toggleDmReadOnly: vi.fn(),
     getCharField: vi.fn(() => ({ base: 30, advances: 0 })),
     getEffectiveCharTotal: vi.fn(() => 30),
     getCharBonus: vi.fn(() => 3),
@@ -560,14 +574,14 @@ describe("CharacterSheet tabs", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
-  it("shows the character's name as the page title and the tab name as the subordinate heading", () => {
+  it("shows the character's name in the top bar and the tab name as the heading", () => {
     renderSheet("/campaign/campaign-1/character/char-1?tab=stats");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Vex" })).toBeInTheDocument();
+    expect(setHeaderTitleMock).toHaveBeenCalledWith("Vex");
     expect(screen.getByRole("heading", { level: 2, name: "Characteristics" })).toBeInTheDocument();
   });
 
-  it("shows Unnamed Character as the page title when the character has no name yet", () => {
+  it("shows Unnamed Character in the top bar when the character has no name yet", () => {
     useCharacterSheetMock.mockReturnValue(
       baseSheetResult({
         character: character({
@@ -581,9 +595,7 @@ describe("CharacterSheet tabs", () => {
     );
     renderSheet("/campaign/campaign-1/character/char-1?tab=stats");
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Unnamed Character" })
-    ).toBeInTheDocument();
+    expect(setHeaderTitleMock).toHaveBeenCalledWith("Unnamed Character");
   });
 
   it("only renders the Admin tab for the DM", () => {
@@ -668,23 +680,20 @@ describe("CharacterSheet Scroll to top", () => {
   });
 });
 
-describe("CharacterSheet DM override bar", () => {
-  it("hides the DM bar for a player", () => {
+describe("CharacterSheet for the DM", () => {
+  it("has no DM View bar and no read-only toggle for a player", () => {
     renderSheet();
+
     expect(screen.queryByText("DM View")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enable editing mode" })).not.toBeInTheDocument();
   });
 
-  it("shows the DM bar and toggles read-only for the DM", async () => {
-    const user = userEvent.setup();
-    const toggleDmReadOnly = vi.fn();
-    useCharacterSheetMock.mockReturnValue(
-      baseSheetResult({ isDM: true, dmReadOnly: true, toggleDmReadOnly })
-    );
+  it("has no DM View bar and no read-only toggle for the DM, who always edits", () => {
+    useCharacterSheetMock.mockReturnValue(baseSheetResult({ isDM: true }));
     renderSheet();
 
-    expect(screen.getByText("DM View")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Enable editing mode" }));
-    expect(toggleDmReadOnly).toHaveBeenCalled();
+    expect(screen.queryByText("DM View")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enable editing mode" })).not.toBeInTheDocument();
   });
 });
 
@@ -901,9 +910,7 @@ describe("CharacterSheet release pop-ups", () => {
   it("asks the DM to confirm a force release before it runs, and the DM stays on the sheet", async () => {
     const user = userEvent.setup();
     const dmForceRelease = vi.fn().mockResolvedValue(true);
-    useCharacterSheetMock.mockReturnValue(
-      baseSheetResult({ isDM: true, dmReadOnly: true, dmForceRelease })
-    );
+    useCharacterSheetMock.mockReturnValue(baseSheetResult({ isDM: true, dmForceRelease }));
     renderSheet("/campaign/campaign-1/character/char-1?tab=admin");
 
     await user.click(screen.getByText("Mock Force Release"));
@@ -924,9 +931,7 @@ describe("CharacterSheet release pop-ups", () => {
     const user = userEvent.setup();
     chatsState.value = { chats: [{ ...RELEASE_CHAT, role: "dm" }], loading: false, error: null };
     const dmForceRelease = vi.fn().mockResolvedValue(true);
-    useCharacterSheetMock.mockReturnValue(
-      baseSheetResult({ isDM: true, dmReadOnly: true, dmForceRelease })
-    );
+    useCharacterSheetMock.mockReturnValue(baseSheetResult({ isDM: true, dmForceRelease }));
     renderSheet("/campaign/campaign-1/character/char-1?tab=admin");
 
     await user.click(screen.getByText("Mock Force Release"));
@@ -945,7 +950,9 @@ describe("CharacterSheet XP reconciliation", () => {
   it("reconciles spent XP when the computed value differs from what's stored", async () => {
     getSpentXpMock.mockReturnValue(999);
     useCharacterSheetMock.mockReturnValue(
-      baseSheetResult({ character: character({ experience: { total: 500, spent: 200 } }) })
+      baseSheetResult({
+        character: character({ experience: { ranks: [], total: 500, spent: 200 } }),
+      })
     );
     renderSheet();
 
@@ -957,7 +964,9 @@ describe("CharacterSheet XP reconciliation", () => {
   it("does not reconcile when the computed value already matches", async () => {
     getSpentXpMock.mockReturnValue(200);
     useCharacterSheetMock.mockReturnValue(
-      baseSheetResult({ character: character({ experience: { total: 500, spent: 200 } }) })
+      baseSheetResult({
+        character: character({ experience: { ranks: [], total: 500, spent: 200 } }),
+      })
     );
     renderSheet();
 
@@ -1111,5 +1120,13 @@ describe("CharacterSheet name in the top bar", () => {
 
     expect(screen.queryByRole("heading", { level: 1, name: "Vex" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Characteristics" })).toBeInTheDocument();
+  });
+});
+
+describe("CharacterSheet floating spot", () => {
+  it("offers the open tab a place for its floating button, outside the tab", () => {
+    renderSheet("/campaign/campaign-1/character/char-1?tab=stats");
+
+    expect(screen.getByLabelText("floating spot")).toHaveTextContent("offered");
   });
 });

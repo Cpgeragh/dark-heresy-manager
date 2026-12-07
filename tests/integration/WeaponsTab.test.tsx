@@ -3,6 +3,7 @@ import { beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
+import { openCardSection } from "../utils/entryCard";
 import type {
   UseCampaignCustomItemsArgs,
   UseCampaignCustomItemsResult,
@@ -118,7 +119,8 @@ describe("WeaponsTab upgrades", () => {
   };
 
   function addButtonNear(labelText: string): HTMLElement {
-    const button = screen.getByText(labelText).parentElement!.querySelector("button");
+    const title = screen.getByRole("button", { name: labelText });
+    const button = title.parentElement!.querySelector<HTMLElement>("button:not([aria-expanded])");
     if (!button) throw new Error(`No button found near label: ${labelText}`);
     return button;
   }
@@ -148,6 +150,7 @@ describe("WeaponsTab upgrades", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Expand Custom Lasgun details" }));
+    openCardSection("Upgrades");
     const compactLabel = screen.getAllByText("Compact")[0];
     await user.click(compactLabel.parentElement!.querySelector("button")!);
     await user.click(screen.getByRole("button", { name: "Remove" }));
@@ -182,6 +185,7 @@ describe("WeaponsTab upgrades", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Expand Custom Chainsword details" }));
+    openCardSection("Upgrades");
     const monoLabel = screen.getAllByText("Mono")[0];
     await user.click(monoLabel.parentElement!.querySelector("button")!);
     await user.click(screen.getByRole("button", { name: "Remove" }));
@@ -201,6 +205,7 @@ describe("WeaponsTab upgrades", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Expand Custom Lasgun details" }));
+    openCardSection("Upgrades");
     const compactLabel = screen.getAllByText("Compact")[0];
     await user.click(compactLabel.parentElement!.querySelector("button")!);
     await user.click(screen.getByRole("button", { name: "Remove" }));
@@ -219,6 +224,7 @@ describe("WeaponsTab upgrades", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Expand Custom Chainsword details" }));
+    openCardSection("Upgrades");
     const monoLabel = screen.getAllByText("Mono")[0];
     await user.click(monoLabel.parentElement!.querySelector("button")!);
     await user.click(screen.getByRole("button", { name: "Remove" }));
@@ -371,6 +377,7 @@ describe("WeaponsTab", () => {
 
     expect(screen.queryByText("Rounds")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Expand Shotgun details" }));
+    openCardSection("Ammo");
     expect(screen.getByText("Rounds")).toBeInTheDocument();
     expect(screen.queryByText("Clips")).not.toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
@@ -404,6 +411,7 @@ describe("WeaponsTab", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Expand Autogun details" }));
+    openCardSection("Ammo");
     expect(screen.getByText("Clips")).toBeInTheDocument();
     expect(screen.getByText("Rounds")).toBeInTheDocument();
   });

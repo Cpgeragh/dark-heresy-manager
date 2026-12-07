@@ -12,9 +12,9 @@ import { swipeLeft } from "../utils/swipe";
 
 const GROUPS = ["first", "second"] as const;
 
-function Harness({ toScreenBottom }: { toScreenBottom?: boolean }) {
+function Harness() {
   const [active, setActive] = useState<(typeof GROUPS)[number]>("first");
-  const { containerRef } = useSwipeableTabs(GROUPS, active, setActive, { toScreenBottom });
+  const { containerRef } = useSwipeableTabs(GROUPS, active, setActive);
   return (
     <div data-testid="page">
       <div
@@ -65,26 +65,26 @@ describe("useSwipeableTabs: where a swipe counts", () => {
     expect(shown()).toBe("first");
   });
 
-  it("ignores a swipe below the list unless it reaches the bottom of the screen", () => {
+  it("takes a swipe below the list, down to the bottom of the screen", () => {
     render(<Harness />);
     swipeLeft(document.body, 600);
-    expect(shown()).toBe("first");
+    expect(shown()).toBe("second");
   });
 
   it("takes a swipe below the list when it reaches the bottom of the screen", () => {
-    render(<Harness toScreenBottom />);
+    render(<Harness />);
     swipeLeft(document.body, 600);
     expect(shown()).toBe("second");
   });
 
   it("still ignores a swipe above the list when it reaches the bottom of the screen", () => {
-    render(<Harness toScreenBottom />);
+    render(<Harness />);
     swipeLeft(document.body, 50);
     expect(shown()).toBe("first");
   });
 
   it("still ignores a swipe on something laid over the lower part of the screen", () => {
-    render(<Harness toScreenBottom />);
+    render(<Harness />);
     swipeLeft(layOver(), 600);
     expect(shown()).toBe("first");
   });

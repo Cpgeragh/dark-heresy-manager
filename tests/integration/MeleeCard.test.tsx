@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { MeleeCard } from "../../src/pages/CharacterSheet/weapons/MeleeCard";
+import { openCardSection } from "../utils/entryCard";
 import type { MeleeWeapon } from "../../src/types/Character";
 
 const baseWeapon: MeleeWeapon = {
@@ -91,6 +92,7 @@ describe("MeleeCard upgrades", () => {
   it("removes a fitted upgrade", async () => {
     const user = userEvent.setup();
     const { onRemoveUpgrade } = renderCard({ weapon: { ...baseWeapon, upgrades: ["cr-mono"] } });
+    openCardSection("Upgrades");
     // "Mono" also appears (hidden) in the not-yet-open InfoModal portal, so take the first match.
     const monoLabel = screen.getAllByText("Mono")[0];
     const removeBtn = monoLabel.parentElement!.querySelector("button")!;
@@ -140,6 +142,7 @@ describe("MeleeCard pistol ammo optimistic saves", () => {
     const user = userEvent.setup();
     renderCard({ weapon: pistolSword, onUpdateAlternateRangedAmmoEntries });
     await user.click(screen.getByRole("button", { name: "Pistol" }));
+    openCardSection("Ammo");
     return { user, onUpdateAlternateRangedAmmoEntries };
   }
 
@@ -268,5 +271,32 @@ describe("MeleeCard labelled lines", () => {
       .getAllByText(/^(Craftsmanship|Qualities|Rules|Notes)$/)
       .map((label) => label.textContent);
     expect(labels).toEqual(["Craftsmanship", "Qualities", "Rules", "Notes"]);
+  });
+});
+
+describe("MeleeCard Upgrades section", () => {
+  it("starts closed and opens and closes from its own title", async () => {
+    const user = userEvent.setup();
+    renderCard();
+    const upgrades = screen.getByRole("button", { name: "Upgrades" });
+
+    expect(upgrades).toHaveAttribute("aria-expanded", "false");
+    await user.click(upgrades);
+    expect(upgrades).toHaveAttribute("aria-expanded", "true");
+    await user.click(upgrades);
+    expect(upgrades).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps Add Upgrade in reach while the section is closed", async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    await user.click(screen.getByRole("button", { name: "Add Upgrade" }));
+
+    expect(screen.getByRole("dialog", { name: "Add Upgrade" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Upgrades" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
   });
 });

@@ -334,3 +334,49 @@ describe("EliteTalentsTab talents bought more than once", () => {
     expect(screen.queryByRole("button", { name: "Expand Hatred details" })).not.toBeInTheDocument();
   });
 });
+
+describe("EliteTalentsTab Unlocked talent offered more than once", { timeout: 90_000 }, () => {
+  async function openUnlocked() {
+    const user = userEvent.setup();
+    renderTab({ talents: WITH_CULT });
+    await user.click(screen.getByRole("button", { name: "Add Elite Talent" }));
+    return { user, picker: screen.getByRole("dialog", { name: "Add Elite Talent" }) };
+  }
+
+  it("shows the talent as one row named after it, not as one card for each choice", async () => {
+    const { picker } = await openUnlocked();
+
+    expect(within(picker).getAllByRole("button", { name: "Hatred" }).length).toBeGreaterThan(0);
+    expect(within(picker).queryByText("Heretics")).not.toBeInTheDocument();
+    expect(within(picker).queryByText("Mutants")).not.toBeInTheDocument();
+    expect(within(picker).queryByText("Psykers")).not.toBeInTheDocument();
+  });
+
+  it("opens its choices in a window of their own, each named by its choice", async () => {
+    const { user, picker } = await openUnlocked();
+
+    await user.click(within(picker).getAllByRole("button", { name: "Hatred" })[0]);
+    const choices = screen.getByRole("dialog", { name: "Hatred" });
+
+    expect(within(choices).getByRole("button", { name: "Back" })).toBeInTheDocument();
+    for (const choice of ["Heretics", "Mutants", "Psykers"]) {
+      expect(getPickerRow(choices, choice)).toBeInTheDocument();
+    }
+  });
+
+  it("goes back from the choices to the list with Back", async () => {
+    const { user, picker } = await openUnlocked();
+    await user.click(within(picker).getAllByRole("button", { name: "Hatred" })[0]);
+
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Hatred" })).getByRole("button", { name: "Back" })
+    );
+
+    expect(screen.queryByRole("dialog", { name: "Hatred" })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("dialog", { name: "Add Elite Talent" })).getAllByRole("button", {
+        name: "Hatred",
+      }).length
+    ).toBeGreaterThan(0);
+  });
+});

@@ -942,7 +942,7 @@ Keep the DM on Admin and the owning player on the same character in a second pro
 - [ ] Force Assign To… is disabled when the character is already claimed or when the campaign has no members yet; the current owner is never offered as an assignment target
 - [ ] Tab is genuinely invisible/inaccessible to non-DM players
 - [ ] Pressing Open History keeps the list closed until the entries have loaded, with no loading text; on a slow connection a dimmed cover with dots lies over the Claim History card only until the history opens complete (`AdminTab.tsx`)
-- [ ] XP History is one box with a thin line between changes, and the opened claim history separates its events with the same lines, with no box around each one (`ExperienceTab.tsx`, `AdminTab.tsx`)
+- [ ] XP History lists each change as a filled row with a small gap between rows, and the opened claim history lists its events the same way, scrolling inside its section once it is taller than 16rem (`ExperienceTab.tsx`, `AdminTab.tsx`, `DividedList`, `uiScrollingList`)
 - [ ] In Confirm Rank Up an applied XP cost shows its amount, reason and Change XP Cost button straight inside the box under its title, with no second box (`ExperienceTab.tsx`)
 - [ ] Pressing Force Assign To… opens the player picker only once the member names have resolved, with no loading text (`PlayerPicker.tsx`)
 - [ ] Pressing Delete on a character row, on a campaign, or on an archived custom item shows nothing new until the count of affected documents is ready, then the "Delete?" question appears with the number in it; on a slow connection a dimmed cover with dots lies over the row or window that was pressed, an archived custom item included (`DeleteConfirmModal.tsx`)
@@ -1047,9 +1047,9 @@ Use a DM with active and archived campaigns, a player who belongs to multiple ca
 
 **DM section:**
 
-- [ ] On a wide screen, Your Campaigns and Campaigns You Play In sit side by side with no boxes round them, split by one grey line that runs down the page, with Create Campaign and Claim a Character as glowing plus buttons on their heading rows; on a phone only one group shows at a time with no box round it, and the swipe or tab control switches between them (`Dashboard.tsx`)
-- [ ] On a phone, the open tab's button floats on the right a sixth of the way up the screen as a glowing plus (or an eye where nothing can be changed), stays still while you swipe between the tabs, and a long list scrolls far enough for its last card to sit above it (`FloatingAction.tsx`)
-- [ ] On a phone and on a wide screen, every Add, View, Create, Claim, Equip and Stow heading button is the same glowing plus or eye with no words, and a screen reader names it by its label (`ScreenAction.tsx`)
+- [ ] On a wide screen, Your Campaigns and Campaigns You Play In sit side by side with no boxes round them, split by one grey line that runs down the page, with Create Campaign and Claim a Character as plus buttons in the main action look on their heading rows; on a phone only one group shows at a time with no box round it, and the swipe or tab control switches between them (`Dashboard.tsx`)
+- [ ] On a phone, the open tab's button floats on the right a sixth of the way up the screen as a plus (or an eye where nothing can be changed) in the main action look on a softly blurred backing, stays still while you swipe between the tabs, and a long list scrolls far enough for its last card to sit above it (`FloatingAction.tsx`)
+- [ ] On a phone and on a wide screen, every Add, View, Create, Claim, Equip and Stow heading button is the same plus or eye in the main action look, with no words, and a screen reader names it by its label (`ScreenAction.tsx`)
 - [ ] On a phone, a sideways swipe anywhere below the tabs, right down to the bottom of the screen, changes tab (`useSwipeableTabs.ts`)
 - [ ] On a phone, swiping sideways on Create Campaign, Claim a Character, Share App or Settings leaves the tab behind unchanged and keeps anything typed
 - [ ] Create Campaign is inside Your Campaigns and opens the standard custom-form modal with permanent labels in Campaign Name (required) then Inquisitor Name (optional) order, a required note, and a contained action button; blank/whitespace-only campaign names are rejected
@@ -1240,7 +1240,7 @@ These behaviours sit around all twenty sheet tabs rather than belonging to one r
 
 Use one editable character and one read-only character. Open the sheet on phone and desktop widths. Work through portrait changes first, then every section-drawer destination, header action, browser navigation, and refresh.
 
-- [ ] The sheet opens with the character's name as a grey-white page title (`Unnamed Character` when there is no name yet) above the DM View bar, with the tab name in the smaller red toolbar heading below it, and the parts of the page are spaced the same as on the campaign page (`PageShell`, `TitleToolbar`)
+- [ ] The sheet opens with the character's name as a grey-white page title (`Unnamed Character` when there is no name yet) in the top bar, with the tab name in the smaller red toolbar heading below it, and the parts of the page are spaced the same as on the campaign page (`PageShell`, `TitleToolbar`)
 - [ ] An invalid or unreachable character route shows a grey-white page-title heading: `Invalid Character Route` or `Unable to Load This Character`, the latter with a red sentence and two buttons under it (`ErrorPage`, `RouteLoadError`)
 - [ ] Upload every supported portrait format, position/crop at each edge, confirm the saved output is square at the intended 256 px size, then refresh and compare the image in the sheet header and Campaign Overview
 - [ ] Replace an existing portrait and confirm every visible copy updates; if removal is supported, remove it and confirm the default placeholder returns everywhere without leaving stale cached images
@@ -1515,11 +1515,11 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The Reveal link on a character row and on a My Character card looks and behaves the same (`RevealCodeButton.tsx`)
 - [ ] The plus and minus buttons on the wounds, fate and similar counters match the ones on Gear, Drugs and ammo quantities, and every info button in a modal uses the same raised style (`uiStepButtonColour`, `uiInfoButton`)
 - [ ] The "Select installation side" options in the implant picker look like the other picker rows (`ImplantPicker.tsx`)
-- [ ] The Share App, Settings and Manage campaign buttons use the red outlined icon button, and the DM read-only toggle on the character sheet matches the other pick-one buttons, with an amber selected look (`IconButton`, `ToggleButton`)
+- [ ] The Share App, Settings, Messages and Manage campaign buttons, and the header's Dashboard and Back link, are red icon buttons with no outline, the same size as before, and still show a faint red tint when hovered (`IconButton` `borderless`, `uiIconButtonLink`)
 - [ ] Every selected pick-one button shows the soft look of its colour in semi-bold text, including the Psychic power, Archeotech and Armour piece form rows, the Melee and Ranged card profile buttons, the Career starting choices, the craftsmanship rows and the Origin selector (`colourToggleSelected`)
-- [ ] The Remove, Claim This Character, Archive, Publish and DM override buttons use the same outlined design as the other buttons, in red, emerald or amber, with no solid fill (`Button`)
+- [ ] The Remove, Claim This Character, Archive and Publish buttons use the same outlined design as the other buttons, in red, emerald or amber, with no solid fill (`Button`)
 - [ ] Outline buttons such as Add XP, Remove XP, Spend XP and the Career path and branch buttons show their text at the same strength as their border
-- [ ] The Skills and Talents filter tabs, and the section switcher tabs on a phone, keep their strong filled look
+- [ ] Every tab bar has no box: each tab is its own button, the open one is filled in its colour with white text, and a closed one fills in the same colour with white text when hovered (`SegmentedTabs`, `colourSegmentedTab`)
 - [ ] The Insanity and Corruption timelines and steppers use the same degree colours, and damage type letters, toasts and the splash screen show their usual colours
 - [ ] The space between the big sections of every tab, such as Gear and Consumables, Worn and Stowed armour, or Minor and Major powers on desktop, is the same on every tab (`uiStackPage`)
 - [ ] The space between a section heading and what sits under it, and between the parts inside an opened card, is the same in every tab (`uiStackSection`)
@@ -1537,7 +1537,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] On a phone, a power's stat chips (PT, Action, Range, Sustained) sit at their natural widths and wrap like the stat chips on a weapon card, with the same gap on a wide screen (`PowerCard.tsx`, `uiChipRow`)
 - [ ] An XP history row has the amount, reason and who and when on the left and the balance at the top right, on a phone and on a wide screen; the Current Rank and Next Rank row keeps its two sides at opposite ends on a phone (`ExperienceTab.tsx`)
 - [ ] The rows of a Manage window keep the label on the left and the button on the right with the same gap, and a long label wraps instead of pushing the button out (`ManageActionRow`)
-- [ ] The Game Master and Inquisitor plaques sit in one grid with the same gap as before, and still stack on a phone (`PartySection.tsx`)
+- [ ] The Game Master and Inquisitor plaques sit centred under the top bar gap with no box, in two columns when both exist, on a phone too, and a lone plaque sits on its own and is only as wide as its text on a wide screen (`PartySection.tsx`, `RolePlaque.tsx`)
 - [ ] The tab bars keep equal-width tabs for two, three, four and five tabs (`uiEqualColumns`)
 - [ ] The Manage Account window in Settings looks and behaves like the Manage windows for a campaign or character, with the same header, divider lines and rows, and an armour upgrade and a weapon upgrade card look alike apart from their chips and information (`ManageModal`, `ManageActionRow`, `UpgradeEntryCard`)
 - [ ] Delete Permanently on a custom item, the confirm button of every typed DELETE pop-up, Force Release Ownership, Release Character and the Revoke button in the character options menu all use the same dark red button with red text and no outline that brightens on hover, while Remove buttons keep the red outline (`colourButtonDanger`, `Button`)
@@ -1547,13 +1547,18 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The middle Characteristics block on a phone keeps its soft silver glow, and the counters keep their darker shadow (`colourGlowSilver`, `colourControlShadow`)
 - [ ] A pulsing Weapon Training pill glows in the colour of its group, a pulsing exotic pill glows fuchsia, and the Psy Rating square pulses harder at a higher rating, in the same indigo at every rating (`GlowChip`, `colourGlowPulseRgb`)
 - [ ] A button given a pulse, such as Rank Up, glows red and fades about every 2.4 seconds, the same way as a pulsing pill (`Button` `pulse`, `glowPulseStyles.ts`)
-- [ ] The Add, View, Create, Claim, Equip and Stow heading buttons keep a steady red glow, and it goes while one is disabled or waiting (`Button` and `IconButton` `glow`, `colourGlowRed`)
+- [ ] With the device set to reduce motion, a pulsing button or pill stops fading and keeps a steady bright glow (`uiGlowPulse`)
+- [ ] The Add, View, Create, Claim, Equip and Stow heading buttons are 44px squares drawn as four red corner brackets, with a larger plus or eye that has a small red glow, and a faint red tint behind the icon when hovered; the View button matches the Add button, and a disabled one is dimmed like any disabled button (`IconButton` `primary`, `uiPrimaryActionButton`)
+- [ ] The corner brackets of the Add and View heading buttons follow the same corner as the cards, and the blurred backing of the floating phone button is the same blur as the other backdrops (`primary-action-corners`, `uiFloatingActionBackdrop`)
+- [ ] The small Add and View buttons inside cards, such as Add Ammo, Add Upgrade, Add Quirk and Add Exotic Weapon Training, have no outline and keep their size and red colour (`IconButton` `borderless`)
+- [ ] A filled row that is a link, such as a campaign on the Dashboard or a character on the Party page, fills slate when hovered or focused, but not while the pointer is over the button inside it; a row holding its own link reacts the same way (`DividedListRow`, `uiRowLinkFeedback`, `uiRowOverlayLinkFeedback`)
+- [ ] The gap under a section heading and above its first row or its empty message is the same on the Dashboard, the Party page, Settings devices and the Manage windows, and the page starts the same distance under the top bar on every page (`uiAfterHeadingGap`, `uiMainPadding`, `EmptyListMessage`)
 - [ ] The Characteristics, Bonus and Movement headings are the light blue label colour and a step larger than the numbers under them (`uiCellLabel`, `uiCellValueSm`)
 - [ ] The Ammo and Upgrades sections on a weapon card, and Upgrades on an armour piece, start closed, open and close by their title, and keep their Add button in reach while closed (`CardSection`)
 - [ ] The campaign page shows the campaign name in the top bar and a character sheet shows the character's name (Unnamed Character when it has none); a long name wraps onto a second line and stays centred, and there is no large title under the bar (`AppHeaderShell`, `headerTitle`)
 - [ ] The title bar of a character sheet and of the campaign page has no box, only a line under it (`TitleToolbar`)
 - [ ] The grey dividing lines are the brighter slate-600, and popover and disabled control borders stay darker (`colourDivider`, `colourBorderMuted`)
-- [ ] The Players list is alphabetical with no search box, sits under a red heading with a dark red line, and its rows are split by thin lines with no boxes; the Dashboard campaign lists, archived ones included, look the same (`RuledHeading`, `uiDividedList`)
+- [ ] The Players list is alphabetical with no search box, sits under a red heading with a dark red line, and its rows are filled rows with a small gap between them; the Dashboard campaign lists, archived ones included, look the same, and a campaign row shows the Inquisitor name and the Created date under its name, while an archived campaign row shows its name in the muted colour at the same size, weight and line height (`RuledHeading`, `DividedList`, `uiCampaignRowNameText`)
 - [ ] A recovery code shows under a red Recovery Code title with no box round it in the backup banner, the welcome screen, the reveal pop-up and the character options menu (`RecoveryCodeDisplay`)
 - [ ] The Add Skill and Add Elite Skill pop-ups show a skill family such as Cipher as one card that opens its skills in a window with a Back button, and list General skills on their own (`skillCategoryGroups.ts`, `SkillCategoryCard`)
 - [ ] Elite Skills and Elite Talents bought more than once sit together under one card named after the skill family or the talent
@@ -1628,9 +1633,9 @@ This checklist covers the 21 character-sheet sections, the cross-cutting systems
 **Character-sheet source review (§1-20 and §34):** The reviewed scope includes every
 tab component, picker, custom-item form, and the shared hooks and helpers
 behind them:
-`useCharacterSheet` and its five constituent hooks (`useCharacterPermissions`,
-`useCharacterMutations`, `useCharacterData`, `useCharacterHelpers`,
-`useDMOverride`), `useSkillComputation`, `useSwipeableTabs`,
+`useCharacterSheet` and its four constituent hooks (`useCharacterPermissions`,
+`useCharacterMutations`, `useCharacterData`, `useCharacterHelpers`),
+`useSkillComputation`, `useSwipeableTabs`,
 `useQuantityEdit`, `useAssignedItemMeta`, all of
 `pages/CharacterSheet/WeaponsTab/index.tsx` end to end (including the handler
 bodies, slot-counting

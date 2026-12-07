@@ -22,3 +22,9 @@ export function openAllEntryCards() {
     fireEvent.click(button);
   }
 }
+
+/** Opens a closed section of a card, such as Ammo or Upgrades, by its title. */
+export function openCardSection(title: string) {
+  const toggle = screen.getByRole("button", { name: title });
+  if (toggle.getAttribute("aria-expanded") === "false") fireEvent.click(toggle);
+}

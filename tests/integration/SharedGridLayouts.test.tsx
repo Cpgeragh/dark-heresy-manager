@@ -38,7 +38,8 @@ describe("the shared three-part row", () => {
     render(<TitleToolbar title="Toolbar" />);
 
     const row = screen.getByText("Toolbar").parentElement!;
-    expect(row).toHaveClass(...uiThreePartRow.split(" "), "p-2");
+    expect(row).toHaveClass(...uiThreePartRow.split(" "), "pb-3");
+    expect(row).not.toHaveClass("p-2");
     expect(row.className).not.toMatch(oldWidths);
   });
 
@@ -80,9 +81,9 @@ describe("the segmented tab columns", () => {
         value="a"
         onChange={() => undefined}
         options={[
-          { value: "a", label: "A", activeClassName: "" },
-          { value: "b", label: "B", activeClassName: "" },
-          { value: "c", label: "C", activeClassName: "" },
+          { value: "a", label: "A" },
+          { value: "b", label: "B" },
+          { value: "c", label: "C" },
         ]}
       />
     );

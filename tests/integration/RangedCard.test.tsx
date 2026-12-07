@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { RangedCard } from "../../src/pages/CharacterSheet/weapons/RangedCard";
+import { openCardSection } from "../utils/entryCard";
 import type { RangedWeapon, GrenadeItem } from "../../src/types/Character";
 
 const baseWeapon: RangedWeapon = {
@@ -48,12 +49,11 @@ function renderCard(props: Partial<React.ComponentProps<typeof RangedCard>> = {}
 // "Ammo" and "Upgrades" sections each render their own "+ Add" button as siblings
 // of the section label, so disambiguate by walking up from the label text.
 function addButtonNear(labelText: string): HTMLElement {
-  const label = screen.getByText(labelText);
-  const button = label.parentElement!.querySelector("button");
+  const title = screen.getByRole("button", { name: labelText });
+  const button = title.parentElement!.querySelector<HTMLElement>("button:not([aria-expanded])");
   if (!button) throw new Error(`No button found near label: ${labelText}`);
   return button;
 }
-
 describe("RangedCard shared header", () => {
   it("shows the Remove button in the closed header", () => {
     renderCard({ forceExpanded: false, isEquipped: false });
@@ -106,6 +106,7 @@ describe("RangedCard upgrades", () => {
     const user = userEvent.setup();
     const { onRemoveUpgrade } = renderCard({ weapon: { ...baseWeapon, upgrades: ["cr-compact"] } });
     // "Compact" also appears (hidden) in the not-yet-open InfoModal portal, so take the first match.
+    openCardSection("Upgrades");
     const compactLabel = screen.getAllByText("Compact")[0];
     const removeBtn = compactLabel.parentElement!.querySelector("button")!;
     await user.click(removeBtn);
@@ -265,6 +266,7 @@ describe("RangedCard ammo optimistic saves", () => {
   it("asks for confirmation and waits for the server when an ammo type is removed", async () => {
     const user = userEvent.setup();
     const { onUpdateAmmoEntries } = renderCard({ weapon: { ...baseWeapon, ammoEntries: entries } });
+    openCardSection("Ammo");
 
     await user.click(screen.getByRole("button", { name: "Remove Charge Pack (Basic)" }));
     expect(onUpdateAmmoEntries).not.toHaveBeenCalled();
@@ -277,6 +279,7 @@ describe("RangedCard ammo optimistic saves", () => {
     const user = userEvent.setup();
     const onUpdateAmmoEntries = vi.fn().mockResolvedValue(false);
     renderCard({ weapon: { ...baseWeapon, ammoEntries: entries }, onUpdateAmmoEntries });
+    openCardSection("Ammo");
 
     await user.click(screen.getByRole("button", { name: "Remove Charge Pack (Basic)" }));
     await user.click(screen.getByRole("button", { name: "Remove" }));
@@ -288,6 +291,7 @@ describe("RangedCard ammo optimistic saves", () => {
   it("asks for an optimistic save when a different ammo type is marked as loaded", async () => {
     const user = userEvent.setup();
     const { onUpdateAmmoEntries } = renderCard({ weapon: { ...baseWeapon, ammoEntries: entries } });
+    openCardSection("Ammo");
 
     await user.click(screen.getByRole("button", { name: "Mark Charge Pack (Basic) as loaded" }));
 
@@ -303,6 +307,7 @@ describe("RangedCard ammo optimistic saves", () => {
   it("asks for an optimistic save when a round count changes", async () => {
     const user = userEvent.setup();
     const { onUpdateAmmoEntries } = renderCard({ weapon: { ...baseWeapon, ammoEntries: entries } });
+    openCardSection("Ammo");
 
     await user.click(screen.getAllByRole("button", { name: "Increase quantity" })[0]);
 
@@ -318,5 +323,42 @@ describe("RangedCard labelled lines", () => {
       .getAllByText(/^(Craftsmanship|Qualities|Rules|Notes)$/)
       .map((label) => label.textContent);
     expect(labels).toEqual(["Craftsmanship", "Qualities", "Rules", "Notes"]);
+  });
+});
+
+describe("RangedCard Ammo and Upgrades sections", () => {
+  it("starts with both sections closed", () => {
+    renderCard();
+
+    for (const title of ["Ammo", "Upgrades"]) {
+      expect(screen.getByRole("button", { name: title })).toHaveAttribute("aria-expanded", "false");
+    }
+  });
+
+  it("opens and closes each section from its own title, one at a time", async () => {
+    const user = userEvent.setup();
+    renderCard();
+    const ammo = screen.getByRole("button", { name: "Ammo" });
+    const upgrades = screen.getByRole("button", { name: "Upgrades" });
+
+    await user.click(upgrades);
+    expect(upgrades).toHaveAttribute("aria-expanded", "true");
+    expect(ammo).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(upgrades);
+    expect(upgrades).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps Add Upgrade in reach while the Upgrades section is closed", async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    await user.click(screen.getByRole("button", { name: "Add Upgrade" }));
+
+    expect(screen.getByRole("dialog", { name: "Add Upgrade" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Upgrades" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
   });
 });

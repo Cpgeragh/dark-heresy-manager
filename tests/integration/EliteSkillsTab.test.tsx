@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom";
@@ -64,6 +64,7 @@ describe("EliteSkillsTab owned cards", () => {
   it("shows one card for each Elite-bought tier, like the skill card but with no Upgrade or Downgrade", () => {
     renderTab({ skills: [TWO_TIERS], talents: WITH_CULT });
 
+    fireEvent.click(screen.getByRole("button", { name: "Expand Secret Tongue details" }));
     expect(screen.getAllByText("Secret Tongue (the Redemption)")).toHaveLength(2);
     openAllEntryCards();
     expect(screen.getAllByText("Trained")).not.toHaveLength(0);
@@ -77,6 +78,7 @@ describe("EliteSkillsTab owned cards", () => {
     const user = userEvent.setup();
     const { onUpdateCharacter } = renderTab({ skills: [TWO_TIERS], talents: WITH_CULT });
 
+    await user.click(screen.getByRole("button", { name: "Expand Secret Tongue details" }));
     await user.click(
       screen.getAllByRole("button", { name: "Remove Secret Tongue (the Redemption)" })[0]
     );
@@ -89,6 +91,7 @@ describe("EliteSkillsTab owned cards", () => {
     const user = userEvent.setup();
     const { onUpdateCharacter } = renderTab({ skills: [TWO_TIERS], talents: EMPTY_TALENTS });
 
+    await user.click(screen.getByRole("button", { name: "Expand Secret Tongue details" }));
     await user.click(
       screen.getAllByRole("button", { name: "Remove Secret Tongue (the Redemption)" })[1]
     );
@@ -116,12 +119,12 @@ describe("EliteSkillsTab pop-up", { timeout: 30_000 }, () => {
       "aria-selected",
       "true"
     );
-    expect(within(picker).queryByText("100 XP")).not.toBeInTheDocument();
-    await user.click(
-      within(picker).getByRole("button", { name: "Expand Secret Tongue (the Redemption) details" })
-    );
-    expect(within(picker).getByText("100 XP")).toBeInTheDocument();
-    await user.click(getPickerRow(picker, "Secret Tongue (the Redemption)"));
+    await user.click(within(picker).getAllByRole("button", { name: "Secret Tongue" })[0]);
+    const family = screen.getByRole("dialog", { name: "Secret Tongue" });
+    expect(within(family).queryByText("100 XP")).not.toBeInTheDocument();
+    await user.click(within(family).getByRole("button", { name: "Expand the Redemption details" }));
+    expect(within(family).getByText("100 XP")).toBeInTheDocument();
+    await user.click(getPickerRow(family, "the Redemption"));
 
     expect(onUpdateCharacter).toHaveBeenCalledWith({
       skills: [
@@ -145,9 +148,12 @@ describe("EliteSkillsTab pop-up", { timeout: 30_000 }, () => {
 
     await user.click(screen.getByRole("button", { name: "Add Elite Skill" }));
     const picker = screen.getByRole("dialog", { name: "Add Elite Skill" });
-    const unlockedCard = openPickerCard(picker, "Secret Tongue (the Redemption)");
+    await user.click(within(picker).getAllByRole("button", { name: "Secret Tongue" })[0]);
+    const family = screen.getByRole("dialog", { name: "Secret Tongue" });
+    const unlockedCard = openPickerCard(family, "the Redemption");
     expect(within(unlockedCard).getByLabelText(/ \d+$/)).toBeInTheDocument();
     expect(within(unlockedCard).queryByText(/—/)).not.toBeInTheDocument();
+    await user.click(within(family).getByRole("button", { name: "Back" }));
 
     await user.click(screen.getByRole("tab", { name: "All" }));
     const allCard = openPickerCard(picker, "Acrobatics");
@@ -167,7 +173,9 @@ describe("EliteSkillsTab pop-up", { timeout: 30_000 }, () => {
 
     expect(getPickerRow(allPanel, "Acrobatics")).toBeInTheDocument();
     expect(findPickerRow(allPanel, "Secret Tongue (the Redemption)")).toBeUndefined();
-    expect(getPickerRow(unlockedPanel, "Secret Tongue (the Redemption)")).toBeInTheDocument();
+    expect(
+      within(unlockedPanel).getAllByRole("button", { name: "Secret Tongue" }).length
+    ).toBeGreaterThan(0);
     expect(unlockedPanel).toHaveClass("hidden");
   });
 

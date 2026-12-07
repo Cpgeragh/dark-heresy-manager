@@ -8,11 +8,6 @@ vi.mock("../../src/hooks/useCampaign", () => ({
   useCampaign: (...args: unknown[]) => useCampaignMock(...args),
 }));
 
-const useDMOverrideMock = vi.fn();
-vi.mock("../../src/hooks/useDMOverride", () => ({
-  useDMOverride: () => useDMOverrideMock(),
-}));
-
 const useCharacterDataMock = vi.fn();
 vi.mock("../../src/hooks/useCharacterData", () => ({
   useCharacterData: (...args: unknown[]) => useCharacterDataMock(...args),
@@ -59,7 +54,6 @@ const helpersResult = {
 beforeEach(() => {
   vi.clearAllMocks();
   useCampaignMock.mockReturnValue({ campaign: undefined, loading: false, error: null });
-  useDMOverrideMock.mockReturnValue({ dmReadOnly: true, toggleDmReadOnly: vi.fn() });
   useCharacterDataMock.mockReturnValue({ character: undefined, loading: false, error: null });
   useCharacterPermissionsMock.mockReturnValue({
     allowedToEdit: false,
