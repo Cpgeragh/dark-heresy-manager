@@ -16,6 +16,7 @@ import {
 import { saveFirstName } from "../services/profileService";
 import { useToast } from "../components/Toast";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
+import { DividedList, DividedListRow } from "../ui/DividedList";
 import { colourMetadataLabelText, colourTextPrimary } from "../ui/styles/colourTokens";
 import {
   uiTextBody,
@@ -23,8 +24,7 @@ import {
   uiStackList,
   uiSplitRow,
   uiButtonRow,
-  uiDividedList,
-  uiDividedEntry,
+  uiAfterHeadingPadding,
 } from "../ui/styles/editableStyles";
 import { ManageDevicesButton } from "../ui/buttons/ManageDevicesButton";
 import { ViewButton } from "../ui/buttons/ViewButton";
@@ -339,6 +339,7 @@ export default function Settings({
       >
         <ViewButton
           label="Reveal Account Recovery Code"
+          borderless
           onClick={handleReveal}
           disabled={revealing}
           loading={revealing}
@@ -385,10 +386,10 @@ export default function Settings({
             lastDeviceWarningOpen
           }
         >
-          <PickerBody>
-            <div className={uiDividedList}>
+          <PickerBody className={uiAfterHeadingPadding}>
+            <DividedList followsHeading={false}>
               {devices.map((device) => (
-                <div key={device.uid} className={uiDividedEntry}>
+                <DividedListRow key={device.uid}>
                   <div className={uiSplitRow}>
                     <div className="min-w-0">
                       <p className={`truncate font-semibold ${colourTextPrimary}`}>
@@ -422,9 +423,9 @@ export default function Settings({
                       />
                     </div>
                   </div>
-                </div>
+                </DividedListRow>
               ))}
-            </div>
+            </DividedList>
           </PickerBody>
         </PickerModal>
       )}

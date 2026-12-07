@@ -5,14 +5,14 @@ import "@testing-library/jest-dom";
 
 import { ExperienceTab } from "../../src/pages/CharacterSheet/ExperienceTab";
 import { createEmptyCharacterData } from "../../src/utils/characterFactory";
+import { swipeLeft } from "../utils/swipe";
 import type { Character } from "../../src/types/Character";
 import { colourGlowPulseRgb } from "../../src/ui/styles/colourTokens";
 import {
   uiCardTitle,
-  uiDividedEntry,
-  uiDividedList,
   uiDividerSection,
   uiLabelValueGrid,
+  uiRoundedDividedEntry,
   uiSplitRow,
   uiSplitRowTop,
   uiStackField,
@@ -181,9 +181,9 @@ describe("ExperienceTab named Career Rank ledger", () => {
     const row = screen.getByText("+200 XP").closest("article")!;
     expect(row).toHaveClass(...uiSplitRowTop.split(" "));
     expect(row.className).not.toMatch(/grid|sm:/);
-    expect(row).toHaveClass(...uiDividedEntry.split(" "));
+    expect(row).toHaveClass(...uiRoundedDividedEntry.split(" "));
     expect(row).not.toHaveClass("border", "rounded-lg");
-    expect(row.parentElement).toHaveClass(...uiDividedList.split(" "), "border", "rounded-lg");
+    expect(row.parentElement).toHaveClass("gap-1.5", "lg:gap-2", "!mt-section-gap");
     const left = screen.getByText("+200 XP").parentElement!;
     expect(left).toHaveClass("min-w-0", ...uiStackField.split(" "));
     expect(left).toContainElement(screen.getByText("Recovered the relic"));
@@ -1209,5 +1209,28 @@ describe("ExperienceTab rank titles", () => {
     expect(within(card).getByRole("heading", { level: 3, name: "Scout" }).className).toBe(
       uiCardTitle
     );
+  });
+});
+
+describe("ExperienceTab rank card swipe area", () => {
+  it("changes the purchase panel for a swipe on the card, and ignores one below it", async () => {
+    const user = userEvent.setup();
+    renderTab();
+    await user.click(screen.getByRole("button", { name: "Expand Scout Rank Card details" }));
+    const scout = within(screen.getByRole("article", { name: "Scout Rank Card" }));
+    const tablist = scout.getByRole("tablist", { name: "Scout Rank purchase categories" });
+    const area = tablist.parentElement as HTMLElement;
+    area.getBoundingClientRect = () => ({ top: 100, bottom: 300 }) as DOMRect;
+    const selected = () =>
+      scout
+        .getAllByRole("tab", { selected: true })
+        .map((tab) => tab.textContent)
+        .join(",");
+
+    swipeLeft(document.body, 600);
+    expect(selected()).toBe("Career Purchases");
+
+    swipeLeft(area, 200);
+    expect(selected()).toBe("Additional XP");
   });
 });

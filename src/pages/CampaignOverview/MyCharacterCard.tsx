@@ -1,7 +1,6 @@
 // src/pages/CampaignOverview/MyCharacterCard.tsx
 
 import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
 import { buildRoute } from "../../constants/routes";
 import { ChatMessageButton } from "../../components/chat/ChatMessageButton";
 import { PortraitUpload } from "../../components/PortraitUpload";
@@ -11,18 +10,13 @@ import type { CharacterListItem } from "../../types/Firestore";
 import { RevealCodeButton } from "../../ui/buttons/RevealCodeButton";
 import { ExperienceIcon } from "../../ui/icons/ExperienceIcon";
 import { HeartIcon } from "../../ui/icons/HeartIcon";
-import {
-  uiTextMeta,
-  uiTextPlaceholder,
-  uiStackField,
-  uiDividedEntry,
-} from "../../ui/styles/editableStyles";
+import { uiTextMeta, uiTextPlaceholder, uiStackField } from "../../ui/styles/editableStyles";
+import { DividedListRow } from "../../ui/DividedList";
 import {
   colourMetadataLabelText,
   colourTextPrimary,
   colourErrorText,
 } from "../../ui/styles/colourTokens";
-import { uiCardLinkFeedback } from "../../ui/styles/buttonStyles";
 import { uiIconSize } from "../../ui/styles/iconStyles";
 
 export function MyCharacterCard({
@@ -56,10 +50,7 @@ export function MyCharacterCard({
   }, [campaignId, character.id, toast]);
 
   return (
-    <Link
-      to={buildRoute.characterSheet(campaignId, character.id)}
-      className={`${uiDividedEntry} block ${uiCardLinkFeedback}`}
-    >
+    <DividedListRow to={buildRoute.characterSheet(campaignId, character.id)} className="block">
       <div className="flex items-center gap-3">
         <div onClick={(e) => e.stopPropagation()}>
           <PortraitUpload
@@ -125,6 +116,6 @@ export function MyCharacterCard({
           </div>
         </div>
       </div>
-    </Link>
+    </DividedListRow>
   );
 }

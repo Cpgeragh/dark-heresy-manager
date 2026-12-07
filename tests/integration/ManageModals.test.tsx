@@ -6,7 +6,12 @@ import "@testing-library/jest-dom";
 import { DeleteConfirmModal } from "../../src/ui/modals/DeleteConfirmModal";
 import { ManageActionRow } from "../../src/ui/modals/ManageActionRow";
 import { ManageModal } from "../../src/ui/modals/ManageModal";
-import { uiDividedList, uiSplitRow } from "../../src/ui/styles/editableStyles";
+import {
+  uiDividedRowList,
+  uiManageList,
+  uiRoundedDividedEntry,
+  uiSplitRow,
+} from "../../src/ui/styles/editableStyles";
 import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 describe("ManageModal and ManageActionRow", () => {
@@ -37,7 +42,7 @@ describe("ManageModal and ManageActionRow", () => {
     expect(screen.getByText("Run first").closest("[inert]")).not.toBeNull();
   });
 
-  it("separates its rows with the shared list lines", () => {
+  it("separates its rows with the shared list spacing", () => {
     render(
       <ManageModal title="Manage Thing" ariaLabel="Manage Thing window" onClose={vi.fn()}>
         <ManageActionRow label="First Action" info="Does the first thing." />
@@ -45,7 +50,8 @@ describe("ManageModal and ManageActionRow", () => {
     );
 
     expect(screen.getByText("First Action").closest("section")!.parentElement).toHaveClass(
-      ...uiDividedList.split(" ")
+      ...uiDividedRowList.split(" "),
+      ...uiManageList.split(" ")
     );
   });
 
@@ -57,7 +63,7 @@ describe("ManageModal and ManageActionRow", () => {
     );
 
     const row = screen.getByText("First Action").closest("section")!;
-    expect(row).toHaveClass(...uiSplitRow.split(" "), "py-4", "lg:py-5");
+    expect(row).toHaveClass(...uiSplitRow.split(" "), ...uiRoundedDividedEntry.split(" "));
     expect(row.className).not.toMatch(/grid|gap-3/);
     expect(screen.getByText("First Action").closest("div")).toHaveClass("min-w-0", "flex-1");
     expect(screen.getByRole("button", { name: "Run first" }).parentElement).toHaveClass("shrink-0");

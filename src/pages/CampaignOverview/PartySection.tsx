@@ -1,6 +1,8 @@
 // src/pages/CampaignOverview/PartySection.tsx
 
 import { RuledHeading } from "../../ui/RuledHeading";
+import { DividedList } from "../../ui/DividedList";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
 import { ScreenAction } from "../../ui/ScreenAction";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useCampaignCharacters } from "../../hooks/useCampaignCharacters";
@@ -12,10 +14,11 @@ import { validateCharacterName } from "../../utils/validation";
 import { IMPORTANT_TOAST_DURATION } from "../../constants/ui";
 import { PRODUCT_LIMITS } from "../../constants/productLimits";
 import {
-  uiSummaryGrid,
-  uiTextPlaceholder,
-  uiDividedList,
+  uiPlaqueRow,
+  uiPlaqueRowPair,
+  uiPlaqueRowSingle,
   uiStackSection,
+  uiTextPlaceholder,
 } from "../../ui/styles/editableStyles";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { FormField } from "../../components/FormField";
@@ -110,9 +113,10 @@ export function PartySection({
   if (charactersError) return <RouteLoadError resource="campaign" />;
   if (loading) return <SectionPending />;
 
+  const hasBothRoles = Boolean(gmName && inquisitorName);
   const plaques =
     gmName || inquisitorName ? (
-      <div className={`mb-6 ${uiSummaryGrid} grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]`}>
+      <div className={`${uiPlaqueRow} ${hasBothRoles ? uiPlaqueRowPair : uiPlaqueRowSingle}`}>
         {gmName && <RolePlaque role="Game Master" name={gmName} />}
         {inquisitorName && <RolePlaque role="Inquisitor" name={inquisitorName} />}
       </div>
@@ -133,9 +137,9 @@ export function PartySection({
           </RuledHeading>
 
           {roster.length === 0 ? (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No characters yet.</p>
+            <EmptyListMessage>No characters yet.</EmptyListMessage>
           ) : (
-            <div className={uiDividedList}>
+            <DividedList>
               {roster.map((char) => (
                 <CharacterRow
                   key={char.id}
@@ -150,7 +154,7 @@ export function PartySection({
                   }
                 />
               ))}
-            </div>
+            </DividedList>
           )}
         </div>
         {deletionChatModals}
@@ -198,11 +202,11 @@ export function PartySection({
       <div className={uiStackSection}>
         <RuledHeading>Players</RuledHeading>
         {characters.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-            You haven't claimed a character in this campaign yet.
-          </p>
+          <EmptyListMessage>You haven't claimed a character in this campaign yet.</EmptyListMessage>
         )}
-        <div className={uiDividedList}>{players.map(({ row }) => row)}</div>
+        <DividedList followsHeading={characters.length > 0}>
+          {players.map(({ row }) => row)}
+        </DividedList>
         {summariesError ? (
           <ErrorState>Unable to load the party roster. Please refresh the page.</ErrorState>
         ) : partyMembers.length === 0 ? (

@@ -11,21 +11,26 @@
 // render it).
 import { ServerWakeContext } from "../../src/context/useServerWake";
 import { CAMPAIGN_MENU_JOBS } from "../../src/context/wakeJobs";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { uiFloatingSpotRoom } from "../../src/ui/styles/floatingStyles";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
 import { IMPORTANT_TOAST_DURATION } from "../../src/constants/ui";
-import { colourGlowRed } from "../../src/ui/styles/colourTokens";
-import { uiSummaryGrid } from "../../src/ui/styles/editableStyles";
+import { uiPrimaryActionButton } from "../../src/ui/styles/buttonStyles";
+import {
+  uiPlaqueRow,
+  uiPlaqueRowPair,
+  uiPlaqueRowSingle,
+} from "../../src/ui/styles/editableStyles";
 import type { CampaignWithId, CharacterListItem } from "../../src/types/Firestore";
 
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
   return { ...actual, useParams: () => useParamsMock() };
 });
-const useParamsMock = vi.fn(() => ({ campaignId: "campaign-1" }));
+const useParamsMock = vi.fn((): { campaignId?: string } => ({ campaignId: "campaign-1" }));
 
 const useCampaignMock = vi.fn();
 vi.mock("../../src/hooks/useCampaign", () => ({
@@ -199,7 +204,6 @@ vi.mock("../../src/pages/CampaignOverview/CustomItemLibraryAdmin", () => ({
 }));
 
 import CampaignOverview from "../../src/pages/CampaignOverview";
-import { editableInputClass, uiButtonRow } from "../../src/ui/styles/editableStyles";
 
 function character(over: Partial<CharacterListItem> = {}): CharacterListItem {
   return {
@@ -355,9 +359,9 @@ describe("CampaignOverview", () => {
 });
 
 describe("CampaignOverview: sections and the section menu", () => {
-  it("opens on Party by default, with the campaign name as the page title", () => {
+  it("opens on Party by default, with the campaign name in the top bar", () => {
     renderPage("dm-1");
-    expect(screen.getByRole("heading", { level: 1, name: "The Lathe Run" })).toBeInTheDocument();
+    expect(setHeaderTitleMock).toHaveBeenCalledWith("The Lathe Run");
     expect(screen.getByRole("heading", { level: 2, name: "Party" })).toBeInTheDocument();
   });
 
@@ -393,7 +397,7 @@ describe("CampaignOverview: sections and the section menu", () => {
     await user.click(screen.getByRole("button", { name: "Go to Party" }));
     const create = screen.getByRole("button", { name: "Create Character" });
     expect(create.querySelector("svg")).not.toBeNull();
-    expect(create).toHaveClass(colourGlowRed);
+    expect(create).toHaveClass(...uiPrimaryActionButton.split(" "));
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
   });
 
@@ -419,8 +423,7 @@ describe("CampaignOverview: sections and the section menu", () => {
 });
 
 describe("CampaignOverview: the DM's Party section", () => {
-  it("renders characters and filters them by search", async () => {
-    const user = userEvent.setup();
+  it("renders every character the DM can see", () => {
     useCampaignCharacterSummariesMock.mockReturnValue({
       summaries: [
         { id: "c1", campaignId: "campaign-1", characterName: "Vex", userId: "player-1" },
@@ -433,11 +436,6 @@ describe("CampaignOverview: the DM's Party section", () => {
 
     expect(screen.getByText("Mock CharacterRow: Vex")).toBeInTheDocument();
     expect(screen.getByText("Mock CharacterRow: Thrun")).toBeInTheDocument();
-
-    await user.type(screen.getByPlaceholderText("Search…"), "Vex");
-
-    expect(screen.getByText("Mock CharacterRow: Vex")).toBeInTheDocument();
-    expect(screen.queryByText("Mock CharacterRow: Thrun")).not.toBeInTheDocument();
   });
 
   async function openCreateWindow(user: ReturnType<typeof userEvent.setup>) {
@@ -537,7 +535,7 @@ describe("CampaignOverview: the DM's Party section", () => {
     expect(createNewCharacterMock).not.toHaveBeenCalled();
   });
 
-  it("only shows the search and Create-character controls to the DM", () => {
+  it("only shows the Create-character button to the DM", () => {
     useCampaignCharactersMock.mockReturnValue({
       characters: [character({ id: "c1", header: { characterName: "Vex" } })],
       loading: false,
@@ -545,12 +543,10 @@ describe("CampaignOverview: the DM's Party section", () => {
     });
     renderPage("player-1");
     expect(screen.queryByRole("button", { name: "Create Character" })).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("Search…")).not.toBeInTheDocument();
     expect(screen.queryByText("Mock CharacterRow: Vex")).not.toBeInTheDocument();
 
     renderPage("dm-1");
     expect(screen.getByRole("button", { name: "Create Character" })).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Search…")).toBeInTheDocument();
   });
 
   it("lists every character equally, with no player style card", () => {
@@ -752,7 +748,7 @@ describe("CampaignOverview: GM and Inquisitor name", () => {
     expect(screen.getAllByText("Inquisitor Vail")).toHaveLength(2);
   });
 
-  it("lays the GM and Inquisitor plaques out in the shared summary grid", () => {
+  it("sets the GM and Inquisitor plaques side by side in two centred columns", () => {
     useCampaignMock.mockReturnValue({
       campaign: campaign({ gmName: "Cain", inquisitorName: "Inquisitor Vail" }),
       loading: false,
@@ -761,9 +757,22 @@ describe("CampaignOverview: GM and Inquisitor name", () => {
     renderPage("dm-1");
 
     const row = screen.getByText("Game Master").parentElement!.parentElement!;
-    expect(row).toHaveClass(...uiSummaryGrid.split(" "), "mb-6");
-    expect(row.className).toContain("grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]");
+    expect(row).toHaveClass(...uiPlaqueRow.split(" "), ...uiPlaqueRowPair.split(" "));
+    expect(row).not.toHaveClass(...uiPlaqueRowSingle.split(" "));
     expect(row).toContainElement(screen.getByText("Inquisitor"));
+  });
+
+  it("sets a lone plaque on its own, only as wide as its text on a wide screen", () => {
+    useCampaignMock.mockReturnValue({
+      campaign: campaign({ gmName: "Cain" }),
+      loading: false,
+      error: null,
+    });
+    renderPage("dm-1");
+
+    const row = screen.getByText("Game Master").parentElement!.parentElement!;
+    expect(row).toHaveClass(...uiPlaqueRow.split(" "), ...uiPlaqueRowSingle.split(" "));
+    expect(row).not.toHaveClass(...uiPlaqueRowPair.split(" "));
   });
 
   it("shows the GM and Inquisitor name on the Party section only", async () => {
@@ -807,7 +816,7 @@ describe("CampaignOverview: the player's Party section", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the player's own card first, then the others as simple rows without it repeated", () => {
+  it("lists the player's own card among the others alphabetically, without it repeated", () => {
     useCampaignCharactersMock.mockReturnValue({
       characters: [character({ id: "c1", header: { characterName: "Vex" } })],
       loading: false,
@@ -826,7 +835,7 @@ describe("CampaignOverview: the player's Party section", () => {
     expect(screen.queryByText("Mock PartyRosterTile: Vex")).not.toBeInTheDocument();
     expect(
       screen.getAllByText(/Mock (MyCharacterCard|PartyRosterTile)/).map((node) => node.textContent)
-    ).toEqual(["Mock MyCharacterCard: Vex", "Mock PartyRosterTile: Thrun"]);
+    ).toEqual(["Mock PartyRosterTile: Thrun", "Mock MyCharacterCard: Vex"]);
   });
 
   it("shows an empty state when no one else has joined", () => {
@@ -924,20 +933,6 @@ describe("CampaignOverview server wake-ups", () => {
   });
 });
 
-describe("CampaignOverview: DM character search row", () => {
-  it("lets the search box fill the row beside Create Character", () => {
-    renderPage("dm-1");
-
-    const search = screen.getByPlaceholderText("Search…");
-    expect(search).toHaveClass(...editableInputClass(true, "fill").split(" "));
-    expect(search).not.toHaveClass("h-10", "w-full");
-    expect(search.parentElement).toHaveClass(...uiButtonRow.split(" "));
-    expect(search.parentElement).toContainElement(
-      screen.getByRole("button", { name: "Create Character" })
-    );
-  });
-});
-
 describe("CampaignOverview: the Players list", () => {
   const summary = (id: string, characterName: string) => ({
     id,
@@ -1023,5 +1018,34 @@ describe("CampaignOverview: the campaign name in the top bar", () => {
     expect(
       screen.queryByRole("heading", { level: 1, name: "The Lathe Run" })
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("CampaignOverview floating button", () => {
+  const originalMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("floats Create Character in the page's shared spot on a phone, outside the list", () => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => true,
+      }) as MediaQueryList;
+    renderPage("dm-1");
+
+    const create = screen.getByRole("button", { name: "Create Character" });
+    const spot = create.parentElement?.parentElement as HTMLElement;
+    expect(spot).toHaveClass(...uiFloatingSpotRoom.split(" "));
+    expect(screen.getByRole("heading", { name: "Players" }).parentElement).not.toContainElement(
+      create
+    );
   });
 });

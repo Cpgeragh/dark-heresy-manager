@@ -9,6 +9,7 @@ import {
   colourDivideList,
   colourFillCard,
   colourFillInset,
+  colourFillRow,
   colourSpinnerAccent,
   colourSplashRule,
   colourErrorText,
@@ -22,6 +23,7 @@ import {
 } from "./colourTokens";
 import { fieldControlClass, type FieldWidth } from "./fieldStyles";
 import { uiCorner } from "./shapeStyles";
+import { uiWidthContent } from "./widthStyles";
 
 /**
  * Shared UI styles and tokens.
@@ -98,8 +100,38 @@ export const uiSectionBreak = `border-t ${colourBorderSurface} pt-3`;
 /** A list whose entries are separated by a thin grey line instead of each having its own box. */
 export const uiDividedList = `divide-y ${colourDivideList}`;
 
-/** The space around one entry of a divided list, with none above the first or below the last. */
-export const uiDividedEntry = "py-2 first:pt-0 last:pb-0";
+/** A filled row with rounded edges and consistent padding. */
+export const uiRoundedDividedEntry = `relative shrink-0 ${uiCorner} ${colourFillRow} px-3 py-2`;
+
+/** A list of filled rows, kept apart by a small gap. */
+export const uiDividedRowList = "flex flex-col gap-1.5 lg:gap-2";
+
+/** The gap between a section heading and what follows it, overriding the stack gap of the section. */
+export const uiAfterHeadingGap = "!mt-section-gap";
+
+/** The same gap as top padding, for a list inside a pop-up body. */
+export const uiAfterHeadingPadding = "!pt-section-gap";
+
+/** The gap between the sections of a page that shows its name in the top bar. */
+export const uiStackPageShell = "space-y-section-gap";
+
+/** The padding round the main area of every page, with the larger gap under the top bar. */
+export const uiMainPadding = "px-4 pb-6 pt-page-gap lg:px-6";
+
+/** The gap between a row of tabs and the page content under it. */
+export const uiBelowTabsGap = "mt-page-gap";
+
+/** The list inside a Manage window: it scrolls and keeps the gap under the window title. */
+export const uiManageList = `min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-6 ${uiAfterHeadingPadding}`;
+
+/** A list that scrolls inside its section once it grows taller than 16rem. */
+export const uiScrollingList = "max-h-64 overflow-y-auto pr-1";
+
+/** The least height of a row that is also a tap target. */
+export const uiRowMinHeight = "min-h-12";
+
+/** The least size of a button that is easy to tap. */
+export const uiTouchTarget = "min-h-11 min-w-11";
 
 /** One value in a box that is split by thin lines into side by side values. */
 export const uiSplitCell = "flex flex-col p-2 text-center lg:p-3";
@@ -234,10 +266,22 @@ export const uiTextPlaceholder = colourTextPlaceholder;
 export const uiTextLabel = `text-[10px] lg:text-xs ${colourMetadataLabelText} uppercase tracking-wide`;
 
 /** Role label on a campaign plaque, such as Game Master. */
-export const uiRoleLabel = `text-sm lg:text-base ${colourMetadataLabelText} uppercase tracking-widest`;
+export const uiRoleLabel = `font-cinzel text-xs font-semibold uppercase tracking-widest ${colourMetadataLabelText} lg:text-sm`;
 
 /** Name on a campaign plaque. */
-export const uiRoleName = `text-lg lg:text-xl ${colourTextPrimary}`;
+export const uiRoleName = `text-lg lg:text-xl ${colourTextPrimary} break-words`;
+
+/** One campaign plaque: its label above its name, both centred. */
+export const uiRolePlaque = "min-w-0 text-center";
+
+/** The row of plaques at the top of the Party page, centred and kept to the content width. */
+export const uiPlaqueRow = `mx-auto mb-section-gap grid ${uiWidthContent}`;
+
+/** Two plaques side by side. */
+export const uiPlaqueRowPair = "grid-cols-2 gap-x-5";
+
+/** A lone plaque, only as wide as its text on a wide screen. */
+export const uiPlaqueRowSingle = "lg:w-fit";
 
 /** Shared error colour. Components retain the size appropriate to their layout. */
 export const uiTextError = colourErrorText;
@@ -251,6 +295,18 @@ export const uiDescriptionBox = `text-xs lg:text-sm ${uiTextBody} ${colourFillIn
 
 /** Small supporting line, such as a date, a creator, a count or a helper sentence. */
 export const uiTextMeta = `text-xs lg:text-sm ${colourMetadataLabelText}`;
+
+/** The text block of a campaign row: its name above its supporting lines. */
+export const uiCampaignRowTitle = "block min-w-0 flex-1 break-words";
+
+/** The size, weight and line height of a campaign name on a row, with no colour. */
+export const uiCampaignRowNameText = "font-medium leading-tight lg:text-lg lg:leading-tight";
+
+/** The name on a campaign row. */
+export const uiCampaignRowName = `block ${uiCampaignRowNameText} ${colourTextPrimary}`;
+
+/** The Inquisitor and Created lines under a campaign row's name. */
+export const uiCampaignRowMeta = `mt-0.5 block ${uiTextMeta} leading-tight lg:leading-tight`;
 /** Informational note on a page or in a form, in the amber of the app's other notices. */
 export const uiTextNotice = `text-xs lg:text-sm ${colourAmberPlain}`;
 

@@ -9,7 +9,11 @@ import "@testing-library/jest-dom";
 
 const { mockGetFirstName, mockUseClaimLogs } = vi.hoisted(() => ({
   mockGetFirstName: vi.fn(),
-  mockUseClaimLogs: vi.fn(() => ({ logs: [], loading: false, error: null })),
+  mockUseClaimLogs: vi.fn<(...args: unknown[]) => unknown>(() => ({
+    logs: [],
+    loading: false,
+    error: null,
+  })),
 }));
 
 vi.mock("../../src/hooks/useClaimLogs", () => ({
@@ -21,7 +25,7 @@ vi.mock("../../src/services/profileService", () => ({
 }));
 
 import { AdminTab } from "../../src/pages/CharacterSheet/AdminTab";
-import { uiDividedEntry, uiDividedList } from "../../src/ui/styles/editableStyles";
+import { uiRoundedDividedEntry } from "../../src/ui/styles/editableStyles";
 import { ToastProvider } from "../../src/components/Toast";
 import type { Character } from "../../src/types/Character";
 
@@ -177,10 +181,10 @@ describe("AdminTab claim-history entries", () => {
     const entries = screen.getAllByRole("listitem");
     expect(entries).toHaveLength(2);
     for (const entry of entries) {
-      expect(entry).toHaveClass(...uiDividedEntry.split(" "));
+      expect(entry).toHaveClass(...uiRoundedDividedEntry.split(" "));
       expect(entry).not.toHaveClass("border", "rounded-lg");
     }
-    expect(screen.getByRole("list")).toHaveClass(...uiDividedList.split(" "));
+    expect(screen.getByRole("list")).toHaveClass("gap-1.5", "lg:gap-2");
 
     mockUseClaimLogs.mockImplementation(() => idle);
   });

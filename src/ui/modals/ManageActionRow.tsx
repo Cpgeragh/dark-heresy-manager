@@ -3,6 +3,7 @@
 
 import type { ReactNode } from "react";
 import { InfoModal } from "../../components/InfoModal";
+import { DividedListRow } from "../DividedList";
 import { uiActionRowLabel, uiSplitRow } from "../styles/editableStyles";
 
 interface ManageActionRowProps {
@@ -16,7 +17,7 @@ interface ManageActionRowProps {
 
 export function ManageActionRow({ label, info, children, detail }: ManageActionRowProps) {
   return (
-    <section className={`${uiSplitRow} py-4 lg:py-5`}>
+    <DividedListRow as="section" className={uiSplitRow}>
       <div className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className={uiActionRowLabel}>{label}</span>
@@ -25,6 +26,6 @@ export function ManageActionRow({ label, info, children, detail }: ManageActionR
         {detail}
       </div>
       <div className="shrink-0">{children}</div>
-    </section>
+    </DividedListRow>
   );
 }

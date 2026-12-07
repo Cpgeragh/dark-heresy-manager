@@ -1,7 +1,6 @@
 // src/pages/CampaignOverview/CharacterRow.tsx
 
 import { useState, useCallback } from "react";
-import { Link } from "react-router-dom";
 import type { Timestamp } from "firebase/firestore";
 import { useClaimLogs } from "../../hooks/useClaimLogs";
 import { useToast } from "../../components/Toast";
@@ -17,9 +16,8 @@ import {
   uiTextPlaceholder,
   uiTextMeta,
   uiStackField,
-  uiDividedEntry,
 } from "../../ui/styles/editableStyles";
-import { uiCardLinkFeedback } from "../../ui/styles/buttonStyles";
+import { DividedListRow } from "../../ui/DividedList";
 import { colourSuccessPlain, colourTextPrimary } from "../../ui/styles/colourTokens";
 import { HistoryButton } from "../../ui/buttons/HistoryButton";
 import { IconButton } from "../../ui/buttons/IconButton";
@@ -182,9 +180,9 @@ export function CharacterRow({
 
   return (
     <>
-      <Link
+      <DividedListRow
         to={`/campaign/${campaignId}/character/${characterId}`}
-        className={`${uiDividedEntry} relative block ${uiCardLinkFeedback}`}
+        className="relative block"
       >
         <div className="flex items-center gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -217,6 +215,7 @@ export function CharacterRow({
               />
               <IconButton
                 label={`Manage ${characterName}`}
+                borderless
                 aria-haspopup="dialog"
                 aria-expanded={manageOpen}
                 onClick={(event) => {
@@ -228,7 +227,7 @@ export function CharacterRow({
             </div>
           )}
         </div>
-      </Link>
+      </DividedListRow>
 
       {isDM && manageOpen && (
         <ManageModal
@@ -243,7 +242,7 @@ export function CharacterRow({
             label="Recovery Code"
             info="Show this character's Recovery Code so its player can claim it."
           >
-            <ViewButton label="Reveal Recovery Code" onClick={handleReveal} />
+            <ViewButton label="Reveal Recovery Code" borderless onClick={handleReveal} />
           </ManageActionRow>
           <ManageActionRow
             label="History"

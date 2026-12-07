@@ -24,7 +24,6 @@ import {
   editableInputClass,
   uiInfoModalWrapper,
   uiCardTitle,
-  uiSection,
   uiTextBody,
   uiTextLabel,
   uiTextError,
@@ -33,8 +32,6 @@ import {
   uiStackBody,
   uiStackField,
   uiStackList,
-  uiDividedList,
-  uiDividedEntry,
   uiStackSection,
   uiStackPage,
   uiTwoColumnGrid,
@@ -50,6 +47,7 @@ import {
   uiDividerLeft,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
+import { DividedList, DividedListRow } from "../../ui/DividedList";
 import { Chip } from "../../ui/chips/Chip";
 import { Button } from "../../ui/buttons/Button";
 import { ModalShell } from "../../ui/modals/ModalShell";
@@ -69,8 +67,6 @@ import {
 } from "../../ui/styles/segmentedTabStyles";
 import { useSwipeableTabs } from "../../hooks/useSwipeableTabs";
 import {
-  colourActiveRose,
-  colourActiveSky,
   colourAmberPlain,
   colourCareerPathOutline,
   colourSuccessPlain,
@@ -145,12 +141,12 @@ const RANK_DETAIL_OPTIONS = [
   {
     value: "career",
     label: "Career Purchases",
-    activeClassName: colourActiveSky,
+    tone: "sky",
   },
   {
     value: "additional",
     label: "Additional XP",
-    activeClassName: colourActiveRose,
+    tone: "rose",
   },
 ] as const satisfies readonly SegmentedTabOption<RankDetailKey>[];
 
@@ -994,7 +990,7 @@ export function ExperienceTab({
 
       <section className={uiStackSection}>
         <SectionHeader>XP History</SectionHeader>
-        <div className={`${uiSection} ${uiDividedList}`}>
+        <DividedList>
           {xpHistoryError ? (
             <p className={`text-sm ${uiTextError} lg:text-base`}>XP history could not be loaded.</p>
           ) : xpHistory.length === 0 ? (
@@ -1004,7 +1000,7 @@ export function ExperienceTab({
               const date = xpHistoryDate(entry.createdAt);
               const actor = entry.actorName ?? (entry.actorRole === "dm" ? "DM" : "Player");
               return (
-                <article key={entry.id} className={`${uiDividedEntry} ${uiSplitRowTop}`}>
+                <DividedListRow as="article" key={entry.id} className={uiSplitRowTop}>
                   <div className={`min-w-0 ${uiStackField}`}>
                     <div
                       className={`font-code text-lg font-semibold ${
@@ -1026,11 +1022,11 @@ export function ExperienceTab({
                     Balance{" "}
                     <span className={`font-code ${colourTextPrimary}`}>{entry.balanceXp} XP</span>
                   </div>
-                </article>
+                </DividedListRow>
               );
             })
           )}
-        </div>
+        </DividedList>
       </section>
 
       {progression && (

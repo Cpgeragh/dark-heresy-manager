@@ -5,6 +5,7 @@ import type { Character } from "../../types/Character";
 import { useClaimLogs } from "../../hooks/useClaimLogs";
 import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
+import { DividedList, DividedListRow } from "../../ui/DividedList";
 import { ErrorState } from "../../ui/ErrorState";
 import { PendingOverlay } from "../../ui/PendingOverlay";
 import { SectionHeader } from "../../ui/SectionHeader";
@@ -14,8 +15,7 @@ import {
   uiTextBody,
   uiStackPage,
   uiStackField,
-  uiDividedList,
-  uiDividedEntry,
+  uiScrollingList,
   uiSplitRow,
   uiButtonRow,
 } from "../../ui/styles/editableStyles";
@@ -179,9 +179,9 @@ export function AdminTab({
                 No claim events recorded yet.
               </p>
             ) : (
-              <ul className={`${uiDividedList} max-h-64 overflow-y-auto pr-1`}>
+              <DividedList as="ul" followsHeading={false} className={uiScrollingList}>
                 {claimLog.map((entry, index) => (
-                  <li key={entry.id ?? index} className={`${uiDividedEntry} text-xs lg:text-sm`}>
+                  <DividedListRow as="li" key={entry.id ?? index} className="text-xs lg:text-sm">
                     <div className={`font-code ${colourTextPrimary}`}>
                       {entry.action} @
                       {entry.timestamp && "toDate" in entry.timestamp
@@ -192,9 +192,9 @@ export function AdminTab({
                     <div className={colourMetadataLabelText}>
                       Actor: <span className="font-code break-all">{entry.actorUid}</span>
                     </div>
-                  </li>
+                  </DividedListRow>
                 ))}
-              </ul>
+              </DividedList>
             )}
           </div>
         )}

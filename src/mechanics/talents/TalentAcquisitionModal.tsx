@@ -21,6 +21,7 @@ import type {
 } from "../../types/Character";
 import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
+import { DividedList, DividedListRow } from "../../ui/DividedList";
 import {
   editableInputClass,
   uiTextBody,
@@ -31,8 +32,6 @@ import {
   uiSplitRow,
   uiSplitRowTop,
   uiLinedRow,
-  uiDividedList,
-  uiDividedEntry,
 } from "../../ui/styles/editableStyles";
 import { colourAmberPlain } from "../../ui/styles/colourTokens";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
@@ -725,9 +724,9 @@ export function TalentAcquisitionModal({
                 No removable items are currently installed.
               </p>
             ) : (
-              <div className={uiDividedList}>
+              <DividedList followsHeading={false}>
                 {purityInventory.map((item) => (
-                  <div key={item.key} className={`${uiDividedEntry} ${uiSplitRowTop} text-sm`}>
+                  <DividedListRow key={item.key} className={`${uiSplitRowTop} text-sm`}>
                     <div className="min-w-0">
                       <p className={uiTextBody}>{item.name}</p>
                       <p className={colourAmberPlain}>{item.kind}</p>
@@ -735,9 +734,9 @@ export function TalentAcquisitionModal({
                     <Chip colour={item.qualifiesForFate ? "amber" : "slate"} className="shrink-0">
                       {item.qualifiesForFate ? "Qualifies for Fate" : "Removed — no Fate"}
                     </Chip>
-                  </div>
+                  </DividedListRow>
                 ))}
-              </div>
+              </DividedList>
             )}
             <ResultRow label="Fate Points Gained:" value={purityFatePoints} />
             <PickerField

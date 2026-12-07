@@ -2,8 +2,9 @@
 // The settings window opened by a gear button: a header, then one ManageActionRow per action.
 
 import type { ReactNode } from "react";
-import { uiDividedList } from "../styles/editableStyles";
+import { DividedList } from "../DividedList";
 import { PendingOverlay } from "../PendingOverlay";
+import { uiManageList } from "../styles/editableStyles";
 import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
 import { uiWidthMedium } from "../styles/widthStyles";
@@ -36,9 +37,9 @@ export function ManageModal({
       viewportAware
     >
       <ModalHeader title={title} onClose={onClose} />
-      <div className={`min-h-0 flex-1 ${uiDividedList} overflow-y-auto px-4 lg:px-6`}>
+      <DividedList followsHeading={false} className={uiManageList}>
         {children}
-      </div>
+      </DividedList>
       <PendingOverlay active={pending} />
     </ModalShell>
   );

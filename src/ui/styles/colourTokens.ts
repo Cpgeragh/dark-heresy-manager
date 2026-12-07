@@ -65,8 +65,9 @@ export const colourShadowRaised = "shadow-lg";
 export const colourControlShadow = `${colourShadowRaised} shadow-black/40`;
 /** Silver glow around the active Characteristics block. */
 export const colourGlowSilver = "shadow-[0_0_10px_1px_rgba(203,213,225,0.25)]";
-/** Red glow around a screen's main action button. */
-export const colourGlowRed = "shadow-[0_0_10px_1px_rgba(239,68,68,0.5)]";
+/** Small red glow around the plus or eye of a screen's main action button. */
+export const colourPrimaryActionIconGlow =
+  "enabled:[&>svg]:drop-shadow-[0_0_3px_rgba(239,68,68,0.5)]";
 export const colourSplashRule = "border-slate-800";
 /** The one dimming, laid behind the side menu and over anything that is loading. */
 export const colourDimming = "bg-black/70";
@@ -83,9 +84,10 @@ export const colourAdvanceEmpty = `${colourFillPanel} ${colourBorderControl}`;
 export const colourFillInset = "bg-slate-800/60";
 export const colourFillSelected = "bg-slate-800/70";
 export const colourFillHeader = "bg-slate-900/80";
+/** The fill of one row in a list of rows. */
+export const colourFillRow = colourFillHeader;
 export const colourFillFloating = "bg-slate-900/90";
 export const colourModalSurface = `${colourFillPanel} ${colourBorderSurface}`;
-export const colourTabTrackSurface = `${colourBorderControl} bg-slate-950/70`;
 export const colourTimelineMarker = "bg-slate-100";
 export const colourQrBackground = "bg-white";
 export const colourDotLoaded = "bg-green-400";
@@ -95,6 +97,12 @@ export const colourTextPlaceholder = "text-slate-500";
 export const colourHoverSurface = "hover:bg-slate-800";
 /** The same hover fill for a card whose link sits in an overlay, so the card reacts to the link under it. */
 export const colourOverlayHoverSurface = "has-[a:hover]:bg-slate-800";
+/** The hover fill of a row that is one big link, skipped while the pointer is over a button inside the row. */
+export const colourRowHoverSurface = "hover:[&:not(:has(button:hover))]:bg-slate-800";
+/** The fill of a row that is one big link while it has keyboard focus. */
+export const colourRowFocusSurface = "focus-visible:bg-slate-800";
+/** The fill of a row whose link sits in an overlay while that link has keyboard focus. */
+export const colourRowFocusWithinSurface = "focus-within:bg-slate-800";
 export const colourHoverRaised = "hover:bg-slate-600";
 export const colourHoverTextPrimary = "hover:text-slate-200";
 export const colourHoverTextBody = "hover:text-slate-300";
@@ -102,6 +110,10 @@ export const colourEnabledHoverTextBody = "enabled:hover:text-slate-300";
 export const colourGroupHoverTextStrong = "group-hover:text-white";
 export const colourPeerHoverTextStrong = "peer-hover:text-white";
 export const colourHoverAccentTint = "hover:bg-red-500/10";
+/** Red tint drawn behind the plus or eye of a screen's main action button while the pointer is over it. */
+export const colourPrimaryActionHoverTint = "enabled:hover:after:bg-red-500/10";
+/** White text on hover, for a control that fills with colour. */
+export const colourHoverTextOnFill = "hover:text-white";
 export const colourHoverToastControl = "hover:bg-white/10";
 export const colourHoverLoadedDot = "hover:bg-green-500";
 export const colourTextGMNote = "text-amber-400/70";
@@ -115,14 +127,19 @@ export const colourSplashTitle = colourHeadingAccent;
 export const colourTerminalText = chipTextColours.rose;
 export const colourPsychicText = chipTextColours.indigo;
 export const colourDrugNoticeText = "text-violet-400";
-export const colourToggleSelectedViolet = `border-violet-400 bg-violet-600/80 ${colourTextOnFill} shadow-sm shadow-violet-950/50`;
-export const colourToggleSelectedFuchsia = `border-fuchsia-400 bg-fuchsia-600/80 ${colourTextOnFill} shadow-sm shadow-fuchsia-950/50`;
 export const colourToggleUnselected = `${colourControlSurface} ${colourTextMuted}`;
 export const colourToggleUnselectedHover = `hover:border-slate-500 ${colourHoverTextBody}`;
 export const colourAdvanceHover = "hover:border-red-600 hover:bg-red-900/60";
 export const colourPickerCustomAction = `border-red-500/70 bg-red-950/20 ${colourErrorText} enabled:hover:border-red-400 enabled:hover:bg-red-950/35 enabled:hover:text-red-300`;
 export const colourPickerSelected = "!bg-slate-800";
-export const colourSegmentedTabInactive = `border-transparent ${colourTextMuted} ${colourHoverSurface} ${colourHoverTextPrimary}`;
+export const colourSegmentedTab = {
+  sky: { active: "bg-sky-600/80", hover: "hover:bg-sky-600/80" },
+  rose: { active: "bg-rose-600/80", hover: "hover:bg-rose-600/80" },
+  orange: { active: "bg-orange-600/80", hover: "hover:bg-orange-600/80" },
+  emerald: { active: "bg-emerald-600/80", hover: "hover:bg-emerald-600/80" },
+  violet: { active: "bg-violet-600/80", hover: "hover:bg-violet-600/80" },
+  fuchsia: { active: "bg-fuchsia-600/80", hover: "hover:bg-fuchsia-600/80" },
+} as const;
 
 export const colourEnabledHoverFuchsiaTint = "enabled:hover:bg-fuchsia-500/10";
 export const colourEnabledHoverEmeraldTint = "enabled:hover:bg-emerald-500/10";
@@ -176,10 +193,6 @@ export const colourCareerPathOutlineMuted = `border ${colourBorderFuchsiaSoft} t
 export const colourCareerBranchOutline = colourButtonSuccessOutline;
 export const colourCareerBranchOutlineMuted = `border ${colourBorderEmeraldSoft} text-emerald-300/60 enabled:hover:border-emerald-500/70 enabled:hover:bg-emerald-500/5 enabled:hover:text-emerald-300/80`;
 export const colourButtonNeutralOutline = `border ${colourBorderSurface} ${colourTextPrimary} ${colourEnabledHoverSlateSurface}`;
-export const colourActiveSky = `border-sky-400 bg-sky-600/80 ${colourTextOnFill} shadow-sm shadow-sky-950/50`;
-export const colourActiveRose = `border-rose-400 bg-rose-600/80 ${colourTextOnFill} shadow-sm shadow-rose-950/50`;
-export const colourActiveOrange = `border-orange-400 bg-orange-600/80 ${colourTextOnFill} shadow-sm shadow-orange-950/50`;
-export const colourActiveEmerald = `border-emerald-400 bg-emerald-600/80 ${colourTextOnFill} shadow-sm shadow-emerald-950/50`;
 export const colourButtonOutlineOrange =
   "!border-orange-500 !text-orange-500 enabled:hover:!bg-orange-500/10";
 export const colourButtonOutlineCyan =
