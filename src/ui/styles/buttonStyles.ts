@@ -10,6 +10,7 @@ import {
   colourEnabledHoverSlateSurface,
   colourEnabledHoverTextBody,
   colourFillRaised,
+  colourGlowRed,
   colourHeadingAccent,
   colourHoverRaised,
   colourHoverSurface,
@@ -42,6 +43,16 @@ export const uiFocusWithinRing =
 export const uiDisabledControl = "disabled:cursor-not-allowed disabled:opacity-50";
 
 export const uiDisabledLook = "cursor-not-allowed opacity-50";
+
+/** The steady glows a button can take to draw the eye to its screen's main action. */
+export const uiButtonGlow = { red: colourGlowRed } as const;
+
+export type ButtonGlow = keyof typeof uiButtonGlow;
+
+/** The glow class for a button, or nothing while the button cannot be pressed. */
+export function uiButtonGlowClass(glow: ButtonGlow | undefined, pressable: boolean): string {
+  return glow && pressable ? uiButtonGlow[glow] : "";
+}
 
 /** Hover and press feedback for a card that is one big link: the neutral button's slate fill and shrink. */
 export const uiCardLinkFeedback = `${colourHoverSurface} ${uiPressFeedback()} ${uiFocusRing} transition`;

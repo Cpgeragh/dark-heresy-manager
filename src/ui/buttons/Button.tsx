@@ -21,7 +21,13 @@ import {
   colourCareerPathOutline,
   colourCareerPathOutlineMuted,
 } from "../styles/colourTokens";
-import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../styles/buttonStyles";
+import {
+  uiButtonGlowClass,
+  uiDisabledControl,
+  uiFocusRing,
+  uiPressFeedback,
+  type ButtonGlow,
+} from "../styles/buttonStyles";
 import { LoadingDots } from "../LoadingDots";
 import { usePendingClick } from "../usePendingClick";
 import { uiCorner } from "../styles/shapeStyles";
@@ -50,6 +56,8 @@ interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onC
   fullWidth?: boolean;
   /** Glows and fades in this colour to draw the eye to an action that is available. */
   pulse?: GlowPulseColour;
+  /** A steady glow in this colour around a screen's main action, off while the button cannot be pressed. */
+  glow?: ButtonGlow;
   /** Shows moving dots after the label at full brightness and blocks clicks while work is in progress. */
   loading?: boolean;
   /** Label shown with the dots while loading. Defaults to the normal label. */
@@ -88,6 +96,7 @@ export function Button({
   size = "md",
   fullWidth = false,
   pulse,
+  glow,
   loading = false,
   loadingLabel,
   type = "button",
@@ -115,6 +124,7 @@ export function Button({
         SIZES[size],
         fullWidth ? "w-full" : "",
         pulse ? uiGlowPulse : "",
+        uiButtonGlowClass(glow, !disabled && !busy),
         className,
       ].join(" ")}
       style={pulse ? { ...glowPulseVars(pulse), ...style } : style}

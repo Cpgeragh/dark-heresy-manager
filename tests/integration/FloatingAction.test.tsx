@@ -6,16 +6,15 @@ import "@testing-library/jest-dom";
 import { useState } from "react";
 
 import { FloatingAction } from "../../src/ui/FloatingAction";
-import { uiFloatingActionPosition, uiFloatingActionTrim } from "../../src/ui/styles/floatingStyles";
+import { colourGlowRed } from "../../src/ui/styles/colourTokens";
+import { uiFloatingActionPosition } from "../../src/ui/styles/floatingStyles";
 
-function Harness({ onClick = () => {} }: { onClick?: () => void }) {
+function Harness({ onClick = () => {}, view = false }: { onClick?: () => void; view?: boolean }) {
   const [spot, setSpot] = useState<HTMLDivElement | null>(null);
   return (
     <>
       <div data-testid="list">
-        <FloatingAction spot={spot} onClick={onClick}>
-          Create
-        </FloatingAction>
+        <FloatingAction spot={spot} label="Create" view={view} onClick={onClick} />
       </div>
       <div data-testid="spot" ref={setSpot} />
     </>
@@ -24,11 +23,7 @@ function Harness({ onClick = () => {} }: { onClick?: () => void }) {
 
 describe("FloatingAction", () => {
   it("draws nothing until it has somewhere to go", () => {
-    render(
-      <FloatingAction spot={null} onClick={() => {}}>
-        Create
-      </FloatingAction>
-    );
+    render(<FloatingAction spot={null} label="Create" onClick={() => {}} />);
 
     expect(screen.queryByRole("button", { name: "Create" })).not.toBeInTheDocument();
   });
@@ -40,7 +35,28 @@ describe("FloatingAction", () => {
     expect(screen.getByTestId("spot")).toContainElement(button);
     expect(screen.getByTestId("list")).not.toContainElement(button);
     expect(button.parentElement).toHaveClass(...uiFloatingActionPosition.split(" "));
-    expect(button).toHaveClass(uiFloatingActionTrim);
+  });
+
+  it("shows the plus with the label as its name, and the glow", () => {
+    render(<Harness />);
+
+    const button = screen.getByRole("button", { name: "Create" });
+    expect(button.querySelector("svg")).not.toBeNull();
+    expect(button).not.toHaveTextContent("Create");
+    expect(button).toHaveClass(colourGlowRed);
+  });
+
+  it("shows the eye instead of the plus where nothing can be changed", () => {
+    const { unmount } = render(<Harness />);
+    const plus = screen.getByRole("button", { name: "Create" }).innerHTML;
+    unmount();
+
+    render(<Harness view />);
+    const eye = screen.getByRole("button", { name: "Create" });
+
+    expect(eye.querySelector("svg")).not.toBeNull();
+    expect(eye.innerHTML).not.toBe(plus);
+    expect(eye).toHaveClass(colourGlowRed);
   });
 
   it("runs its action when pressed", async () => {

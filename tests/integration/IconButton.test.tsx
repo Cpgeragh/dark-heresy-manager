@@ -1,8 +1,10 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { AddButton } from "../../src/ui/buttons/AddButton";
 import { EditButton } from "../../src/ui/buttons/EditButton";
 import { ViewButton } from "../../src/ui/buttons/ViewButton";
+import { colourGlowRed } from "../../src/ui/styles/colourTokens";
 
 describe("icon buttons", () => {
   it("shows the icon and runs onClick when idle", async () => {
@@ -15,6 +17,22 @@ describe("icon buttons", () => {
     await user.click(button);
 
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("glows in the colour it is given, and not otherwise", () => {
+    const { rerender } = render(<AddButton label="Add item" glow="red" />);
+    expect(screen.getByRole("button", { name: "Add item" })).toHaveClass(colourGlowRed);
+
+    rerender(<AddButton label="Add item" />);
+    expect(screen.getByRole("button", { name: "Add item" })).not.toHaveClass(colourGlowRed);
+  });
+
+  it("drops the glow while disabled or busy", () => {
+    const { rerender } = render(<ViewButton label="View items" glow="red" disabled />);
+    expect(screen.getByRole("button", { name: "View items" })).not.toHaveClass(colourGlowRed);
+
+    rerender(<ViewButton label="View items" glow="red" loading />);
+    expect(screen.getByRole("button", { name: "View items" })).not.toHaveClass(colourGlowRed);
   });
 
   it("swaps the icon for a spinner, marks itself busy and ignores clicks while loading", async () => {

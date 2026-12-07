@@ -1,28 +1,31 @@
-import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "./buttons/Button";
-import { uiFloatingActionPosition, uiFloatingActionTrim } from "./styles/floatingStyles";
+import { AddButton } from "./buttons/AddButton";
+import { ViewButton } from "./buttons/ViewButton";
+import { uiFloatingActionPosition } from "./styles/floatingStyles";
 
 /**
- * A screen's main button on a phone, floating over the page. It is drawn into `spot`, which the
- * screen places outside any sliding list, so a swipe cannot move the button.
+ * A screen's main button on a phone, floating over the page: the plus, or the eye where nothing can
+ * be changed, with `label` as its name. It is drawn into `spot`, which the screen places outside
+ * any sliding list, so a swipe cannot move the button. With no spot offered (`undefined`) it floats
+ * where it is written; while the spot is `null` it is not drawn.
  */
 export function FloatingAction({
   spot,
+  label,
+  view = false,
   onClick,
-  children,
 }: {
-  spot: HTMLElement | null;
+  spot: HTMLElement | null | undefined;
+  label: string;
+  view?: boolean;
   onClick: () => void;
-  children: ReactNode;
 }) {
-  if (!spot) return null;
-  return createPortal(
+  if (spot === null) return null;
+  const ActionButton = view ? ViewButton : AddButton;
+  const button = (
     <div className={uiFloatingActionPosition}>
-      <Button className={uiFloatingActionTrim} onClick={onClick}>
-        {children}
-      </Button>
-    </div>,
-    spot
+      <ActionButton label={label} glow="red" onClick={onClick} />
+    </div>
   );
+  return spot ? createPortal(button, spot) : button;
 }

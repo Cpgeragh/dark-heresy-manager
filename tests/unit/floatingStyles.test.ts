@@ -6,7 +6,6 @@ import { colourPageBackground } from "../../src/ui/styles/colourTokens";
 import {
   uiFloatingActionPosition,
   uiFloatingActionRoom,
-  uiFloatingActionTrim,
   uiFloatingEdge,
 } from "../../src/ui/styles/floatingStyles";
 import { uiLayerLocal } from "../../src/ui/styles/layerStyles";
@@ -27,7 +26,6 @@ describe("floating buttons", () => {
     expect(uiFloatingActionPosition).toBe(
       `fixed bottom-[calc(100svh/6)] ${uiFloatingEdge} ${uiLayerLocal} ${colourPageBackground}`
     );
-    expect(uiFloatingActionTrim).toBe("!py-1.5");
     expect(uiFloatingActionRoom).toBe("pb-[calc(100svh/6_+_1rem)]");
   });
 

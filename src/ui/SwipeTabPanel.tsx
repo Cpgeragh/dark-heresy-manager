@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { FloatingSpotContext } from "../context/FloatingSpotContext";
 import {
   segmentedTabId,
   segmentedTabPanelId,
@@ -35,6 +36,7 @@ export function SwipeTabPanel({
   as: Element = "div",
   children,
 }: SwipeTabPanelProps) {
+  const spot = useContext(FloatingSpotContext);
   const stateClass = active
     ? `${uiSwipeableTabPanel} ${transitionClass}`
     : showOnLarge
@@ -48,7 +50,9 @@ export function SwipeTabPanel({
       role="tabpanel"
       className={[className, stateClass].filter(Boolean).join(" ")}
     >
-      {children}
+      <FloatingSpotContext.Provider value={active ? spot : null}>
+        {children}
+      </FloatingSpotContext.Provider>
     </Element>
   );
 }

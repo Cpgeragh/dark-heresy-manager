@@ -1,7 +1,10 @@
+import { useContext } from "react";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
+import { FloatingSpotContext } from "../../src/context/FloatingSpotContext";
+import { FloatingSpot } from "../../src/ui/FloatingSpot";
 import { SwipeTabPanel } from "../../src/ui/SwipeTabPanel";
 import { uiSwipeableTabPanel } from "../../src/ui/styles/segmentedTabStyles";
 
@@ -61,6 +64,27 @@ describe("SwipeTabPanel", () => {
     renderPanels(true);
 
     expect(screen.getByText("Second list")).toHaveClass("hidden", "lg:block");
+  });
+
+  it("offers its floating spot to the active panel only, so a hidden tab never floats a button", () => {
+    function Spot({ name }: { name: string }) {
+      const spot = useContext(FloatingSpotContext);
+      return <output aria-label={name}>{spot === null ? "none" : "offered"}</output>;
+    }
+
+    render(
+      <FloatingSpot>
+        <SwipeTabPanel groupId="demo" value="first" active transitionClass="">
+          <Spot name="first" />
+        </SwipeTabPanel>
+        <SwipeTabPanel groupId="demo" value="second" active={false} transitionClass="">
+          <Spot name="second" />
+        </SwipeTabPanel>
+      </FloatingSpot>
+    );
+
+    expect(screen.getByLabelText("first")).toHaveTextContent("offered");
+    expect(screen.getByLabelText("second", { selector: "output" })).toHaveTextContent("none");
   });
 
   it("can draw a section element", () => {
