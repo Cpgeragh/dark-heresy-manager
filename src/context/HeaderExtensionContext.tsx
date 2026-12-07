@@ -9,6 +9,7 @@ export function HeaderExtensionProvider({ children }: { children: ReactNode }) {
   const [backHref, setBackHrefState] = useState<string | null>(null);
   const [kebabContent, setKebabContentState] = useState<ReactNode>(null);
   const [chatTarget, setChatTargetState] = useState<ChatTarget | null>(null);
+  const [headerTitle, setHeaderTitleState] = useState<string | null>(null);
 
   const setBackHref = useCallback((href: string) => setBackHrefState(href), []);
   const clearBackHref = useCallback(() => setBackHrefState(null), []);
@@ -16,6 +17,8 @@ export function HeaderExtensionProvider({ children }: { children: ReactNode }) {
   const clearKebabContent = useCallback(() => setKebabContentState(null), []);
   const setChatTarget = useCallback((target: ChatTarget) => setChatTargetState(target), []);
   const clearChatTarget = useCallback(() => setChatTargetState(null), []);
+  const setHeaderTitle = useCallback((title: string) => setHeaderTitleState(title), []);
+  const clearHeaderTitle = useCallback(() => setHeaderTitleState(null), []);
 
   return (
     <HeaderExtensionSettersContext.Provider
@@ -26,9 +29,13 @@ export function HeaderExtensionProvider({ children }: { children: ReactNode }) {
         clearKebabContent,
         setChatTarget,
         clearChatTarget,
+        setHeaderTitle,
+        clearHeaderTitle,
       }}
     >
-      <HeaderExtensionStateContext.Provider value={{ backHref, kebabContent, chatTarget }}>
+      <HeaderExtensionStateContext.Provider
+        value={{ backHref, kebabContent, chatTarget, headerTitle }}
+      >
         {children}
       </HeaderExtensionStateContext.Provider>
     </HeaderExtensionSettersContext.Provider>

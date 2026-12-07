@@ -23,7 +23,7 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
-  const { backHref, kebabContent } = useHeaderExtension();
+  const { backHref, kebabContent, headerTitle } = useHeaderExtension();
   const [kebabOpen, setKebabOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const kebabRef = useRef<HTMLDivElement>(null);
@@ -55,6 +55,7 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
   return (
     <>
       <AppHeaderShell
+        title={headerTitle}
         left={
           <>
             {/* Left icon: home/back */}

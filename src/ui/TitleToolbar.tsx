@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  uiSectionShell,
+  uiDividerBottom,
   uiThreePartRow,
   uiToolbarTitle,
   uiInlineRow,
@@ -16,7 +16,7 @@ interface TitleToolbarProps {
 
 export function TitleToolbar({ title, left, right, className = "" }: TitleToolbarProps) {
   return (
-    <div className={`${uiSectionShell} ${uiThreePartRow} p-2 ${className}`.trim()}>
+    <div className={`${uiThreePartRow} ${uiDividerBottom} pb-3 ${className}`.trim()}>
       <div className={uiInlineRow}>{left}</div>
       <h2 className={uiToolbarTitle}>{title}</h2>
       <div className={uiInlineRowEnd}>{right}</div>

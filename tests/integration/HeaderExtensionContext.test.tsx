@@ -77,3 +77,46 @@ describe("HeaderExtensionProvider chat target", () => {
     expect(new Set(seen).size).toBe(2);
   });
 });
+
+describe("HeaderExtensionProvider page name", () => {
+  function TitleControls() {
+    const { setHeaderTitle, clearHeaderTitle } = useHeaderExtensionSetters();
+    return (
+      <>
+        <button onClick={() => setHeaderTitle("The Lathe Run")}>name</button>
+        <button onClick={clearHeaderTitle}>unname</button>
+      </>
+    );
+  }
+
+  function TitleView() {
+    const { headerTitle } = useHeaderExtension();
+    return <p>Name: {headerTitle ?? "none"}</p>;
+  }
+
+  it("starts with no page name", () => {
+    render(
+      <HeaderExtensionProvider>
+        <TitleView />
+      </HeaderExtensionProvider>
+    );
+
+    expect(screen.getByText("Name: none")).toBeInTheDocument();
+  });
+
+  it("gives a page's name to the top bar, and clears it again", async () => {
+    const user = userEvent.setup();
+    render(
+      <HeaderExtensionProvider>
+        <TitleControls />
+        <TitleView />
+      </HeaderExtensionProvider>
+    );
+
+    await user.click(screen.getByRole("button", { name: "name" }));
+    expect(screen.getByText("Name: The Lathe Run")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "unname" }));
+    expect(screen.getByText("Name: none")).toBeInTheDocument();
+  });
+});
