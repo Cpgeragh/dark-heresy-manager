@@ -18,6 +18,7 @@ import {
   colourTextGMNote,
   colourTextPlaceholder,
   colourTextPrimary,
+  colourHeadingRule,
 } from "./colourTokens";
 import { fieldControlClass, type FieldWidth } from "./fieldStyles";
 import { uiCorner } from "./shapeStyles";
@@ -78,6 +79,21 @@ export const uiDividerLeft = `border-l ${colourDivider}`;
 
 /** Grey line above a section inside a card, with the standard gap under it before the section's content. */
 export const uiDividerSection = `${uiDividerTop} pt-2`;
+
+/** Items standing side by side, kept apart by a thin upright line instead of a box each. */
+export const uiLinedCell = `${uiDividerLeft} first:border-l-0`;
+
+/** A section heading with its running line, and any button after it. */
+export const uiRuledHeadingRow = "flex items-center gap-3";
+
+/** The dark red line that runs on from a section heading. */
+export const uiHeadingRule = `flex-1 border-t ${colourHeadingRule}`;
+
+/** Items stacked in a list, kept apart by a thin line instead of a box each. */
+export const uiLinedRow = `${uiDividerTop} py-2 first:border-t-0 first:pt-0`;
+
+/** The brighter line, with room under it, that parts one section of a card from the one above. */
+export const uiSectionBreak = `border-t ${colourBorderSurface} pt-3`;
 
 /** A list whose entries are separated by a thin grey line instead of each having its own box. */
 export const uiDividedList = `divide-y ${colourDivideList}`;
@@ -192,17 +208,14 @@ export const uiInactivePreview = "pointer-events-none opacity-50";
 /** Tinted card shape without a colour: pair with a colourNotice token. */
 export const uiNoticeBox = `${uiCorner} border`;
 
-/** Recovery code display box: the standard cell, padded and centred. */
-export const uiCodeBox = `${uiCell} p-3 text-center`;
-
 /** Recovery code text: code font, wide tracking, selectable in one tap. */
 export const uiCodeText = `font-code [font-feature-settings:'zero'] text-lg lg:text-xl ${colourTextPrimary} tracking-widest break-all select-all`;
 
 /** Label inside a compact stat cell (tight column grids: Quick View, bonuses, movement). */
-export const uiCellLabel = `text-[10px] lg:text-xs ${colourTextBody} leading-tight`;
+export const uiCellLabel = `text-base lg:text-lg ${colourMetadataLabelText} leading-tight`;
 
-/** Value inside a compact stat cell (tight column grids, keeps text-base to fit). */
-export const uiCellValueSm = `text-base lg:text-lg font-semibold font-code ${colourTextPrimary} leading-tight`;
+/** Value inside a compact stat cell, a step smaller than its label. */
+export const uiCellValueSm = `text-sm lg:text-base font-semibold font-code ${colourTextPrimary} leading-tight`;
 
 /** Value inside a standard-width display cell: matches the Stepper value size. */
 export const uiCellValue = `text-xl lg:text-2xl font-semibold font-code ${colourTextPrimary}`;

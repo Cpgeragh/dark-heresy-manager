@@ -39,8 +39,10 @@ export const colourTextBody = chipTextColours.slate;
 export const colourTextMuted = "text-slate-400";
 export const colourErrorText = "text-red-400";
 export const colourHeadingAccent = "text-red-500";
-export const colourDivider = "border-slate-700";
+export const colourBorderMuted = "border-slate-700";
 export const colourBorderControl = "border-slate-600";
+export const colourHeadingRule = "border-red-900";
+export const colourDivider = colourBorderControl;
 export const colourBorderSurface = "border-slate-500";
 export const colourBorderRed = "border-red-500";
 export const colourSpinnerAccent = "border-t-red-500";
@@ -52,9 +54,9 @@ export const colourFillCard = "bg-slate-900/60";
 export const colourControlDivider = "bg-slate-600";
 export const colourEnabledHoverRedTint = "enabled:hover:bg-red-500/10";
 export const colourControlSurface = `${colourBorderControl} ${colourFillControl}`;
-export const colourPopoverSurface = `${colourFillPanel} ${colourDivider}`;
+export const colourPopoverSurface = `${colourFillPanel} ${colourBorderMuted}`;
 export const colourPageBackground = "bg-slate-950";
-export const colourControlSurfaceDisabled = `${colourDivider} bg-slate-800/50`;
+export const colourControlSurfaceDisabled = `${colourBorderMuted} bg-slate-800/50`;
 export const colourControlDividerDisabled = colourFillRaised;
 /** Shadow under menus, drawers and pop-ups. */
 export const colourShadowStrong = "shadow-2xl";
@@ -63,15 +65,16 @@ export const colourShadowRaised = "shadow-lg";
 export const colourControlShadow = `${colourShadowRaised} shadow-black/40`;
 /** Silver glow around the active Characteristics block. */
 export const colourGlowSilver = "shadow-[0_0_10px_1px_rgba(203,213,225,0.25)]";
+/** Red glow around a screen's main action button. */
+export const colourGlowRed = "shadow-[0_0_10px_1px_rgba(239,68,68,0.5)]";
 export const colourSplashRule = "border-slate-800";
-export const colourEditOverrideSurface = `border-amber-400 ${colourFillAmberFaint}`;
 /** The one dimming, laid behind the side menu and over anything that is loading. */
 export const colourDimming = "bg-black/70";
 /** The same dimming for the browser's own pop-up backdrop, which only accepts the `backdrop:` spelling. */
 export const colourDimmingDialog = "backdrop:bg-black/70";
 export const colourDimmingDialogNone = "backdrop:bg-transparent";
 export const colourRequiredText = colourHeadingAccent;
-export const colourDivideList = "divide-slate-700";
+export const colourDivideList = "divide-slate-600";
 export const colourAccentBar = "border-red-700";
 export const colourControlRaised = `${colourBorderControl} ${colourFillRaised}`;
 export const colourStateRed = `${colourBorderRed} bg-red-500/20`;
