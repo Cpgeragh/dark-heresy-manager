@@ -9,6 +9,10 @@ module.exports = {
   },
   theme: {
     extend: {
+      spacing: {
+        'section-gap': '36px',
+        'page-gap': '40px',
+      },
       fontFamily: {
         code: ["'IM Fell English'", 'Georgia', 'serif'],
       cinzel: ["'Cinzel'", 'serif'],

@@ -37,6 +37,7 @@ import { RouteHolder } from "./components/RouteHolder";
 import { RouteLoadingHold } from "./components/RouteLoadingHold";
 import Dashboard from "./pages/Dashboard";
 import { colourTextPrimary, colourPageBackground } from "./ui/styles/colourTokens";
+import { uiMainPadding } from "./ui/styles/editableStyles";
 import { uiWidthPage } from "./ui/styles/widthStyles";
 
 const Settings = lazy(loadSettings);
@@ -224,6 +225,8 @@ function AppContent() {
   // -------------------------------------------------
   // MAIN APP UI
   // -------------------------------------------------
+  const currentPath = shownPath ?? location.pathname;
+
   return withAccountLists(
     <StartupGate ownUid={currentUser.uid} splashLabel={isPostUpgrade ? "Updating…" : "Loading…"}>
       <ServerWakeProvider>
@@ -234,13 +237,10 @@ function AppContent() {
             <CloseChatInboxOnNavigation />
             <div className={`min-h-screen ${colourPageBackground} ${colourTextPrimary}`}>
               {/* HEADER */}
-              <AppHeader
-                currentPath={shownPath ?? location.pathname}
-                onOpenSettings={() => setSettingsOpen(true)}
-              />
+              <AppHeader currentPath={currentPath} onOpenSettings={() => setSettingsOpen(true)} />
 
               {/* ROUTES */}
-              <main className={`${uiWidthPage} mx-auto px-4 lg:px-6 py-6`}>
+              <main className={`${uiWidthPage} mx-auto ${uiMainPadding}`}>
                 <ErrorBoundary>
                   <RouteHolder
                     splashLabel={isPostUpgrade ? "Updating…" : "Loading…"}
