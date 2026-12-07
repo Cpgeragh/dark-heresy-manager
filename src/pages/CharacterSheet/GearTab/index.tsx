@@ -1,5 +1,6 @@
 // src/pages/CharacterSheet/GearTab/index.tsx
 
+import { ScreenAddButton } from "../../../ui/ScreenAction";
 import { useState, useCallback, useMemo } from "react";
 import type { GearItem, ConsumableItem } from "../../../types/Character";
 import type { GearRef } from "../../../data/reference/gearReference";
@@ -11,8 +12,6 @@ import { ItemRow } from "./ItemRow";
 import { GearPicker } from "./GearPicker";
 import { CustomGearForm } from "./CustomGearForm";
 import { CustomConsumableForm } from "./CustomConsumableForm";
-import { AddButton } from "../../../ui/buttons/AddButton";
-import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { ErrorState } from "../../../ui/ErrorState";
 import {
@@ -639,12 +638,14 @@ export function GearTab({
         >
           <div className={uiSplitRow}>
             <SectionHeader>Items</SectionHeader>
-            {!showCustomForm &&
-              (editable ? (
-                <AddButton label="Add Item" onClick={() => setShowGearPicker(true)} />
-              ) : (
-                <ViewButton label="View Items" onClick={() => setShowGearPicker(true)} />
-              ))}
+            {!showCustomForm && (
+              <ScreenAddButton
+                editable={editable}
+                add="Add Item"
+                view="View Items"
+                onClick={() => setShowGearPicker(true)}
+              />
+            )}
           </div>
 
           {gear.length === 0 && !showCustomForm && (
@@ -665,11 +666,12 @@ export function GearTab({
         >
           <div className={uiSplitRow}>
             <SectionHeader>Consumables</SectionHeader>
-            {editable ? (
-              <AddButton label="Add Consumable" onClick={() => setShowConsumablePicker(true)} />
-            ) : (
-              <ViewButton label="View Consumables" onClick={() => setShowConsumablePicker(true)} />
-            )}
+            <ScreenAddButton
+              editable={editable}
+              add="Add Consumable"
+              view="View Consumables"
+              onClick={() => setShowConsumablePicker(true)}
+            />
           </div>
 
           {consumables.length === 0 && (

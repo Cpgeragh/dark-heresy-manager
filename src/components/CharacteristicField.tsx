@@ -12,8 +12,8 @@ import {
   uiInlineRow,
   uiStatGrid,
   editableInputClass,
-  uiSection,
   uiTextError,
+  uiDividerSection,
 } from "../ui/styles/editableStyles";
 import {
   colourAdvanceHover,
@@ -159,7 +159,7 @@ export function CharacteristicField({
 
   return (
     <>
-      <div className={`${uiSection} mb-4`}>
+      <div className={`${uiDividerSection} mb-4`}>
         {!hideLabel && <div className="font-semibold lg:text-lg mb-1">{label}</div>}
 
         {/* Base value */}

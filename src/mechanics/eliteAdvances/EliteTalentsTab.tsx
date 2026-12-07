@@ -1,3 +1,4 @@
+import { ScreenAddButton } from "../../ui/ScreenAction";
 import { useState } from "react";
 import { findCareerByName, TALENT_LIST, type TalentData } from "shared-rules";
 import type {
@@ -17,19 +18,14 @@ import type {
 } from "../../types/Character";
 import { OwnedEntryRow } from "../../ui/OwnedEntryRow";
 import { SectionHeader } from "../../ui/SectionHeader";
-import { AddButton } from "../../ui/buttons/AddButton";
-import { ViewButton } from "../../ui/buttons/ViewButton";
 import { Chip } from "../../ui/chips/Chip";
 import { EntryDetailLine } from "../../ui/EntryDetailLine";
-import { PickerList } from "../../ui/pickers/PickerModal";
-import {
-  uiSection,
-  uiSplitRow,
-  uiStackList,
-  uiTextPlaceholder,
-} from "../../ui/styles/editableStyles";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
+import { PickerCard } from "../../ui/pickers/PickerCard";
+import { ArrowLeft } from "../../ui/icons/PickerArrows";
+import { uiSplitRow, uiStackList, uiTextPlaceholder } from "../../ui/styles/editableStyles";
 import { removeWeaponTrainingGroup } from "../../utils/weaponTrainingRemoval";
-import { EntryCard } from "../talents/TalentEntryCards";
+import { EntryCard, TalentGroupCard } from "../talents/TalentEntryCards";
 import { TalentPickerModal, type UnlockedTalentTab } from "../talents/TalentPickerModal";
 import { buildTalentRemovalUpdate } from "../talents/talentRemovalRules";
 import { makeTalentEntry } from "../talents/talentUtils";
@@ -89,6 +85,7 @@ export function EliteTalentsTab({
   onUpdateCharacter,
 }: EliteTalentsTabProps) {
   const [showPicker, setShowPicker] = useState(false);
+  const [openTalentId, setOpenTalentId] = useState<string | null>(null);
   const {
     addTalent: addTalentThroughAcquisition,
     acquisitionPending,
@@ -139,6 +136,44 @@ export function EliteTalentsTab({
     );
   };
 
+  const linkedMessage = (entry: TalentEntry) =>
+    powers.some((power) => power.psyRatingTalentEntryUid === entry.uid)
+      ? LINKED_POWERS_MESSAGE
+      : undefined;
+  // Talents bought more than once sit together under one card, as on the Talents page.
+  const families = new Map<string, TalentEntry[]>();
+  for (const entry of talentPurchases) {
+    families.set(entry.talentId, [...(families.get(entry.talentId) ?? []), entry]);
+  }
+  const talentCards = [...families.entries()]
+    .map(([talentId, entries]) => ({
+      talentId,
+      entries,
+      name: TALENT_LIST.find((talent) => talent.id === talentId)?.name ?? entries[0].name,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(({ talentId, entries, name }) =>
+      entries.length > 1 ? (
+        <TalentGroupCard
+          key={talentId}
+          name={name}
+          entries={entries}
+          editable={editable}
+          onRemove={removeTalent}
+          blockedMessageFor={linkedMessage}
+        />
+      ) : (
+        <EntryCard
+          key={entries[0].uid}
+          entry={entries[0]}
+          editable={editable}
+          onRemove={removeTalent}
+          removable={!linkedMessage(entries[0])}
+          removalBlockedMessage={linkedMessage(entries[0])}
+        />
+      )
+    );
+
   const buyUnlocked = (option: MissedRankTalentOption) => {
     const purchase = buildFixedTalentPurchase({ option, weaponTraining, career, rank });
     if (!purchase) return undefined;
@@ -161,6 +196,59 @@ export function EliteTalentsTab({
     return addTalentThroughAcquisition({ ...entry, eliteAdvancePurchase });
   };
 
+  const unlockedCard = (option: MissedRankTalentOption, talent: TalentData, inGroup = false) => {
+    const replacedRank = option.replacedRankId
+      ? careerData?.ranks.find((entry) => entry.id === option.replacedRankId)
+      : undefined;
+    return (
+      <EntryCard
+        key={option.key}
+        entry={makeTalentEntry(talent, option.specialisation)}
+        displayName={inGroup ? option.specialisation : undefined}
+        editable={false}
+        onRemove={noopRemove}
+        preview
+        onSelect={editable ? () => buyUnlocked(option) : undefined}
+        extraChips={<Chip colour="amber">{option.cost} XP</Chip>}
+        pickerLines={
+          <>
+            {option.prerequisites && (
+              <EntryDetailLine label="Prerequisites" value={option.prerequisites} />
+            )}
+            {option.eliteAdvanceId ? (
+              <EntryDetailLine
+                label="Unlocked by"
+                value={option.eliteAdvanceName ?? option.eliteAdvanceId}
+              />
+            ) : (
+              <EntryDetailLine
+                label="Missed rank"
+                value={replacedRank?.name ?? option.replacedRankId}
+              />
+            )}
+          </>
+        }
+      />
+    );
+  };
+
+  /** The unlocked choices matching the search text, gathered under the Talent they belong to. */
+  const unlockedTalents = (query: string) => {
+    const needle = query.trim().toLocaleLowerCase();
+    const gathered = new Map<string, { talent: TalentData; options: MissedRankTalentOption[] }>();
+    for (const option of unlockedOptions) {
+      const talent = TALENT_LIST.find((entry) => entry.id === option.talentId) as
+        | TalentData
+        | undefined;
+      if (!talent || !talent.name.toLocaleLowerCase().includes(needle)) continue;
+      const options = [...(gathered.get(talent.id)?.options ?? []), option];
+      gathered.set(talent.id, { talent, options });
+    }
+    return [...gathered.values()].sort((left, right) =>
+      left.talent.name.localeCompare(right.talent.name, "en-GB")
+    );
+  };
+
   const unlockedTab: UnlockedTalentTab = {
     isUnlocked: (talentId, specialisation) =>
       unlockedOptions.some(
@@ -170,87 +258,50 @@ export function EliteTalentsTab({
             (specialisation ?? "").toLocaleLowerCase()
       ),
     render: (query) => {
-      const needle = query.trim().toLocaleLowerCase();
-      const rows = unlockedOptions
-        .flatMap((option) => {
-          const talent = TALENT_LIST.find((entry) => entry.id === option.talentId);
-          return talent && talent.name.toLocaleLowerCase().includes(needle)
-            ? [{ option, talent }]
-            : [];
-        })
-        .sort((left, right) => left.talent.name.localeCompare(right.talent.name, "en-GB"));
+      const rows = unlockedTalents(query);
       return {
         isEmpty: rows.length === 0,
         rows: (
           <PickerList>
-            {rows.map(({ option, talent }) => {
-              const replacedRank = option.replacedRankId
-                ? careerData?.ranks.find((entry) => entry.id === option.replacedRankId)
-                : undefined;
-              return (
-                <EntryCard
-                  key={option.key}
-                  entry={makeTalentEntry(talent as TalentData, option.specialisation)}
-                  editable={false}
-                  onRemove={noopRemove}
-                  preview
-                  onSelect={editable ? () => buyUnlocked(option) : undefined}
-                  extraChips={<Chip colour="amber">{option.cost} XP</Chip>}
-                  pickerLines={
-                    <>
-                      {option.prerequisites && (
-                        <EntryDetailLine label="Prerequisites" value={option.prerequisites} />
-                      )}
-                      {option.eliteAdvanceId ? (
-                        <EntryDetailLine
-                          label="Unlocked by"
-                          value={option.eliteAdvanceName ?? option.eliteAdvanceId}
-                        />
-                      ) : (
-                        <EntryDetailLine
-                          label="Missed rank"
-                          value={replacedRank?.name ?? option.replacedRankId}
-                        />
-                      )}
-                    </>
-                  }
+            {rows.map(({ talent, options }) =>
+              options.length > 1 ? (
+                <PickerCard
+                  key={talent.id}
+                  name={talent.name}
+                  opensScreen
+                  onSelect={() => setOpenTalentId(talent.id)}
                 />
-              );
-            })}
+              ) : (
+                unlockedCard(options[0], talent)
+              )
+            )}
           </PickerList>
         ),
       };
     },
   };
 
+  const openTalent = openTalentId
+    ? unlockedTalents("").find(({ talent }) => talent.id === openTalentId)
+    : undefined;
+
   return (
     <div>
       <div className={`${uiSplitRow} mb-3`}>
         <SectionHeader>Elite Talents</SectionHeader>
-        {editable ? (
-          <AddButton label="Add Elite Talent" onClick={() => setShowPicker(true)} />
-        ) : (
-          <ViewButton label="View Elite Talents" onClick={() => setShowPicker(true)} />
-        )}
+        <ScreenAddButton
+          editable={editable}
+          add="Add Elite Talent"
+          view="View Elite Talents"
+          onClick={() => setShowPicker(true)}
+        />
       </div>
-      <section className={`${uiSection} ${uiStackList}`}>
+      <section className={uiStackList}>
         {talentPurchases.length === 0 && trainingPurchases.length === 0 && (
           <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No Elite talents purchased.</p>
         )}
         <div className={uiStackList}>
-          {talentPurchases.map((entry) => {
-            const linked = powers.some((power) => power.psyRatingTalentEntryUid === entry.uid);
-            return (
-              <EntryCard
-                key={entry.uid}
-                entry={entry}
-                editable={editable}
-                onRemove={removeTalent}
-                removable={!linked}
-                removalBlockedMessage={linked ? LINKED_POWERS_MESSAGE : undefined}
-              />
-            );
-          })}
+          {talentCards}
           {trainingPurchases.map(({ id, name, purchase }) => (
             <OwnedEntryRow
               key={id}
@@ -280,14 +331,34 @@ export function EliteTalentsTab({
           editable={editable}
           isDM={isDM}
           onAdd={buyManual}
-          onClose={() => setShowPicker(false)}
+          onClose={() => {
+            setShowPicker(false);
+            setOpenTalentId(null);
+          }}
           career={career}
           rank={rank}
           initialShowOverflow
           overflowBackCloses
-          suspended={acquisitionPending}
+          suspended={acquisitionPending || openTalent !== undefined}
           unlockedTab={unlockedTab}
         />
+      )}
+      {showPicker && openTalent && (
+        <PickerModal
+          title={openTalent.talent.name}
+          query=""
+          onQueryChange={() => undefined}
+          onClose={() => setOpenTalentId(null)}
+          closeLabel={<ArrowLeft />}
+          closeAriaLabel="Back"
+          hideSearch
+          isEmpty={false}
+          suspended={acquisitionPending}
+        >
+          <PickerList>
+            {openTalent.options.map((option) => unlockedCard(option, openTalent.talent, true))}
+          </PickerList>
+        </PickerModal>
       )}
       {acquisitionModal}
     </div>

@@ -1047,8 +1047,9 @@ Use a DM with active and archived campaigns, a player who belongs to multiple ca
 
 **DM section:**
 
-- [ ] On a wide screen, Your Campaigns and Campaigns You Play In sit side by side with no boxes round them, split by one grey line that runs down the page, with Create Campaign and Claim a Character as small buttons on their heading rows; on a phone only one group shows at a time with no box round it, and the swipe or tab control switches between them (`Dashboard.tsx`)
-- [ ] On a phone, the open tab's button floats on the right a sixth of the way up the screen, stays still while you swipe between the tabs, and a long list scrolls far enough for its last card to sit above it (`FloatingAction.tsx`)
+- [ ] On a wide screen, Your Campaigns and Campaigns You Play In sit side by side with no boxes round them, split by one grey line that runs down the page, with Create Campaign and Claim a Character as glowing plus buttons on their heading rows; on a phone only one group shows at a time with no box round it, and the swipe or tab control switches between them (`Dashboard.tsx`)
+- [ ] On a phone, the open tab's button floats on the right a sixth of the way up the screen as a glowing plus (or an eye where nothing can be changed), stays still while you swipe between the tabs, and a long list scrolls far enough for its last card to sit above it (`FloatingAction.tsx`)
+- [ ] On a phone and on a wide screen, every Add, View, Create, Claim, Equip and Stow heading button is the same glowing plus or eye with no words, and a screen reader names it by its label (`ScreenAction.tsx`)
 - [ ] On a phone, a sideways swipe anywhere below the tabs, right down to the bottom of the screen, changes tab (`useSwipeableTabs.ts`)
 - [ ] On a phone, swiping sideways on Create Campaign, Claim a Character, Share App or Settings leaves the tab behind unchanged and keeps anything typed
 - [ ] Create Campaign is inside Your Campaigns and opens the standard custom-form modal with permanent labels in Campaign Name (required) then Inquisitor Name (optional) order, a required note, and a contained action button; blank/whitespace-only campaign names are rejected
@@ -1546,6 +1547,19 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The middle Characteristics block on a phone keeps its soft silver glow, and the counters keep their darker shadow (`colourGlowSilver`, `colourControlShadow`)
 - [ ] A pulsing Weapon Training pill glows in the colour of its group, a pulsing exotic pill glows fuchsia, and the Psy Rating square pulses harder at a higher rating, in the same indigo at every rating (`GlowChip`, `colourGlowPulseRgb`)
 - [ ] A button given a pulse, such as Rank Up, glows red and fades about every 2.4 seconds, the same way as a pulsing pill (`Button` `pulse`, `glowPulseStyles.ts`)
+- [ ] The Add, View, Create, Claim, Equip and Stow heading buttons keep a steady red glow, and it goes while one is disabled or waiting (`Button` and `IconButton` `glow`, `colourGlowRed`)
+- [ ] The Characteristics, Bonus and Movement headings are the light blue label colour and a step larger than the numbers under them (`uiCellLabel`, `uiCellValueSm`)
+- [ ] The Ammo and Upgrades sections on a weapon card, and Upgrades on an armour piece, start closed, open and close by their title, and keep their Add button in reach while closed (`CardSection`)
+- [ ] The campaign page shows the campaign name in the top bar and a character sheet shows the character's name (Unnamed Character when it has none); a long name wraps onto a second line and stays centred, and there is no large title under the bar (`AppHeaderShell`, `headerTitle`)
+- [ ] The title bar of a character sheet and of the campaign page has no box, only a line under it (`TitleToolbar`)
+- [ ] The grey dividing lines are the brighter slate-600, and popover and disabled control borders stay darker (`colourDivider`, `colourBorderMuted`)
+- [ ] The Players list is alphabetical with no search box, sits under a red heading with a dark red line, and its rows are split by thin lines with no boxes; the Dashboard campaign lists, archived ones included, look the same (`RuledHeading`, `uiDividedList`)
+- [ ] A recovery code shows under a red Recovery Code title with no box round it in the backup banner, the welcome screen, the reveal pop-up and the character options menu (`RecoveryCodeDisplay`)
+- [ ] The Add Skill and Add Elite Skill pop-ups show a skill family such as Cipher as one card that opens its skills in a window with a Back button, and list General skills on their own (`skillCategoryGroups.ts`, `SkillCategoryCard`)
+- [ ] Elite Skills and Elite Talents bought more than once sit together under one card named after the skill family or the talent
+- [ ] On a phone, a sideways swipe starting anywhere from the top of the list down to the bottom of the screen changes tab, and a swipe that starts on a pop-up or menu does nothing (`useSwipeableTabs.ts`)
+- [ ] Cybernetics and Armour show one section at a time on a phone with a tab bar, all their sections side by side on a wide screen, and swipe between sections (`SwipeTabPanel`)
+- [ ] A hidden tab never shows a floating button, and the Corruption, Insanity and Talents wide columns show none (`SwipeTabPanel`, `FloatingSpot`, `NoFloating`)
 - [ ] Opening the installed app or reloading the page shows the same near-black background in the browser bar, the launch screen, the static splash and the app, with the same red title and spinner before and after React loads (`index.html`, `src/index.css`, `pwaOptions.ts`)
 - [ ] Every tick box with a sentence, in the Touched by the Fates and removed Disorder confirmations, the GM review line, the recovery code confirmation in Onboarding, the Also remove XP option in the session delete pop-up and the Stacks with worn armour option in the custom Archeotech armour form, has the same 16 pixel box with a red tick, the same text size and grey, and the same gap; the box lines up with the first line of a long sentence and the pointer shows over the whole row (`CheckboxRow`)
 - [ ] The recovery code confirmation in Onboarding stays centred and shows its red star after the sentence, and the Also remove XP box cannot be clicked while the delete is saving (`CheckboxRow`)

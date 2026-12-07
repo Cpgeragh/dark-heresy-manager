@@ -1,3 +1,5 @@
+import { NoFloating } from "../../ui/FloatingSpot";
+import { ScreenAddButton } from "../../ui/ScreenAction";
 import { memo, useCallback, useMemo, useState } from "react";
 import type {
   ArcheotechItem,
@@ -13,16 +15,14 @@ import type {
   TalentEntry,
 } from "../../types/Character";
 import { TALENT_LIST, type TalentData } from "shared-rules";
-import { AddButton } from "../../ui/buttons/AddButton";
-import { ViewButton } from "../../ui/buttons/ViewButton";
 import { IndependentCardGrid } from "../../ui/layout/IndependentCardGrid";
 import {
   uiDesktopColumns,
-  uiSection,
   uiTextPlaceholder,
   uiStackList,
   uiStackPage,
   uiSplitRow,
+  uiDesktopColumnDivider,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
@@ -115,13 +115,14 @@ function FaithTalentSection({
     <div>
       <div className={`${uiSplitRow} mb-3`}>
         <SectionHeader>Faith Talents</SectionHeader>
-        {editable ? (
-          <AddButton label="Add Faith Talent" onClick={() => setShowPicker(true)} />
-        ) : (
-          <ViewButton label="View Faith Talents" onClick={() => setShowPicker(true)} />
-        )}
+        <ScreenAddButton
+          editable={editable}
+          add="Add Faith Talent"
+          view="View Faith Talents"
+          onClick={() => setShowPicker(true)}
+        />
       </div>
-      <section className={`${uiSection} ${uiStackList}`}>
+      <section className={uiStackList}>
         {entries.length === 0 && (
           <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>None added yet.</p>
         )}
@@ -311,13 +312,14 @@ function RegularTalentSection({
     <div>
       <div className={`${uiSplitRow} mb-3`}>
         <SectionHeader>Talents</SectionHeader>
-        {editable ? (
-          <AddButton label="Add Talent" onClick={() => setShowPicker(true)} />
-        ) : (
-          <ViewButton label="View Talents" onClick={() => setShowPicker(true)} />
-        )}
+        <ScreenAddButton
+          editable={editable}
+          add="Add Talent"
+          view="View Talents"
+          onClick={() => setShowPicker(true)}
+        />
       </div>
-      <section className={`${uiSection} ${uiStackList}`}>
+      <section className={uiStackList}>
         {entries.length === 0 && (
           <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>None added yet.</p>
         )}
@@ -499,35 +501,39 @@ export function TalentsTab({
         )}
       </div>
 
-      <div className={`${uiDesktopColumns} ${showFaith ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}>
-        <RegularTalentSection
-          entries={regularEntries}
-          psychic={psychic}
-          editable={editable}
-          isDM={isDM}
-          onAdd={handleAddTalent}
-          onRemove={handleRemoveTalent}
-          columns={showFaith ? 1 : 2}
-          pickerSuspended={acquisitionPending}
-          career={career}
-          rank={rank}
-          alternateRanks={alternateRanks}
-        />
-        {showFaith && (
-          <FaithTalentSection
-            entries={faithEntries}
+      <NoFloating>
+        <div className={`${uiDesktopColumns} ${showFaith ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}>
+          <RegularTalentSection
+            entries={regularEntries}
             psychic={psychic}
             editable={editable}
             isDM={isDM}
             onAdd={handleAddTalent}
             onRemove={handleRemoveTalent}
+            columns={showFaith ? 1 : 2}
             pickerSuspended={acquisitionPending}
             career={career}
             rank={rank}
             alternateRanks={alternateRanks}
           />
-        )}
-      </div>
+          {showFaith && (
+            <div className={uiDesktopColumnDivider}>
+              <FaithTalentSection
+                entries={faithEntries}
+                psychic={psychic}
+                editable={editable}
+                isDM={isDM}
+                onAdd={handleAddTalent}
+                onRemove={handleRemoveTalent}
+                pickerSuspended={acquisitionPending}
+                career={career}
+                rank={rank}
+                alternateRanks={alternateRanks}
+              />
+            </div>
+          )}
+        </div>
+      </NoFloating>
 
       {acquisitionModal}
     </div>

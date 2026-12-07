@@ -2,6 +2,7 @@
 // Orchestration layer: state management and layout for all weapon categories.
 // Card components, pickers and helpers live in ./weapons/.
 
+import { ScreenAddButton } from "../../../ui/ScreenAction";
 import { useState, useCallback, Fragment, useMemo } from "react";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
@@ -17,8 +18,6 @@ import type {
   WeaponCraftsmanship,
 } from "../../../types/Character";
 import type { CampaignCustomItem } from "../../../types/CustomItems";
-import { AddButton } from "../../../ui/buttons/AddButton";
-import { ViewButton } from "../../../ui/buttons/ViewButton";
 import {
   type RangedWeaponRef,
   type MeleeWeaponRef,
@@ -55,6 +54,7 @@ import {
   uiStackSection,
   uiStackPage,
   uiSplitRow,
+  uiDesktopColumnDivider,
 } from "../../../ui/styles/editableStyles";
 import {
   colourActiveEmerald,
@@ -1534,12 +1534,14 @@ export function WeaponsTab({
         >
           <div className={uiSplitRow}>
             <SectionHeader>Ranged</SectionHeader>
-            {!showCustomRanged &&
-              (editable ? (
-                <AddButton label="Add Ranged Weapon" onClick={() => setPicker("ranged")} />
-              ) : (
-                <ViewButton label="View Ranged Weapons" onClick={() => setPicker("ranged")} />
-              ))}
+            {!showCustomRanged && (
+              <ScreenAddButton
+                editable={editable}
+                add="Add Ranged Weapon"
+                view="View Ranged Weapons"
+                onClick={() => setPicker("ranged")}
+              />
+            )}
           </div>
 
           {allRangedEntries.length === 0 && !showCustomRanged && (
@@ -1567,16 +1569,18 @@ export function WeaponsTab({
           active={activeWeaponSection === "melee"}
           transitionClass={mobileSectionTransition}
           showOnLarge
-          className={uiStackSection}
+          className={`${uiStackSection} ${uiDesktopColumnDivider}`}
         >
           <div className={uiSplitRow}>
             <SectionHeader>Melee</SectionHeader>
-            {!showCustomMelee &&
-              (editable ? (
-                <AddButton label="Add Melee Weapon" onClick={() => setPicker("melee")} />
-              ) : (
-                <ViewButton label="View Melee Weapons" onClick={() => setPicker("melee")} />
-              ))}
+            {!showCustomMelee && (
+              <ScreenAddButton
+                editable={editable}
+                add="Add Melee Weapon"
+                view="View Melee Weapons"
+                onClick={() => setPicker("melee")}
+              />
+            )}
           </div>
 
           {allMeleeEntries.length === 0 && !showCustomMelee && (
@@ -1609,11 +1613,12 @@ export function WeaponsTab({
       >
         <div className={uiSplitRow}>
           <SectionHeader>Explosives</SectionHeader>
-          {editable ? (
-            <AddButton label="Add Explosive" onClick={() => setPicker("grenades")} />
-          ) : (
-            <ViewButton label="View Explosives" onClick={() => setPicker("grenades")} />
-          )}
+          <ScreenAddButton
+            editable={editable}
+            add="Add Explosive"
+            view="View Explosives"
+            onClick={() => setPicker("grenades")}
+          />
         </div>
 
         {allGrenadeEntries.length === 0 && (
@@ -1637,11 +1642,12 @@ export function WeaponsTab({
       >
         <div className={uiSplitRow}>
           <SectionHeader>Shields</SectionHeader>
-          {editable ? (
-            <AddButton label="Add Shield" onClick={() => setPicker("shields")} />
-          ) : (
-            <ViewButton label="View Shields" onClick={() => setPicker("shields")} />
-          )}
+          <ScreenAddButton
+            editable={editable}
+            add="Add Shield"
+            view="View Shields"
+            onClick={() => setPicker("shields")}
+          />
         </div>
 
         {(shields ?? []).length === 0 && archeotechShieldItems.length === 0 && (

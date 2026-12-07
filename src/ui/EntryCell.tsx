@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { CardOverlayButton } from "./buttons/CardOverlayButton";
-import { uiCell, uiInactiveItem, uiStackField } from "./styles/editableStyles";
+import { uiInactiveItem, uiStackField, uiLinedRow } from "./styles/editableStyles";
 import { uiLayerLocal } from "./styles/layerStyles";
 
 interface EntryCellProps {
@@ -15,13 +15,13 @@ interface EntryCellProps {
   disabled?: boolean;
 }
 
-/** The small flat box that holds an ammunition type or an upgrade, on the sheet and in its picker. */
+/** The row that holds an ammunition type or an upgrade, on the sheet and in its picker. */
 export function EntryCell({ children, onSelect, label = "", disabled = false }: EntryCellProps) {
   const chooses = Boolean(onSelect) && !disabled;
 
   return (
     <div
-      className={`${uiCell} relative overflow-hidden px-2 lg:px-3 py-1.5 lg:py-2${
+      className={`${uiLinedRow} relative overflow-hidden px-1${
         disabled ? ` ${uiInactiveItem}` : ""
       }`}
     >

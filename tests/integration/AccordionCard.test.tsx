@@ -4,6 +4,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { AccordionCard } from "../../src/ui/AccordionCard";
+import { uiDividerTop, uiSectionShell } from "../../src/ui/styles/editableStyles";
 
 function renderCard(props: Partial<Parameters<typeof AccordionCard>[0]> = {}) {
   return render(
@@ -171,5 +172,20 @@ describe("AccordionCard", () => {
       "details-1"
     );
     expect(screen.getByText("Body content").parentElement).toHaveAttribute("id", "details-1");
+  });
+
+  it("draws the row tone as a thin line above it, with no box of its own", () => {
+    const { container } = renderCard({ tone: "row" });
+    const card = container.firstElementChild as HTMLElement;
+
+    expect(card).toHaveClass(...uiDividerTop.split(" "), "first:border-t-0");
+    expect(card).not.toHaveClass("rounded-lg");
+    expect(card.className.split(" ")).not.toContain("border");
+  });
+
+  it("draws the default tone as a box", () => {
+    const { container } = renderCard();
+
+    expect(container.firstElementChild).toHaveClass(...uiSectionShell.split(" "));
   });
 });

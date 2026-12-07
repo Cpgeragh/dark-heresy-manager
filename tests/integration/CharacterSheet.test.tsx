@@ -45,6 +45,8 @@ const setKebabContentMock = vi.fn();
 const clearKebabContentMock = vi.fn();
 const setChatTargetMock = vi.fn();
 const clearChatTargetMock = vi.fn();
+const setHeaderTitleMock = vi.fn();
+const clearHeaderTitleMock = vi.fn();
 vi.mock("../../src/context/useHeaderExtension", () => ({
   useHeaderExtensionSetters: () => ({
     setBackHref: setBackHrefMock,
@@ -53,6 +55,8 @@ vi.mock("../../src/context/useHeaderExtension", () => ({
     clearKebabContent: clearKebabContentMock,
     setChatTarget: setChatTargetMock,
     clearChatTarget: clearChatTargetMock,
+    setHeaderTitle: setHeaderTitleMock,
+    clearHeaderTitle: clearHeaderTitleMock,
   }),
 }));
 
@@ -1066,5 +1070,46 @@ describe("CharacterSheet talent saves", () => {
       expect.objectContaining({ wounds: { ...wounds, current: 10 } })
     );
     expect(patchField).not.toHaveBeenCalled();
+  });
+});
+
+describe("CharacterSheet name in the top bar", () => {
+  it("puts the character's name in the top bar", () => {
+    renderSheet("/campaign/campaign-1/character/char-1?tab=stats");
+
+    expect(setHeaderTitleMock).toHaveBeenCalledWith("Vex");
+  });
+
+  it("puts Unnamed Character in the top bar when the character has no name yet", () => {
+    useCharacterSheetMock.mockReturnValue(
+      baseSheetResult({
+        character: character({
+          header: {
+            characterName: "",
+            career: "Guardsman",
+            rank: "Trooper",
+          } as Character["header"],
+        }),
+      })
+    );
+    renderSheet("/campaign/campaign-1/character/char-1?tab=stats");
+
+    expect(setHeaderTitleMock).toHaveBeenCalledWith("Unnamed Character");
+  });
+
+  it("clears the name from the top bar when the sheet closes", () => {
+    const view = renderSheet("/campaign/campaign-1/character/char-1?tab=stats");
+    expect(clearHeaderTitleMock).not.toHaveBeenCalled();
+
+    view.unmount();
+
+    expect(clearHeaderTitleMock).toHaveBeenCalled();
+  });
+
+  it("draws no big name title above the tab heading", () => {
+    renderSheet("/campaign/campaign-1/character/char-1?tab=stats");
+
+    expect(screen.queryByRole("heading", { level: 1, name: "Vex" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Characteristics" })).toBeInTheDocument();
   });
 });

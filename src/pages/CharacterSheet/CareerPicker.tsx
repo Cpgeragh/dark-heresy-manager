@@ -5,11 +5,11 @@ import type { HomeworldData } from "../../data/reference/homeworldData";
 import { Chip } from "../../ui/chips/Chip";
 import { InfoSection, InfoTextSection } from "../../ui/InfoSection";
 import {
-  uiSectionShell,
   uiTextBody,
   uiTextDescription,
   uiStackBody,
   uiStackList,
+  uiLinedRow,
 } from "../../ui/styles/editableStyles";
 import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { sourceChipColour } from "../../ui/styles/sourceStyles";
@@ -72,7 +72,7 @@ export function CareerInfoContent({
         <InfoSection heading={career.specialTable.title}>
           <div className={uiStackList}>
             {career.specialTable.rows.map((row) => (
-              <div key={row.result} className={`${uiSectionShell} px-3 py-2`}>
+              <div key={row.result} className={uiLinedRow}>
                 <p className={`text-xs lg:text-sm font-code ${colourMetadataLabelText} mb-1`}>
                   {row.result}
                 </p>

@@ -44,6 +44,27 @@ describe("CharacterKebabContent Recovery Code section", () => {
     expect(screen.getByRole("button", { name: "Revoke" })).toBeInTheDocument();
   });
 
+  it("shows the code under a red Recovery Code title, with no box round it", () => {
+    render(
+      <CharacterKebabContent
+        recoveryCode="DH-TEST-0001"
+        canManageRecoveryCode={true}
+        onGenerateRecoveryCode={vi.fn()}
+        onRequestRevoke={vi.fn()}
+        canExport={false}
+        onExport={noop}
+        canPlayerRelease={false}
+        onPlayerRelease={noop}
+        isReleasing={false}
+      />
+    );
+
+    const code = screen.getByText("DH-TEST-0001");
+    expect(code.tagName).toBe("CODE");
+    expect(screen.getByRole("heading", { level: 3, name: "Recovery Code" })).toBeInTheDocument();
+    expect(code.parentElement?.className).not.toContain("border");
+  });
+
   it("shows a Share button that opens a QR modal with the character's code URL", () => {
     render(
       <CharacterKebabContent

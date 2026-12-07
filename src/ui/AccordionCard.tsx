@@ -21,6 +21,7 @@ import {
   uiSectionShell,
   uiSpinner,
   uiStackSection,
+  uiDividerTop,
 } from "./styles/editableStyles";
 import { uiLayerLocal } from "./styles/layerStyles";
 import { usePendingClick } from "./usePendingClick";
@@ -31,6 +32,8 @@ const CARD_SHELL = {
   amber: `${uiNoticeBox} ${colourNoticeAmber}`,
   pink: `${uiNoticeBox} ${colourNoticePink}`,
   red: `${uiNoticeBox} ${colourNoticeRed}`,
+  /** A row inside another card: a thin line above it in place of a box of its own. */
+  row: `${uiDividerTop} first:border-t-0`,
 } as const;
 
 interface AccordionCardProps {

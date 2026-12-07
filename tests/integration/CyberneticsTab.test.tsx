@@ -227,6 +227,7 @@ vi.mock("../../src/pages/CharacterSheet/weapons/CustomMeleeForm", () => ({
 }));
 
 import { CyberneticsTab } from "../../src/pages/CharacterSheet/CyberneticsTab";
+import { swipeLeft } from "../utils/swipe";
 import { ToastProvider } from "../../src/components/Toast";
 import type { CyberneticItem, RangedWeapon } from "../../src/types/Character";
 import { applyTechPriestImplants } from "../../src/mechanics/career/careerStartingBenefits";
@@ -696,5 +697,37 @@ describe("CyberneticsTab", () => {
     });
     expect(screen.queryByText("Mock Submit Custom Integrated Ranged")).not.toBeInTheDocument();
     expect(screen.getByText("Mock Select Integrated Ranged")).toBeInTheDocument();
+  });
+});
+
+describe("CyberneticsTab sections as swipe tabs", () => {
+  const panel = (name: string) =>
+    document.getElementById(`cybernetics-sections-${name}-panel`) as HTMLElement;
+
+  it("shows one section at a time on a phone and keeps both sections for a wide screen", () => {
+    renderTab();
+
+    expect(panel("integrated")).not.toHaveClass("hidden");
+    expect(panel("implants")).toHaveClass("hidden", "lg:block");
+  });
+
+  it("switches section from the tab bar", async () => {
+    renderTab();
+
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Implants" }));
+
+    expect(panel("implants")).not.toHaveClass("hidden");
+    expect(panel("integrated")).toHaveClass("hidden", "lg:block");
+  });
+
+  it("switches section for a sideways swipe on the page", () => {
+    renderTab();
+    panel("integrated").parentElement!.getBoundingClientRect = () =>
+      ({ top: 100, bottom: 300 }) as DOMRect;
+
+    swipeLeft(document.body, 200);
+
+    expect(panel("implants")).not.toHaveClass("hidden");
+    expect(panel("integrated")).toHaveClass("hidden", "lg:block");
   });
 });

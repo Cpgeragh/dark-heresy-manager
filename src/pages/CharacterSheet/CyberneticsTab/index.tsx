@@ -1,5 +1,9 @@
 // src/pages/CharacterSheet/CyberneticsTab/index.tsx
 
+import { SwipeTabPanel } from "../../../ui/SwipeTabPanel";
+import { SegmentedTabs, type SegmentedTabOption } from "../../../ui/SegmentedTabs";
+import { useSwipeableTabs } from "../../../hooks/useSwipeableTabs";
+import { ScreenAddButton } from "../../../ui/ScreenAction";
 import { useState, useCallback, useMemo } from "react";
 import type {
   CyberneticItem,
@@ -18,8 +22,6 @@ import { ImplantPicker } from "./ImplantPicker";
 import { ImplantRow } from "./ImplantRow";
 import { CustomImplantForm } from "./CustomImplantForm";
 import { craftsmanshipAvailability, craftsmanshipValue } from "./cyberneticsHelpers";
-import { AddButton } from "../../../ui/buttons/AddButton";
-import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { isInstalled } from "../../../utils/cyberneticInstalled";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { ErrorState } from "../../../ui/ErrorState";
@@ -63,6 +65,7 @@ import {
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { keepPersonalNotes } from "../../../utils/personalNotes";
+import { colourActiveSky, colourActiveRose } from "../../../ui/styles/colourTokens";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -98,6 +101,17 @@ interface EditingCyberneticDefinition {
 const CYBERNETIC_CUSTOM_ITEM_CATEGORIES = ["cybernetic", "weapon"] as const;
 const EMPTY_CUSTOM_CYBERNETICS_BY_ID = new Map<string, CampaignCustomItem<"cybernetic">>();
 
+type CyberneticsSection = "integrated" | "implants";
+const CYBERNETICS_SECTIONS = [
+  "integrated",
+  "implants",
+] as const satisfies readonly CyberneticsSection[];
+const CYBERNETICS_TABS = [
+  { value: "integrated", label: "Integrated Weapons", activeClassName: colourActiveSky },
+  { value: "implants", label: "Implants", activeClassName: colourActiveRose },
+] as const satisfies readonly SegmentedTabOption<CyberneticsSection>[];
+const CYBERNETICS_TABS_ID = "cybernetics-sections";
+
 export function CyberneticsTab({
   campaignId,
   characterId,
@@ -117,6 +131,12 @@ export function CyberneticsTab({
   onUpdateArcheotech,
 }: CyberneticsTabProps) {
   recordComponentRender("CyberneticsTab");
+  const [activeSection, setActiveSection] = useState<CyberneticsSection>("integrated");
+  const {
+    containerRef,
+    transitionClass,
+    switchTo: showSection,
+  } = useSwipeableTabs(CYBERNETICS_SECTIONS, activeSection, setActiveSection);
   const [showPicker, setShowPicker] = useState(false);
   const [installingConcealedWeapon, setInstallingConcealedWeapon] = useState<{
     ref: CyberneticRef;
@@ -879,24 +899,36 @@ export function CyberneticsTab({
   }
 
   return (
-    <div className={uiStackPage}>
+    <div ref={containerRef} className={uiStackPage}>
+      <div className="lg:hidden">
+        <SegmentedTabs
+          id={CYBERNETICS_TABS_ID}
+          ariaLabel="Cybernetic sections"
+          options={CYBERNETICS_TABS}
+          value={activeSection}
+          onChange={showSection}
+        />
+      </div>
+
       {/* ── INTEGRATED WEAPONS ────────────────────────────────────────────── */}
-      <section className={uiStackSection}>
+      <SwipeTabPanel
+        as="section"
+        groupId={CYBERNETICS_TABS_ID}
+        value="integrated"
+        active={activeSection === "integrated"}
+        transitionClass={transitionClass}
+        showOnLarge
+        className={uiStackSection}
+      >
         <div className={uiSplitRow}>
           <SectionHeader>Integrated Weapons</SectionHeader>
-          {editable ? (
-            <AddButton
-              label="Add Integrated Weapon"
-              size="sm"
-              onClick={() => setShowIntegratedPicker(true)}
-            />
-          ) : (
-            <ViewButton
-              label="View Integrated Weapons"
-              size="sm"
-              onClick={() => setShowIntegratedPicker(true)}
-            />
-          )}
+          <ScreenAddButton
+            editable={editable}
+            add="Add Integrated Weapon"
+            view="View Integrated Weapons"
+            size="sm"
+            onClick={() => setShowIntegratedPicker(true)}
+          />
         </div>
 
         {integratedRanged.length === 0 &&
@@ -908,16 +940,25 @@ export function CyberneticsTab({
           )}
 
         <IndependentCardGrid items={integratedWeaponCards} />
-      </section>
+      </SwipeTabPanel>
 
-      <section className={uiStackSection}>
+      <SwipeTabPanel
+        as="section"
+        groupId={CYBERNETICS_TABS_ID}
+        value="implants"
+        active={activeSection === "implants"}
+        transitionClass={transitionClass}
+        showOnLarge
+        className={uiStackSection}
+      >
         <div className={uiSplitRow}>
           <SectionHeader>Implants</SectionHeader>
-          {editable ? (
-            <AddButton label="Add Implant" onClick={() => setShowPicker(true)} />
-          ) : (
-            <ViewButton label="View Implants" onClick={() => setShowPicker(true)} />
-          )}
+          <ScreenAddButton
+            editable={editable}
+            add="Add Implant"
+            view="View Implants"
+            onClick={() => setShowPicker(true)}
+          />
         </div>
 
         {cybernetics.length === 0 && archeotechCyberneticItems.length === 0 && (
@@ -926,7 +967,7 @@ export function CyberneticsTab({
 
         <IndependentCardGrid items={implantRows} />
         {archeotechCyberneticRows}
-      </section>
+      </SwipeTabPanel>
 
       {showIntegratedPicker && (
         <IntegratedWeaponPicker

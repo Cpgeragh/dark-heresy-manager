@@ -1,5 +1,6 @@
 // src/pages/CharacterSheet/SkillsTab/index.tsx
 
+import { ScreenAddButton } from "../../../ui/ScreenAction";
 import { useState, useCallback, useMemo } from "react";
 import type {
   AlternateRankSelection,
@@ -18,8 +19,6 @@ import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { useSwipeableTabs } from "../../../hooks/useSwipeableTabs";
 import { getNextSkillTierAccess, getUnlockedSkillTrainingCosts } from "shared-rules";
 import { buildSkillCatalogue, getSkillDefinition } from "../../../utils/skillUtils";
-import { AddButton } from "../../../ui/buttons/AddButton";
-import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { InfoModal } from "../../../components/InfoModal";
 import { SegmentedTabs, type SegmentedTabOption } from "../../../ui/SegmentedTabs";
@@ -33,7 +32,6 @@ import {
 import {
   uiSectionColumns,
   uiInfoModalWrapper,
-  uiSection,
   uiTextPlaceholder,
   uiTextDescription,
   uiStackBody,
@@ -41,6 +39,7 @@ import {
   uiStackPage,
   uiStackSection,
   uiSplitRow,
+  uiDesktopColumnDivider,
 } from "../../../ui/styles/editableStyles";
 import { SkillRow } from "./SkillRow";
 import { SkillGroupRow } from "./SkillGroupRow";
@@ -355,21 +354,19 @@ export function SkillsTab({
             <div className={uiSplitRow}>
               <SkillTypeHeading type={activeView} />
               {activeView === "basic" ? (
-                editable ? (
-                  <AddButton
-                    label="Add Basic Skill"
-                    onClick={() => setIsUntrainedBasicOpen(true)}
-                  />
-                ) : (
-                  <ViewButton
-                    label="View Basic Skills"
-                    onClick={() => setIsUntrainedBasicOpen(true)}
-                  />
-                )
-              ) : editable ? (
-                <AddButton label="Add Advanced Skill" onClick={() => setIsAddOpen(true)} />
+                <ScreenAddButton
+                  editable={editable}
+                  add="Add Basic Skill"
+                  view="View Basic Skills"
+                  onClick={() => setIsUntrainedBasicOpen(true)}
+                />
               ) : (
-                <ViewButton label="View Advanced Skills" onClick={() => setIsAddOpen(true)} />
+                <ScreenAddButton
+                  editable={editable}
+                  add="Add Advanced Skill"
+                  view="View Advanced Skills"
+                  onClick={() => setIsAddOpen(true)}
+                />
               )}
             </div>
             {activeView === "basic" ? (
@@ -385,28 +382,27 @@ export function SkillsTab({
         </div>
       ) : (
         <div className={`${uiSectionColumns} grid grid-cols-2`}>
-          <section className={`${uiSection} ${uiStackSection}`}>
+          <section className={uiStackSection}>
             <div className={uiSplitRow}>
               <SkillTypeHeading type="basic" />
-              {editable ? (
-                <AddButton label="Add Basic Skill" onClick={() => setIsUntrainedBasicOpen(true)} />
-              ) : (
-                <ViewButton
-                  label="View Basic Skills"
-                  onClick={() => setIsUntrainedBasicOpen(true)}
-                />
-              )}
+              <ScreenAddButton
+                editable={editable}
+                add="Add Basic Skill"
+                view="View Basic Skills"
+                onClick={() => setIsUntrainedBasicOpen(true)}
+              />
             </div>
             {renderBasicSection()}
           </section>
-          <section className={`${uiSection} ${uiStackSection}`}>
+          <section className={`${uiStackSection} ${uiDesktopColumnDivider}`}>
             <div className={uiSplitRow}>
               <SkillTypeHeading type="advanced" />
-              {editable ? (
-                <AddButton label="Add Advanced Skill" onClick={() => setIsAddOpen(true)} />
-              ) : (
-                <ViewButton label="View Advanced Skills" onClick={() => setIsAddOpen(true)} />
-              )}
+              <ScreenAddButton
+                editable={editable}
+                add="Add Advanced Skill"
+                view="View Advanced Skills"
+                onClick={() => setIsAddOpen(true)}
+              />
             </div>
             {advancedItems.length === 0 ? (
               <p className={`text-sm ${uiTextPlaceholder}`}>No advanced skills trained yet.</p>

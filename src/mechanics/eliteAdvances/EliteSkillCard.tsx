@@ -33,6 +33,8 @@ interface EliteSkillCardProps {
   cost?: number;
   /** Picker-only labelled lines, such as Unlocked by and Prerequisites. */
   pickerLines?: ReactNode;
+  /** The name shown inside a family list, without the family's own name. */
+  displayName?: string;
 }
 
 /** One skill tier bought through an Elite Advance: the regular skill card without Upgrade and Downgrade. */
@@ -47,6 +49,7 @@ export function EliteSkillCard({
   onSelect,
   cost,
   pickerLines,
+  displayName,
 }: EliteSkillCardProps) {
   const total = skill.total ?? "—";
   const characteristicName = CHAR_FULL_LABEL[skill.characteristic].replace(/\s+\([^)]+\)$/, "");
@@ -54,7 +57,7 @@ export function EliteSkillCard({
 
   return (
     <OwnedEntryRow
-      name={skill.name}
+      name={displayName ?? skill.name}
       editable={editable}
       information={getSkillInfoContent(skill)}
       informationAs="span"

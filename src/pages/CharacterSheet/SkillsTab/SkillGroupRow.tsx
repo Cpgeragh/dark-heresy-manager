@@ -2,7 +2,7 @@ import { uiChipRow, uiStackList } from "../../../ui/styles/editableStyles";
 
 // src/pages/CharacterSheet/SkillsTab/SkillGroupRow.tsx
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ReactNode } from "react";
 import type { SkillAdvanceLevel } from "../../../types/Character";
 import {
   CHAR_LABEL,
@@ -24,14 +24,16 @@ interface SkillGroupRowProps {
   getNextTierAccess?: (skillId: string, level: SkillAdvanceLevel) => SkillTierAccess;
 }
 
-export function SkillGroupRow({
+/** The card that holds the skills of one family, such as Ciphers; the skill cards open inside it. */
+export function SkillFamilyCard({
   category,
   skills,
-  editable,
-  updateLevel,
-  getNextTierAccess,
-}: SkillGroupRowProps) {
-  recordComponentRender("SkillGroupRow");
+  children,
+}: {
+  category: string;
+  skills: readonly SkillWithComputed[];
+  children: ReactNode;
+}) {
   const [expanded, setExpanded] = useState(false);
   const toggle = useCallback(() => setExpanded((p) => !p), []);
   const characteristics = getSkillGroupCharacteristics(skills);
@@ -61,17 +63,31 @@ export function SkillGroupRow({
         </div>
       }
     >
-      <div className={uiStackList}>
-        {skills.map((skill) => (
-          <SkillRow
-            key={skill.id}
-            skill={skill}
-            editable={editable}
-            updateLevel={updateLevel}
-            nextTierAccess={getNextTierAccess?.(skill.id, skill.level)}
-          />
-        ))}
-      </div>
+      <div className={uiStackList}>{children}</div>
     </AccordionCard>
+  );
+}
+
+export function SkillGroupRow({
+  category,
+  skills,
+  editable,
+  updateLevel,
+  getNextTierAccess,
+}: SkillGroupRowProps) {
+  recordComponentRender("SkillGroupRow");
+
+  return (
+    <SkillFamilyCard category={category} skills={skills}>
+      {skills.map((skill) => (
+        <SkillRow
+          key={skill.id}
+          skill={skill}
+          editable={editable}
+          updateLevel={updateLevel}
+          nextTierAccess={getNextTierAccess?.(skill.id, skill.level)}
+        />
+      ))}
+    </SkillFamilyCard>
   );
 }

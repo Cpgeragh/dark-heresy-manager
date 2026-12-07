@@ -1,5 +1,10 @@
 // src/pages/CharacterSheet/ArmourTab/index.tsx
 
+import { ScreenAction } from "../../../ui/ScreenAction";
+import { SwipeTabPanel } from "../../../ui/SwipeTabPanel";
+import { SegmentedTabs, type SegmentedTabOption } from "../../../ui/SegmentedTabs";
+import { useSwipeableTabs } from "../../../hooks/useSwipeableTabs";
+import { ScreenAddButton } from "../../../ui/ScreenAction";
 import { useState, useCallback, useMemo } from "react";
 import type {
   WornArmourPiece,
@@ -21,11 +26,7 @@ import { ForceFieldRow } from "./ForceFieldRow";
 import { PieceRow } from "./PieceRow";
 import { ArcheotechArmourRow } from "./ArcheotechArmourRow";
 import { ArcheotechForceFieldRow } from "./ArcheotechForceFieldRow";
-import { Button } from "../../../ui/buttons/Button";
-import { AddButton } from "../../../ui/buttons/AddButton";
-import { ViewButton } from "../../../ui/buttons/ViewButton";
 import {
-  uiSection,
   uiTextPlaceholder,
   uiInfoModalWrapper,
   uiStackPage,
@@ -62,6 +63,11 @@ import {
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { keepPersonalNotes } from "../../../utils/personalNotes";
+import {
+  colourActiveSky,
+  colourActiveRose,
+  colourActiveEmerald,
+} from "../../../ui/styles/colourTokens";
 
 interface ArmourTabProps {
   campaignId: string;
@@ -89,6 +95,15 @@ interface EditingArmourDefinition {
   libraryItem: CampaignCustomItem<"armour">;
 }
 
+type ArmourSection = "worn" | "stowed" | "fields";
+const ARMOUR_SECTIONS = ["worn", "stowed", "fields"] as const satisfies readonly ArmourSection[];
+const ARMOUR_TABS = [
+  { value: "worn", label: "Worn", activeClassName: colourActiveSky },
+  { value: "stowed", label: "Stowed", activeClassName: colourActiveRose },
+  { value: "fields", label: "Force Fields", activeClassName: colourActiveEmerald },
+] as const satisfies readonly SegmentedTabOption<ArmourSection>[];
+const ARMOUR_TABS_ID = "armour-sections";
+
 export function ArmourTab({
   campaignId,
   characterId,
@@ -107,6 +122,12 @@ export function ArmourTab({
   career,
 }: ArmourTabProps) {
   recordComponentRender("ArmourTab");
+  const [activeSection, setActiveSection] = useState<ArmourSection>("worn");
+  const {
+    containerRef,
+    transitionClass,
+    switchTo: showSection,
+  } = useSwipeableTabs(ARMOUR_SECTIONS, activeSection, setActiveSection);
   const [showPicker, setShowPicker] = useState(false);
   const [showFieldPicker, setShowFieldPicker] = useState(false);
   const [showCustomForm, setShowCustomForm] = useState(false);
@@ -508,6 +529,11 @@ export function ArmourTab({
     ]
   );
 
+  const openArmourPicker = (mode: "worn" | "stowed") => {
+    setPickerMode(mode);
+    setShowPicker(true);
+  };
+
   if (armourError) {
     return <ErrorState>Unable to load custom armour items.</ErrorState>;
   }
@@ -524,7 +550,7 @@ export function ArmourTab({
     <div className={uiStackPage}>
       <section>
         <SectionHeader className="mb-2">Location Summary</SectionHeader>
-        <div className={uiSection}>
+        <div>
           <div className={uiTableScroll}>
             <table className={`${uiTable} lg:table-fixed`} aria-label="Armour location summary">
               <thead>
@@ -610,99 +636,128 @@ export function ArmourTab({
         </div>
       </section>
 
-      <section className={uiStackSection}>
-        <div className={uiSplitRow}>
-          <SectionHeader>Worn</SectionHeader>
-          <Button
-            size="sm"
-            onClick={() => {
-              setPickerMode("worn");
-              setShowPicker(true);
-            }}
-          >
-            {editable ? "Equip Armour" : "View"}
-          </Button>
-        </div>
-        {worn.length === 0 && archeotechArmourWorn.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No armour worn.</p>
-        )}
-        {worn.length > 0 && (
-          <IndependentCardGrid items={worn.map((piece) => renderArmourRow(piece, true))} />
-        )}
-        {archeotechArmourWorn.length > 0 && (
-          <IndependentCardGrid
-            items={archeotechArmourWorn.map((item) => (
-              <ArcheotechArmourRow
-                key={item.id}
-                item={item}
-                editable={editable}
-                onToggleEquip={() => toggleEquipArcheotech(item.id)}
-                onRemove={() => removeArcheotech(item.id)}
-              />
-            ))}
+      <div ref={containerRef} className={uiStackPage}>
+        <div className="lg:hidden">
+          <SegmentedTabs
+            id={ARMOUR_TABS_ID}
+            ariaLabel="Armour sections"
+            options={ARMOUR_TABS}
+            value={activeSection}
+            onChange={showSection}
           />
-        )}
-      </section>
-
-      <section className={uiStackSection}>
-        <div className={uiSplitRow}>
-          <SectionHeader>Stowed</SectionHeader>
-          <Button
-            size="sm"
-            onClick={() => {
-              setPickerMode("stowed");
-              setShowPicker(true);
-            }}
-          >
-            {editable ? "Stow Armour" : "View"}
-          </Button>
         </div>
-        {stowed.length === 0 && archeotechArmourStowed.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No armour stowed.</p>
-        )}
-        {stowed.length > 0 && (
-          <IndependentCardGrid items={stowed.map((piece) => renderArmourRow(piece, false))} />
-        )}
-        {archeotechArmourStowed.length > 0 && (
-          <IndependentCardGrid
-            items={archeotechArmourStowed.map((item) => (
-              <ArcheotechArmourRow
-                key={item.id}
-                item={item}
-                editable={editable}
-                onToggleEquip={() => toggleEquipArcheotech(item.id)}
-                onRemove={() => removeArcheotech(item.id)}
-              />
-            ))}
-          />
-        )}
-      </section>
 
-      <section className={uiStackSection}>
-        <div className={uiSplitRow}>
-          <SectionHeader>Force Fields</SectionHeader>
-          {editable ? (
-            <AddButton label="Add Force Field" onClick={() => setShowFieldPicker(true)} />
-          ) : (
-            <ViewButton label="View Force Fields" onClick={() => setShowFieldPicker(true)} />
+        <SwipeTabPanel
+          as="section"
+          groupId={ARMOUR_TABS_ID}
+          value="worn"
+          active={activeSection === "worn"}
+          transitionClass={transitionClass}
+          showOnLarge
+          className={uiStackSection}
+        >
+          <div className={uiSplitRow}>
+            <SectionHeader>Worn</SectionHeader>
+            <ScreenAction
+              label={editable ? "Equip Armour" : "View"}
+              view={!editable}
+              onClick={() => openArmourPicker("worn")}
+            />
+          </div>
+          {worn.length === 0 && archeotechArmourWorn.length === 0 && (
+            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No armour worn.</p>
           )}
-        </div>
-        {forceFields.length === 0 && archeotechForceFieldItems.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No force field equipped.</p>
-        )}
-        {forceFields.length > 0 && (
-          <IndependentCardGrid items={forceFields.map(renderForceFieldRow)} />
-        )}
-        {archeotechForceFieldItems.map((item) => (
-          <ArcheotechForceFieldRow
-            key={item.id}
-            item={item}
-            editable={editable}
-            onToggleEquip={() => toggleEquipArcheotech(item.id)}
-            onRemove={() => removeArcheotech(item.id)}
-          />
-        ))}
-      </section>
+          {worn.length > 0 && (
+            <IndependentCardGrid items={worn.map((piece) => renderArmourRow(piece, true))} />
+          )}
+          {archeotechArmourWorn.length > 0 && (
+            <IndependentCardGrid
+              items={archeotechArmourWorn.map((item) => (
+                <ArcheotechArmourRow
+                  key={item.id}
+                  item={item}
+                  editable={editable}
+                  onToggleEquip={() => toggleEquipArcheotech(item.id)}
+                  onRemove={() => removeArcheotech(item.id)}
+                />
+              ))}
+            />
+          )}
+        </SwipeTabPanel>
+
+        <SwipeTabPanel
+          as="section"
+          groupId={ARMOUR_TABS_ID}
+          value="stowed"
+          active={activeSection === "stowed"}
+          transitionClass={transitionClass}
+          showOnLarge
+          className={uiStackSection}
+        >
+          <div className={uiSplitRow}>
+            <SectionHeader>Stowed</SectionHeader>
+            <ScreenAction
+              label={editable ? "Stow Armour" : "View"}
+              view={!editable}
+              onClick={() => openArmourPicker("stowed")}
+            />
+          </div>
+          {stowed.length === 0 && archeotechArmourStowed.length === 0 && (
+            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No armour stowed.</p>
+          )}
+          {stowed.length > 0 && (
+            <IndependentCardGrid items={stowed.map((piece) => renderArmourRow(piece, false))} />
+          )}
+          {archeotechArmourStowed.length > 0 && (
+            <IndependentCardGrid
+              items={archeotechArmourStowed.map((item) => (
+                <ArcheotechArmourRow
+                  key={item.id}
+                  item={item}
+                  editable={editable}
+                  onToggleEquip={() => toggleEquipArcheotech(item.id)}
+                  onRemove={() => removeArcheotech(item.id)}
+                />
+              ))}
+            />
+          )}
+        </SwipeTabPanel>
+
+        <SwipeTabPanel
+          as="section"
+          groupId={ARMOUR_TABS_ID}
+          value="fields"
+          active={activeSection === "fields"}
+          transitionClass={transitionClass}
+          showOnLarge
+          className={uiStackSection}
+        >
+          <div className={uiSplitRow}>
+            <SectionHeader>Force Fields</SectionHeader>
+            <ScreenAddButton
+              editable={editable}
+              add="Add Force Field"
+              view="View Force Fields"
+              onClick={() => setShowFieldPicker(true)}
+            />
+          </div>
+          {forceFields.length === 0 && archeotechForceFieldItems.length === 0 && (
+            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No force field equipped.</p>
+          )}
+          {forceFields.length > 0 && (
+            <IndependentCardGrid items={forceFields.map(renderForceFieldRow)} />
+          )}
+          {archeotechForceFieldItems.map((item) => (
+            <ArcheotechForceFieldRow
+              key={item.id}
+              item={item}
+              editable={editable}
+              onToggleEquip={() => toggleEquipArcheotech(item.id)}
+              onRemove={() => removeArcheotech(item.id)}
+            />
+          ))}
+        </SwipeTabPanel>
+      </div>
 
       {editable && showCustomForm && (
         <CustomPieceForm

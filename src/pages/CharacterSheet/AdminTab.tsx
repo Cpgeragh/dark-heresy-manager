@@ -9,7 +9,6 @@ import { ErrorState } from "../../ui/ErrorState";
 import { PendingOverlay } from "../../ui/PendingOverlay";
 import { SectionHeader } from "../../ui/SectionHeader";
 import {
-  uiSection,
   uiTextPlaceholder,
   uiTextMeta,
   uiTextBody,
@@ -85,7 +84,7 @@ export function AdminTab({
       )}
 
       {/* OWNERSHIP */}
-      <section className={uiSection}>
+      <section>
         <div className={`${uiSplitRow} mb-2`}>
           <SectionHeader as="h3">Ownership</SectionHeader>
           <Chip colour="slate">DM authority</Chip>
@@ -158,7 +157,7 @@ export function AdminTab({
       )}
 
       {/* CLAIM HISTORY */}
-      <section className={`${uiSection} relative`}>
+      <section className="relative">
         <div className={`${uiSplitRow} mb-2`}>
           <SectionHeader as="h3">Claim History</SectionHeader>
           <Chip colour="slate">Immutable</Chip>

@@ -1,3 +1,4 @@
+import { ScreenAddButton } from "../../ui/ScreenAction";
 import { useState } from "react";
 import { FormField } from "../../components/FormField";
 import { InfoModal } from "../../components/InfoModal";
@@ -6,11 +7,9 @@ import type {
   InsanityDisorderSeverity,
   InsanityTraumaEntry,
 } from "../../types/Character";
-import { AddButton } from "../../ui/buttons/AddButton";
 import { EntryActionButton } from "../../ui/buttons/EntryActionButton";
 import { OwnedEntryRow } from "../../ui/OwnedEntryRow";
 import { entryNotesLine } from "../../ui/entryNotesLine";
-import { ViewButton } from "../../ui/buttons/ViewButton";
 import { Chip } from "../../ui/chips/Chip";
 import { RollChip } from "../../ui/chips/RollChip";
 import { SectionHeader } from "../../ui/SectionHeader";
@@ -200,11 +199,12 @@ export function TraumaHeader({ editable, onAdd }: { editable: boolean; onAdd: ()
           />
         </span>
       </span>
-      {editable ? (
-        <AddButton label="Add Trauma" onClick={onAdd} />
-      ) : (
-        <ViewButton label="View Temporary Trauma" onClick={onAdd} />
-      )}
+      <ScreenAddButton
+        editable={editable}
+        add="Add Trauma"
+        view="View Temporary Trauma"
+        onClick={onAdd}
+      />
     </div>
   );
 }
@@ -243,11 +243,12 @@ export function DisordersHeader({ editable, onAdd }: { editable: boolean; onAdd:
   return (
     <div className={`${uiSplitRow}`}>
       <SectionHeader>Disorders</SectionHeader>
-      {editable ? (
-        <AddButton label="Add Disorder" onClick={onAdd} />
-      ) : (
-        <ViewButton label="View Disorders" onClick={onAdd} />
-      )}
+      <ScreenAddButton
+        editable={editable}
+        add="Add Disorder"
+        view="View Disorders"
+        onClick={onAdd}
+      />
     </div>
   );
 }

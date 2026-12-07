@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import { getRecoveryCode, rotateRecoveryCode } from "../services/identityService";
 import { markRecoveryCodeBackedUp } from "../services/userAccountService";
 import { useToast } from "./Toast";
+import { RecoveryCodeDisplay } from "../ui/RecoveryCodeDisplay";
 import { Button } from "../ui/buttons/Button";
 import { WarningIcon } from "../ui/icons/WarningIcon";
 import {
@@ -15,13 +16,7 @@ import {
   colourNoticeAmberTitle,
   colourNoticeAmberText,
 } from "../ui/styles/colourTokens";
-import {
-  uiCodeBox,
-  uiCodeText,
-  uiNoticeBox,
-  uiStackSection,
-  uiButtonRow,
-} from "../ui/styles/editableStyles";
+import { uiNoticeBox, uiStackSection, uiButtonRow } from "../ui/styles/editableStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 
 interface Props {
@@ -89,9 +84,7 @@ export function RecoveryBackupBanner({
       </p>
       {code ? (
         <>
-          <div className={uiCodeBox}>
-            <span className={uiCodeText}>{code}</span>
-          </div>
+          <RecoveryCodeDisplay code={code} />
           <div className={uiButtonRow}>
             <Button
               variant="ghost"

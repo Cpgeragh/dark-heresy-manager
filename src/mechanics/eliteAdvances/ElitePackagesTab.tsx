@@ -1,3 +1,4 @@
+import { ScreenAddButton } from "../../ui/ScreenAction";
 import { useMemo, useState } from "react";
 import { ELITE_ADVANCES, makeCurrentRankPurchase, type EliteAdvanceData } from "shared-rules";
 import type {
@@ -16,15 +17,12 @@ import type {
   Character,
 } from "../../types/Character";
 import { SectionHeader } from "../../ui/SectionHeader";
-import { AddButton } from "../../ui/buttons/AddButton";
-import { ViewButton } from "../../ui/buttons/ViewButton";
 import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
 import { EntryDetailLine } from "../../ui/EntryDetailLine";
 import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import {
   editableInputClass,
-  uiSection,
   uiSplitRow,
   uiStackList,
   uiTextPlaceholder,
@@ -285,13 +283,14 @@ export function ElitePackagesTab({
     <div>
       <div className={`${uiSplitRow} mb-3`}>
         <SectionHeader>Elite Packages</SectionHeader>
-        {editable ? (
-          <AddButton label="Add Elite Package" onClick={() => setShowPicker(true)} />
-        ) : (
-          <ViewButton label="View Elite Packages" onClick={() => setShowPicker(true)} />
-        )}
+        <ScreenAddButton
+          editable={editable}
+          add="Add Elite Package"
+          view="View Elite Packages"
+          onClick={() => setShowPicker(true)}
+        />
       </div>
-      <section className={`${uiSection} ${uiStackList}`}>
+      <section className={uiStackList}>
         {entries.length === 0 && (
           <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
             No Elite Packages purchased.

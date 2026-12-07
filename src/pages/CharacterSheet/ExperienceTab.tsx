@@ -25,7 +25,6 @@ import {
   uiInfoModalWrapper,
   uiCardTitle,
   uiSection,
-  uiSectionShell,
   uiTextBody,
   uiTextLabel,
   uiTextError,
@@ -47,6 +46,8 @@ import {
   uiSplitRowTop,
   uiDividerBottom,
   uiDividerSection,
+  uiDesktopColumnDivider,
+  uiDividerLeft,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { Chip } from "../../ui/chips/Chip";
@@ -650,7 +651,7 @@ function RankUpModal({
         )}
 
         {appliedRankUpCosts.length === 0 ? (
-          <section className={`${uiSectionShell} ${uiStackSection} p-3`}>
+          <section className={uiStackSection}>
             <div>
               <SectionHeader as="h3">Final XP Adjustments</SectionHeader>
               <p className={`mt-1 text-sm lg:text-base ${uiTextBody}`}>
@@ -667,7 +668,7 @@ function RankUpModal({
             </Button>
           </section>
         ) : (
-          <section className={`${uiSectionShell} ${uiStackList} p-3`}>
+          <section className={uiStackList}>
             <div className={uiTextLabel}>Applied Rank Up XP Cost</div>
             <div className={`${uiSplitRowTop} text-sm lg:text-base`}>
               <div className={uiLabelValueGrid}>
@@ -730,12 +731,10 @@ function RankEntryList({
   entries,
   emptyText,
   showKind = true,
-  boxed = false,
 }: {
   entries: readonly RankCardEntry[];
   emptyText: string;
   showKind?: boolean;
-  boxed?: boolean;
 }) {
   if (entries.length === 0) {
     return <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>{emptyText}</p>;
@@ -746,11 +745,7 @@ function RankEntryList({
       {entries.map((entry) => (
         <li
           key={entry.id}
-          className={
-            boxed
-              ? `${uiSection} ${uiSplitRowTop}`
-              : `${uiSplitRowTop} ${uiDividerBottom} pb-2 last:border-b-0 last:pb-0`
-          }
+          className={`${uiSplitRowTop} ${uiDividerBottom} pb-2 last:border-b-0 last:pb-0`}
         >
           <div className={`min-w-0 ${uiStackField}`}>
             <div className={`text-sm ${colourTextPrimary} lg:text-base`}>{entry.name}</div>
@@ -778,12 +773,13 @@ function CareerPurchaseGroup({
 
   return (
     <AccordionCard
+      tone="row"
       name={label}
       label={label}
       expanded={expanded}
       onToggle={() => setExpanded((value) => !value)}
     >
-      <RankEntryList entries={entries} emptyText="" showKind={false} boxed />
+      <RankEntryList entries={entries} emptyText="" showKind={false} />
     </AccordionCard>
   );
 }
@@ -827,7 +823,7 @@ function RankLedgerSection({
   groupCareerPurchases?: boolean;
 }) {
   return (
-    <section className={`${uiSectionShell} ${uiStackSection} p-3 lg:p-4 ${className}`.trim()}>
+    <section className={`${uiStackSection} ${className}`.trim()}>
       <div className={uiSplitRow}>
         <SectionHeader as="h3">{title}</SectionHeader>
         <span className={`shrink-0 font-code text-sm ${uiTextBody}`}>{total} XP</span>
@@ -848,7 +844,9 @@ function RankDetailsSwitcher({ card }: { card: RankCard }) {
     containerRef,
     transitionClass,
     switchTo: showSection,
-  } = useSwipeableTabs(RANK_DETAIL_KEYS, activeSection, setActiveSection);
+  } = useSwipeableTabs(RANK_DETAIL_KEYS, activeSection, setActiveSection, {
+    keepWithinArea: true,
+  });
 
   const renderSection = (section: RankDetailKey, className = "") =>
     section === "career" ? (
@@ -893,7 +891,7 @@ function RankDetailsSwitcher({ card }: { card: RankCard }) {
 
       <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
         {renderSection("career")}
-        {renderSection("additional")}
+        <div className={uiDesktopColumnDivider}>{renderSection("additional")}</div>
       </div>
     </>
   );
@@ -960,9 +958,7 @@ export function ExperienceTab({
       {!editable && <Chip colour="slate">Read-only</Chip>}
 
       <section className={`${uiSummaryGrid} grid-cols-3`}>
-        <div
-          className={`${uiSectionShell} flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4`}
-        >
+        <div className="flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4">
           <div className={`mb-1 w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>Total XP</div>
           <div
             className={`w-full text-center font-code text-xl font-semibold ${colourTextPrimary} sm:text-2xl lg:text-3xl`}
@@ -972,7 +968,7 @@ export function ExperienceTab({
         </div>
 
         <div
-          className={`${uiSectionShell} flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4`}
+          className={`flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4 ${uiDividerLeft}`}
         >
           <div className={`mb-1 w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>Spent XP</div>
           <div
@@ -983,7 +979,7 @@ export function ExperienceTab({
         </div>
 
         <div
-          className={`${uiSectionShell} flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4`}
+          className={`flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4 ${uiDividerLeft}`}
         >
           <div className={`mb-1 w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>Remaining XP</div>
           <div
@@ -1040,7 +1036,7 @@ export function ExperienceTab({
       {progression && (
         <section className={uiStackSection}>
           <SectionHeader>Rank Progression</SectionHeader>
-          <div className={`${uiSection} ${uiStackBody}`}>
+          <div className={uiStackBody}>
             <div className={uiSplitRow}>
               <div>
                 <div className={uiTextLabel}>Current Rank</div>
@@ -1110,7 +1106,7 @@ export function ExperienceTab({
         <SectionHeader>Career Rank Ledger</SectionHeader>
 
         {rankCards.length === 0 ? (
-          <div className={uiSection}>
+          <div>
             <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
               Select a Career and Rank to begin the Rank ledger.
             </p>

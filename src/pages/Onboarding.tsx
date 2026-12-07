@@ -13,18 +13,16 @@ import { completeOnboarding, discardOnboardingSetup } from "../services/userAcco
 import { saveFirstName } from "../services/profileService";
 import {
   editableInputClass,
-  uiCodeBox,
-  uiCodeText,
   uiDividerTop,
   uiInfoModalWrapper,
   uiPanelEdgePadding,
-  uiTextMeta,
   uiStackBody,
   uiStackList,
 } from "../ui/styles/editableStyles";
 import { Button } from "../ui/buttons/Button";
 import { TitleHeaderActionButton } from "../ui/buttons/TitleHeaderActionButton";
 import { ArrowLeft } from "../ui/icons/PickerArrows";
+import { RecoveryCodeDisplay } from "../ui/RecoveryCodeDisplay";
 import { Panel } from "../ui/Panel";
 import { IdentityRecoveryForm } from "../components/IdentityRecoveryForm";
 import { useIdentityRecoveryFlow } from "../hooks/useIdentityRecoveryFlow";
@@ -520,12 +518,7 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
                       Use this code to connect another device or recover your account.
                     </p>
 
-                    <div className={uiCodeBox}>
-                      <p className={`${uiTextMeta} font-semibold uppercase tracking-widest mb-2`}>
-                        Recovery Code
-                      </p>
-                      <span className={uiCodeText}>{code}</span>
-                    </div>
+                    <RecoveryCodeDisplay code={code} />
 
                     <p className={`text-sm lg:text-base ${colourAmberPlain} text-center`}>
                       Keep it private. Anyone with this code may be able to access your account.

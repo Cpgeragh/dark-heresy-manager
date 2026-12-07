@@ -1,5 +1,6 @@
 // src/pages/CharacterSheet.tsx
 
+import { FloatingSpot } from "../ui/FloatingSpot";
 import {
   lazy,
   memo,
@@ -88,14 +89,7 @@ import { TitleToolbar } from "../ui/TitleToolbar";
 import { PageShell } from "../ui/PageShell";
 import { ErrorPage } from "../ui/ErrorPage";
 import { ChevronUpIcon } from "../ui/icons/ChevronUpIcon";
-import {
-  uiSectionShell,
-  uiTextBody,
-  uiTextError,
-  uiTextMeta,
-  uiStackBody,
-  uiSplitRow,
-} from "../ui/styles/editableStyles";
+import { uiTextBody, uiTextError, uiStackBody } from "../ui/styles/editableStyles";
 import {
   CampaignCustomItemsScope,
   useCampaignCustomItemsRaw,
@@ -105,15 +99,11 @@ import { PersonalNotesContext, type SavePersonalNotes } from "../context/Persona
 import { useToast } from "../components/Toast";
 import { buildPersonalNotesChange } from "../utils/personalNotes";
 import { withVitalsWithinTotals } from "../mechanics/talents/vitalsTotals";
-import { ToggleButton } from "../ui/buttons/ToggleButton";
 import {
   colourAmberPlain,
-  colourEditOverrideSurface,
-  colourToggleSelected,
   colourFillFloating,
   colourShadowRaised,
 } from "../ui/styles/colourTokens";
-import { uiCorner } from "../ui/styles/shapeStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 
 const TalentsTab = memo(
@@ -246,9 +236,6 @@ export default function CharacterSheet({
     isDM,
     isDMLoading,
     memberIds,
-
-    dmReadOnly,
-    toggleDmReadOnly,
 
     getCharField,
     getEffectiveCharTotal,
@@ -418,6 +405,8 @@ export default function CharacterSheet({
     clearKebabContent,
     setChatTarget,
     clearChatTarget,
+    setHeaderTitle,
+    clearHeaderTitle,
   } = useHeaderExtensionSetters();
 
   const characterRouteKey = path ? `${path.campaignId}/${path.characterId}` : null;
@@ -532,6 +521,12 @@ export default function CharacterSheet({
   const characterOwnerId = character?.userId ?? null;
   const characterDisplayName = character?.header?.characterName;
   const characterLoaded = Boolean(character);
+  // The character's name takes the place of the app's name in the top bar.
+  useLayoutEffect(() => {
+    if (!routeActive || !characterLoaded) return;
+    setHeaderTitle(characterDisplayName?.trim() || "Unnamed Character");
+    return () => clearHeaderTitle();
+  }, [routeActive, characterLoaded, characterDisplayName, setHeaderTitle, clearHeaderTitle]);
   useLayoutEffect(() => {
     if (!routeActive || !path || !characterLoaded) return;
     setChatTarget({
@@ -837,9 +832,6 @@ export default function CharacterSheet({
     );
   }
 
-  // Visual cue for DM override mode
-  const dmOverrideActive = isDM && !dmReadOnly;
-
   const TAB_TITLES: Record<TabId, string> = {
     vitals: "Vitals",
     insanity: "Insanity",
@@ -866,10 +858,6 @@ export default function CharacterSheet({
     admin: "Admin",
   };
 
-  const containerClass = dmOverrideActive
-    ? `${uiCorner} border p-4 lg:p-5 transition-colors ${colourEditOverrideSurface}`
-    : `${uiSectionShell} p-4 lg:p-5 transition-colors`;
-
   const sheetContent = (
     <CampaignCustomItemsScope
       campaignId={params.campaignId ?? ""}
@@ -877,28 +865,11 @@ export default function CharacterSheet({
       mode={isDM ? "admin" : "picker"}
       result={{ items: customItems, loading: customItemsLoading, error: customItemsError }}
     >
-      <PageShell title={characterDisplayName?.trim() || "Unnamed Character"}>
+      <PageShell>
         {ownerProfileError && (
           <p className={`text-sm lg:text-base ${colourAmberPlain}`}>
             Unable to refresh the owner&apos;s profile name; showing the stored name.
           </p>
-        )}
-
-        {/* DM NAV / OVERRIDE BAR */}
-        {isDM && (
-          <div className={`${uiSectionShell} ${uiSplitRow} p-2`}>
-            <span className={uiTextMeta}>DM View</span>
-
-            <ToggleButton
-              selected={!dmReadOnly}
-              selectedClassName={colourToggleSelected.amber}
-              onClick={toggleDmReadOnly}
-              aria-label={dmReadOnly ? "Enable editing mode" : "Disable editing mode"}
-              className="text-xs lg:text-sm px-3 lg:px-4 py-1 lg:py-1.5"
-            >
-              {dmReadOnly ? "Read-only" : "Editing enabled"}
-            </ToggleButton>
-          </div>
         )}
 
         {/* Balanced page toolbar: navigation, centred title, matching spacer */}
@@ -916,380 +887,378 @@ export default function CharacterSheet({
         />
 
         {/* CONTENT CONTAINER */}
-        <div
-          className={`${containerClass} relative`}
-          role="tabpanel"
-          aria-label={`${activeTab} content`}
-        >
-          <ErrorBoundary
-            fallback={
-              <div className={`p-6 text-center ${uiStackBody}`}>
-                <div>
-                  <p className="text-lg font-semibold mb-2">Failed to load this tab</p>
-                  <p className={`text-sm lg:text-base ${uiTextError}`}>
-                    An error occurred while displaying this content.
-                  </p>
+        <div className="relative" role="tabpanel" aria-label={`${activeTab} content`}>
+          <FloatingSpot>
+            <ErrorBoundary
+              fallback={
+                <div className={`p-6 text-center ${uiStackBody}`}>
+                  <div>
+                    <p className="text-lg font-semibold mb-2">Failed to load this tab</p>
+                    <p className={`text-sm lg:text-base ${uiTextError}`}>
+                      An error occurred while displaying this content.
+                    </p>
+                  </div>
+                  <Button variant="secondary" onClick={() => handleTabChange("vitals")}>
+                    Back to Overview
+                  </Button>
                 </div>
-                <Button variant="secondary" onClick={() => handleTabChange("vitals")}>
-                  Back to Overview
-                </Button>
-              </div>
-            }
-          >
-            <Suspense fallback={<TabSuspenseFallback />}>
-              {activeTab === "vitals" && (
-                <VitalsTab
-                  character={character}
-                  editable={allowedToEdit}
-                  toughnessBonus={getCharBonus("t")}
-                  talents={character.talentsAndTraits}
-                  onUpdateWounds={handleUpdateWounds}
-                  onUpdateFate={handleUpdateFate}
-                />
-              )}
+              }
+            >
+              <Suspense fallback={<TabSuspenseFallback />}>
+                {activeTab === "vitals" && (
+                  <VitalsTab
+                    character={character}
+                    editable={allowedToEdit}
+                    toughnessBonus={getCharBonus("t")}
+                    talents={character.talentsAndTraits}
+                    onUpdateWounds={handleUpdateWounds}
+                    onUpdateFate={handleUpdateFate}
+                  />
+                )}
 
-              {activeTab === "insanity" && (
-                <InsanityTab
-                  insanity={character.insanity}
-                  talents={character.talentsAndTraits}
-                  career={character.header.career}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateInsanity}
-                />
-              )}
+                {activeTab === "insanity" && (
+                  <InsanityTab
+                    insanity={character.insanity}
+                    talents={character.talentsAndTraits}
+                    career={character.header.career}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateInsanity}
+                  />
+                )}
 
-              {activeTab === "corruption" && (
-                <CorruptionTab
-                  corruption={character.corruption}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateCorruption}
-                />
-              )}
+                {activeTab === "corruption" && (
+                  <CorruptionTab
+                    corruption={character.corruption}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateCorruption}
+                  />
+                )}
 
-              {activeTab === "stats" && (
-                <MemoizedCharacteristicsTab
-                  getCharField={getCharField}
-                  getEffectiveCharTotal={getEffectiveCharTotal}
-                  getCharBonus={getCharBonus}
-                  editable={allowedToEdit}
-                  modifierTotals={characteristicModifierTotals}
-                  modifierSources={characteristicModifierSources}
-                  talents={character.talentsAndTraits}
-                  career={character.header.career}
-                  rank={character.header.rank}
-                  alternateRanks={character.experience.alternateRanks}
-                  updateCharacteristic={updateCharacteristic}
-                />
-              )}
+                {activeTab === "stats" && (
+                  <MemoizedCharacteristicsTab
+                    getCharField={getCharField}
+                    getEffectiveCharTotal={getEffectiveCharTotal}
+                    getCharBonus={getCharBonus}
+                    editable={allowedToEdit}
+                    modifierTotals={characteristicModifierTotals}
+                    modifierSources={characteristicModifierSources}
+                    talents={character.talentsAndTraits}
+                    career={character.header.career}
+                    rank={character.header.rank}
+                    alternateRanks={character.experience.alternateRanks}
+                    updateCharacteristic={updateCharacteristic}
+                  />
+                )}
 
-              {activeTab === "skills" && (
-                <MemoizedSkillsTab
-                  skills={character.skills}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateSkills}
-                  getCharField={getCharField}
-                  modifierTotals={characteristicModifierTotals}
-                  talents={character.talentsAndTraits}
-                  career={character.header.career}
-                  rank={character.header.rank}
-                  alternateRanks={character.experience.alternateRanks}
-                />
-              )}
+                {activeTab === "skills" && (
+                  <MemoizedSkillsTab
+                    skills={character.skills}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateSkills}
+                    getCharField={getCharField}
+                    modifierTotals={characteristicModifierTotals}
+                    talents={character.talentsAndTraits}
+                    career={character.header.career}
+                    rank={character.header.rank}
+                    alternateRanks={character.experience.alternateRanks}
+                  />
+                )}
 
-              {activeTab === "talents" && (
-                <TalentsTab
-                  talents={character.talentsAndTraits}
-                  career={character.header.career}
-                  rank={character.header.rank}
-                  alternateRanks={character.experience.alternateRanks}
-                  psychic={character.psychic}
-                  cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
-                  rangedWeapons={character.rangedWeapons}
-                  meleeWeapons={character.meleeWeapons}
-                  archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
-                  insanity={character.insanity}
-                  willpowerBonus={getCharBonus("wp")}
-                  weaponTraining={character.weaponTraining}
-                  isDM={isDM}
-                  editable={allowedToEdit}
-                  onUpdateCharacter={saveCharacterFields}
-                />
-              )}
+                {activeTab === "talents" && (
+                  <TalentsTab
+                    talents={character.talentsAndTraits}
+                    career={character.header.career}
+                    rank={character.header.rank}
+                    alternateRanks={character.experience.alternateRanks}
+                    psychic={character.psychic}
+                    cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
+                    rangedWeapons={character.rangedWeapons}
+                    meleeWeapons={character.meleeWeapons}
+                    archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
+                    insanity={character.insanity}
+                    willpowerBonus={getCharBonus("wp")}
+                    weaponTraining={character.weaponTraining}
+                    isDM={isDM}
+                    editable={allowedToEdit}
+                    onUpdateCharacter={saveCharacterFields}
+                  />
+                )}
 
-              {activeTab === "elite-packages" && (
-                <ElitePackagesTab
-                  talents={character.talentsAndTraits}
-                  skills={character.skills}
-                  experience={character.experience}
-                  insanity={character.insanity}
-                  psychic={character.psychic}
-                  cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
-                  rangedWeapons={character.rangedWeapons}
-                  meleeWeapons={character.meleeWeapons}
-                  archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
-                  weaponTraining={character.weaponTraining}
-                  career={character.header.career}
-                  rank={character.header.rank}
-                  isDM={isDM}
-                  editable={allowedToEdit}
-                  onUpdateCharacter={saveCharacterFields}
-                />
-              )}
+                {activeTab === "elite-packages" && (
+                  <ElitePackagesTab
+                    talents={character.talentsAndTraits}
+                    skills={character.skills}
+                    experience={character.experience}
+                    insanity={character.insanity}
+                    psychic={character.psychic}
+                    cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
+                    rangedWeapons={character.rangedWeapons}
+                    meleeWeapons={character.meleeWeapons}
+                    archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
+                    weaponTraining={character.weaponTraining}
+                    career={character.header.career}
+                    rank={character.header.rank}
+                    isDM={isDM}
+                    editable={allowedToEdit}
+                    onUpdateCharacter={saveCharacterFields}
+                  />
+                )}
 
-              {activeTab === "elite-skills" && (
-                <EliteSkillsTab
-                  skills={character.skills}
-                  talents={character.talentsAndTraits}
-                  experience={character.experience}
-                  weaponTraining={character.weaponTraining}
-                  career={character.header.career}
-                  rank={character.header.rank}
-                  isDM={isDM}
-                  editable={allowedToEdit}
-                  getCharField={getCharField}
-                  modifierTotals={characteristicModifierTotals}
-                  onUpdateCharacter={saveCharacterFields}
-                />
-              )}
+                {activeTab === "elite-skills" && (
+                  <EliteSkillsTab
+                    skills={character.skills}
+                    talents={character.talentsAndTraits}
+                    experience={character.experience}
+                    weaponTraining={character.weaponTraining}
+                    career={character.header.career}
+                    rank={character.header.rank}
+                    isDM={isDM}
+                    editable={allowedToEdit}
+                    getCharField={getCharField}
+                    modifierTotals={characteristicModifierTotals}
+                    onUpdateCharacter={saveCharacterFields}
+                  />
+                )}
 
-              {activeTab === "elite-talents" && (
-                <EliteTalentsTab
-                  talents={character.talentsAndTraits}
-                  skills={character.skills}
-                  experience={character.experience}
-                  insanity={character.insanity}
-                  psychic={character.psychic}
-                  cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
-                  rangedWeapons={character.rangedWeapons}
-                  meleeWeapons={character.meleeWeapons}
-                  archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
-                  willpowerBonus={getCharBonus("wp")}
-                  weaponTraining={character.weaponTraining}
-                  career={character.header.career}
-                  rank={character.header.rank}
-                  isDM={isDM}
-                  editable={allowedToEdit}
-                  onUpdateCharacter={saveCharacterFields}
-                />
-              )}
+                {activeTab === "elite-talents" && (
+                  <EliteTalentsTab
+                    talents={character.talentsAndTraits}
+                    skills={character.skills}
+                    experience={character.experience}
+                    insanity={character.insanity}
+                    psychic={character.psychic}
+                    cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
+                    rangedWeapons={character.rangedWeapons}
+                    meleeWeapons={character.meleeWeapons}
+                    archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
+                    willpowerBonus={getCharBonus("wp")}
+                    weaponTraining={character.weaponTraining}
+                    career={character.header.career}
+                    rank={character.header.rank}
+                    isDM={isDM}
+                    editable={allowedToEdit}
+                    onUpdateCharacter={saveCharacterFields}
+                  />
+                )}
 
-              {activeTab === "training" && (
-                <WeaponTrainingTab
-                  weaponTraining={character.weaponTraining}
-                  talents={character.talentsAndTraits}
-                  career={character.header.career}
-                  rank={character.header.rank}
-                  alternateRanks={character.experience.alternateRanks}
-                  editable={allowedToEdit}
-                  isDM={isDM}
-                  onUpdate={handleUpdateWeaponTraining}
-                />
-              )}
+                {activeTab === "training" && (
+                  <WeaponTrainingTab
+                    weaponTraining={character.weaponTraining}
+                    talents={character.talentsAndTraits}
+                    career={character.header.career}
+                    rank={character.header.rank}
+                    alternateRanks={character.experience.alternateRanks}
+                    editable={allowedToEdit}
+                    isDM={isDM}
+                    onUpdate={handleUpdateWeaponTraining}
+                  />
+                )}
 
-              {activeTab === "traits" && (
-                <TraitsTab
-                  talents={character.talentsAndTraits}
-                  career={character.header.career}
-                  rank={character.header.rank}
-                  alternateRanks={character.experience.alternateRanks}
-                  cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
-                  gear={character.gear ?? EMPTY_GEAR}
-                  editable={allowedToEdit}
-                  onUpdateCharacter={saveCharacterFields}
-                  campaignId={path.campaignId}
-                  characterId={character.id}
-                  userId={effectiveUserId}
-                  characterName={character.header.characterName}
-                  isDM={isDM}
-                />
-              )}
+                {activeTab === "traits" && (
+                  <TraitsTab
+                    talents={character.talentsAndTraits}
+                    career={character.header.career}
+                    rank={character.header.rank}
+                    alternateRanks={character.experience.alternateRanks}
+                    cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
+                    gear={character.gear ?? EMPTY_GEAR}
+                    editable={allowedToEdit}
+                    onUpdateCharacter={saveCharacterFields}
+                    campaignId={path.campaignId}
+                    characterId={character.id}
+                    userId={effectiveUserId}
+                    characterName={character.header.characterName}
+                    isDM={isDM}
+                  />
+                )}
 
-              {activeTab === "weapons" && (
-                <WeaponsTab
-                  campaignId={path.campaignId}
-                  characterId={character.id}
-                  userId={effectiveUserId}
-                  characterName={character.header.characterName}
-                  isDM={isDM}
-                  rangedWeapons={character.rangedWeapons}
-                  meleeWeapons={character.meleeWeapons}
-                  grenades={character.grenades ?? EMPTY_GRENADES}
-                  editable={allowedToEdit}
-                  strengthBonus={getCharBonus("s")}
-                  knaveOfPistols={character.experience.alternateRanks?.some(
-                    (selection) => selection.alternateRankId === "metallican-gunslinger"
-                  )}
-                  onUpdateRanged={handleUpdateRangedWeapons}
-                  onUpdateMelee={handleUpdateMeleeWeapons}
-                  onUpdateGrenades={handleUpdateGrenades}
-                  shields={character.shields ?? EMPTY_SHIELDS}
-                  onUpdateShields={handleUpdateShields}
-                  cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
-                  archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
-                  onUpdateArcheotech={handleUpdateArcheotech}
-                />
-              )}
+                {activeTab === "weapons" && (
+                  <WeaponsTab
+                    campaignId={path.campaignId}
+                    characterId={character.id}
+                    userId={effectiveUserId}
+                    characterName={character.header.characterName}
+                    isDM={isDM}
+                    rangedWeapons={character.rangedWeapons}
+                    meleeWeapons={character.meleeWeapons}
+                    grenades={character.grenades ?? EMPTY_GRENADES}
+                    editable={allowedToEdit}
+                    strengthBonus={getCharBonus("s")}
+                    knaveOfPistols={character.experience.alternateRanks?.some(
+                      (selection) => selection.alternateRankId === "metallican-gunslinger"
+                    )}
+                    onUpdateRanged={handleUpdateRangedWeapons}
+                    onUpdateMelee={handleUpdateMeleeWeapons}
+                    onUpdateGrenades={handleUpdateGrenades}
+                    shields={character.shields ?? EMPTY_SHIELDS}
+                    onUpdateShields={handleUpdateShields}
+                    cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
+                    archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
+                    onUpdateArcheotech={handleUpdateArcheotech}
+                  />
+                )}
 
-              {activeTab === "armour" && (
-                <MemoizedArmourTab
-                  campaignId={path.campaignId}
-                  characterId={character.id}
-                  userId={effectiveUserId}
-                  characterName={character.header.characterName}
-                  isDM={isDM}
-                  armour={character.armour}
-                  toughnessBonus={getCharBonus("t")}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateArmour}
-                  cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
-                  archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
-                  onUpdateArcheotech={handleUpdateArcheotech}
-                  traits={character.talentsAndTraits.traits}
-                  talents={character.talentsAndTraits}
-                  career={character.header.career}
-                />
-              )}
+                {activeTab === "armour" && (
+                  <MemoizedArmourTab
+                    campaignId={path.campaignId}
+                    characterId={character.id}
+                    userId={effectiveUserId}
+                    characterName={character.header.characterName}
+                    isDM={isDM}
+                    armour={character.armour}
+                    toughnessBonus={getCharBonus("t")}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateArmour}
+                    cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
+                    archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
+                    onUpdateArcheotech={handleUpdateArcheotech}
+                    traits={character.talentsAndTraits.traits}
+                    talents={character.talentsAndTraits}
+                    career={character.header.career}
+                  />
+                )}
 
-              {activeTab === "cybernetics" && (
-                <CyberneticsTab
-                  campaignId={path.campaignId}
-                  characterId={character.id}
-                  userId={effectiveUserId}
-                  characterName={character.header.characterName}
-                  isDM={isDM}
-                  cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
-                  rangedWeapons={character.rangedWeapons}
-                  meleeWeapons={character.meleeWeapons}
-                  strengthBonus={getCharBonus("s")}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateCybernetics}
-                  onUpdateRanged={handleUpdateRangedWeapons}
-                  onUpdateMelee={handleUpdateMeleeWeapons}
-                  onUpdateCharacter={saveCharacterFields}
-                  archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
-                  onUpdateArcheotech={handleUpdateArcheotech}
-                />
-              )}
+                {activeTab === "cybernetics" && (
+                  <CyberneticsTab
+                    campaignId={path.campaignId}
+                    characterId={character.id}
+                    userId={effectiveUserId}
+                    characterName={character.header.characterName}
+                    isDM={isDM}
+                    cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
+                    rangedWeapons={character.rangedWeapons}
+                    meleeWeapons={character.meleeWeapons}
+                    strengthBonus={getCharBonus("s")}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateCybernetics}
+                    onUpdateRanged={handleUpdateRangedWeapons}
+                    onUpdateMelee={handleUpdateMeleeWeapons}
+                    onUpdateCharacter={saveCharacterFields}
+                    archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
+                    onUpdateArcheotech={handleUpdateArcheotech}
+                  />
+                )}
 
-              {activeTab === "psychic" && (
-                <PsychicTab
-                  campaignId={path.campaignId}
-                  characterId={character.id}
-                  userId={effectiveUserId}
-                  characterName={character.header.characterName}
-                  isDM={isDM}
-                  psychic={character.psychic}
-                  talents={character.talentsAndTraits}
-                  psyRating={psyRating}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdatePsychic}
-                />
-              )}
+                {activeTab === "psychic" && (
+                  <PsychicTab
+                    campaignId={path.campaignId}
+                    characterId={character.id}
+                    userId={effectiveUserId}
+                    characterName={character.header.characterName}
+                    isDM={isDM}
+                    psychic={character.psychic}
+                    talents={character.talentsAndTraits}
+                    psyRating={psyRating}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdatePsychic}
+                  />
+                )}
 
-              {activeTab === "gear" && (
-                <GearTab
-                  campaignId={path.campaignId}
-                  characterId={character.id}
-                  userId={effectiveUserId}
-                  characterName={character.header.characterName}
-                  isDM={isDM}
-                  gear={character.gear}
-                  consumables={character.consumables ?? EMPTY_CONSUMABLES}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateGear}
-                  onUpdateConsumables={handleUpdateConsumables}
-                />
-              )}
+                {activeTab === "gear" && (
+                  <GearTab
+                    campaignId={path.campaignId}
+                    characterId={character.id}
+                    userId={effectiveUserId}
+                    characterName={character.header.characterName}
+                    isDM={isDM}
+                    gear={character.gear}
+                    consumables={character.consumables ?? EMPTY_CONSUMABLES}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateGear}
+                    onUpdateConsumables={handleUpdateConsumables}
+                  />
+                )}
 
-              {activeTab === "companions" && (
-                <CompanionsTab
-                  companions={character.companions ?? EMPTY_COMPANIONS}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateCompanions}
-                />
-              )}
+                {activeTab === "companions" && (
+                  <CompanionsTab
+                    companions={character.companions ?? EMPTY_COMPANIONS}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateCompanions}
+                  />
+                )}
 
-              {activeTab === "drugs" && (
-                <DrugsTab
-                  campaignId={path.campaignId}
-                  characterId={character.id}
-                  userId={effectiveUserId}
-                  characterName={character.header.characterName}
-                  isDM={isDM}
-                  drugs={character.drugs ?? EMPTY_DRUGS}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateDrugs}
-                />
-              )}
+                {activeTab === "drugs" && (
+                  <DrugsTab
+                    campaignId={path.campaignId}
+                    characterId={character.id}
+                    userId={effectiveUserId}
+                    characterName={character.header.characterName}
+                    isDM={isDM}
+                    drugs={character.drugs ?? EMPTY_DRUGS}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateDrugs}
+                  />
+                )}
 
-              {activeTab === "xp" && (
-                <ExperienceTab
-                  campaignId={character.campaignId}
-                  character={character}
-                  isDM={isDM}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateExperience}
-                  onAdjustXp={adjustXp}
-                  onUpdateCharacter={saveCharacterFields}
-                />
-              )}
+                {activeTab === "xp" && (
+                  <ExperienceTab
+                    campaignId={character.campaignId}
+                    character={character}
+                    isDM={isDM}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateExperience}
+                    onAdjustXp={adjustXp}
+                    onUpdateCharacter={saveCharacterFields}
+                  />
+                )}
 
-              {activeTab === "notes" && (
-                <NotesTab
-                  notes={character.notes ?? EMPTY_NOTES}
-                  editable={allowedToEdit}
-                  onSave={handleUpdateNotes}
-                />
-              )}
+                {activeTab === "notes" && (
+                  <NotesTab
+                    notes={character.notes ?? EMPTY_NOTES}
+                    editable={allowedToEdit}
+                    onSave={handleUpdateNotes}
+                  />
+                )}
 
-              {activeTab === "background" && (
-                <BackgroundTab
-                  header={character.header}
-                  talents={character.talentsAndTraits}
-                  cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
-                  editable={allowedToEdit}
-                  playerName={ownerName}
-                  hasLivePlayerName={ownerFirstName !== null}
-                  playerNameProfileUnresolved={ownerProfileUnresolved}
-                  onUpdateHeader={handleUpdateHeader}
-                  onUpdateTalents={handleUpdateTalents}
-                  gear={character.gear ?? EMPTY_GEAR}
-                  experience={character.experience}
-                  insanity={character.insanity}
-                  onUpdateCharacter={saveCharacterFields}
-                />
-              )}
+                {activeTab === "background" && (
+                  <BackgroundTab
+                    header={character.header}
+                    talents={character.talentsAndTraits}
+                    cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
+                    editable={allowedToEdit}
+                    playerName={ownerName}
+                    hasLivePlayerName={ownerFirstName !== null}
+                    playerNameProfileUnresolved={ownerProfileUnresolved}
+                    onUpdateHeader={handleUpdateHeader}
+                    onUpdateTalents={handleUpdateTalents}
+                    gear={character.gear ?? EMPTY_GEAR}
+                    experience={character.experience}
+                    insanity={character.insanity}
+                    onUpdateCharacter={saveCharacterFields}
+                  />
+                )}
 
-              {activeTab === "archeotech" && (
-                <ArcheotechTab
-                  campaignId={path.campaignId}
-                  characterId={character.id}
-                  userId={effectiveUserId}
-                  characterName={character.header.characterName}
-                  isDM={isDM}
-                  archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
-                  editable={allowedToEdit}
-                  onUpdate={handleUpdateArcheotech}
-                />
-              )}
+                {activeTab === "archeotech" && (
+                  <ArcheotechTab
+                    campaignId={path.campaignId}
+                    characterId={character.id}
+                    userId={effectiveUserId}
+                    characterName={character.header.characterName}
+                    isDM={isDM}
+                    archeotech={character.archeotech ?? EMPTY_ARCHAEOTECH}
+                    editable={allowedToEdit}
+                    onUpdate={handleUpdateArcheotech}
+                  />
+                )}
 
-              {activeTab === "admin" && isDM && (
-                <AdminTab
-                  campaignId={path.campaignId}
-                  character={character}
-                  ownerName={ownerName}
-                  onDMForceRelease={dmRelease.begin}
-                  onDMForceAssign={dmForceAssign}
-                  onDMToggleEdit={dmToggleEdit}
-                  isDmForceReleasing={isDmForceReleasing}
-                  isDmForceAssigning={isDmForceAssigning}
-                  isDmTogglingEdit={isDmTogglingEdit}
-                  memberIds={memberIds}
-                />
-              )}
-            </Suspense>
-            <PendingOverlay active={tabPending} cover="page" />
-          </ErrorBoundary>
+                {activeTab === "admin" && isDM && (
+                  <AdminTab
+                    campaignId={path.campaignId}
+                    character={character}
+                    ownerName={ownerName}
+                    onDMForceRelease={dmRelease.begin}
+                    onDMForceAssign={dmForceAssign}
+                    onDMToggleEdit={dmToggleEdit}
+                    isDmForceReleasing={isDmForceReleasing}
+                    isDmForceAssigning={isDmForceAssigning}
+                    isDmTogglingEdit={isDmTogglingEdit}
+                    memberIds={memberIds}
+                  />
+                )}
+              </Suspense>
+              <PendingOverlay active={tabPending} cover="page" />
+            </ErrorBoundary>
+          </FloatingSpot>
         </div>
 
         {showScrollTop && (

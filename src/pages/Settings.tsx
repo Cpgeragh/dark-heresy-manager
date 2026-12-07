@@ -18,12 +18,13 @@ import { useToast } from "../components/Toast";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
 import { colourMetadataLabelText, colourTextPrimary } from "../ui/styles/colourTokens";
 import {
-  uiSection,
   uiTextBody,
   uiTextMeta,
   uiStackList,
   uiSplitRow,
   uiButtonRow,
+  uiDividedList,
+  uiDividedEntry,
 } from "../ui/styles/editableStyles";
 import { ManageDevicesButton } from "../ui/buttons/ManageDevicesButton";
 import { ViewButton } from "../ui/buttons/ViewButton";
@@ -385,43 +386,45 @@ export default function Settings({
           }
         >
           <PickerBody>
-            {devices.map((device) => (
-              <div key={device.uid} className={uiSection}>
-                <div className={uiSplitRow}>
-                  <div className="min-w-0">
-                    <p className={`truncate font-semibold ${colourTextPrimary}`}>
-                      {device.name ?? "Unnamed device"}
-                    </p>
-                    <p className={`mt-1 ${uiTextMeta}`}>
-                      {device.linkedAt
-                        ? `Linked ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(device.linkedAt)}`
-                        : "Link date unavailable"}
-                    </p>
-                    {device.isCurrentDevice && (
-                      <p className={`mt-1 ${uiTextMeta}`}>Current device</p>
-                    )}
-                    {device.isPrimary && <p className={`mt-1 ${uiTextMeta}`}>Primary device</p>}
-                  </div>
-                  <div className={`${uiButtonRow} shrink-0`}>
-                    <EditButton
-                      label={`Rename ${device.name ?? "unnamed device"}`}
-                      onClick={() => openRenameDevice(device)}
-                    />
-                    <UnlinkButton
-                      label={`Unlink ${device.name ?? "unnamed device"}`}
-                      onClick={() => {
-                        if (device.isCurrentDevice) {
-                          if (devices.length === 1) setLastDeviceWarningOpen(true);
-                          else setDisconnectConfirmOpen(true);
-                        } else {
-                          setRemoteDisconnectTarget(device);
-                        }
-                      }}
-                    />
+            <div className={uiDividedList}>
+              {devices.map((device) => (
+                <div key={device.uid} className={uiDividedEntry}>
+                  <div className={uiSplitRow}>
+                    <div className="min-w-0">
+                      <p className={`truncate font-semibold ${colourTextPrimary}`}>
+                        {device.name ?? "Unnamed device"}
+                      </p>
+                      <p className={`mt-1 ${uiTextMeta}`}>
+                        {device.linkedAt
+                          ? `Linked ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(device.linkedAt)}`
+                          : "Link date unavailable"}
+                      </p>
+                      {device.isCurrentDevice && (
+                        <p className={`mt-1 ${uiTextMeta}`}>Current device</p>
+                      )}
+                      {device.isPrimary && <p className={`mt-1 ${uiTextMeta}`}>Primary device</p>}
+                    </div>
+                    <div className={`${uiButtonRow} shrink-0`}>
+                      <EditButton
+                        label={`Rename ${device.name ?? "unnamed device"}`}
+                        onClick={() => openRenameDevice(device)}
+                      />
+                      <UnlinkButton
+                        label={`Unlink ${device.name ?? "unnamed device"}`}
+                        onClick={() => {
+                          if (device.isCurrentDevice) {
+                            if (devices.length === 1) setLastDeviceWarningOpen(true);
+                            else setDisconnectConfirmOpen(true);
+                          } else {
+                            setRemoteDisconnectTarget(device);
+                          }
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </PickerBody>
         </PickerModal>
       )}

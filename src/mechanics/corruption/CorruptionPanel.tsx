@@ -1,5 +1,7 @@
 // src/mechanics/corruption/CorruptionPanel.tsx
 
+import { NoFloating } from "../../ui/FloatingSpot";
+import { ScreenAddButton } from "../../ui/ScreenAction";
 import { useCallback, useMemo, useState } from "react";
 import { FormField } from "../../components/FormField";
 import { InfoModal } from "../../components/InfoModal";
@@ -11,9 +13,7 @@ import type {
   CorruptionMalignancyEntry,
   CorruptionMutationEntry,
 } from "../../types/Character";
-import { AddButton } from "../../ui/buttons/AddButton";
 import { Chip } from "../../ui/chips/Chip";
-import { ViewButton } from "../../ui/buttons/ViewButton";
 import {
   colourActiveEmerald,
   colourActiveOrange,
@@ -38,6 +38,7 @@ import {
   uiStackList,
   uiStackPage,
   uiStackBody,
+  uiDesktopColumnDivider,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
@@ -72,7 +73,6 @@ interface CorruptionPanelProps {
   corruption?: CorruptionBlock;
   editable: boolean;
   onUpdate: (next: CorruptionBlock, options?: PatchOptions) => void;
-  sectionClassName: string;
 }
 
 type EntryGroup = "malignancies" | "minorMutations" | "majorMutations";
@@ -198,11 +198,12 @@ function GroupHeader({
   return (
     <div className={`${uiSplitRow}`}>
       <SectionHeader>{label}</SectionHeader>
-      {editable ? (
-        <AddButton label={`Add ${singular}`} onClick={onAdd} />
-      ) : (
-        <ViewButton label={`View ${label}`} onClick={onAdd} />
-      )}
+      <ScreenAddButton
+        editable={editable}
+        add={`Add ${singular}`}
+        view={`View ${label}`}
+        onClick={onAdd}
+      />
     </div>
   );
 }
@@ -307,12 +308,7 @@ function MutationsList({
   );
 }
 
-export function CorruptionPanel({
-  corruption,
-  editable,
-  onUpdate,
-  sectionClassName,
-}: CorruptionPanelProps) {
+export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPanelProps) {
   const value = useMemo(() => corruption ?? { points: 0, malignancies: [] }, [corruption]);
   const [showMalignancyPicker, setShowMalignancyPicker] = useState(false);
   const [showMinorMutationPicker, setShowMinorMutationPicker] = useState(false);
@@ -514,7 +510,7 @@ export function CorruptionPanel({
 
   return (
     <div className={uiStackPage}>
-      <div className={`${sectionClassName} flex flex-col items-center ${uiStackSection}`}>
+      <div className={`flex flex-col items-center ${uiStackSection}`}>
         <div className="inline-flex flex-col items-center gap-2">
           <FormLabel as="span">Points</FormLabel>
           <Stepper
@@ -550,17 +546,17 @@ export function CorruptionPanel({
       </div>
 
       {/* Desktop: side by side */}
-      <div className={`${uiDesktopColumns} lg:grid-cols-3`}>
-        <section className={`${sectionClassName} ${uiStackList}`}>
-          {renderGroup("malignancies")}
-        </section>
-        <section className={`${sectionClassName} ${uiStackList}`}>
-          {renderGroup("minorMutations")}
-        </section>
-        <section className={`${sectionClassName} ${uiStackList}`}>
-          {renderGroup("majorMutations")}
-        </section>
-      </div>
+      <NoFloating>
+        <div className={`${uiDesktopColumns} lg:grid-cols-3`}>
+          <section className={uiStackList}>{renderGroup("malignancies")}</section>
+          <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
+            {renderGroup("minorMutations")}
+          </section>
+          <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
+            {renderGroup("majorMutations")}
+          </section>
+        </div>
+      </NoFloating>
 
       {showMalignancyPicker && (
         <CorruptionMalignancyPicker

@@ -21,12 +21,12 @@ import {
   editableInputClass,
   uiInfoModalWrapper,
   uiItemName,
-  uiSection,
   uiTextPlaceholder,
   uiTextMeta,
   uiStackBody,
   uiStackField,
   uiStackPage,
+  uiDesktopColumnDivider,
 } from "../../../ui/styles/editableStyles";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { uiFieldButtonFeedback } from "../../../ui/styles/buttonStyles";
@@ -243,7 +243,7 @@ export function BackgroundTab({
   const appearanceSection = (
     <div>
       <SectionHeader className="mb-3">Appearance</SectionHeader>
-      <section className={`${uiSection} ${uiStackBody}`}>
+      <section className={uiStackBody}>
         <div className={`${uiTwoColumnGrid} sm:grid-cols-3`}>
           <div className={uiStackField}>
             <div className="flex items-center gap-1.5">
@@ -459,7 +459,7 @@ export function BackgroundTab({
   const backgroundSection = (
     <div>
       <SectionHeader className="mb-3">Background</SectionHeader>
-      <section className={`${uiSection} ${uiStackBody}`}>
+      <section className={uiStackBody}>
         <BackgroundSetupFields
           header={header}
           talents={talents}
@@ -526,7 +526,7 @@ export function BackgroundTab({
       {/* IDENTITY */}
       <div>
         <SectionHeader className="mb-3">Identity</SectionHeader>
-        <section className={`${uiSection} ${uiStackBody}`}>
+        <section className={uiStackBody}>
           <FormField
             label="Character Name"
             value={header.characterName ?? ""}
@@ -570,7 +570,7 @@ export function BackgroundTab({
       {/* Desktop: side by side */}
       <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
         {appearanceSection}
-        {backgroundSection}
+        <div className={uiDesktopColumnDivider}>{backgroundSection}</div>
       </div>
 
       {showDivinationPicker && (

@@ -1,8 +1,8 @@
 // src/pages/CharacterSheet/NotesTab.tsx
 
+import { ScreenAddButton } from "../../ui/ScreenAction";
 import { useRef, useState } from "react";
 import type { NoteEntry } from "../../types/Character";
-import { AddButton } from "../../ui/buttons/AddButton";
 import { Button } from "../../ui/buttons/Button";
 import { CardOverlayButton } from "../../ui/buttons/CardOverlayButton";
 import { Chip } from "../../ui/chips/Chip";
@@ -140,7 +140,9 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
               className={editableInputClass(true, "fill")}
             />
           )}
-          {editable && <AddButton label="Add Note" onClick={openAdd} />}
+          {editable && (
+            <ScreenAddButton editable add="Add Note" view="Add Note" onClick={openAdd} />
+          )}
         </div>
       )}
 

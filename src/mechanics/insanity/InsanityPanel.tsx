@@ -1,5 +1,6 @@
 // src/mechanics/insanity/InsanityPanel.tsx
 
+import { NoFloating } from "../../ui/FloatingSpot";
 import { useCallback, useMemo, useState } from "react";
 import { InfoModal } from "../../components/InfoModal";
 import { Stepper } from "../../components/Stepper";
@@ -36,6 +37,7 @@ import {
   uiStackPage,
   uiStackBody,
   uiStackList,
+  uiDesktopColumnDivider,
 } from "../../ui/styles/editableStyles";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
 import { SegmentedTimeline } from "../../ui/SegmentedTimeline";
@@ -68,7 +70,6 @@ interface InsanityPanelProps {
   insanity?: InsanityBlock;
   editable: boolean;
   onUpdate: (next: InsanityBlock, options?: PatchOptions) => void | Promise<boolean | void>;
-  sectionClassName: string;
   talents?: TalentsAndTraitsBlock;
   career?: string;
 }
@@ -176,7 +177,6 @@ export function InsanityPanel({
   insanity,
   editable,
   onUpdate,
-  sectionClassName,
   talents,
   career,
 }: InsanityPanelProps) {
@@ -284,7 +284,7 @@ export function InsanityPanel({
 
   return (
     <div className={uiStackPage}>
-      <div className={`${sectionClassName} flex flex-col items-center ${uiStackSection}`}>
+      <div className={`flex flex-col items-center ${uiStackSection}`}>
         <div className="inline-flex flex-col items-center gap-2">
           <span className="inline-flex items-center gap-1">
             <FormLabel as="span">Points</FormLabel>
@@ -359,24 +359,30 @@ export function InsanityPanel({
       </div>
 
       {/* Desktop: side by side */}
-      <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
-        <section className={`${sectionClassName} ${uiStackList}`}>
-          <TraumaHeader editable={editable} onAdd={() => setShowTraumaPicker(true)} />
-          <TraumaList trauma={structuredTrauma} editable={editable} onRemove={handleRemoveTrauma} />
-        </section>
+      <NoFloating>
+        <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
+          <section className={uiStackList}>
+            <TraumaHeader editable={editable} onAdd={() => setShowTraumaPicker(true)} />
+            <TraumaList
+              trauma={structuredTrauma}
+              editable={editable}
+              onRemove={handleRemoveTrauma}
+            />
+          </section>
 
-        <section className={`${sectionClassName} ${uiStackList}`}>
-          <DisordersHeader editable={editable} onAdd={() => setShowDisorderPicker(true)} />
-          <DisordersList
-            disorders={structuredDisorders}
-            legacyDisorders={legacyDisorders}
-            editable={editable}
-            onRemove={handleRemoveDisorder}
-            onEscalate={handleEscalateDisorder}
-            onLegacyChange={handleLegacyDisordersChange}
-          />
-        </section>
-      </div>
+          <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
+            <DisordersHeader editable={editable} onAdd={() => setShowDisorderPicker(true)} />
+            <DisordersList
+              disorders={structuredDisorders}
+              legacyDisorders={legacyDisorders}
+              editable={editable}
+              onRemove={handleRemoveDisorder}
+              onEscalate={handleEscalateDisorder}
+              onLegacyChange={handleLegacyDisordersChange}
+            />
+          </section>
+        </div>
+      </NoFloating>
 
       {showDisorderPicker && (
         <InsanityDisorderPicker

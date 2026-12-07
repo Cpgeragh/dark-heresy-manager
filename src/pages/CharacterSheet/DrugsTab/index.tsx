@@ -1,5 +1,6 @@
 // src/pages/CharacterSheet/DrugsTab/index.tsx
 
+import { ScreenAddButton } from "../../../ui/ScreenAction";
 import { useState, useCallback, useMemo } from "react";
 import type { DrugItem } from "../../../types/Character";
 import type { DrugRef } from "../../../data/reference/drugsReference";
@@ -7,8 +8,6 @@ import type { CampaignCustomItem } from "../../../types/CustomItems";
 import { DrugPicker } from "./DrugPicker";
 import { DrugRow } from "./DrugRow";
 import { CustomDrugForm } from "./CustomDrugForm";
-import { AddButton } from "../../../ui/buttons/AddButton";
-import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { ErrorState } from "../../../ui/ErrorState";
 import {
@@ -280,11 +279,12 @@ export function DrugsTab({
       <section className={uiStackSection}>
         <div className={uiSplitRow}>
           <SectionHeader>Carried</SectionHeader>
-          {editable ? (
-            <AddButton label="Add Drug" onClick={() => setShowPicker(true)} />
-          ) : (
-            <ViewButton label="View Drugs" onClick={() => setShowPicker(true)} />
-          )}
+          <ScreenAddButton
+            editable={editable}
+            add="Add Drug"
+            view="View Drugs"
+            onClick={() => setShowPicker(true)}
+          />
         </div>
 
         {drugs.length === 0 && (

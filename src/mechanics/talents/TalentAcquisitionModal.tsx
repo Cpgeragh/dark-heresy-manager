@@ -23,8 +23,6 @@ import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
 import {
   editableInputClass,
-  uiCell,
-  uiSectionShell,
   uiTextBody,
   uiTextError,
   uiTextPlaceholder,
@@ -32,6 +30,9 @@ import {
   uiStackField,
   uiSplitRow,
   uiSplitRowTop,
+  uiLinedRow,
+  uiDividedList,
+  uiDividedEntry,
 } from "../../ui/styles/editableStyles";
 import { colourAmberPlain } from "../../ui/styles/colourTokens";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
@@ -116,7 +117,7 @@ interface AcquisitionPickerConfig {
 
 function ResultRow({ label, value }: { label: string; value: number }) {
   return (
-    <div className={`${uiSectionShell} ${uiSplitRow} px-3 py-2`}>
+    <div className={`${uiLinedRow} ${uiSplitRow}`}>
       <FormLabel as="span">{label}</FormLabel>
       <Chip size="lg" colour="amber">
         {value}
@@ -724,9 +725,9 @@ export function TalentAcquisitionModal({
                 No removable items are currently installed.
               </p>
             ) : (
-              <div className={`${uiStackList} ${uiCell} p-3`}>
+              <div className={uiDividedList}>
                 {purityInventory.map((item) => (
-                  <div key={item.key} className={`${uiSplitRowTop} text-sm`}>
+                  <div key={item.key} className={`${uiDividedEntry} ${uiSplitRowTop} text-sm`}>
                     <div className="min-w-0">
                       <p className={uiTextBody}>{item.name}</p>
                       <p className={colourAmberPlain}>{item.kind}</p>
@@ -768,7 +769,7 @@ export function TalentAcquisitionModal({
               Record one immediate Reformed Skin replacement for each life-critical removal.
             </p>
             {fatalRemovalItems.map((item) => (
-              <div key={item.key} className={`${uiStackField} ${uiCell} p-3`}>
+              <div key={item.key} className={`${uiLinedRow} ${uiStackField}`}>
                 <FormLabel htmlFor={`fatal-replacement-${item.key}`}>{item.name}</FormLabel>
                 <input
                   id={`fatal-replacement-${item.key}`}
@@ -829,7 +830,7 @@ export function TalentAcquisitionModal({
             {disorders.map((disorder) => {
               const selected = removedDisorderIds.includes(disorder.id);
               return (
-                <div key={disorder.id} className={`${uiStackList} ${uiCell} p-3`}>
+                <div key={disorder.id} className={`${uiLinedRow} ${uiStackList}`}>
                   <CheckboxRow
                     checked={selected}
                     onChange={(checked) =>

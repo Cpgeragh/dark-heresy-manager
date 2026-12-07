@@ -2,7 +2,7 @@
 
 import type { PatchOptions } from "../../hooks/useOptimisticOverlay";
 import type { InsanityBlock, TalentsAndTraitsBlock } from "../../types/Character";
-import { uiSection } from "../../ui/styles/editableStyles";
+
 import { InsanityPanel } from "../../mechanics/insanity/InsanityPanel";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 
@@ -23,7 +23,6 @@ export function InsanityTab({ insanity, editable, onUpdate, talents, career }: I
       onUpdate={onUpdate}
       talents={talents}
       career={career}
-      sectionClassName={uiSection}
     />
   );
 }

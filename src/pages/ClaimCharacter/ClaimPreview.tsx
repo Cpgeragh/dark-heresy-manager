@@ -4,13 +4,7 @@ import { useCallback } from "react";
 import type { OwnershipState } from "../../types/Recovery";
 import { Button } from "../../ui/buttons/Button";
 import { SectionHeader } from "../../ui/SectionHeader";
-import {
-  uiSection,
-  uiTextBody,
-  uiTextError,
-  uiStackBody,
-  uiStackField,
-} from "../../ui/styles/editableStyles";
+import { uiTextBody, uiTextError, uiStackBody, uiStackField } from "../../ui/styles/editableStyles";
 import {
   colourAmberPlain,
   colourSuccessPlain,
@@ -60,7 +54,7 @@ export function ClaimPreview({
   }, [ownership, onClaim]);
 
   return (
-    <div className={`${uiSection} ${uiStackBody}`}>
+    <div className={uiStackBody}>
       <SectionHeader as="h3">Character Found</SectionHeader>
 
       <div className={`${uiTextBody} text-sm lg:text-base ${uiStackField}`}>

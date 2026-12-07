@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SectionHeader } from "../SectionHeader";
-import { uiSection, uiStackBody } from "../styles/editableStyles";
+import { uiStackBody } from "../styles/editableStyles";
 
 interface CustomFormSectionProps {
   title: ReactNode;
@@ -12,8 +12,8 @@ interface CustomFormSectionProps {
  * Standard titled section used inside custom-item forms.
  *
  * The fragment preserves PickerBody's existing spacing between the heading,
- * section shell, and neighbouring sections without introducing another
- * layout wrapper.
+ * its fields, and neighbouring sections without introducing another layout
+ * wrapper.
  */
 export function CustomFormSection({
   title,
@@ -23,7 +23,7 @@ export function CustomFormSection({
   return (
     <>
       <SectionHeader as="h3">{title}</SectionHeader>
-      <div className={`${uiSection} ${uiStackBody} ${contentClassName}`.trim()}>{children}</div>
+      <div className={`${uiStackBody} ${contentClassName}`.trim()}>{children}</div>
     </>
   );
 }

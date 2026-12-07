@@ -1,5 +1,6 @@
 // src/pages/CampaignOverview.tsx
 
+import { FloatingSpot } from "../ui/FloatingSpot";
 import { WakeServer } from "../context/WakeServer";
 import { CAMPAIGN_MENU_JOBS } from "../context/wakeJobs";
 import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
@@ -22,10 +23,9 @@ import { readCharacterImportFile } from "../firestore/firebaseValidation";
 import { useToast } from "../components/Toast";
 import { SectionDrawer } from "../components/SectionDrawer";
 import { IMPORTANT_TOAST_DURATION } from "../constants/ui";
-import { uiSubheading, uiStackList } from "../ui/styles/editableStyles";
+import { uiSubheading, uiStackList, uiStackPage } from "../ui/styles/editableStyles";
 import { Button } from "../ui/buttons/Button";
 import { PageShell } from "../ui/PageShell";
-import { Panel } from "../ui/Panel";
 import { TitleToolbar } from "../ui/TitleToolbar";
 import { ErrorPage } from "../ui/ErrorPage";
 import { useRouteActive, useRouteLoading, useRouteLoadTimedOut } from "../context/useRouteReady";
@@ -50,7 +50,16 @@ export default function CampaignOverview({ effectiveUserId }: { effectiveUserId:
   const routeActive = useRouteActive();
   const routeTimedOut = useRouteLoadTimedOut();
   const toast = useToast();
-  const { setKebabContent, clearKebabContent } = useHeaderExtensionSetters();
+  const { setKebabContent, clearKebabContent, setHeaderTitle, clearHeaderTitle } =
+    useHeaderExtensionSetters();
+
+  // The campaign's name takes the place of the app's name in the top bar.
+  const campaignName = campaign?.name;
+  useLayoutEffect(() => {
+    if (!routeActive || !campaignName) return;
+    setHeaderTitle(campaignName);
+    return () => clearHeaderTitle();
+  }, [routeActive, campaignName, setHeaderTitle, clearHeaderTitle]);
 
   const requestedSection = searchParams.get("section");
   const requestedSectionIsAllowed = isCampaignSectionAllowed(requestedSection, isDM);
@@ -224,7 +233,7 @@ export default function CampaignOverview({ effectiveUserId }: { effectiveUserId:
   }
 
   return (
-    <PageShell title={campaign.name}>
+    <PageShell>
       <TitleToolbar
         title={getCampaignSectionLabel(activeSection)}
         left={
@@ -235,23 +244,25 @@ export default function CampaignOverview({ effectiveUserId }: { effectiveUserId:
           />
         }
       />
-      <Panel>
-        {activeSection === "party" && (
-          <PartySection
-            campaignId={campaignId}
-            isDM={isDM}
-            effectiveUserId={effectiveUserId}
-            gmName={campaign.gmName}
-            inquisitorName={campaign.inquisitorName}
-          />
-        )}
-        {activeSection === "custom-items" && isDM && (
-          <CustomItemLibraryAdmin campaignId={campaignId} userId={effectiveUserId} />
-        )}
-        {activeSection === "sessions" && (
-          <SessionHistorySection campaignId={campaignId} isDM={isDM} />
-        )}
-      </Panel>
+      <FloatingSpot>
+        <div className={uiStackPage}>
+          {activeSection === "party" && (
+            <PartySection
+              campaignId={campaignId}
+              isDM={isDM}
+              effectiveUserId={effectiveUserId}
+              gmName={campaign.gmName}
+              inquisitorName={campaign.inquisitorName}
+            />
+          )}
+          {activeSection === "custom-items" && isDM && (
+            <CustomItemLibraryAdmin campaignId={campaignId} userId={effectiveUserId} />
+          )}
+          {activeSection === "sessions" && (
+            <SessionHistorySection campaignId={campaignId} isDM={isDM} />
+          )}
+        </div>
+      </FloatingSpot>
     </PageShell>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { useCampaign } from "../../hooks/useCampaign";
-import { useDMOverride } from "../../hooks/useDMOverride";
 import { useCharacterData } from "../../hooks/useCharacterData";
 import { useCharacterPermissions } from "../../hooks/useCharacterPermissions";
 import { useCharacterMutations } from "../../hooks/useCharacterMutations";
@@ -38,7 +37,6 @@ export function useCharacterSheet({
     error: campaignError,
   } = useCampaign(path?.campaignId ?? null);
   const isDM = campaign?.dmId === userId;
-  const { dmReadOnly, toggleDmReadOnly } = useDMOverride();
 
   // ================================================================
   // DATA LOADING
@@ -61,7 +59,6 @@ export function useCharacterSheet({
     character,
     userId,
     isDM,
-    dmReadOnly,
   });
 
   // ================================================================
@@ -101,8 +98,6 @@ export function useCharacterSheet({
     isDM,
     isDMLoading: campaignLoading,
     memberIds: campaign?.memberIds ?? [],
-    dmReadOnly,
-    toggleDmReadOnly,
     allowedToEdit,
     isOwner,
     canPlayerRelease,

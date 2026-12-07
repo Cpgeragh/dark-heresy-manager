@@ -1,9 +1,8 @@
+import { ScreenAddButton } from "../../ui/ScreenAction";
 import { useState } from "react";
 import type { CompanionItem } from "../../types/Character";
 import { COMPANION_REFERENCE, type CompanionRef } from "../../data/reference/companionReference";
 import { Button } from "../../ui/buttons/Button";
-import { AddButton } from "../../ui/buttons/AddButton";
-import { ViewButton } from "../../ui/buttons/ViewButton";
 import { InfoModal } from "../../components/InfoModal";
 import { ItemMetaChips } from "../../ui/chips/ItemMetaChips";
 import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
@@ -330,11 +329,12 @@ export function CompanionsTab({
     <div className={uiStackSection}>
       <div className={uiSplitRow}>
         <SectionHeader>Companions</SectionHeader>
-        {editable ? (
-          <AddButton label="Add Companion" onClick={() => setShowPicker(true)} />
-        ) : (
-          <ViewButton label="View Companions" onClick={() => setShowPicker(true)} />
-        )}
+        <ScreenAddButton
+          editable={editable}
+          add="Add Companion"
+          view="View Companions"
+          onClick={() => setShowPicker(true)}
+        />
       </div>
 
       {companions.length === 0 ? (

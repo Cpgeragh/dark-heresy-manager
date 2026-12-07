@@ -7,7 +7,6 @@ interface UseCharacterPermissionsArgs {
   character: Character | null;
   userId: string | null;
   isDM: boolean;
-  dmReadOnly: boolean;
 }
 
 interface UseCharacterPermissionsResult {
@@ -20,7 +19,6 @@ export function useCharacterPermissions({
   character,
   userId,
   isDM,
-  dmReadOnly,
 }: UseCharacterPermissionsArgs): UseCharacterPermissionsResult {
   const isOwner = useMemo(() => {
     return !!(userId && character && character.userId === userId);
@@ -29,12 +27,9 @@ export function useCharacterPermissions({
   const allowedToEdit = useMemo(() => {
     if (!character) return false;
 
-    if (isDM) {
-      return !dmReadOnly;
-    } else {
-      return character.userId === userId && character.isEditableByPlayer === true;
-    }
-  }, [character, userId, isDM, dmReadOnly]);
+    if (isDM) return true;
+    return character.userId === userId && character.isEditableByPlayer === true;
+  }, [character, userId, isDM]);
 
   const canPlayerRelease = useMemo(() => {
     return isOwner && !isDM;

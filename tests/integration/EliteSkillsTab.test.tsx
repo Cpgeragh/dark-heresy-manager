@@ -209,3 +209,70 @@ describe("EliteSkillsTab pop-up", { timeout: 30_000 }, () => {
     });
   });
 });
+
+describe("EliteSkillsTab families", { timeout: 30_000 }, () => {
+  const FAMILY = getSkillDefinition("secret-tongue-redemption")!.category;
+
+  it("gathers the tiers of one family under a single family card on the page", async () => {
+    const user = userEvent.setup();
+    renderTab({ skills: [TWO_TIERS], talents: WITH_CULT });
+
+    expect(screen.queryByText("Secret Tongue (the Redemption)")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: `Expand ${FAMILY} details` }));
+
+    expect(screen.getAllByText("Secret Tongue (the Redemption)")).toHaveLength(2);
+  });
+
+  it("shows a family in the pop-up as one row named after it, not as its skills", async () => {
+    const user = userEvent.setup();
+    renderTab({ talents: WITH_CULT });
+
+    await user.click(screen.getByRole("button", { name: "Add Elite Skill" }));
+    const picker = screen.getByRole("dialog", { name: "Add Elite Skill" });
+
+    expect(within(picker).getAllByRole("button", { name: FAMILY }).length).toBeGreaterThan(0);
+    expect(findPickerRow(picker, "Secret Tongue (the Redemption)")).toBeUndefined();
+  });
+
+  it("opens a family's skills in a window of their own, with the family name cut from each", async () => {
+    const user = userEvent.setup();
+    const { onUpdateCharacter } = renderTab({ talents: WITH_CULT });
+
+    await user.click(screen.getByRole("button", { name: "Add Elite Skill" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Add Elite Skill" })).getAllByRole("button", {
+        name: FAMILY,
+      })[0]
+    );
+    const family = screen.getByRole("dialog", { name: FAMILY });
+
+    expect(within(family).getByRole("button", { name: "Back" })).toBeInTheDocument();
+    await user.click(getPickerRow(family, "the Redemption"));
+
+    expect(onUpdateCharacter).toHaveBeenCalledWith({
+      skills: [expect.objectContaining({ id: "secret-tongue-redemption", level: "+10" })],
+    });
+  });
+
+  it("goes back from a family to the list with Back", async () => {
+    const user = userEvent.setup();
+    renderTab({ talents: WITH_CULT });
+
+    await user.click(screen.getByRole("button", { name: "Add Elite Skill" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Add Elite Skill" })).getAllByRole("button", {
+        name: FAMILY,
+      })[0]
+    );
+    await user.click(
+      within(screen.getByRole("dialog", { name: FAMILY })).getByRole("button", { name: "Back" })
+    );
+
+    expect(screen.queryByRole("dialog", { name: FAMILY })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("dialog", { name: "Add Elite Skill" })).getAllByRole("button", {
+        name: FAMILY,
+      })[0]
+    ).toBeInTheDocument();
+  });
+});

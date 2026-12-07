@@ -291,3 +291,46 @@ describe("EliteTalentsTab pop-up", { timeout: 90_000 }, () => {
     );
   });
 });
+
+describe("EliteTalentsTab talents bought more than once", () => {
+  const HATRED_TWICE: TalentsAndTraitsBlock = {
+    ...EMPTY_TALENTS,
+    talents: [
+      {
+        uid: "h1",
+        talentId: "hatred",
+        name: "Hatred (Heretics)",
+        specialisation: "Heretics",
+        eliteAdvancePurchase: CULT,
+      },
+      {
+        uid: "h2",
+        talentId: "hatred",
+        name: "Hatred (Mutants)",
+        specialisation: "Mutants",
+        eliteAdvancePurchase: CULT,
+      },
+    ],
+  };
+
+  it("gathers them under one card named after the talent", async () => {
+    const user = userEvent.setup();
+    renderTab({ talents: HATRED_TWICE });
+
+    expect(screen.queryByText("Hatred (Heretics)")).not.toBeInTheDocument();
+    expect(screen.queryByText("Hatred (Mutants)")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Expand Hatred details" }));
+
+    expect(screen.getByText("Hatred (Heretics)")).toBeInTheDocument();
+    expect(screen.getByText("Hatred (Mutants)")).toBeInTheDocument();
+  });
+
+  it("shows a talent bought once as its own card, not under a group", () => {
+    renderTab({
+      talents: { ...EMPTY_TALENTS, talents: [HATRED_TWICE.talents[0]] },
+    });
+
+    expect(screen.getByText("Hatred (Heretics)")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Expand Hatred details" })).not.toBeInTheDocument();
+  });
+});

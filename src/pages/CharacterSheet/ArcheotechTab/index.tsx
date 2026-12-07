@@ -1,5 +1,6 @@
 // src/pages/CharacterSheet/ArcheotechTab/index.tsx
 
+import { ScreenAddButton } from "../../../ui/ScreenAction";
 import { useState, useCallback, useMemo } from "react";
 import type { ArcheotechItem } from "../../../types/Character";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
@@ -9,8 +10,6 @@ import { ArcheotechPickerModal } from "./ArcheotechPickerModal";
 import { ItemCard } from "./ItemCard";
 import { ArcheotechWeaponCard } from "../weapons/ArcheotechWeaponCard";
 import { CustomArcheotechForm } from "./CustomArcheotechForm";
-import { AddButton } from "../../../ui/buttons/AddButton";
-import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { ErrorState } from "../../../ui/ErrorState";
 import {
@@ -318,11 +317,12 @@ export function ArcheotechTab({
       <section className={uiStackSection}>
         <div className={uiSplitRow}>
           <SectionHeader>Inventory ({archeotech.length})</SectionHeader>
-          {editable ? (
-            <AddButton label="Add Item" onClick={() => setShowPicker(true)} />
-          ) : (
-            <ViewButton label="View Items" onClick={() => setShowPicker(true)} />
-          )}
+          <ScreenAddButton
+            editable={editable}
+            add="Add Item"
+            view="View Items"
+            onClick={() => setShowPicker(true)}
+          />
         </div>
 
         {archeotech.length === 0 && (

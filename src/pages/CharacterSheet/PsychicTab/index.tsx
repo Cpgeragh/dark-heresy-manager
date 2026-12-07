@@ -1,5 +1,6 @@
 // src/pages/CharacterSheet/PsychicTab/index.tsx
 
+import { ScreenAddButton } from "../../../ui/ScreenAction";
 import { useState, useCallback } from "react";
 import { PickerCard } from "../../../ui/pickers/PickerCard";
 import type { PsychicBlock, PsychicPower, TalentsAndTraitsBlock } from "../../../types/Character";
@@ -13,18 +14,16 @@ import {
 import {
   uiChipRow,
   uiSectionColumns,
-  uiSection,
   uiTextPlaceholder,
   uiTextDescription,
   uiStackPage,
   uiStackSection,
   uiStackBody,
   uiSplitRow,
+  uiDesktopColumnDivider,
 } from "../../../ui/styles/editableStyles";
 import { colourGlowActive, colourPsychicText } from "../../../ui/styles/colourTokens";
 import { uiGlowPulse } from "../../../ui/styles/glowPulseStyles";
-import { AddButton } from "../../../ui/buttons/AddButton";
-import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { Chip } from "../../../ui/chips/Chip";
 import { GlowChip } from "../../../ui/chips/GlowChip";
 import { SectionHeader } from "../../../ui/SectionHeader";
@@ -563,7 +562,7 @@ export function PsychicTab({
   return (
     <div className={uiStackPage}>
       {/* PSY RATING & DISCIPLINES ────────────────────────────────────────── */}
-      <div className={`${uiSection} flex flex-col items-center ${uiStackSection}`}>
+      <div className={`flex flex-col items-center ${uiStackSection}`}>
         {/* Psy Rating: derived from highest Psy Rating talent */}
         <div className="inline-flex flex-col items-center gap-2">
           <FormLabel as="span">Psy Rating</FormLabel>
@@ -644,11 +643,12 @@ export function PsychicTab({
                     : availableMajorPurchases.length + availableMajorPsyRatingCount
                 }
               />
-              {editable ? (
-                <AddButton label={`Add ${activeTitle.slice(0, -1)}`} onClick={activeOpenPicker} />
-              ) : (
-                <ViewButton label={`View ${activeTitle}`} onClick={activeOpenPicker} />
-              )}
+              <ScreenAddButton
+                editable={editable}
+                add={`Add ${activeTitle.slice(0, -1)}`}
+                view={`View ${activeTitle}`}
+                onClick={activeOpenPicker}
+              />
             </div>
             {activePowers.length === 0 ? (
               <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>{activeEmptyText}</p>
@@ -692,17 +692,18 @@ export function PsychicTab({
         </div>
       ) : (
         <div className={`${uiSectionColumns} grid grid-cols-2`}>
-          <section className={`${uiSection} ${uiStackSection}`}>
+          <section className={uiStackSection}>
             <div className={uiSplitRow}>
               <PowerSectionHeading
                 title="Minor Powers"
                 availableSelections={availableMinorPurchases.length + availableMinorPsyRatingCount}
               />
-              {editable ? (
-                <AddButton label="Add Minor Power" onClick={openPickerForMinor} />
-              ) : (
-                <ViewButton label="View Minor Powers" onClick={openPickerForMinor} />
-              )}
+              <ScreenAddButton
+                editable={editable}
+                add="Add Minor Power"
+                view="View Minor Powers"
+                onClick={openPickerForMinor}
+              />
             </div>
             {psychic.minorPowers.length === 0 ? (
               <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
@@ -731,17 +732,18 @@ export function PsychicTab({
           </section>
 
           {/* MAJOR POWERS ────────────────────────────────────────────────────── */}
-          <section className={`${uiSection} ${uiStackSection}`}>
+          <section className={`${uiStackSection} ${uiDesktopColumnDivider}`}>
             <div className={uiSplitRow}>
               <PowerSectionHeading
                 title="Major Powers"
                 availableSelections={availableMajorPurchases.length + availableMajorPsyRatingCount}
               />
-              {editable ? (
-                <AddButton label="Add Major Power" onClick={openPickerForMajor} />
-              ) : (
-                <ViewButton label="View Major Powers" onClick={openPickerForMajor} />
-              )}
+              <ScreenAddButton
+                editable={editable}
+                add="Add Major Power"
+                view="View Major Powers"
+                onClick={openPickerForMajor}
+              />
             </div>
             {psychic.majorPowers.length === 0 ? (
               <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>

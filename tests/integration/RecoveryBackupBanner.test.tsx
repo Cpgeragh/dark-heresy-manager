@@ -59,6 +59,19 @@ describe("RecoveryBackupBanner", () => {
     expect(rotateRecoveryCodeMock).not.toHaveBeenCalled();
   });
 
+  it("shows the revealed code under a red Recovery Code title, with no box round it", async () => {
+    const user = userEvent.setup();
+    getRecoveryCodeMock.mockResolvedValue("DH-AAAA-BBBB");
+    renderBanner();
+
+    await user.click(screen.getByRole("button", { name: "Reveal my code" }));
+
+    const code = await screen.findByText("DH-AAAA-BBBB");
+    expect(code.tagName).toBe("CODE");
+    expect(screen.getByRole("heading", { level: 3, name: "Recovery Code" })).toBeInTheDocument();
+    expect(code.parentElement?.className).not.toContain("border");
+  });
+
   it("rotates to generate a code when none exists yet", async () => {
     const user = userEvent.setup();
     getRecoveryCodeMock.mockResolvedValue(null);

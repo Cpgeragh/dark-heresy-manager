@@ -1,5 +1,6 @@
 // src/mechanics/traits/TraitsTab.tsx
 
+import { ScreenAddButton } from "../../ui/ScreenAction";
 import { useCallback, useMemo, useState } from "react";
 import type {
   AlternateRankSelection,
@@ -14,13 +15,10 @@ import { EntryCard } from "../talents/TalentEntryCards";
 import { TalentPickerModal } from "../talents/TalentPickerModal";
 import { buildCustomTraitEntry } from "../talents/talentUtils";
 import { getActiveTraitEntries } from "./traitEffects";
-import { AddButton } from "../../ui/buttons/AddButton";
-import { ViewButton } from "../../ui/buttons/ViewButton";
 import { IndependentCardGrid } from "../../ui/layout/IndependentCardGrid";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { AccordionCard } from "../../ui/AccordionCard";
 import {
-  uiSection,
   uiTextPlaceholder,
   uiStackList,
   uiStackPage,
@@ -368,13 +366,14 @@ export function TraitsTab({
       <div>
         <div className={`${uiSplitRow} mb-3`}>
           <SectionHeader>Traits</SectionHeader>
-          {editable ? (
-            <AddButton label="Add Trait" onClick={() => setShowPicker(true)} />
-          ) : (
-            <ViewButton label="View Traits" onClick={() => setShowPicker(true)} />
-          )}
+          <ScreenAddButton
+            editable={editable}
+            add="Add Trait"
+            view="View Traits"
+            onClick={() => setShowPicker(true)}
+          />
         </div>
-        <section className={`${uiSection} ${uiStackList}`}>
+        <section className={uiStackList}>
           {displayTraits.length === 0 && (
             <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>None added yet.</p>
           )}

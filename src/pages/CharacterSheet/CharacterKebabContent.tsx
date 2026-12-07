@@ -2,10 +2,9 @@
 
 import { useState, useCallback } from "react";
 import { COPY_FEEDBACK_DURATION } from "../../constants/ui";
+import { RecoveryCodeDisplay } from "../../ui/RecoveryCodeDisplay";
 import { Button } from "../../ui/buttons/Button";
 import {
-  uiCodeBox,
-  uiCodeText,
   uiSubheading,
   uiTextError,
   uiTextMeta,
@@ -80,9 +79,8 @@ export function CharacterKebabContent({
       {/* Recovery Code */}
       {recoveryCode ? (
         <div className={uiStackList}>
-          <p className={uiSubheading}>Recovery Code</p>
+          <RecoveryCodeDisplay code={recoveryCode} />
           <div className={uiStackList}>
-            <code className={`block w-full ${uiCodeBox} ${uiCodeText}`}>{recoveryCode}</code>
             <div className={uiButtonRow}>
               <Button variant="secondary" size="sm" onClick={copyCode}>
                 {copied ? "Copied" : "Copy"}

@@ -228,11 +228,23 @@ describe("shared layout recipes", () => {
   });
 
   it("puts every file that draws a picker card in the shared picker list frame", () => {
+    // A file that is only one card of a list leaves the frame to the lists that draw it.
+    const singleCard = join("pages", "CharacterSheet", "SkillsTab", "SkillCategoryCard.tsx");
     const offenders = sourceFiles(join(__dirname, "../../src")).filter((file) => {
+      if (file.endsWith(singleCard)) return false;
       const text = readFileSync(file, "utf8");
       return /<PickerCard\b/.test(text) && !/<PickerList\b/.test(text);
     });
     expect(offenders).toEqual([]);
+
+    for (const caller of [
+      "pages/CharacterSheet/SkillsTab/AddSkillModal.tsx",
+      "mechanics/eliteAdvances/EliteSkillsTab.tsx",
+    ]) {
+      const text = readFileSync(join(__dirname, "../../src", caller), "utf8");
+      expect(text, caller).toContain("<SkillCategoryCard");
+      expect(text, caller).toContain("<PickerList");
+    }
   });
 
   it("builds the account, campaign and character pop-ups from the shared form shell and field", () => {
@@ -323,7 +335,6 @@ describe("shared layout recipes", () => {
       "components/RecoveryBackupBanner.tsx",
       "mechanics/insanity/InsanityDisorderPicker.tsx",
       "pages/CampaignOverview/AttendeePicker.tsx",
-      "pages/CampaignOverview/PartySection.tsx",
       "pages/CharacterSheet/AdminTab.tsx",
       "pages/CharacterSheet/AppearanceTraitPicker.tsx",
       "pages/CharacterSheet/ArcheotechTab/CustomArcheotechForm.tsx",
@@ -440,6 +451,15 @@ describe("shared layout recipes", () => {
       (file) =>
         !file.endsWith(join("ui", "styles", "glowPulseStyles.ts")) &&
         readFileSync(file, "utf8").includes("animate-psy-pulse")
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("keeps every hand-typed glow shadow in the colour tokens", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter(
+      (file) =>
+        !file.endsWith(join("ui", "styles", "colourTokens.ts")) &&
+        /shadow-\[0_0_/.test(readFileSync(file, "utf8"))
     );
     expect(offenders).toEqual([]);
   });

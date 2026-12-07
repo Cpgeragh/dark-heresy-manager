@@ -105,7 +105,11 @@ import { swipeLeft } from "../utils/swipe";
 import {
   uiDesktopColumnDivider,
   uiDesktopColumnsPageHeight,
+  uiDividedEntry,
+  uiDividedList,
+  uiRuledHeadingRow,
 } from "../../src/ui/styles/editableStyles";
+import { colourGlowRed } from "../../src/ui/styles/colourTokens";
 import { uiFloatingActionRoom } from "../../src/ui/styles/floatingStyles";
 
 const user1 = { uid: "user-1" } as User;
@@ -860,16 +864,18 @@ describe("Dashboard player section", () => {
 });
 
 describe("Dashboard side by side on a wide screen", () => {
-  it("puts each button, in the small size, on its own heading row", () => {
+  it("puts each button, as a glowing plus, on its own heading row", () => {
     renderDashboard();
 
     for (const [heading, button] of [
       ["Your Campaigns", "Create Campaign"],
       ["Campaigns You Play In", "Claim a Character"],
     ]) {
-      const row = screen.getByRole("heading", { name: heading }).closest(".justify-between");
+      const row = screen.getByRole("heading", { name: heading }).parentElement;
       const control = within(row as HTMLElement).getByRole("button", { name: button });
-      expect(control).toHaveClass("px-3", "py-1");
+      expect(control.querySelector("svg")).not.toBeNull();
+      expect(control).not.toHaveTextContent(button);
+      expect(control).toHaveClass(colourGlowRed);
       expect(control.closest(".fixed")).toBeNull();
     }
   });
@@ -917,6 +923,9 @@ describe("Dashboard on a phone", () => {
     const create = screen.getByRole("button", { name: "Create Campaign" });
     expect(screen.getByRole("tabpanel")).not.toContainElement(create);
     expect(create.parentElement).toHaveClass("fixed", "right-2", "bottom-[calc(100svh/6)]");
+    expect(create.querySelector("svg")).not.toBeNull();
+    expect(create).not.toHaveTextContent("Create Campaign");
+    expect(create).toHaveClass(colourGlowRed);
     expect(screen.getByRole("tabpanel").closest(".rounded-lg")).toBeNull();
     expect(screen.queryByRole("button", { name: "Claim a Character" })).not.toBeInTheDocument();
 
@@ -925,6 +934,8 @@ describe("Dashboard on a phone", () => {
     const claim = screen.getByRole("button", { name: "Claim a Character" });
     expect(screen.getByRole("tabpanel")).not.toContainElement(claim);
     expect(claim.parentElement).toHaveClass("fixed", "right-2", "bottom-[calc(100svh/6)]");
+    expect(claim.querySelector("svg")).not.toBeNull();
+    expect(claim).toHaveClass(colourGlowRed);
     expect(screen.queryByRole("button", { name: "Create Campaign" })).not.toBeInTheDocument();
   });
 
@@ -1117,5 +1128,75 @@ describe("Dashboard campaign window wake-ups", () => {
     );
 
     expect(wakeServer).toHaveBeenCalledWith(DELETE_CAMPAIGN_JOBS);
+  });
+});
+
+describe("Dashboard campaign lists with no boxes", () => {
+  it("lists the campaigns you run under a red heading, as thin line rows with no box each", () => {
+    useCampaignsContextMock.mockReturnValue({
+      dmCampaigns: [
+        dmCampaign({ id: "c1", name: "First" }),
+        dmCampaign({ id: "c2", name: "Second" }),
+      ],
+      playerCampaigns: [],
+      dmLoading: false,
+      playerLoading: false,
+      dmError: null,
+      playerError: null,
+    });
+    renderDashboard();
+
+    const heading = screen.getByRole("heading", { name: "Your Campaigns" });
+    expect(heading.parentElement).toHaveClass(...uiRuledHeadingRow.split(" "));
+
+    const first = screen.getByRole("link", { name: "First" }).parentElement as HTMLElement;
+    expect(first).toHaveClass(...uiDividedEntry.split(" "));
+    expect(first.parentElement).toHaveClass(...uiDividedList.split(" "));
+    expect(first.closest(".rounded-lg")).toBeNull();
+    expect(screen.getByRole("link", { name: "Second" }).parentElement?.parentElement).toBe(
+      first.parentElement
+    );
+  });
+
+  it("lists the campaigns you play in under a red heading, as thin line rows with no box each", () => {
+    useCampaignsContextMock.mockReturnValue({
+      dmCampaigns: [],
+      playerCampaigns: [{ id: "c9", name: "Second Campaign" }] as CampaignWithId[],
+      dmLoading: false,
+      playerLoading: false,
+      dmError: null,
+      playerError: null,
+    });
+    renderDashboard();
+
+    const heading = screen.getByRole("heading", { name: "Campaigns You Play In" });
+    expect(heading.parentElement).toHaveClass(...uiRuledHeadingRow.split(" "));
+
+    const row = screen.getByRole("link", { name: "Second Campaign" });
+    expect(row).toHaveClass(...uiDividedEntry.split(" "));
+    expect(row.parentElement).toHaveClass(...uiDividedList.split(" "));
+    expect(row.closest(".rounded-lg")).toBeNull();
+  });
+
+  it("lists the archived campaigns the same way, dimmed, when the Archived button is open", async () => {
+    const user = userEvent.setup();
+    archivedStateMock.mockReturnValue({
+      campaigns: [
+        dmCampaign({ id: "a1", name: "Retired Crusade" }),
+        dmCampaign({ id: "a2", name: "Lost Hope" }),
+      ],
+      loading: false,
+      error: null,
+    });
+    renderDashboard();
+
+    await user.click(screen.getByRole("button", { name: "Archived (2)" }));
+
+    const entry = screen.getByText("Retired Crusade").closest(`.${uiDividedEntry.split(" ")[0]}`);
+    expect(entry).toHaveClass(...uiDividedEntry.split(" "));
+    expect(entry?.parentElement).toHaveClass(...uiDividedList.split(" "));
+    expect(entry?.closest(".rounded-lg")).toBeNull();
+    expect(entry?.parentElement?.children).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Restore" })).toHaveLength(2);
   });
 });

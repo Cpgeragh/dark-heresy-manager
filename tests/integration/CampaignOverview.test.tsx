@@ -17,6 +17,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
 import { IMPORTANT_TOAST_DURATION } from "../../src/constants/ui";
+import { colourGlowRed } from "../../src/ui/styles/colourTokens";
 import { uiSummaryGrid } from "../../src/ui/styles/editableStyles";
 import type { CampaignWithId, CharacterListItem } from "../../src/types/Firestore";
 
@@ -43,10 +44,14 @@ vi.mock("../../src/hooks/useCampaignCharacters", () => ({
 
 const setKebabContentMock = vi.fn();
 const clearKebabContentMock = vi.fn();
+const setHeaderTitleMock = vi.fn();
+const clearHeaderTitleMock = vi.fn();
 vi.mock("../../src/context/useHeaderExtension", () => ({
   useHeaderExtensionSetters: () => ({
     setKebabContent: setKebabContentMock,
     clearKebabContent: clearKebabContentMock,
+    setHeaderTitle: setHeaderTitleMock,
+    clearHeaderTitle: clearHeaderTitleMock,
   }),
 }));
 
@@ -386,7 +391,9 @@ describe("CampaignOverview: sections and the section menu", () => {
     expect(screen.getByText("Mock CustomItemLibraryAdmin")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Go to Party" }));
-    expect(screen.getByRole("button", { name: "Create Character" })).toBeInTheDocument();
+    const create = screen.getByRole("button", { name: "Create Character" });
+    expect(create.querySelector("svg")).not.toBeNull();
+    expect(create).toHaveClass(colourGlowRed);
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
   });
 
@@ -928,5 +935,93 @@ describe("CampaignOverview: DM character search row", () => {
     expect(search.parentElement).toContainElement(
       screen.getByRole("button", { name: "Create Character" })
     );
+  });
+});
+
+describe("CampaignOverview: the Players list", () => {
+  const summary = (id: string, characterName: string) => ({
+    id,
+    characterName,
+    userId: null,
+    portraitUrl: null,
+  });
+  const order = (pattern: RegExp) =>
+    screen.getAllByText(pattern).map((node) =>
+      Array.from(node.childNodes)
+        .filter((child) => child.nodeType === Node.TEXT_NODE)
+        .map((child) => child.textContent)
+        .join("")
+        .replace(pattern, "")
+        .trim()
+    );
+
+  it("lists the DM's characters alphabetically under a red Players heading, with no search box", () => {
+    useCampaignCharacterSummariesMock.mockReturnValue({
+      summaries: [summary("c1", "Zed"), summary("c2", "Anna"), summary("c3", "Mara")],
+      loading: false,
+      error: null,
+    });
+    renderPage("dm-1");
+
+    expect(screen.getByRole("heading", { name: "Players" })).toBeInTheDocument();
+    expect(order(/^Mock CharacterRow: /)).toEqual(["Anna", "Mara", "Zed"]);
+    expect(screen.queryByPlaceholderText("Search…")).not.toBeInTheDocument();
+  });
+
+  it("puts a player's own characters and the rest of the party in one alphabetical list", () => {
+    useCampaignCharactersMock.mockReturnValue({
+      characters: [character({ id: "own", header: { characterName: "Vex" } })],
+      loading: false,
+      error: null,
+    });
+    useCampaignCharacterSummariesMock.mockReturnValue({
+      summaries: [summary("c2", "Thrun"), summary("c3", "Anna")],
+      loading: false,
+      error: null,
+    });
+    renderPage("player-1");
+
+    expect(order(/^Mock (MyCharacterCard|PartyRosterTile): /)).toEqual(["Anna", "Thrun", "Vex"]);
+  });
+
+  it("does not repeat a player's own character among the rest of the party", () => {
+    useCampaignCharactersMock.mockReturnValue({
+      characters: [character({ id: "own", header: { characterName: "Vex" } })],
+      loading: false,
+      error: null,
+    });
+    useCampaignCharacterSummariesMock.mockReturnValue({
+      summaries: [summary("own", "Vex"), summary("c2", "Thrun")],
+      loading: false,
+      error: null,
+    });
+    renderPage("player-1");
+
+    expect(screen.getAllByText(/Vex/)).toHaveLength(1);
+  });
+});
+
+describe("CampaignOverview: the campaign name in the top bar", () => {
+  it("puts the campaign name in the top bar and clears it when the page closes", () => {
+    const { unmount } = render(
+      <MemoryRouter initialEntries={["/campaign/campaign-1"]}>
+        <CampaignOverview effectiveUserId="player-1" />
+      </MemoryRouter>
+    );
+
+    expect(setHeaderTitleMock).toHaveBeenCalledWith("The Lathe Run");
+    expect(clearHeaderTitleMock).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(clearHeaderTitleMock).toHaveBeenCalled();
+  });
+
+  it("draws no big page title under the top bar", () => {
+    renderPage("player-1");
+
+    expect(
+      screen.queryByRole("heading", { level: 1, name: "The Lathe Run" })
+    ).not.toBeInTheDocument();
   });
 });

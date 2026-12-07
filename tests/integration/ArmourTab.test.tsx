@@ -17,6 +17,8 @@ vi.mock("../../src/hooks/useCampaignCustomItems", () => ({
 
 import { ArmourTab } from "../../src/pages/CharacterSheet/ArmourTab";
 import { ToastProvider } from "../../src/components/Toast";
+import { colourGlowRed } from "../../src/ui/styles/colourTokens";
+import { swipeLeft } from "../utils/swipe";
 import type { WornArmourPiece, CyberneticItem } from "../../src/types/Character";
 
 function piece(over: Partial<WornArmourPiece> = {}): WornArmourPiece {
@@ -132,14 +134,17 @@ describe("ArmourTab", () => {
 
   it("shows equip/stow add affordances when editable", () => {
     renderTab();
-    expect(screen.getByText("Equip Armour")).toBeInTheDocument();
-    expect(screen.getByText("Stow Armour")).toBeInTheDocument();
+    for (const name of ["Equip Armour", "Stow Armour"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button.querySelector("svg")).not.toBeNull();
+      expect(button).toHaveClass(colourGlowRed);
+    }
   });
 
   it("shows 'View' instead of add affordances in read-only mode", () => {
     renderTab({ editable: false, armour: [] });
-    expect(screen.getAllByText("View").length).toBeGreaterThanOrEqual(2);
-    expect(screen.queryByText("Equip Armour")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "View" }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByRole("button", { name: "Equip Armour" })).not.toBeInTheDocument();
   });
 
   it("shows empty states when there is no armour", () => {
@@ -363,5 +368,40 @@ describe("ArmourTab", () => {
 
     await waitFor(() => expect(onUpdateArcheotech).toHaveBeenCalledWith([]));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+});
+
+describe("ArmourTab sections as swipe tabs", () => {
+  const panel = (name: string) =>
+    document.getElementById(`armour-sections-${name}-panel`) as HTMLElement;
+
+  it("shows one section at a time on a phone and keeps every section for a wide screen", () => {
+    renderTab();
+
+    expect(panel("worn")).not.toHaveClass("hidden");
+    for (const name of ["stowed", "fields"]) {
+      expect(panel(name)).toHaveClass("hidden", "lg:block");
+    }
+  });
+
+  it("switches section from the tab bar", () => {
+    renderTab();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Stowed" }));
+
+    expect(panel("stowed")).not.toHaveClass("hidden");
+    expect(panel("worn")).toHaveClass("hidden", "lg:block");
+    expect(panel("fields")).toHaveClass("hidden", "lg:block");
+  });
+
+  it("switches section for a sideways swipe on the page", () => {
+    renderTab();
+    panel("worn").parentElement!.getBoundingClientRect = () =>
+      ({ top: 100, bottom: 300 }) as DOMRect;
+
+    swipeLeft(document.body, 200);
+
+    expect(panel("stowed")).not.toHaveClass("hidden");
+    expect(panel("worn")).toHaveClass("hidden", "lg:block");
   });
 });

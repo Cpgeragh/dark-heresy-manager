@@ -20,17 +20,18 @@ export function isTouchOnSwipeSurface(area: Element, target: EventTarget | null)
  * matters because otherwise the browser/OS's own edge-swipe navigation
  * competes for the same touch the whole time and can win.
  *
- * A swipe counts when it starts level with the container (or anywhere below it,
- * with `toScreenBottom`), either on the container, including on top of its
- * buttons/links/inputs, or on the bare page around it. Anything laid over the
- * page, such as a pop-up or a menu, is ignored.
+ * A swipe counts when it starts anywhere from the top of the container down to
+ * the bottom of the screen (only level with it, with `keepWithinArea`), either
+ * on the container, including on top of its buttons/links/inputs, or on the bare
+ * page around it. Anything laid over the page, such as a pop-up or a menu, is
+ * ignored.
  */
 export function useSwipeableTabs<T extends string>(
   groups: readonly T[],
   activeGroup: T,
   onChange: (next: T) => void,
-  /** Also takes swipes below the container, down to the bottom of the screen. */
-  { toScreenBottom = false }: { toScreenBottom?: boolean } = {}
+  /** Ignores swipes below the container, for tabs inside a card with more beneath it. */
+  { keepWithinArea = false }: { keepWithinArea?: boolean } = {}
 ) {
   const [containerElement, setContainerElement] = useState<HTMLDivElement | null>(null);
   const [transition, setTransition] = useState<TransitionState>("idle");
@@ -61,9 +62,11 @@ export function useSwipeableTabs<T extends string>(
       if (!touch) return;
       const rect = element.getBoundingClientRect();
       if (
+        // A layout hidden on this screen size takes up no height, and takes no swipes.
+        rect.bottom === rect.top ||
         !isTouchOnSwipeSurface(element, event.target) ||
         touch.clientY < rect.top ||
-        (!toScreenBottom && touch.clientY > rect.bottom)
+        (keepWithinArea && touch.clientY > rect.bottom)
       ) {
         startX = NaN;
         return;
@@ -111,7 +114,7 @@ export function useSwipeableTabs<T extends string>(
       document.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("touchend", onTouchEnd);
     };
-  }, [containerElement, groups, activeGroup, switchTo, toScreenBottom]);
+  }, [containerElement, groups, activeGroup, switchTo, keepWithinArea]);
 
   const activeIndex = groups.indexOf(activeGroup);
   const transitionClass =

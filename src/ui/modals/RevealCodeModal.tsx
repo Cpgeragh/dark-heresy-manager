@@ -1,11 +1,12 @@
 // src/ui/modals/RevealCodeModal.tsx
 // The window that shows a recovery code with Copy code and Rotate Code, and the confirmation for rotating it.
 
+import { RecoveryCodeDisplay } from "../RecoveryCodeDisplay";
 import { useState } from "react";
 import { Button } from "../buttons/Button";
 import { PickerBody, PickerModal } from "../pickers/PickerModal";
 import { colourAmberPlain } from "../styles/colourTokens";
-import { uiTwoColumnGrid, uiCodeBox, uiCodeText } from "../styles/editableStyles";
+import { uiTwoColumnGrid } from "../styles/editableStyles";
 import { ConfirmModal } from "./ConfirmModal";
 import { uiWidthSmall } from "../styles/widthStyles";
 
@@ -50,9 +51,7 @@ export function RevealCodeModal({
         }
       >
         <PickerBody>
-          <div className={uiCodeBox}>
-            <span className={uiCodeText}>{code}</span>
-          </div>
+          <RecoveryCodeDisplay code={code} />
           <p className={`text-xs lg:text-sm ${colourAmberPlain} text-center`}>
             If anyone else may have seen this code, rotate it now to invalidate it.
           </p>
