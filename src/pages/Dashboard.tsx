@@ -5,6 +5,8 @@
 //   • Player section (campaigns you play in, claim character)
 
 import { RuledHeading } from "../ui/RuledHeading";
+import { DividedList, DividedListRow } from "../ui/DividedList";
+import { EmptyListMessage } from "../ui/EmptyListMessage";
 import { WakeServer } from "../context/WakeServer";
 import {
   CLAIM_CHARACTER_JOBS,
@@ -12,10 +14,12 @@ import {
   DELETE_CAMPAIGN_JOBS,
   MANAGE_CAMPAIGN_JOBS,
 } from "../context/wakeJobs";
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import type { User } from "firebase/auth";
 import { useCampaignsContext } from "../context/useCampaignsContext";
+import { useHeaderExtensionSetters } from "../context/useHeaderExtension";
+import { useRouteActive } from "../context/useRouteReady";
 import { useStartupStatus } from "../context/useStartupStatus";
 import { useToast } from "../components/Toast";
 import { RecoveryBackupBanner } from "../components/RecoveryBackupBanner";
@@ -41,14 +45,17 @@ import {
   uiSectionColumns,
   uiDesktopColumnDivider,
   uiDesktopColumnsPageHeight,
-  uiTextPlaceholder,
+  uiBelowTabsGap,
+  uiCampaignRowMeta,
+  uiCampaignRowName,
+  uiCampaignRowNameText,
+  uiCampaignRowTitle,
+  uiRowMinHeight,
+  uiTouchTarget,
   uiInactiveItem,
   uiStackSection,
-  uiStackBody,
   uiStackPage,
   uiSplitRow,
-  uiDividedList,
-  uiDividedEntry,
 } from "../ui/styles/editableStyles";
 import { AddButton } from "../ui/buttons/AddButton";
 import { Button } from "../ui/buttons/Button";
@@ -59,11 +66,7 @@ import { FloatingAction } from "../ui/FloatingAction";
 import { uiLayerLocal } from "../ui/styles/layerStyles";
 import { uiFloatingActionRoom } from "../ui/styles/floatingStyles";
 import { GearIcon } from "../ui/icons/GearIcon";
-import {
-  uiCardLinkFeedback,
-  uiCardOverlayLinkFeedback,
-  uiFocusRingInset,
-} from "../ui/styles/buttonStyles";
+import { uiFocusRingInset } from "../ui/styles/buttonStyles";
 import { IconButton } from "../ui/buttons/IconButton";
 import { DisclosureButton } from "../ui/buttons/DisclosureButton";
 import { PageShell } from "../ui/PageShell";
@@ -81,13 +84,7 @@ import { CustomFormShell } from "../ui/forms/CustomFormShell";
 import { CustomFormSection } from "../ui/forms/CustomFormSection";
 import { RecoveryCodeInput } from "../ui/forms/RecoveryCodeInput";
 import { formatRecoveryCodeInput } from "../utils/recoveryCode";
-import {
-  colourActiveRose,
-  colourActiveSky,
-  colourAmberPlain,
-  colourTextPrimary,
-  colourTextMuted,
-} from "../ui/styles/colourTokens";
+import { colourAmberPlain, colourTextMuted } from "../ui/styles/colourTokens";
 import { DESKTOP_LAYOUT_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { useSwipeableTabs } from "../hooks/useSwipeableTabs";
 import { SegmentedTabs, type SegmentedTabOption } from "../ui/SegmentedTabs";
@@ -114,15 +111,16 @@ const CAMPAIGN_GROUP_TABS = [
   {
     value: "yours",
     label: "Your Campaigns",
-    activeClassName: colourActiveSky,
+    tone: "sky",
   },
   {
     value: "playing",
     label: "Playing In",
-    activeClassName: colourActiveRose,
+    tone: "rose",
   },
 ] as const satisfies readonly SegmentedTabOption<CampaignGroup>[];
 const CAMPAIGN_GROUP_TABS_ID = "dashboard-campaign-groups";
+const campaignDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 const DELETE_PREFLIGHT_CACHE_MS = 60 * 60 * 1000;
 
 interface DeletePreflightState {
@@ -158,22 +156,48 @@ function CampaignListLimitNotice() {
   );
 }
 
-// ─── Player campaign row ──────────────────────────────────────────────────────
-
-function PlayerCampaignRow({
-  campaignId,
-  campaignName,
+function CampaignRowTitle({
+  campaign,
+  className = "",
 }: {
-  campaignId: string;
-  campaignName: string;
+  campaign: CampaignWithId;
+  className?: string;
 }) {
+  const inquisitorName = campaign.inquisitorName?.trim();
+  const { createdAt } = campaign;
+  const createdDate =
+    createdAt instanceof Date
+      ? createdAt
+      : createdAt && typeof createdAt === "object" && "toDate" in createdAt
+        ? createdAt.toDate()
+        : null;
+  const createdOn = createdDate && Number.isFinite(createdDate.getTime()) ? createdDate : null;
   return (
-    <Link
-      to={buildRoute.campaignOverview(campaignId)}
-      className={`${uiDividedEntry} ${uiInlineRow} ${uiCardLinkFeedback}`}
+    <span className={`${uiCampaignRowTitle} ${className}`.trim()}>
+      <span className={uiCampaignRowName}>{campaign.name}</span>
+      {(inquisitorName || createdOn) && (
+        <span className={uiCampaignRowMeta}>
+          {inquisitorName && <span className="block">Inquisitor {inquisitorName}</span>}
+          {createdOn && (
+            <span className="block">
+              Created{" "}
+              <time dateTime={createdOn.toISOString()}>{campaignDateFormat.format(createdOn)}</time>
+            </span>
+          )}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function PlayerCampaignRow({ campaign }: { campaign: CampaignWithId }) {
+  return (
+    <DividedListRow
+      to={buildRoute.campaignOverview(campaign.id)}
+      className={`${uiInlineRow} ${uiRowMinHeight}`}
     >
-      <span className={`flex-1 font-medium ${colourTextPrimary} lg:text-lg`}>{campaignName}</span>
-    </Link>
+      <CampaignRowTitle campaign={campaign} />
+    </DividedListRow>
   );
 }
 
@@ -418,7 +442,7 @@ function DmCampaignList({
       <RuledHeading
         action={
           isWide && (
-            <AddButton label="Create Campaign" glow="red" onClick={() => setShowCreateForm(true)} />
+            <AddButton label="Create Campaign" primary onClick={() => setShowCreateForm(true)} />
           )
         }
       >
@@ -428,39 +452,36 @@ function DmCampaignList({
       {error ? (
         <ErrorState>Unable to load campaigns. Please refresh the page.</ErrorState>
       ) : campaigns.length === 0 ? (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-          You have not created any campaigns yet.
-        </p>
+        <EmptyListMessage>You have not created any campaigns yet.</EmptyListMessage>
       ) : (
-        <div className={uiDividedList}>
+        <DividedList>
           {campaigns.map((campaign) => (
-            <div
+            <DividedListRow
               key={campaign.id}
-              className={`${uiDividedEntry} relative ${uiSplitRow} ${uiCardOverlayLinkFeedback}`}
+              className={`${uiSplitRow} ${uiRowMinHeight}`}
+              overlayLink
             >
               <Link
                 to={buildRoute.campaignOverview(campaign.id)}
                 aria-label={campaign.name}
                 className={`absolute inset-0 ${uiCorner} ${uiFocusRingInset}`}
               />
-              <span
-                className={`pointer-events-none min-w-0 flex-1 font-medium ${colourTextPrimary} lg:text-lg`}
-              >
-                {campaign.name}
-              </span>
+              <CampaignRowTitle campaign={campaign} className="pointer-events-none" />
 
               <div className={`relative ${uiLayerLocal} shrink-0`}>
                 <IconButton
                   label={`Manage ${campaign.name}`}
+                  borderless
+                  className={uiTouchTarget}
                   aria-haspopup="dialog"
                   aria-expanded={openActionsId === campaign.id}
                   onClick={() => setOpenActionsId(campaign.id)}
                   icon={<GearIcon className={uiIconSize.px18} />}
                 />
               </div>
-            </div>
+            </DividedListRow>
           ))}
-        </div>
+        </DividedList>
       )}
 
       {!error && campaigns.length === FIRESTORE_QUERY_LIMITS.activeCampaignsPerRole && (
@@ -527,11 +548,13 @@ function DmCampaignList({
           </DisclosureButton>
 
           {showArchived && (
-            <div className={`${uiDividedList} mt-2`}>
+            <DividedList followsHeading={false} className="mt-2">
               {archivedCampaigns.map((campaign) => (
-                <div key={campaign.id} className={`${uiDividedEntry} relative`}>
+                <DividedListRow key={campaign.id}>
                   <div className={`${uiSplitRow} ${uiInactiveItem}`}>
-                    <span className={`flex-1 ${colourTextMuted} lg:text-lg`}>{campaign.name}</span>
+                    <span className={`flex-1 ${uiCampaignRowNameText} ${colourTextMuted}`}>
+                      {campaign.name}
+                    </span>
 
                     <Button
                       variant="secondary"
@@ -560,12 +583,12 @@ function DmCampaignList({
                     </Button>
                   </div>
                   <PendingOverlay active={Boolean(deletePreflights[campaign.id]?.loading)} />
-                </div>
+                </DividedListRow>
               ))}
               {archivedCampaigns.length === FIRESTORE_QUERY_LIMITS.archivedCampaigns && (
                 <CampaignListLimitNotice />
               )}
-            </div>
+            </DividedList>
           )}
         </div>
       ) : null}
@@ -790,7 +813,7 @@ function ClaimCharacterSection({ floatingSpot }: { floatingSpot: HTMLElement | n
   return (
     <>
       {isWide ? (
-        <AddButton label="Claim a Character" glow="red" onClick={() => setOpen(true)} />
+        <AddButton label="Claim a Character" primary onClick={() => setOpen(true)} />
       ) : (
         <FloatingAction
           spot={floatingSpot}
@@ -854,21 +877,15 @@ function PlayerCampaignSection({
       {error ? <ErrorState>Unable to load campaigns. Please refresh the page.</ErrorState> : null}
 
       {!error && campaigns.length === 0 && (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-          You are not part of any campaigns yet.
-        </p>
+        <EmptyListMessage>You are not part of any campaigns yet.</EmptyListMessage>
       )}
 
       {!error && campaigns.length > 0 && (
-        <div className={uiDividedList}>
+        <DividedList>
           {campaigns.map((campaign) => (
-            <PlayerCampaignRow
-              key={campaign.id}
-              campaignId={campaign.id}
-              campaignName={campaign.name}
-            />
+            <PlayerCampaignRow key={campaign.id} campaign={campaign} />
           ))}
-        </div>
+        </DividedList>
       )}
       {!error && campaigns.length === FIRESTORE_QUERY_LIMITS.activeCampaignsPerRole && (
         <CampaignListLimitNotice />
@@ -882,6 +899,15 @@ function PlayerCampaignSection({
 export default function Dashboard({ user, effectiveUserId, firstName }: Props) {
   const { dmCampaigns, playerCampaigns, dmError, playerError } = useCampaignsContext();
   const { needsRecoveryBackup } = useStartupStatus();
+  const routeActive = useRouteActive();
+  const { setHeaderTitle, clearHeaderTitle } = useHeaderExtensionSetters();
+
+  useLayoutEffect(() => {
+    if (!routeActive) return;
+    setHeaderTitle(firstName ? `${firstName}'s Dashboard` : "Dashboard");
+    return () => clearHeaderTitle();
+  }, [routeActive, firstName, setHeaderTitle, clearHeaderTitle]);
+
   const isDesktopLayout = useMediaQuery(DESKTOP_LAYOUT_QUERY);
   const [activeCampaignGroup, setActiveCampaignGroup] = useState<CampaignGroup>("yours");
   // The phone's floating buttons are drawn here, outside the sliding list, so a swipe cannot move them.
@@ -911,7 +937,7 @@ export default function Dashboard({ user, effectiveUserId, firstName }: Props) {
   );
 
   return (
-    <PageShell title={firstName ? `${firstName}'s Dashboard` : "Dashboard"}>
+    <PageShell>
       <RecoveryBackupBanner
         ownUid={user.uid}
         effectiveUserId={effectiveUserId}
@@ -924,7 +950,7 @@ export default function Dashboard({ user, effectiveUserId, firstName }: Props) {
           <div className={`min-w-0 ${uiDesktopColumnDivider}`}>{playingCampaignsSection}</div>
         </div>
       ) : (
-        <div ref={containerRef} className={uiStackBody}>
+        <div ref={containerRef}>
           <SegmentedTabs
             id={CAMPAIGN_GROUP_TABS_ID}
             ariaLabel="Campaign groups"
@@ -937,12 +963,12 @@ export default function Dashboard({ user, effectiveUserId, firstName }: Props) {
             key={activeCampaignGroup}
             id={segmentedTabPanelId(CAMPAIGN_GROUP_TABS_ID, activeCampaignGroup)}
             aria-labelledby={segmentedTabId(CAMPAIGN_GROUP_TABS_ID, activeCampaignGroup)}
-            className={[uiSwipeableTabPanel, uiFloatingActionRoom, transitionClass].join(" ")}
+            className={`${uiBelowTabsGap} ${uiSwipeableTabPanel} ${uiFloatingActionRoom} ${transitionClass}`}
             role="tabpanel"
           >
             {activeCampaignGroup === "yours" ? yourCampaignsSection : playingCampaignsSection}
           </div>
-          <div ref={setFloatingSpot} className="!mt-0" />
+          <div ref={setFloatingSpot} />
         </div>
       )}
     </PageShell>

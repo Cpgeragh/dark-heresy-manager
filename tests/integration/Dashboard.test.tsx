@@ -93,6 +93,8 @@ vi.mock("../../src/pages/ClaimCharacter/ClaimPreview", () => ({
 }));
 
 import Dashboard from "../../src/pages/Dashboard";
+import { AppHeader } from "../../src/components/AppHeader";
+import { HeaderExtensionProvider } from "../../src/context/HeaderExtensionContext";
 import { ServerWakeContext } from "../../src/context/useServerWake";
 import {
   CLAIM_CHARACTER_JOBS,
@@ -104,12 +106,15 @@ import type { CampaignWithId } from "../../src/types/Firestore";
 import { swipeLeft } from "../utils/swipe";
 import {
   uiDesktopColumnDivider,
+  uiCampaignRowName,
+  uiCampaignRowNameText,
   uiDesktopColumnsPageHeight,
-  uiDividedEntry,
-  uiDividedList,
+  uiDividedRowList,
+  uiRoundedDividedEntry,
   uiRuledHeadingRow,
 } from "../../src/ui/styles/editableStyles";
-import { colourGlowRed } from "../../src/ui/styles/colourTokens";
+import { uiPrimaryActionButton } from "../../src/ui/styles/buttonStyles";
+import { colourTextMuted } from "../../src/ui/styles/colourTokens";
 import { uiFloatingActionRoom } from "../../src/ui/styles/floatingStyles";
 
 const user1 = { uid: "user-1" } as User;
@@ -163,6 +168,23 @@ beforeEach(() => {
 
 afterEach(() => {
   window.matchMedia = desktopMatchMedia;
+});
+
+it("shows the personalized dashboard heading only in the app header", () => {
+  render(
+    <MemoryRouter>
+      <HeaderExtensionProvider>
+        <AppHeader currentPath="/" onOpenSettings={vi.fn()} />
+        <main>
+          <Dashboard user={user1} effectiveUserId="user-1" firstName="Cormac" />
+        </main>
+      </HeaderExtensionProvider>
+    </MemoryRouter>
+  );
+
+  const heading = screen.getByRole("heading", { level: 1, name: "Cormac's Dashboard" });
+  expect(screen.getByRole("banner")).toContainElement(heading);
+  expect(screen.queryByText("Dark Heresy Manager")).not.toBeInTheDocument();
 });
 
 describe("Dashboard server wake-ups", () => {
@@ -864,7 +886,7 @@ describe("Dashboard player section", () => {
 });
 
 describe("Dashboard side by side on a wide screen", () => {
-  it("puts each button, as a glowing plus, on its own heading row", () => {
+  it("puts each button, as a plus in the main action look, on its own heading row", () => {
     renderDashboard();
 
     for (const [heading, button] of [
@@ -875,7 +897,7 @@ describe("Dashboard side by side on a wide screen", () => {
       const control = within(row as HTMLElement).getByRole("button", { name: button });
       expect(control.querySelector("svg")).not.toBeNull();
       expect(control).not.toHaveTextContent(button);
-      expect(control).toHaveClass(colourGlowRed);
+      expect(control).toHaveClass(...uiPrimaryActionButton.split(" "));
       expect(control.closest(".fixed")).toBeNull();
     }
   });
@@ -925,7 +947,7 @@ describe("Dashboard on a phone", () => {
     expect(create.parentElement).toHaveClass("fixed", "right-2", "bottom-[calc(100svh/6)]");
     expect(create.querySelector("svg")).not.toBeNull();
     expect(create).not.toHaveTextContent("Create Campaign");
-    expect(create).toHaveClass(colourGlowRed);
+    expect(create).toHaveClass(...uiPrimaryActionButton.split(" "));
     expect(screen.getByRole("tabpanel").closest(".rounded-lg")).toBeNull();
     expect(screen.queryByRole("button", { name: "Claim a Character" })).not.toBeInTheDocument();
 
@@ -935,7 +957,7 @@ describe("Dashboard on a phone", () => {
     expect(screen.getByRole("tabpanel")).not.toContainElement(claim);
     expect(claim.parentElement).toHaveClass("fixed", "right-2", "bottom-[calc(100svh/6)]");
     expect(claim.querySelector("svg")).not.toBeNull();
-    expect(claim).toHaveClass(colourGlowRed);
+    expect(claim).toHaveClass(...uiPrimaryActionButton.split(" "));
     expect(screen.queryByRole("button", { name: "Create Campaign" })).not.toBeInTheDocument();
   });
 
@@ -1150,9 +1172,10 @@ describe("Dashboard campaign lists with no boxes", () => {
     expect(heading.parentElement).toHaveClass(...uiRuledHeadingRow.split(" "));
 
     const first = screen.getByRole("link", { name: "First" }).parentElement as HTMLElement;
-    expect(first).toHaveClass(...uiDividedEntry.split(" "));
-    expect(first.parentElement).toHaveClass(...uiDividedList.split(" "));
-    expect(first.closest(".rounded-lg")).toBeNull();
+    expect(first).toHaveClass(...uiRoundedDividedEntry.split(" "));
+    expect(first.parentElement).toHaveClass(...uiDividedRowList.split(" "));
+    expect(first.parentElement?.closest(".rounded-lg")).toBeNull();
+    expect(screen.getByText("First")).toHaveClass(...uiCampaignRowName.split(" "));
     expect(screen.getByRole("link", { name: "Second" }).parentElement?.parentElement).toBe(
       first.parentElement
     );
@@ -1173,9 +1196,9 @@ describe("Dashboard campaign lists with no boxes", () => {
     expect(heading.parentElement).toHaveClass(...uiRuledHeadingRow.split(" "));
 
     const row = screen.getByRole("link", { name: "Second Campaign" });
-    expect(row).toHaveClass(...uiDividedEntry.split(" "));
-    expect(row.parentElement).toHaveClass(...uiDividedList.split(" "));
-    expect(row.closest(".rounded-lg")).toBeNull();
+    expect(row).toHaveClass(...uiRoundedDividedEntry.split(" "));
+    expect(row.parentElement).toHaveClass(...uiDividedRowList.split(" "));
+    expect(row.parentElement?.closest(".rounded-lg")).toBeNull();
   });
 
   it("lists the archived campaigns the same way, dimmed, when the Archived button is open", async () => {
@@ -1192,11 +1215,15 @@ describe("Dashboard campaign lists with no boxes", () => {
 
     await user.click(screen.getByRole("button", { name: "Archived (2)" }));
 
-    const entry = screen.getByText("Retired Crusade").closest(`.${uiDividedEntry.split(" ")[0]}`);
-    expect(entry).toHaveClass(...uiDividedEntry.split(" "));
-    expect(entry?.parentElement).toHaveClass(...uiDividedList.split(" "));
-    expect(entry?.closest(".rounded-lg")).toBeNull();
+    const entry = screen.getByText("Retired Crusade").parentElement?.parentElement;
+    expect(entry).toHaveClass(...uiRoundedDividedEntry.split(" "));
+    expect(entry?.parentElement).toHaveClass(...uiDividedRowList.split(" "));
+    expect(entry?.parentElement?.closest(".rounded-lg")).toBeNull();
     expect(entry?.parentElement?.children).toHaveLength(2);
+    expect(screen.getByText("Retired Crusade")).toHaveClass(
+      ...uiCampaignRowNameText.split(" "),
+      colourTextMuted
+    );
     expect(screen.getAllByRole("button", { name: "Restore" })).toHaveLength(2);
   });
 });
