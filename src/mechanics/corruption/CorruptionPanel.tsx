@@ -14,12 +14,7 @@ import type {
   CorruptionMutationEntry,
 } from "../../types/Character";
 import { Chip } from "../../ui/chips/Chip";
-import {
-  colourActiveEmerald,
-  colourActiveOrange,
-  colourActiveSky,
-  colourTerminalText,
-} from "../../ui/styles/colourTokens";
+import { colourTerminalText } from "../../ui/styles/colourTokens";
 import {
   uiChipRow,
   uiDividerLeft,
@@ -88,15 +83,16 @@ const GROUP_LABELS: Record<EntryGroup, string> = {
   majorMutations: "Major Mutations",
 };
 
-const GROUP_ACTIVE_CLASS: Record<EntryGroup, string> = {
-  malignancies: colourActiveSky,
-  minorMutations: colourActiveEmerald,
-  majorMutations: colourActiveOrange,
-};
+const GROUP_TAB_TONE = {
+  malignancies: "sky",
+  minorMutations: "emerald",
+  majorMutations: "orange",
+} as const;
+
 const CORRUPTION_TABS = ENTRY_GROUPS.map((group) => ({
   value: group,
+  tone: GROUP_TAB_TONE[group],
   label: GROUP_LABELS[group],
-  activeClassName: GROUP_ACTIVE_CLASS[group],
 })) satisfies readonly SegmentedTabOption<EntryGroup>[];
 const CORRUPTION_TABS_ID = "corruption-entry-groups";
 

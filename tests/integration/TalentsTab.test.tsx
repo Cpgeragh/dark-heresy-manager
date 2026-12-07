@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { FloatingSpot } from "../../src/ui/FloatingSpot";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { useState } from "react";
@@ -232,6 +233,7 @@ function StatefulTalentsTab() {
       editable
       onUpdateCharacter={(partial) => {
         if (partial.talentsAndTraits) setTalents(partial.talentsAndTraits);
+        return Promise.resolve(true);
       }}
       willpowerBonus={5}
     />
@@ -1726,5 +1728,39 @@ describe("TalentsTab", () => {
     renderTab({ editable: false, talents: makeTalents({ talents: [faith] }) });
     expect(screen.getAllByText("Faith Talent").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Remove Faith Talent" })).not.toBeInTheDocument();
+  });
+});
+
+describe("TalentsTab floating button", () => {
+  const originalMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("floats one button on a phone, from the open group, and none from the wide columns", () => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => true,
+      }) as MediaQueryList;
+    const { container } = render(
+      <FloatingSpot>
+        <TalentsTab
+          talents={makeTalents()}
+          psychic={emptyPsychic}
+          editable
+          onUpdateCharacter={async () => true}
+        />
+      </FloatingSpot>
+    );
+
+    const spot = container.lastElementChild as HTMLElement;
+    expect(within(spot).getAllByRole("button")).toHaveLength(1);
   });
 });

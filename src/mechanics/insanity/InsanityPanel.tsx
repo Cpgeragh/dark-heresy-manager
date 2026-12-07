@@ -16,11 +16,7 @@ import type {
 import { getTalentInsanityModifierSources } from "../talents/talentEffects";
 import { getTraitInsanityModifierSources } from "../traits/traitEffects";
 import { Chip } from "../../ui/chips/Chip";
-import {
-  colourActiveRose,
-  colourActiveSky,
-  colourTerminalText,
-} from "../../ui/styles/colourTokens";
+import { colourTerminalText } from "../../ui/styles/colourTokens";
 import {
   uiChipRow,
   uiDividerLeft,
@@ -80,12 +76,12 @@ const INSANITY_TABS = [
   {
     value: "trauma",
     label: "Temporary Trauma",
-    activeClassName: colourActiveSky,
+    tone: "sky",
   },
   {
     value: "disorders",
     label: "Disorders",
-    activeClassName: colourActiveRose,
+    tone: "rose",
   },
 ] as const satisfies readonly SegmentedTabOption<EntryGroup>[];
 const INSANITY_TABS_ID = "insanity-entry-groups";

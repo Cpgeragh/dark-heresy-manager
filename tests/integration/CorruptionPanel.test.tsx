@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { FloatingSpot } from "../../src/ui/FloatingSpot";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
@@ -18,14 +19,7 @@ function CorruptionWiring({
   editable?: boolean;
 }) {
   const [corruption, setCorruption] = useState<CorruptionBlock>(initial);
-  return (
-    <CorruptionPanel
-      corruption={corruption}
-      editable={editable}
-      onUpdate={setCorruption}
-      sectionClassName=""
-    />
-  );
+  return <CorruptionPanel corruption={corruption} editable={editable} onUpdate={setCorruption} />;
 }
 
 function findButtonNear(labelText: string, buttonName: string): HTMLElement {
@@ -115,7 +109,6 @@ describe("CorruptionPanel optimistic saves", () => {
         corruption={{ points: 20, malignancies: [malignancy] }}
         editable
         onUpdate={onUpdate}
-        sectionClassName=""
       />
     );
 
@@ -133,7 +126,6 @@ describe("CorruptionPanel optimistic saves", () => {
         corruption={{ points: 20, malignancies: [], minorMutations: [mutation] }}
         editable
         onUpdate={onUpdate}
-        sectionClassName=""
       />
     );
 
@@ -151,7 +143,6 @@ describe("CorruptionPanel optimistic saves", () => {
         corruption={{ points: 20, malignancies: [], majorMutations: [mutation] }}
         editable
         onUpdate={onUpdate}
-        sectionClassName=""
       />
     );
 
@@ -170,7 +161,6 @@ describe("CorruptionPanel optimistic saves", () => {
         corruption={{ points: 20, malignancies: [malignancy] }}
         editable
         onUpdate={onUpdate}
-        sectionClassName=""
       />
     );
 
@@ -189,7 +179,6 @@ describe("CorruptionPanel optimistic saves", () => {
         corruption={{ points: 20, malignancies: [], minorMutations: [mutation] }}
         editable
         onUpdate={onUpdate}
-        sectionClassName=""
       />
     );
 
@@ -208,7 +197,6 @@ describe("CorruptionPanel optimistic saves", () => {
         corruption={{ points: 20, malignancies: [], majorMutations: [mutation] }}
         editable
         onUpdate={onUpdate}
-        sectionClassName=""
       />
     );
 
@@ -227,12 +215,7 @@ describe("CorruptionPanel optimistic saves", () => {
       (entry) => getRoll1d10Modifiers(entry.modifiers).length === 0
     )!;
     render(
-      <CorruptionPanel
-        corruption={{ points: 0, malignancies: [] }}
-        editable
-        onUpdate={onUpdate}
-        sectionClassName=""
-      />
+      <CorruptionPanel corruption={{ points: 0, malignancies: [] }} editable onUpdate={onUpdate} />
     );
 
     await user.click(findButtonNear("Malignancies", "Add Malignancy"));
@@ -250,12 +233,7 @@ describe("CorruptionPanel optimistic saves", () => {
     const user = userEvent.setup();
     const onUpdate = vi.fn();
     render(
-      <CorruptionPanel
-        corruption={{ points: 10, malignancies: [] }}
-        editable
-        onUpdate={onUpdate}
-        sectionClassName=""
-      />
+      <CorruptionPanel corruption={{ points: 10, malignancies: [] }} editable onUpdate={onUpdate} />
     );
 
     await user.click(screen.getByRole("button", { name: "Increase" }));
@@ -306,5 +284,34 @@ describe("CorruptionPanel legacy free-text fallback", () => {
     render(<CorruptionWiring initial={{ points: 0, malignancies: "Some old malignancy notes" }} />);
 
     expect(screen.getAllByText("Legacy Malignancy Notes").length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("CorruptionPanel floating button", () => {
+  const originalMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("floats one button on a phone, from the open group, and none from the wide columns", () => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => true,
+      }) as MediaQueryList;
+    const { container } = render(
+      <FloatingSpot>
+        <CorruptionWiring initial={{ points: 0, malignancies: [] }} />
+      </FloatingSpot>
+    );
+
+    const spot = container.lastElementChild as HTMLElement;
+    expect(within(spot).getAllByRole("button")).toHaveLength(1);
   });
 });

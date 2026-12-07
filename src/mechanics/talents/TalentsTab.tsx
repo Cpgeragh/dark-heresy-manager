@@ -41,10 +41,6 @@ import { recordComponentRender } from "../../performance/performanceMetrics";
 import { getFaithTalentGroupChip, type FaithTalentGroupChip } from "./faithTalentGroups";
 import { getTalentEliteLockWarning } from "../eliteAdvances/eliteAdvanceWarnings";
 import { useTalentAcquisitionFlow } from "./useTalentAcquisitionFlow";
-import {
-  colourToggleSelectedViolet,
-  colourToggleSelectedFuchsia,
-} from "../../ui/styles/colourTokens";
 
 interface TalentsTabProps {
   talents: TalentsAndTraitsBlock;
@@ -70,12 +66,12 @@ const TALENT_TABS = [
   {
     value: "talents",
     label: "Talents",
-    activeClassName: colourToggleSelectedViolet,
+    tone: "violet",
   },
   {
     value: "faith",
     label: "Faith Talents",
-    activeClassName: colourToggleSelectedFuchsia,
+    tone: "fuchsia",
   },
 ] as const satisfies readonly SegmentedTabOption<ViewGroup>[];
 const TALENT_TABS_ID = "talent-groups";

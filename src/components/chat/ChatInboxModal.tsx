@@ -11,7 +11,6 @@ import { CenteredTitleHeader } from "../../ui/CenteredTitleHeader";
 import { ArrowLeft } from "../../ui/icons/PickerArrows";
 import { ModalShell } from "../../ui/modals/ModalShell";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
-import { colourActiveRose, colourActiveSky } from "../../ui/styles/colourTokens";
 import { uiStackBody } from "../../ui/styles/editableStyles";
 import { segmentedTabId, segmentedTabPanelId } from "../../ui/styles/segmentedTabStyles";
 import { useToast } from "../Toast";
@@ -26,8 +25,8 @@ type ListTab = "chats" | "bin";
 const LIST_TABS_ID = "chat-inbox-tabs";
 
 const LIST_TAB_OPTIONS: readonly SegmentedTabOption<ListTab>[] = [
-  { value: "chats", label: "Chats", activeClassName: colourActiveSky },
-  { value: "bin", label: "Recently deleted", activeClassName: colourActiveRose },
+  { value: "chats", label: "Chats", tone: "sky" },
+  { value: "bin", label: "Recently deleted", tone: "rose" },
 ];
 
 function targetOf(chat: ChatSummaryWithId): ChatTarget {

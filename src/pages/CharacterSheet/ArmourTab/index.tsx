@@ -63,11 +63,6 @@ import {
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { keepPersonalNotes } from "../../../utils/personalNotes";
-import {
-  colourActiveSky,
-  colourActiveRose,
-  colourActiveEmerald,
-} from "../../../ui/styles/colourTokens";
 
 interface ArmourTabProps {
   campaignId: string;
@@ -98,9 +93,9 @@ interface EditingArmourDefinition {
 type ArmourSection = "worn" | "stowed" | "fields";
 const ARMOUR_SECTIONS = ["worn", "stowed", "fields"] as const satisfies readonly ArmourSection[];
 const ARMOUR_TABS = [
-  { value: "worn", label: "Worn", activeClassName: colourActiveSky },
-  { value: "stowed", label: "Stowed", activeClassName: colourActiveRose },
-  { value: "fields", label: "Force Fields", activeClassName: colourActiveEmerald },
+  { value: "worn", label: "Worn", tone: "sky" },
+  { value: "stowed", label: "Stowed", tone: "rose" },
+  { value: "fields", label: "Force Fields", tone: "emerald" },
 ] as const satisfies readonly SegmentedTabOption<ArmourSection>[];
 const ARMOUR_TABS_ID = "armour-sections";
 

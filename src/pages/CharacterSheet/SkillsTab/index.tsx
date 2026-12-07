@@ -45,11 +45,7 @@ import { SkillRow } from "./SkillRow";
 import { SkillGroupRow } from "./SkillGroupRow";
 import { AddSkillModal } from "./AddSkillModal";
 import type { SkillWithComputed } from "./skillsConstants";
-import {
-  colourTextPrimary,
-  colourToggleSelectedViolet,
-  colourToggleSelectedFuchsia,
-} from "../../../ui/styles/colourTokens";
+import { colourTextPrimary } from "../../../ui/styles/colourTokens";
 
 interface SkillsTabProps {
   skills: SkillEntry[];
@@ -74,12 +70,12 @@ const SKILLS_TABS = [
   {
     value: "basic",
     label: "Basic",
-    activeClassName: colourToggleSelectedViolet,
+    tone: "violet",
   },
   {
     value: "advanced",
     label: "Advanced",
-    activeClassName: colourToggleSelectedFuchsia,
+    tone: "fuchsia",
   },
 ] as const satisfies readonly SegmentedTabOption<SkillsView>[];
 

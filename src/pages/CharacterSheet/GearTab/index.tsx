@@ -23,7 +23,6 @@ import {
   uiStackList,
   uiSplitRow,
 } from "../../../ui/styles/editableStyles";
-import { colourActiveSky, colourActiveRose } from "../../../ui/styles/colourTokens";
 import { useCampaignCustomItems } from "../../../hooks/useCampaignCustomItems";
 import { useCustomItemLibraryActions } from "../../../hooks/useCustomItemLibraryActions";
 import { useSwipeableTabs } from "../../../hooks/useSwipeableTabs";
@@ -69,12 +68,12 @@ const GEAR_TABS = [
   {
     value: "items",
     label: "Items",
-    activeClassName: colourActiveSky,
+    tone: "sky",
   },
   {
     value: "consumables",
     label: "Consumables",
-    activeClassName: colourActiveRose,
+    tone: "rose",
   },
 ] as const satisfies readonly SegmentedTabOption<GearSection>[];
 const GEAR_TABS_ID = "gear-sections";

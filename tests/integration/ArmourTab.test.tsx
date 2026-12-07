@@ -1,6 +1,6 @@
 // tests/integration/ArmourTab.test.tsx
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import type {
@@ -17,8 +17,9 @@ vi.mock("../../src/hooks/useCampaignCustomItems", () => ({
 
 import { ArmourTab } from "../../src/pages/CharacterSheet/ArmourTab";
 import { ToastProvider } from "../../src/components/Toast";
-import { colourGlowRed } from "../../src/ui/styles/colourTokens";
+import { uiPrimaryActionButton } from "../../src/ui/styles/buttonStyles";
 import { swipeLeft } from "../utils/swipe";
+import { openCardSection } from "../utils/entryCard";
 import type { WornArmourPiece, CyberneticItem } from "../../src/types/Character";
 
 function piece(over: Partial<WornArmourPiece> = {}): WornArmourPiece {
@@ -85,9 +86,9 @@ describe("ArmourTab", () => {
   it("renders the location summary and section headers", () => {
     renderTab();
     expect(screen.getByText("Location Summary")).toBeInTheDocument();
-    expect(screen.getByText("Worn")).toBeInTheDocument();
-    expect(screen.getByText("Stowed")).toBeInTheDocument();
-    expect(screen.getByText("Force Fields")).toBeInTheDocument();
+    expect(screen.getAllByText("Worn").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Stowed").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Force Fields").length).toBeGreaterThan(0);
   });
 
   it("renders a worn piece by name", () => {
@@ -137,7 +138,7 @@ describe("ArmourTab", () => {
     for (const name of ["Equip Armour", "Stow Armour"]) {
       const button = screen.getByRole("button", { name });
       expect(button.querySelector("svg")).not.toBeNull();
-      expect(button).toHaveClass(colourGlowRed);
+      expect(button).toHaveClass(...uiPrimaryActionButton.split(" "));
     }
   });
 
@@ -189,8 +190,7 @@ describe("ArmourTab", () => {
     const { onUpdate } = renderTab({ armour });
 
     fireEvent.click(screen.getAllByRole("button", { name: "Expand Power Armour details" })[0]);
-    const upgradeHeader = screen.getAllByText("Upgrades").at(-1)!.parentElement!;
-    fireEvent.click(within(upgradeHeader).getByRole("button", { name: "Add Upgrade" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Upgrade" }));
     fireEvent.click(screen.getByText("Hexagramatic Wards"));
 
     expect(onUpdate).toHaveBeenCalledWith(
@@ -211,6 +211,7 @@ describe("ArmourTab", () => {
     const { onUpdate } = renderTab({ armour });
 
     fireEvent.click(screen.getAllByRole("button", { name: "Expand Power Armour details" })[0]);
+    openCardSection("Upgrades");
     const wardsLabel = screen.getAllByText("Hexagramatic Wards")[0];
     fireEvent.click(wardsLabel.parentElement!.querySelector("button")!);
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
@@ -338,6 +339,7 @@ describe("ArmourTab", () => {
     renderTab({ armour, onUpdate });
 
     fireEvent.click(screen.getAllByRole("button", { name: "Expand Power Armour details" })[0]);
+    openCardSection("Upgrades");
     const wardsLabel = screen.getAllByText("Hexagramatic Wards")[0];
     fireEvent.click(wardsLabel.parentElement!.querySelector("button")!);
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
@@ -403,5 +405,39 @@ describe("ArmourTab sections as swipe tabs", () => {
 
     expect(panel("stowed")).not.toHaveClass("hidden");
     expect(panel("worn")).toHaveClass("hidden", "lg:block");
+  });
+});
+
+describe("ArmourTab piece Upgrades section", () => {
+  const powerArmour = () =>
+    piece({
+      referenceId: "cr-power-armour",
+      name: "Power Armour",
+      locations: ["head", "body", "rightArm", "leftArm", "rightLeg", "leftLeg"],
+    });
+
+  it("starts closed and opens and closes from its own title", () => {
+    renderTab({ armour: [powerArmour()] });
+    fireEvent.click(screen.getAllByRole("button", { name: "Expand Power Armour details" })[0]);
+    const upgrades = screen.getByRole("button", { name: "Upgrades" });
+
+    expect(upgrades).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(upgrades);
+    expect(upgrades).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(upgrades);
+    expect(upgrades).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps Add Upgrade in reach while the section is closed", () => {
+    renderTab({ armour: [powerArmour()] });
+    fireEvent.click(screen.getAllByRole("button", { name: "Expand Power Armour details" })[0]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Upgrade" }));
+
+    expect(screen.getByRole("dialog", { name: "Add Upgrade" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Upgrades" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
   });
 });

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { describe, it, expect, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, it, expect, vi } from "vitest";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { FloatingSpot } from "../../src/ui/FloatingSpot";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
@@ -16,14 +17,7 @@ function InsanityWiring({
   editable?: boolean;
 }) {
   const [insanity, setInsanity] = useState<InsanityBlock>(initial);
-  return (
-    <InsanityPanel
-      insanity={insanity}
-      editable={editable}
-      onUpdate={setInsanity}
-      sectionClassName=""
-    />
-  );
+  return <InsanityPanel insanity={insanity} editable={editable} onUpdate={setInsanity} />;
 }
 
 function findButtonNear(labelText: string, buttonName: string): HTMLElement {
@@ -56,7 +50,6 @@ describe("InsanityPanel points wiring", () => {
         insanity={{ points: 4, disorders: [] }}
         editable
         onUpdate={() => undefined}
-        sectionClassName=""
         talents={{
           homeworld: "",
           talents: [{ uid: "c1", talentId: "chem-geld", name: "Chem Geld" }],
@@ -212,9 +205,7 @@ describe("InsanityPanel disorder severity escalation", () => {
             settle = resolve;
           })
       );
-      render(
-        <InsanityPanel insanity={disorder} editable onUpdate={onUpdate} sectionClassName="" />
-      );
+      render(<InsanityPanel insanity={disorder} editable onUpdate={onUpdate} />);
       return { settle: (saved: boolean) => settle(saved) };
     }
 
@@ -450,7 +441,7 @@ describe("InsanityPanel optimistic saves", () => {
 
   function renderPanel(insanity: InsanityBlock) {
     const onUpdate = vi.fn();
-    render(<InsanityPanel insanity={insanity} editable onUpdate={onUpdate} sectionClassName="" />);
+    render(<InsanityPanel insanity={insanity} editable onUpdate={onUpdate} />);
     return onUpdate;
   }
 
@@ -541,5 +532,34 @@ describe("InsanityPanel legacy free-text fallback", () => {
     render(<InsanityWiring initial={{ points: 0, disorders: "Some old disorder notes" }} />);
 
     expect(screen.getAllByText("Legacy Disorder Notes").length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("InsanityPanel floating button", () => {
+  const originalMatchMedia = window.matchMedia;
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("floats one button on a phone, from the open group, and none from the wide columns", () => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => true,
+      }) as MediaQueryList;
+    const { container } = render(
+      <FloatingSpot>
+        <InsanityPanel insanity={{ points: 0, disorders: [] }} editable onUpdate={vi.fn()} />
+      </FloatingSpot>
+    );
+
+    const spot = container.lastElementChild as HTMLElement;
+    expect(within(spot).getAllByRole("button")).toHaveLength(1);
   });
 });

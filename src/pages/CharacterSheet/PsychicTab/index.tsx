@@ -36,11 +36,7 @@ import {
   psyRatingPulseVars,
   psychicSelectionSourceColours,
 } from "./psychicStyles";
-import {
-  colourActiveSky,
-  colourActiveRose,
-  type ChipColour,
-} from "../../../ui/styles/colourTokens";
+import type { ChipColour } from "../../../ui/styles/colourTokens";
 import { SegmentedTabs, type SegmentedTabOption } from "../../../ui/SegmentedTabs";
 import {
   segmentedTabId,
@@ -91,12 +87,12 @@ const PSYCHIC_POWER_TABS = [
   {
     value: "minor",
     label: "Minor",
-    activeClassName: colourActiveSky,
+    tone: "sky",
   },
   {
     value: "major",
     label: "Major",
-    activeClassName: colourActiveRose,
+    tone: "rose",
   },
 ] as const satisfies readonly SegmentedTabOption<PowerGroup>[];
 const PSYCHIC_POWER_TABS_ID = "psychic-power-groups";

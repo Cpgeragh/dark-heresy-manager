@@ -65,7 +65,6 @@ import {
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { keepPersonalNotes } from "../../../utils/personalNotes";
-import { colourActiveSky, colourActiveRose } from "../../../ui/styles/colourTokens";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -107,8 +106,8 @@ const CYBERNETICS_SECTIONS = [
   "implants",
 ] as const satisfies readonly CyberneticsSection[];
 const CYBERNETICS_TABS = [
-  { value: "integrated", label: "Integrated Weapons", activeClassName: colourActiveSky },
-  { value: "implants", label: "Implants", activeClassName: colourActiveRose },
+  { value: "integrated", label: "Integrated Weapons", tone: "sky" },
+  { value: "implants", label: "Implants", tone: "rose" },
 ] as const satisfies readonly SegmentedTabOption<CyberneticsSection>[];
 const CYBERNETICS_TABS_ID = "cybernetics-sections";
 
@@ -926,7 +925,6 @@ export function CyberneticsTab({
             editable={editable}
             add="Add Integrated Weapon"
             view="View Integrated Weapons"
-            size="sm"
             onClick={() => setShowIntegratedPicker(true)}
           />
         </div>

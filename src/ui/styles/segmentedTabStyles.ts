@@ -5,6 +5,9 @@ export function uiEqualColumns(count: number): CSSProperties {
   return { gridTemplateColumns: `repeat(${Math.max(count, 1)}, minmax(0, 1fr))` };
 }
 
+/** The bar that holds a row of tabs: a small gap between the tabs and an even margin round them. */
+export const uiSegmentedTabBar = "grid gap-2 p-[5px]";
+
 export const uiSwipeablePanelMinHeight = "min-h-[45vh] lg:min-h-0";
 
 export const uiSwipeableTabPanel = `${uiSwipeablePanelMinHeight} transition-all duration-150 ease-out motion-reduce:transition-none`;

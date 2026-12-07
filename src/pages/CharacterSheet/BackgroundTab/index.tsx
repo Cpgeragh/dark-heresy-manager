@@ -37,11 +37,7 @@ import {
 import { EYE_OPTIONS, HAIR_OPTIONS, SKIN_OPTIONS } from "../../../data/reference/appearanceData";
 import { Chip } from "../../../ui/chips/Chip";
 import { RemovableChip } from "../../../ui/chips/RemovableChip";
-import {
-  colourActiveRose,
-  colourActiveSky,
-  colourTextPrimary,
-} from "../../../ui/styles/colourTokens";
+import { colourTextPrimary } from "../../../ui/styles/colourTokens";
 import { Divider } from "../../../ui/Divider";
 import { RollChip } from "../../../ui/chips/RollChip";
 import { sourceChipColour } from "../../../ui/styles/sourceStyles";
@@ -86,12 +82,12 @@ const BACKGROUND_TABS = [
   {
     value: "appearance",
     label: "Appearance",
-    activeClassName: colourActiveSky,
+    tone: "sky",
   },
   {
     value: "background",
     label: "Background",
-    activeClassName: colourActiveRose,
+    tone: "rose",
   },
 ] as const satisfies readonly SegmentedTabOption<BackgroundSectionGroup>[];
 const BACKGROUND_TABS_ID = "background-section-groups";
@@ -409,6 +405,7 @@ export function BackgroundTab({
               {editable && (
                 <AddButton
                   label="Add Quirk"
+                  borderless
                   size="sm"
                   onClick={() => setShowQuirkPicker(true)}
                   className="absolute left-full ml-2 top-1/2 -translate-y-1/2 -mt-px"

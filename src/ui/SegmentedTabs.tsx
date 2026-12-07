@@ -1,13 +1,24 @@
 import { useRef, type KeyboardEvent } from "react";
-import { segmentedTabId, segmentedTabPanelId, uiEqualColumns } from "./styles/segmentedTabStyles";
-import { colourSegmentedTabInactive, colourTabTrackSurface } from "./styles/colourTokens";
+import {
+  segmentedTabId,
+  segmentedTabPanelId,
+  uiEqualColumns,
+  uiSegmentedTabBar,
+} from "./styles/segmentedTabStyles";
+import {
+  colourFillPanel,
+  colourHoverTextOnFill,
+  colourSegmentedTab,
+  colourTextBody,
+  colourTextOnFill,
+} from "./styles/colourTokens";
 import { uiFocusRing, uiPressFeedback } from "./styles/buttonStyles";
 import { uiCorner } from "./styles/shapeStyles";
 
 export interface SegmentedTabOption<T extends string> {
   value: T;
   label: string;
-  activeClassName: string;
+  tone?: keyof typeof colourSegmentedTab;
   ariaLabel?: string;
 }
 
@@ -20,10 +31,9 @@ interface SegmentedTabsProps<T extends string> {
   className?: string;
 }
 
-const tabButtonBase = `${uiCorner} px-3 lg:px-4 py-1.5 lg:py-2 text-xs lg:text-sm font-semibold transition border`;
-const tabButtonBaseNarrow = `${uiCorner} px-2 lg:px-4 py-1.5 lg:py-2 text-xs lg:text-sm font-semibold transition border`;
-const tabButtonBaseCompact = `${uiCorner} px-1 py-1.5 text-[11px] font-semibold transition border`;
-const tabButtonInactive = colourSegmentedTabInactive;
+const tabButtonBase = `${uiCorner} px-3 lg:px-4 py-1.5 lg:py-2 text-xs lg:text-sm font-cinzel font-semibold tracking-wide transition`;
+const tabButtonBaseNarrow = `${uiCorner} px-2 lg:px-4 py-1.5 lg:py-2 text-xs lg:text-sm font-cinzel font-semibold tracking-wide transition`;
+const tabButtonBaseCompact = `${uiCorner} px-1 py-1.5 text-[11px] font-cinzel font-semibold tracking-wide transition`;
 
 function tabButtonClass(optionCount: number) {
   if (optionCount <= 2) return tabButtonBase;
@@ -63,11 +73,7 @@ export function SegmentedTabs<T extends string>({
 
   return (
     <div
-      className={[
-        `grid ${uiCorner} border ${colourTabTrackSurface} p-1`,
-        options.length >= 4 ? "gap-1" : "",
-        className,
-      ].join(" ")}
+      className={`${uiSegmentedTabBar} ${className}`.trim()}
       style={uiEqualColumns(options.length)}
       role="tablist"
       aria-label={ariaLabel}
@@ -75,6 +81,7 @@ export function SegmentedTabs<T extends string>({
     >
       {options.map((option, index) => {
         const active = value === option.value;
+        const tone = colourSegmentedTab[option.tone ?? "sky"];
         return (
           <button
             key={option.value}
@@ -95,10 +102,12 @@ export function SegmentedTabs<T extends string>({
               tabButtonClass(options.length),
               uiPressFeedback(),
               uiFocusRing,
-              active ? option.activeClassName : tabButtonInactive,
+              active
+                ? `${tone.active} ${colourTextOnFill}`
+                : `${colourFillPanel} ${tone.hover} ${colourTextBody} ${colourHoverTextOnFill}`,
             ].join(" ")}
           >
-            {option.label}
+            <span className="inline-block max-w-full break-words">{option.label}</span>
           </button>
         );
       })}

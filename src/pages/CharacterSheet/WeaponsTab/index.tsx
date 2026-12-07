@@ -56,12 +56,6 @@ import {
   uiSplitRow,
   uiDesktopColumnDivider,
 } from "../../../ui/styles/editableStyles";
-import {
-  colourActiveEmerald,
-  colourActiveOrange,
-  colourActiveRose,
-  colourActiveSky,
-} from "../../../ui/styles/colourTokens";
 import { useCampaignCustomItems } from "../../../hooks/useCampaignCustomItems";
 import { ErrorState } from "../../../ui/ErrorState";
 import { useCustomItemLibraryActions } from "../../../hooks/useCustomItemLibraryActions";
@@ -136,25 +130,25 @@ const MOBILE_WEAPON_SECTIONS = [
     value: "ranged",
     label: "Ranged",
     ariaLabel: "Ranged weapons",
-    activeClassName: colourActiveSky,
+    tone: "sky",
   },
   {
     value: "melee",
     label: "Melee",
     ariaLabel: "Melee weapons",
-    activeClassName: colourActiveRose,
+    tone: "rose",
   },
   {
     value: "grenades",
     label: "Expl.",
     ariaLabel: "Explosives",
-    activeClassName: colourActiveOrange,
+    tone: "orange",
   },
   {
     value: "shields",
     label: "Shields",
     ariaLabel: "Shields",
-    activeClassName: colourActiveEmerald,
+    tone: "emerald",
   },
 ] as const satisfies readonly SegmentedTabOption<WeaponMobileSection>[];
 const MOBILE_WEAPON_SECTION_IDS = MOBILE_WEAPON_SECTIONS.map((section) => section.value);
