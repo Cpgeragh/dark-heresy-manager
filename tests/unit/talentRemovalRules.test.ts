@@ -177,7 +177,7 @@ describe("buildTalentRemovalUpdate basic and granted effects", () => {
       concealedBionic: { cyberneticId: granted.id, craftsmanship: "Good" },
     });
     const linkedMelee = melee("linked-melee", {
-      concealedBionic: { cyberneticId: granted.id, craftsmanship: "Best" },
+      concealedBionic: { cyberneticId: granted.id, craftsmanship: "Poor" },
     });
     const unrelated = ranged("unrelated", {
       concealedBionic: { cyberneticId: retained.id, craftsmanship: "Common" },
@@ -258,7 +258,7 @@ describe("buildTalentRemovalUpdate Purity restoration", () => {
           weaponId: removedMelee.id,
           weaponType: "melee",
           cyberneticId: removedCybernetic.id,
-          craftsmanship: "Best",
+          craftsmanship: "Poor",
         },
       ],
       qualifyingBionicsRemoved: 4,
@@ -283,7 +283,7 @@ describe("buildTalentRemovalUpdate Purity restoration", () => {
       { ...removedRanged, concealedBionic: { cyberneticId: "bionic", craftsmanship: "Good" } },
     ]);
     expect(result.meleeWeapons).toEqual([
-      { ...removedMelee, concealedBionic: { cyberneticId: "bionic", craftsmanship: "Best" } },
+      { ...removedMelee, concealedBionic: { cyberneticId: "bionic", craftsmanship: "Poor" } },
     ]);
     expect(result.archeotech).toEqual([removedArcheotech]);
   });

@@ -9,7 +9,7 @@ const {
   mockStartAfter,
   mockWriteBatch,
 } = vi.hoisted(() => ({
-  mockDocumentId: vi.fn(() => "__name__"),
+  mockDocumentId: vi.fn<(...args: unknown[]) => unknown>(() => "__name__"),
   mockGetDocs: vi.fn(),
   mockLimit: vi.fn((value: number) => ({ limit: value })),
   mockOrderBy: vi.fn((field: unknown) => ({ orderBy: field })),
@@ -21,10 +21,10 @@ const {
 vi.mock("firebase/firestore", () => ({
   documentId: (...args: unknown[]) => mockDocumentId(...args),
   getDocs: (...args: unknown[]) => mockGetDocs(...args),
-  limit: (...args: unknown[]) => mockLimit(...args),
-  orderBy: (...args: unknown[]) => mockOrderBy(...args),
+  limit: (...args: Parameters<typeof mockLimit>) => mockLimit(...args),
+  orderBy: (...args: Parameters<typeof mockOrderBy>) => mockOrderBy(...args),
   query: (...args: unknown[]) => mockQuery(...args),
-  startAfter: (...args: unknown[]) => mockStartAfter(...args),
+  startAfter: (...args: Parameters<typeof mockStartAfter>) => mockStartAfter(...args),
   writeBatch: (...args: unknown[]) => mockWriteBatch(...args),
 }));
 

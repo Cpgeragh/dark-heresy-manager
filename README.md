@@ -79,6 +79,7 @@ Copy `.env.example` to `.env`, supply the selected project's public web configur
 | `npm run build`                  | Type-check the repository and create a production build                                       |
 | `npm run preview`                | Serve the most recent production build locally                                                |
 | `npm run lint`                   | Run ESLint                                                                                    |
+| `npm run typecheck:tests`        | Type-check the test files, which `npm run build` skips                                        |
 | `npm run format:check`           | Check source formatting without changing files                                                |
 | `npm run test`                   | Run the fast application suite in watch mode                                                  |
 | `npm run test:run`               | Run the complete fast and heavy application suites once                                       |

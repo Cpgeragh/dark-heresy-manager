@@ -7,7 +7,10 @@ import { ChatInboxList } from "../../src/components/chat/ChatInboxList";
 import type { ChatSummaryWithId } from "../../src/types/Firestore";
 
 const { useHasBeenVisibleMock } = vi.hoisted(() => ({
-  useHasBeenVisibleMock: vi.fn(() => ({ ref: { current: null }, visible: true })),
+  useHasBeenVisibleMock: vi.fn<(...args: unknown[]) => unknown>(() => ({
+    ref: { current: null },
+    visible: true,
+  })),
 }));
 
 vi.mock("../../src/hooks/useChatPicture", () => ({

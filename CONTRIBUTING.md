@@ -58,11 +58,14 @@ Use `npm run test:changed` for quick local feedback. Run the affected focused su
 | Check                           | Command                          |
 | ------------------------------- | -------------------------------- |
 | TypeScript and production build | `npm run build`                  |
+| TypeScript in the test files    | `npm run typecheck:tests`        |
 | Lint                            | `npm run lint`                   |
 | Formatting                      | `npm run format:check`           |
 | Secret and lockfile safety      | `npm run check:safety`           |
 | Generated PWA inventory         | `npm run check:build-inventory`  |
 | Complete local deployment gate  | `npm run check:deployment:local` |
+
+`npm run build` checks only the application code, and the test runner does not check types, so `npm run typecheck:tests` is the only check of the test files. `check:deployment:local` does not run it.
 
 `check:deployment:local` performs local safety checks, a production build, PWA inventory validation, and all four test layers. It does not deploy or run an online vulnerability audit.
 

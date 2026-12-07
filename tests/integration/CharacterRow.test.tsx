@@ -16,7 +16,11 @@ const {
   mockToastError,
   mockToastSuccess,
 } = vi.hoisted(() => ({
-  mockUseClaimLogs: vi.fn(() => ({ logs: [], loading: false, error: null })),
+  mockUseClaimLogs: vi.fn<(...args: unknown[]) => unknown>(() => ({
+    logs: [],
+    loading: false,
+    error: null,
+  })),
   mockPreflightCharacterDeletion: vi.fn(),
   mockDeleteCharacter: vi.fn(),
   mockRevealRecoveryCode: vi.fn(),

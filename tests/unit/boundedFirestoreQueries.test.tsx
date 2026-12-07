@@ -23,7 +23,11 @@ const {
   })),
   mockQuery: vi.fn((...parts: unknown[]) => ({ type: "query", parts })),
   mockStartAfter: vi.fn((...values: unknown[]) => ({ type: "startAfter", values })),
-  mockUseQuerySubscription: vi.fn(() => ({ data: [], loading: false, error: null })),
+  mockUseQuerySubscription: vi.fn<(...args: unknown[]) => unknown>(() => ({
+    data: [],
+    loading: false,
+    error: null,
+  })),
   mockWhere: vi.fn((field: string, operator: string, value: unknown) => ({
     type: "where",
     field,

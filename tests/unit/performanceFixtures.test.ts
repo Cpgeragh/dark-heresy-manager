@@ -71,7 +71,7 @@ describe("performance fixture profiles", () => {
     expect((character!.skills as unknown[]).length).toBe(180);
     expect((character!.talentsAndTraits as { talents: unknown[] }).talents.length).toBe(180);
     expect(character!.header).toMatchObject({ career: "Adept", rank: "Archivist" });
-    expect(character!.rangedWeapons[0]).toMatchObject({
+    expect((character!.rangedWeapons as unknown[])[0]).toMatchObject({
       custom: true,
       ammoType: "Bullets",
       ammoEntries: [

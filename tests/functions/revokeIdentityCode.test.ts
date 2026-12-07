@@ -23,7 +23,7 @@ describe("Functions: revokeIdentityCode", () => {
       getTestFunctions(),
       "registerIdentityCode"
     );
-    await registerIdentityCode({});
+    await registerIdentityCode({} as never);
 
     const revokeIdentityCode = httpsCallable(getTestFunctions(), "revokeIdentityCode");
     await revokeIdentityCode({});

@@ -26,6 +26,9 @@ function submitButton(): HTMLElement {
   return buttons.find((b) => b !== cancelBtn)!;
 }
 
+// These form tests are slow under the load of the whole suite.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe("CustomMeleeForm", () => {
   it("disables submit and shows a Required hint when required fields are missing", () => {
     renderForm();

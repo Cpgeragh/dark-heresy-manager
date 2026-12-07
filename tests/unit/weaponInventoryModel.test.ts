@@ -117,10 +117,10 @@ describe("buildWeaponInventoryModel categorisation", () => {
   it("categorises normal and integrated archeotech by explicit weapon class", () => {
     const inventory = model({
       archeotech: [
-        archeotech("a-ranged", "Archeotech Rifle", "Weapon", { weaponClass: "Basic" }),
+        archeotech("a-ranged", "Archeotech Rifle", "Weapon", { weaponClass: "Ranged" }),
         archeotech("a-melee", "Archeotech Blade", "Weapon", { weaponClass: "Melee" }),
         archeotech("a-int-r", "Integrated Rifle", "Integrated Weapon", {
-          weaponClass: "Basic",
+          weaponClass: "Ranged",
           equipped: true,
         }),
         archeotech("a-int-m", "Integrated Blade", "Integrated Weapon", {
@@ -197,10 +197,10 @@ describe("buildWeaponInventoryModel ordering", () => {
       ],
       archeotech: [
         archeotech("a-equipped", "Alpha Equipped", "Weapon", {
-          weaponClass: "Basic",
+          weaponClass: "Ranged",
           equipped: true,
         }),
-        archeotech("a-stowed", "Zulu Stowed", "Weapon", { weaponClass: "Basic" }),
+        archeotech("a-stowed", "Zulu Stowed", "Weapon", { weaponClass: "Ranged" }),
       ],
     });
 
@@ -330,7 +330,7 @@ describe("buildWeaponInventoryModel slot calculation", () => {
       input: {
         archeotech: [
           archeotech("a", "Archeotech Rifle", "Weapon", {
-            weaponClass: "Basic",
+            weaponClass: "Ranged",
             equipped: true,
           }),
         ],
@@ -354,7 +354,7 @@ describe("buildWeaponInventoryModel slot calculation", () => {
       input: {
         archeotech: [
           archeotech("a", "Archeotech Implant Gun", "Integrated Weapon", {
-            weaponClass: "Basic",
+            weaponClass: "Ranged",
             equipped: true,
           }),
         ],

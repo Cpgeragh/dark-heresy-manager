@@ -14,6 +14,9 @@ function makeTalents(): TalentsAndTraitsBlock {
   return { homeworld: "", talents: [], traits: [] };
 }
 
+// These tests draw a picker of hundreds of cards, so they take about 2 seconds alone and longer while the whole suite runs.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe("TalentsTab and TraitsTab, career/rank wiring into the picker", () => {
   it("passes career and rank down so a real Guardsman cost actually shows in the Talent picker", async () => {
     const user = userEvent.setup();

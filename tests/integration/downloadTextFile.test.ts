@@ -12,7 +12,7 @@ function readBlob(blob: Blob): Promise<string> {
 }
 
 describe("downloadTextFile", () => {
-  const createObjectURL = vi.fn(() => "blob:chat");
+  const createObjectURL = vi.fn<(...args: unknown[]) => string>(() => "blob:chat");
   const revokeObjectURL = vi.fn();
   let anchor: HTMLAnchorElement;
   let click: ReturnType<typeof vi.fn>;

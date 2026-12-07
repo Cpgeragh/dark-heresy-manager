@@ -4,7 +4,9 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import type { CampaignCustomItem } from "../../src/types/CustomItems";
 
-const subscription = vi.hoisted(() => vi.fn(() => ({ data: [], loading: false, error: null })));
+const subscription = vi.hoisted(() =>
+  vi.fn<(...args: unknown[]) => unknown>(() => ({ data: [], loading: false, error: null }))
+);
 vi.mock("../../src/hooks/useFirestoreSubscription", () => ({ useQuerySubscription: subscription }));
 vi.mock("../../src/services/customItemService", () => ({ customItemsCollectionRef: () => ({}) }));
 vi.mock("firebase/firestore", () => ({

@@ -3,6 +3,10 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
+vi.mock("../../src/hooks/useXpHistory", () => ({
+  useXpHistory: () => ({ entries: [], error: null }),
+}));
+
 vi.mock("shared-rules", async (importOriginal) => {
   const actual = await importOriginal<typeof import("shared-rules")>();
   const template = actual.ALTERNATE_RANKS[0];
@@ -47,11 +51,13 @@ function renderTab(character: Character) {
   const onUpdateCharacter = vi.fn().mockResolvedValue(true);
   render(
     <ExperienceTab
+      campaignId="campaign-1"
       character={character}
       isDM
       editable
       onUpdate={vi.fn().mockResolvedValue(true)}
       onUpdateCharacter={onUpdateCharacter}
+      onAdjustXp={vi.fn().mockResolvedValue(true)}
     />
   );
   return onUpdateCharacter;

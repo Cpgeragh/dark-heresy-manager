@@ -21,7 +21,7 @@ function mediaAt(initialWidth: number) {
         addEventListener: (_event: string, listener: () => void) => subscriptions.add(listener),
         removeEventListener: (_event: string, listener: () => void) =>
           subscriptions.delete(listener),
-      }) as MediaQueryList
+      }) as unknown as MediaQueryList
   );
   return (nextWidth: number) =>
     act(() => {

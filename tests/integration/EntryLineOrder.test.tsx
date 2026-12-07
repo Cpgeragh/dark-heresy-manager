@@ -88,11 +88,27 @@ const rows: [string, ReactElement][] = [
   ],
   [
     "an Armour piece",
-    <PieceRow key="p" piece={piece} editable worn onToggle={none} onRemove={none} />,
+    <PieceRow
+      key="p"
+      piece={piece}
+      editable
+      worn
+      onToggle={none}
+      onRemove={none}
+      onAddUpgrade={none}
+      onRemoveUpgrade={none}
+    />,
   ],
   [
     "a Force field",
-    <ForceFieldRow key="f" piece={forceField} editable onToggle={none} onRemove={none} />,
+    <ForceFieldRow
+      key="f"
+      piece={forceField}
+      editable
+      onToggle={none}
+      onRemove={none}
+      onUpdateSpareCells={none}
+    />,
   ],
   [
     "Archeotech armour",

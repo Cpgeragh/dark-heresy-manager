@@ -30,6 +30,9 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>, forc
   await user.click(screen.getByText("Average"));
 }
 
+// These form tests take up to 2.5 seconds alone and longer while the whole suite runs.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe("CustomPieceForm validation", () => {
   it("disables submit and shows a Required hint when required fields are missing", () => {
     renderForm();

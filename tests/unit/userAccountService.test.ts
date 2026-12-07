@@ -11,7 +11,7 @@ const {
   callDelete,
   mockSignOut,
 } = vi.hoisted(() => ({
-  mockDoc: vi.fn(() => "user-ref"),
+  mockDoc: vi.fn<(...args: unknown[]) => unknown>(() => "user-ref"),
   mockGetDoc: vi.fn(),
   mockSetDoc: vi.fn(),
   mockUpdateDoc: vi.fn(),

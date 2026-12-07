@@ -32,6 +32,8 @@ function renderRow(props: Partial<React.ComponentProps<typeof PieceRow>> = {}) {
       worn={true}
       onToggle={onToggle}
       onRemove={onRemove}
+      onAddUpgrade={vi.fn()}
+      onRemoveUpgrade={vi.fn()}
       {...props}
     />
   );

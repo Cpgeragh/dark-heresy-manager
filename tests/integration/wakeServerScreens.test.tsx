@@ -5,7 +5,11 @@ import "@testing-library/jest-dom";
 import type { ReactNode } from "react";
 
 const { mockUseClaimLogs } = vi.hoisted(() => ({
-  mockUseClaimLogs: vi.fn(() => ({ logs: [], loading: false, error: null })),
+  mockUseClaimLogs: vi.fn<(...args: unknown[]) => unknown>(() => ({
+    logs: [],
+    loading: false,
+    error: null,
+  })),
 }));
 
 vi.mock("../../src/hooks/useClaimLogs", () => ({

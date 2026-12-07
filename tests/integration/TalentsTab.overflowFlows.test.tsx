@@ -32,6 +32,7 @@ function StatefulTalentsTab() {
       isDM
       onUpdateCharacter={(partial) => {
         if (partial.talentsAndTraits) setTalents(partial.talentsAndTraits);
+        return Promise.resolve(true);
       }}
       willpowerBonus={5}
     />

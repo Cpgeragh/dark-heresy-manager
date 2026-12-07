@@ -37,8 +37,8 @@ describe("performance metrics recorder", () => {
       decodedBodySize: 5_000,
     };
     vi.spyOn(performance, "getEntriesByType").mockImplementation((type) => {
-      if (type === "navigation") return [navigation as PerformanceEntry];
-      if (type === "resource") return [resource as PerformanceEntry];
+      if (type === "navigation") return [navigation as unknown as PerformanceEntry];
+      if (type === "resource") return [resource as unknown as PerformanceEntry];
       return [];
     });
 
@@ -77,7 +77,7 @@ describe("performance metrics recorder", () => {
       await import("../../src/performance/performanceMetrics");
     const subscription = beginPerformanceSubscription("campaigns:test");
 
-    subscription?.snapshot(3, { fromCache: true, hasPendingWrites: false });
+    subscription?.snapshot(3, { fromCache: true, hasPendingWrites: false } as never);
 
     expect(window.__DHM_PERFORMANCE__?.snapshot().events).toContainEqual(
       expect.objectContaining({

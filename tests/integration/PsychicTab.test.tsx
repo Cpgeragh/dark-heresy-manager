@@ -16,11 +16,13 @@ vi.mock("../../src/hooks/useCampaignCustomItems", () => ({
   useCampaignCustomItems: (args: UseCampaignCustomItemsArgs) => useCampaignCustomItemsMock(args),
 }));
 
-const createDraftCustomItemMock = vi.fn(async () => ({
+const createDraftCustomItemMock = vi.fn<(...args: unknown[]) => unknown>(async () => ({
   customItemId: "power-lib-1",
   versionId: "power-version-1",
 }));
-const saveDraftCustomItemMock = vi.fn(async () => "power-version-2");
+const saveDraftCustomItemMock = vi.fn<(...args: unknown[]) => unknown>(
+  async () => "power-version-2"
+);
 const publishCustomItemMock = vi.fn();
 const archiveCustomItemMock = vi.fn();
 vi.mock("../../src/services/customItemService", async () => {
@@ -401,7 +403,9 @@ describe("PsychicTab", () => {
     await user.click(screen.getByRole("radio", { name: "Custom" }));
     await user.click(screen.getByRole("button", { name: "Add Power" }));
 
-    expect(createDraftCustomItemMock.mock.calls[0][0].data).not.toHaveProperty("talentEntryUid");
+    expect(
+      (createDraftCustomItemMock.mock.calls[0][0] as { data: object }).data
+    ).not.toHaveProperty("talentEntryUid");
     expect(onUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         minorPowers: [expect.objectContaining({ talentEntryUid: "minor-purchase-1" })],

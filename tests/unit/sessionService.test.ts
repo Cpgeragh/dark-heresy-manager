@@ -67,7 +67,7 @@ vi.mock("firebase/firestore", () => ({
   collection: vi.fn((...args: unknown[]) => ({ path: args.slice(1).join("/") })),
   doc: (...args: unknown[]) => mockDoc(...args),
   increment: (...args: [number]) => mockIncrement(...args),
-  runTransaction: (...args: unknown[]) => mockRunTransaction(...args),
+  runTransaction: (...args: Parameters<typeof mockRunTransaction>) => mockRunTransaction(...args),
   serverTimestamp: vi.fn(() => "server-timestamp"),
   writeBatch: vi.fn(() => mockBatch),
 }));

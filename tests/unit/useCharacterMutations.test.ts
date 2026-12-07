@@ -66,7 +66,7 @@ describe("useCharacterMutations: patchField", () => {
       })
     );
 
-    await act(() => result.current.patchField("notes", "Hello"));
+    await act(() => result.current.patchField("notes", "Hello" as never));
 
     expect(mockPatchCharacterField).toHaveBeenCalledWith("camp-1", "char-1", "notes", "Hello");
   });
@@ -81,7 +81,7 @@ describe("useCharacterMutations: patchField", () => {
       })
     );
 
-    await act(() => result.current.patchField("notes", "Hello"));
+    await act(() => result.current.patchField("notes", "Hello" as never));
 
     expect(mockPatchCharacterField).not.toHaveBeenCalled();
   });
@@ -97,7 +97,7 @@ describe("useCharacterMutations: patchField", () => {
       })
     );
 
-    await act(() => result.current.patchField("notes", "Hello"));
+    await act(() => result.current.patchField("notes", "Hello" as never));
 
     expect(mockToastError).toHaveBeenCalledWith(expect.stringContaining("permission-denied"));
   });
@@ -117,11 +117,11 @@ describe("useCharacterMutations: patchField", () => {
       })
     );
 
-    let first!: Promise<void>;
-    let second!: Promise<void>;
+    let first!: Promise<boolean>;
+    let second!: Promise<boolean>;
     act(() => {
-      first = result.current.patchField("notes", "First");
-      second = result.current.patchField("notes", "Second");
+      first = result.current.patchField("notes", "First" as never);
+      second = result.current.patchField("notes", "Second" as never);
     });
     expect(result.current.isUpdating).toBe(true);
 
@@ -155,7 +155,7 @@ describe("useCharacterMutations: patchField", () => {
       patchFields: result.current.patchFields,
     };
 
-    rerender({ character: { ...baseCharacter, notes: "new snapshot" } as Character });
+    rerender({ character: { ...baseCharacter, notes: "new snapshot" } as unknown as Character });
 
     expect(result.current.updateField).toBe(initial.updateField);
     expect(result.current.patchField).toBe(initial.patchField);
@@ -525,8 +525,8 @@ describe("useCharacterMutations: grouped counter saves", () => {
     const overlay = makeOverlay();
     const { result } = renderMutations(overlay);
 
-    let first!: Promise<void>;
-    let second!: Promise<void>;
+    let first!: Promise<boolean>;
+    let second!: Promise<boolean>;
     act(() => {
       first = result.current.patchField(
         "wounds",
@@ -561,8 +561,8 @@ describe("useCharacterMutations: grouped counter saves", () => {
     const overlay = makeOverlay();
     const { result } = renderMutations(overlay);
 
-    let counter!: Promise<void>;
-    let ordinary!: Promise<void>;
+    let counter!: Promise<boolean>;
+    let ordinary!: Promise<boolean>;
     act(() => {
       counter = result.current.patchField(
         "corruption",
@@ -595,8 +595,8 @@ describe("useCharacterMutations: grouped counter saves", () => {
     const overlay = makeOverlay();
     const { result } = renderMutations(overlay);
 
-    let first!: Promise<void>;
-    let second!: Promise<void>;
+    let first!: Promise<boolean>;
+    let second!: Promise<boolean>;
     act(() => {
       first = result.current.patchField("fate", { total: 3, current: 1 }, counterOptions);
       second = result.current.patchField("fate", { total: 3, current: 0 }, counterOptions);
@@ -617,8 +617,8 @@ describe("useCharacterMutations: grouped counter saves", () => {
     const overlay = makeOverlay();
     const { result } = renderMutations(overlay);
 
-    let wounds!: Promise<void>;
-    let fate!: Promise<void>;
+    let wounds!: Promise<boolean>;
+    let fate!: Promise<boolean>;
     act(() => {
       wounds = result.current.patchField(
         "wounds",

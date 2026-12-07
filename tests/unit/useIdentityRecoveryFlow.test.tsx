@@ -36,7 +36,7 @@ describe("useIdentityRecoveryFlow", () => {
     const { result } = renderHook(() => useIdentityRecoveryFlow());
     act(() => result.current.setCode("AAAABBBB"));
     act(() => result.current.setDeviceName("My phone"));
-    let request!: Promise<void>;
+    let request!: Promise<unknown>;
     act(() => {
       request = result.current.link(onSuccess);
     });

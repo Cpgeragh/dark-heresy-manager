@@ -173,7 +173,17 @@ const cases: Case[] = [
     id: "a1",
     name: "Flak Jacket",
     collapsible: true,
-    element: <PieceRow piece={armourPiece} editable worn onToggle={none} onRemove={none} />,
+    element: (
+      <PieceRow
+        piece={armourPiece}
+        editable
+        worn
+        onToggle={none}
+        onRemove={none}
+        onAddUpgrade={none}
+        onRemoveUpgrade={none}
+      />
+    ),
   },
   {
     label: "a Force Field",
@@ -181,7 +191,15 @@ const cases: Case[] = [
     id: "f1",
     name: "Refraction Field",
     collapsible: true,
-    element: <ForceFieldRow piece={forceField} editable onToggle={none} onRemove={none} />,
+    element: (
+      <ForceFieldRow
+        piece={forceField}
+        editable
+        onToggle={none}
+        onRemove={none}
+        onUpdateSpareCells={none}
+      />
+    ),
   },
   {
     label: "Archeotech armour",

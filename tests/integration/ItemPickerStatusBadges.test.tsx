@@ -72,11 +72,15 @@ const pickers: { kind: string; element: (status: "draft" | "published") => React
       <ArcheotechPickerModal
         customItems={[customItem("Homebrew Gear", status)] as never}
         onSelect={vi.fn()}
+        onCustom={vi.fn()}
         onClose={vi.fn()}
       />
     ),
   },
 ];
+
+// The Gear picker draws a full card for each of its 165 reference items, so a test takes about 2 seconds alone and longer while the whole suite runs.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("custom item cards in the item pickers", () => {
   it.each(pickers)("$kind picker shows the Draft word on a draft custom item", ({ element }) => {

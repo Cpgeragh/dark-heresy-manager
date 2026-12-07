@@ -33,6 +33,7 @@ function renderRow(props: Partial<React.ComponentProps<typeof ForceFieldRow>> = 
       editable={true}
       onToggle={onToggle}
       onRemove={onRemove}
+      onUpdateSpareCells={vi.fn()}
       {...props}
     />
   );

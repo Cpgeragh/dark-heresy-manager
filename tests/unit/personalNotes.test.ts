@@ -157,14 +157,16 @@ describe("buildPersonalNotesChange", () => {
 
 describe("keepPersonalNotes", () => {
   it("copies the earlier note onto a rebuilt entry", () => {
-    expect(keepPersonalNotes({ name: "New" }, { personalNotes: "Mine" })).toEqual({
+    const rebuilt: { name: string; personalNotes?: string } = { name: "New" };
+
+    expect(keepPersonalNotes(rebuilt, { personalNotes: "Mine" })).toEqual({
       name: "New",
       personalNotes: "Mine",
     });
   });
 
   it("returns the rebuilt entry untouched when there was no note", () => {
-    const rebuilt = { name: "New" };
+    const rebuilt: { name: string; personalNotes?: string } = { name: "New" };
 
     expect(keepPersonalNotes(rebuilt, {})).toBe(rebuilt);
   });

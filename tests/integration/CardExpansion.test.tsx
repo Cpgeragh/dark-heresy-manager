@@ -198,13 +198,31 @@ const equipCases: Case[] = [
     label: "the Armour piece card",
     name: "Flak Jacket",
     toggle: /^(Stow|Wear)$/,
-    element: <PieceRow piece={armour} editable worn onToggle={none} onRemove={none} />,
+    element: (
+      <PieceRow
+        piece={armour}
+        editable
+        worn
+        onToggle={none}
+        onRemove={none}
+        onAddUpgrade={none}
+        onRemoveUpgrade={none}
+      />
+    ),
   },
   {
     label: "the Force field card",
     name: "Refraction Field",
     toggle: /^(Activate|Deactivate)$/,
-    element: <ForceFieldRow piece={forceField} editable onToggle={none} onRemove={none} />,
+    element: (
+      <ForceFieldRow
+        piece={forceField}
+        editable
+        onToggle={none}
+        onRemove={none}
+        onUpdateSpareCells={none}
+      />
+    ),
   },
   {
     label: "the Archeotech armour card",

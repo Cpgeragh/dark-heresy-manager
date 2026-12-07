@@ -79,7 +79,10 @@ describe("stripUndefined: objects", () => {
   it("preserves non-plain Firestore-compatible values", () => {
     const timestamp = new Date("2026-09-09T00:00:00.000Z");
     class Sentinel {
-      constructor(readonly _methodName: string) {}
+      readonly _methodName: string;
+      constructor(methodName: string) {
+        this._methodName = methodName;
+      }
     }
     const serverTimestamp = new Sentinel("serverTimestamp");
 

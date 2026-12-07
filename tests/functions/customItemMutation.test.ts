@@ -51,8 +51,8 @@ describe("Functions: custom-item mutations", () => {
     expect(created.data.customItemId).toBeTruthy();
     expect(created.data.versionId).toBeTruthy();
 
-    const itemRef = campaign.collection("customItems").doc(created.data.customItemId);
-    const versionRef = itemRef.collection("versions").doc(created.data.versionId);
+    const itemRef = campaign.collection("customItems").doc(created.data.customItemId!);
+    const versionRef = itemRef.collection("versions").doc(created.data.versionId!);
     const [item, version] = await Promise.all([itemRef.get(), versionRef.get()]);
     expect(item.exists).toBe(true);
     expect(version.exists).toBe(true);

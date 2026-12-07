@@ -397,7 +397,10 @@ describe("CharacteristicsTab mobile peek carousel", () => {
       vi.stubGlobal(
         "ResizeObserver",
         class {
-          constructor(private report: (entries: unknown[]) => void) {}
+          private report: (entries: unknown[]) => void;
+          constructor(report: (entries: unknown[]) => void) {
+            this.report = report;
+          }
           observe() {
             this.report([{ contentRect: { width: 400 } }]);
           }

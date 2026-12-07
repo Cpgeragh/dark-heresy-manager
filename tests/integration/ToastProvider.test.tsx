@@ -15,7 +15,7 @@ function Consumer() {
       <button onClick={() => toast.success("Saved!")}>Success</button>
       <button onClick={() => toast.error("Failed!")}>Error</button>
       <button onClick={() => toast.info("Heads up", 0)}>InfoNoAutoDismiss</button>
-      <button onClick={() => toast.warning("Careful", 1000, "copy-me")}>WarningWithCopy</button>
+      <button onClick={() => toast.warning("Careful", 1000)}>WarningWithCopy</button>
       <ul>
         {toasts.map((t) => (
           <li key={t.id}>
