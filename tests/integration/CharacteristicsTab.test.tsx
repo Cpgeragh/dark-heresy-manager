@@ -437,3 +437,61 @@ describe("CharacteristicsTab mobile peek carousel", () => {
     });
   });
 });
+
+describe("CharacteristicsTab headings", () => {
+  const LABEL_BLUE = '[class~="text-sky-300/85"]';
+  const HEADINGS = [
+    "WS",
+    "BS",
+    "S",
+    "T",
+    "Ag",
+    "Int",
+    "Per",
+    "WP",
+    "Fel",
+    "SB",
+    "TB",
+    "AB",
+    "IB",
+    "PB",
+    "WPB",
+    "FB",
+    "Half",
+    "Full",
+    "Charge",
+    "Run",
+  ];
+
+  it("shows every stat, bonus and movement heading in the label blue", () => {
+    renderTab();
+
+    const blue = Array.from(document.querySelectorAll(LABEL_BLUE)).map((node) => node.textContent);
+    for (const heading of HEADINGS) expect(blue).toContain(heading);
+  });
+
+  it("makes each heading larger than the value under it", () => {
+    renderTab();
+
+    const label = Array.from(document.querySelectorAll(LABEL_BLUE)).find(
+      (node) => node.textContent === "WS"
+    ) as HTMLElement;
+    const value = label.nextElementSibling as HTMLElement;
+
+    expect(label).toHaveClass("text-base", "lg:text-lg");
+    expect(value).toHaveClass("text-sm", "lg:text-base");
+    expect(value).toHaveTextContent("11");
+  });
+
+  it("parts the cells of each group with a thin line, with no box round each", () => {
+    renderTab();
+
+    const label = Array.from(document.querySelectorAll(LABEL_BLUE)).find(
+      (node) => node.textContent === "WS"
+    ) as HTMLElement;
+    const cell = label.parentElement as HTMLElement;
+
+    expect(cell).toHaveClass("border-l", "first:border-l-0");
+    expect(cell).not.toHaveClass("border", "rounded-lg");
+  });
+});

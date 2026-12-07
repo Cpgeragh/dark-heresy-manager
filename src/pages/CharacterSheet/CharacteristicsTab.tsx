@@ -35,7 +35,6 @@ import {
   uiStatGrid,
   uiSectionColumns,
   uiSection,
-  uiCell,
   uiCellLabel,
   uiCellValueSm,
   uiInfoModalWrapper,
@@ -45,6 +44,7 @@ import {
   uiStackField,
   uiStackPage,
   uiSplitRow,
+  uiLinedCell,
 } from "../../ui/styles/editableStyles";
 import {
   colourSuccessPlain,
@@ -323,7 +323,7 @@ export function CharacteristicsTab({
       if (!touch) return;
       if (!isTouchOnSwipeSurface(element, event.target)) return;
       const rect = element.getBoundingClientRect();
-      if (touch.clientY < rect.top || touch.clientY > rect.bottom) return;
+      if (touch.clientY < rect.top) return;
       finishPendingCommit();
       touchRef.current = { startX: touch.clientX, startY: touch.clientY, isHorizontal: null };
     };
@@ -440,7 +440,7 @@ export function CharacteristicsTab({
               { label: "Fel", key: "fel" },
             ] as { label: string; key: keyof Characteristics }[]
           ).map(({ label, key }) => (
-            <div key={key} className={`${uiCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
+            <div key={key} className={`${uiLinedCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
               <div className={uiCellLabel}>{label}</div>
               <div className={uiCellValueSm}>{getEffectiveCharTotal(key)}</div>
             </div>
@@ -473,7 +473,7 @@ export function CharacteristicsTab({
             { label: "WPB", value: WPB },
             { label: "FB", value: FB },
           ].map(({ label, value }) => (
-            <div key={label} className={`${uiCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
+            <div key={label} className={`${uiLinedCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
               <div className={uiCellLabel}>{label}</div>
               <div className={uiCellValueSm}>{value}</div>
             </div>
@@ -525,7 +525,7 @@ export function CharacteristicsTab({
             { label: "Charge", value: movementAB * MOVEMENT_CHARGE_MULTIPLIER },
             { label: "Run", value: movementAB * MOVEMENT_RUN_MULTIPLIER },
           ].map(({ label, value }) => (
-            <div key={label} className={`${uiCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
+            <div key={label} className={`${uiLinedCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
               <div className={uiCellLabel}>{label}</div>
               <div className={uiCellValueSm}>{value}</div>
             </div>
@@ -537,7 +537,7 @@ export function CharacteristicsTab({
               {movementEffects.modes.map((mode) => (
                 <div
                   key={`${mode.name}:${mode.source}`}
-                  className={`${uiCell} text-center py-1.5 px-2`}
+                  className={`${uiLinedCell} text-center py-1.5 px-2`}
                 >
                   <div className={uiCellLabel}>{mode.name}</div>
                   <div className={uiCellValueSm}>{mode.speed}</div>
