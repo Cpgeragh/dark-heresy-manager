@@ -13,7 +13,14 @@ import {
 
 describe("glow pulse styles", () => {
   it("names the animation class that tailwind.config.cjs defines", () => {
-    expect(uiGlowPulse).toBe("animate-psy-pulse");
+    expect(uiGlowPulse.split(" ")).toContain("animate-psy-pulse");
+  });
+
+  it("stops the animation and holds the bright glow when the device asks for less motion", () => {
+    const classes = uiGlowPulse.split(" ");
+
+    expect(classes).toContain("motion-reduce:animate-none");
+    expect(classes).toContain("motion-reduce:[box-shadow:var(--glow-hi)]");
   });
 
   it("has a pulse colour for every glow pill colour, and red for buttons", () => {
