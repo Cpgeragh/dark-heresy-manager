@@ -1,12 +1,12 @@
 // src/pages/CampaignOverview/PartyRosterTile.tsx
 
 import { PortraitUpload } from "../../components/PortraitUpload";
-import { uiSection, uiCardTitle, uiTextMeta } from "../../ui/styles/editableStyles";
+import { uiCardTitle, uiTextMeta, uiDividedEntry } from "../../ui/styles/editableStyles";
 import type { CharacterSummaryWithId } from "../../types/Firestore";
 
 export function PartyRosterTile({ summary }: { summary: CharacterSummaryWithId }) {
   return (
-    <div className={uiSection + " flex items-center gap-3"}>
+    <div className={`${uiDividedEntry} flex items-center gap-3`}>
       <PortraitUpload
         campaignId={summary.campaignId}
         characterId={summary.id}

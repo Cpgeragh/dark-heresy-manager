@@ -4,6 +4,7 @@
 //   • DM section  (create / manage campaigns, QR codes)
 //   • Player section (campaigns you play in, claim character)
 
+import { RuledHeading } from "../ui/RuledHeading";
 import { WakeServer } from "../context/WakeServer";
 import {
   CLAIM_CHARACTER_JOBS,
@@ -38,17 +39,18 @@ import type { CampaignWithId } from "../types/Firestore";
 import {
   uiInlineRow,
   uiSectionColumns,
-  uiSection,
   uiDesktopColumnDivider,
   uiDesktopColumnsPageHeight,
   uiTextPlaceholder,
   uiInactiveItem,
   uiStackSection,
   uiStackBody,
-  uiStackList,
   uiStackPage,
   uiSplitRow,
+  uiDividedList,
+  uiDividedEntry,
 } from "../ui/styles/editableStyles";
+import { AddButton } from "../ui/buttons/AddButton";
 import { Button } from "../ui/buttons/Button";
 import { EditButton } from "../ui/buttons/EditButton";
 import { ArchiveButton } from "../ui/buttons/ArchiveButton";
@@ -70,7 +72,6 @@ import { useDeletionChatChoice } from "../components/chat/useDeletionChatChoice"
 import { DeleteConfirmModal } from "../ui/modals/DeleteConfirmModal";
 import { ManageActionRow } from "../ui/modals/ManageActionRow";
 import { ManageModal } from "../ui/modals/ManageModal";
-import { SectionHeader } from "../ui/SectionHeader";
 import { ErrorState } from "../ui/ErrorState";
 import { PendingOverlay } from "../ui/PendingOverlay";
 import { ClaimPreview } from "./ClaimCharacter/ClaimPreview";
@@ -169,7 +170,7 @@ function PlayerCampaignRow({
   return (
     <Link
       to={buildRoute.campaignOverview(campaignId)}
-      className={`${uiSection} ${uiInlineRow} ${uiCardLinkFeedback}`}
+      className={`${uiDividedEntry} ${uiInlineRow} ${uiCardLinkFeedback}`}
     >
       <span className={`flex-1 font-medium ${colourTextPrimary} lg:text-lg`}>{campaignName}</span>
     </Link>
@@ -414,14 +415,15 @@ function DmCampaignList({
   return (
     <section className={uiStackSection}>
       {/* Active campaigns */}
-      <div className={uiSplitRow}>
-        <SectionHeader>Your Campaigns</SectionHeader>
-        {isWide && (
-          <Button size="sm" onClick={() => setShowCreateForm(true)}>
-            Create Campaign
-          </Button>
-        )}
-      </div>
+      <RuledHeading
+        action={
+          isWide && (
+            <AddButton label="Create Campaign" glow="red" onClick={() => setShowCreateForm(true)} />
+          )
+        }
+      >
+        Your Campaigns
+      </RuledHeading>
 
       {error ? (
         <ErrorState>Unable to load campaigns. Please refresh the page.</ErrorState>
@@ -430,11 +432,11 @@ function DmCampaignList({
           You have not created any campaigns yet.
         </p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className={uiDividedList}>
           {campaigns.map((campaign) => (
             <div
               key={campaign.id}
-              className={`${uiSection} relative ${uiSplitRow} ${uiCardOverlayLinkFeedback}`}
+              className={`${uiDividedEntry} relative ${uiSplitRow} ${uiCardOverlayLinkFeedback}`}
             >
               <Link
                 to={buildRoute.campaignOverview(campaign.id)}
@@ -466,9 +468,11 @@ function DmCampaignList({
       )}
 
       {!isWide && (
-        <FloatingAction spot={floatingSpot} onClick={() => setShowCreateForm(true)}>
-          Create Campaign
-        </FloatingAction>
+        <FloatingAction
+          spot={floatingSpot}
+          label="Create Campaign"
+          onClick={() => setShowCreateForm(true)}
+        />
       )}
 
       {showCreateForm && <WakeServer jobs={CREATE_CAMPAIGN_JOBS} />}
@@ -523,10 +527,10 @@ function DmCampaignList({
           </DisclosureButton>
 
           {showArchived && (
-            <div className="flex flex-col gap-2 mt-2">
+            <div className={`${uiDividedList} mt-2`}>
               {archivedCampaigns.map((campaign) => (
-                <div key={campaign.id} className="relative">
-                  <div className={`${uiSection} ${uiSplitRow} ${uiInactiveItem}`}>
+                <div key={campaign.id} className={`${uiDividedEntry} relative`}>
+                  <div className={`${uiSplitRow} ${uiInactiveItem}`}>
                     <span className={`flex-1 ${colourTextMuted} lg:text-lg`}>{campaign.name}</span>
 
                     <Button
@@ -786,13 +790,13 @@ function ClaimCharacterSection({ floatingSpot }: { floatingSpot: HTMLElement | n
   return (
     <>
       {isWide ? (
-        <Button size="sm" onClick={() => setOpen(true)}>
-          Claim a Character
-        </Button>
+        <AddButton label="Claim a Character" glow="red" onClick={() => setOpen(true)} />
       ) : (
-        <FloatingAction spot={floatingSpot} onClick={() => setOpen(true)}>
-          Claim a Character
-        </FloatingAction>
+        <FloatingAction
+          spot={floatingSpot}
+          label="Claim a Character"
+          onClick={() => setOpen(true)}
+        />
       )}
 
       {open && <WakeServer jobs={CLAIM_CHARACTER_JOBS} />}
@@ -843,10 +847,9 @@ function PlayerCampaignSection({
 }) {
   return (
     <section className={uiStackSection}>
-      <div className={uiSplitRow}>
-        <SectionHeader>Campaigns You Play In</SectionHeader>
-        <ClaimCharacterSection floatingSpot={floatingSpot} />
-      </div>
+      <RuledHeading action={<ClaimCharacterSection floatingSpot={floatingSpot} />}>
+        Campaigns You Play In
+      </RuledHeading>
 
       {error ? <ErrorState>Unable to load campaigns. Please refresh the page.</ErrorState> : null}
 
@@ -857,7 +860,7 @@ function PlayerCampaignSection({
       )}
 
       {!error && campaigns.length > 0 && (
-        <div className={uiStackList}>
+        <div className={uiDividedList}>
           {campaigns.map((campaign) => (
             <PlayerCampaignRow
               key={campaign.id}
@@ -887,9 +890,7 @@ export default function Dashboard({ user, effectiveUserId, firstName }: Props) {
     containerRef,
     transitionClass,
     switchTo: switchCampaignGroup,
-  } = useSwipeableTabs(CAMPAIGN_GROUPS, activeCampaignGroup, setActiveCampaignGroup, {
-    toScreenBottom: true,
-  });
+  } = useSwipeableTabs(CAMPAIGN_GROUPS, activeCampaignGroup, setActiveCampaignGroup);
 
   const yourCampaignsSection = (
     <div className={`min-w-0 ${uiStackPage}`}>

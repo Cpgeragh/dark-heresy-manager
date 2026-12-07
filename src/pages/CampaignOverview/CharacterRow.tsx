@@ -13,11 +13,11 @@ import {
 } from "../../services/characterService";
 import {
   uiInlineRow,
-  uiSection,
   uiTextError,
   uiTextPlaceholder,
   uiTextMeta,
   uiStackField,
+  uiDividedEntry,
 } from "../../ui/styles/editableStyles";
 import { uiCardLinkFeedback } from "../../ui/styles/buttonStyles";
 import { colourSuccessPlain, colourTextPrimary } from "../../ui/styles/colourTokens";
@@ -184,7 +184,7 @@ export function CharacterRow({
     <>
       <Link
         to={`/campaign/${campaignId}/character/${characterId}`}
-        className={`${uiSection} relative block ${uiCardLinkFeedback}`}
+        className={`${uiDividedEntry} relative block ${uiCardLinkFeedback}`}
       >
         <div className="flex items-center gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">

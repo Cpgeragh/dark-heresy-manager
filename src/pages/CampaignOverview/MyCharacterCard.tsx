@@ -12,10 +12,10 @@ import { RevealCodeButton } from "../../ui/buttons/RevealCodeButton";
 import { ExperienceIcon } from "../../ui/icons/ExperienceIcon";
 import { HeartIcon } from "../../ui/icons/HeartIcon";
 import {
-  uiSection,
   uiTextMeta,
   uiTextPlaceholder,
   uiStackField,
+  uiDividedEntry,
 } from "../../ui/styles/editableStyles";
 import {
   colourMetadataLabelText,
@@ -58,7 +58,7 @@ export function MyCharacterCard({
   return (
     <Link
       to={buildRoute.characterSheet(campaignId, character.id)}
-      className={`${uiSection} block ${uiCardLinkFeedback}`}
+      className={`${uiDividedEntry} block ${uiCardLinkFeedback}`}
     >
       <div className="flex items-center gap-3">
         <div onClick={(e) => e.stopPropagation()}>

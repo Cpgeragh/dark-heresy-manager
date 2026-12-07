@@ -1,5 +1,7 @@
 // src/pages/CampaignOverview/PartySection.tsx
 
+import { RuledHeading } from "../../ui/RuledHeading";
+import { ScreenAction } from "../../ui/ScreenAction";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useCampaignCharacters } from "../../hooks/useCampaignCharacters";
 import { useCampaignCharacterSummaries } from "../../hooks/useCampaignCharacterSummaries";
@@ -10,13 +12,11 @@ import { validateCharacterName } from "../../utils/validation";
 import { IMPORTANT_TOAST_DURATION } from "../../constants/ui";
 import { PRODUCT_LIMITS } from "../../constants/productLimits";
 import {
-  editableInputClass,
-  uiStackList,
   uiSummaryGrid,
   uiTextPlaceholder,
-  uiButtonRow,
+  uiDividedList,
+  uiStackSection,
 } from "../../ui/styles/editableStyles";
-import { Button } from "../../ui/buttons/Button";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { FormField } from "../../components/FormField";
 import { ErrorState } from "../../ui/ErrorState";
@@ -62,7 +62,6 @@ export function PartySection({
   const loading = charactersLoading || summariesLoading;
   useRouteLoading(loading);
 
-  const [search, setSearch] = useState("");
   const [newCharacterName, setNewCharacterName] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [creatingCharacter, setCreatingCharacter] = useState(false);
@@ -119,55 +118,39 @@ export function PartySection({
       </div>
     ) : null;
 
-  if (isDM) {
-    const filteredCharacters = search.trim()
-      ? partySummaries.filter((c) =>
-          c.characterName.toLowerCase().includes(search.trim().toLowerCase())
-        )
-      : partySummaries;
+  const byName = (a: string, b: string) => a.localeCompare(b, "en-GB");
 
+  if (isDM) {
+    const roster = [...partySummaries].sort((a, b) => byName(a.characterName, b.characterName));
     return (
       <div>
         {plaques}
-        <div className={`${uiButtonRow} mb-3`}>
-          <input
-            type="search"
-            name="character-search"
-            placeholder="Search…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className={editableInputClass(true, "fill")}
-            autoComplete="off"
-            enterKeyHint="search"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-          />
-          <Button size="sm" onClick={() => setCreateOpen(true)}>
-            Create Character
-          </Button>
-        </div>
+        <div className={uiStackSection}>
+          <RuledHeading
+            action={<ScreenAction label="Create Character" onClick={() => setCreateOpen(true)} />}
+          >
+            Players
+          </RuledHeading>
 
-        <div className={uiStackList}>
-          {filteredCharacters.length === 0 ? (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-              {search.trim() ? `No characters match "${search}".` : "No characters yet."}
-            </p>
+          {roster.length === 0 ? (
+            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No characters yet.</p>
           ) : (
-            filteredCharacters.map((char) => (
-              <CharacterRow
-                key={char.id}
-                campaignId={campaignId}
-                characterId={char.id}
-                characterName={char.characterName}
-                userId={char.userId}
-                portraitUrl={char.portraitUrl}
-                isDM={isDM}
-                onDeleted={(deletedId) =>
-                  void askAboutChats({ campaignId, characterId: deletedId })
-                }
-              />
-            ))
+            <div className={uiDividedList}>
+              {roster.map((char) => (
+                <CharacterRow
+                  key={char.id}
+                  campaignId={campaignId}
+                  characterId={char.id}
+                  characterName={char.characterName}
+                  userId={char.userId}
+                  portraitUrl={char.portraitUrl}
+                  isDM={isDM}
+                  onDeleted={(deletedId) =>
+                    void askAboutChats({ campaignId, characterId: deletedId })
+                  }
+                />
+              ))}
+            </div>
           )}
         </div>
         {deletionChatModals}
@@ -197,24 +180,35 @@ export function PartySection({
     );
   }
 
+  // The player's own characters and the rest of the party, in one alphabetical list.
+  const players = [
+    ...characters.map((c) => ({
+      name: c.header?.characterName ?? "Unnamed Character",
+      row: <MyCharacterCard key={c.id} character={c} campaignId={campaignId} />,
+    })),
+    ...(summariesError ? [] : partyMembers).map((s) => ({
+      name: s.characterName,
+      row: <PartyRosterTile key={s.id} summary={s} />,
+    })),
+  ].sort((a, b) => byName(a.name, b.name));
+
   return (
-    <div className={uiStackList}>
+    <div>
       {plaques}
-      {characters.length === 0 && (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-          You haven't claimed a character in this campaign yet.
-        </p>
-      )}
-      {characters.map((c) => (
-        <MyCharacterCard key={c.id} character={c} campaignId={campaignId} />
-      ))}
-      {summariesError ? (
-        <ErrorState>Unable to load the party roster. Please refresh the page.</ErrorState>
-      ) : partyMembers.length === 0 ? (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No one else has joined yet.</p>
-      ) : (
-        partyMembers.map((s) => <PartyRosterTile key={s.id} summary={s} />)
-      )}
+      <div className={uiStackSection}>
+        <RuledHeading>Players</RuledHeading>
+        {characters.length === 0 && (
+          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
+            You haven't claimed a character in this campaign yet.
+          </p>
+        )}
+        <div className={uiDividedList}>{players.map(({ row }) => row)}</div>
+        {summariesError ? (
+          <ErrorState>Unable to load the party roster. Please refresh the page.</ErrorState>
+        ) : partyMembers.length === 0 ? (
+          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No one else has joined yet.</p>
+        ) : null}
+      </div>
     </div>
   );
 }
