@@ -1,12 +1,7 @@
+import { CardSection } from "../../../ui/CardSection";
 import { useState } from "react";
 import type { WornArmourPiece } from "../../../types/Character";
-import {
-  uiDividerSection,
-  uiSplitRow,
-  uiTextLabel,
-  uiTextPlaceholder,
-  uiStackList,
-} from "../../../ui/styles/editableStyles";
+import { uiTextPlaceholder, uiStackList } from "../../../ui/styles/editableStyles";
 import { StateToggleButton } from "../../../ui/buttons/StateToggleButton";
 import { OwnedEntryRow } from "../../../ui/OwnedEntryRow";
 import { entryNotesLine } from "../../../ui/entryNotesLine";
@@ -153,23 +148,26 @@ export function PieceRow({
         }
         body={
           upgradeRefs.length > 0 || addableCompatible.length > 0 ? (
-            <div className={`${uiDividerSection} ${uiStackList}`}>
-              <div className={uiSplitRow}>
-                <span className={uiTextLabel}>Upgrades</span>
-                {editable ? (
-                  <AddButton
-                    label="Add Upgrade"
-                    size="sm"
-                    onClick={() => setShowUpgradePicker(true)}
-                  />
-                ) : (
-                  <ViewButton
-                    label="View Upgrades"
-                    size="sm"
-                    onClick={() => setShowUpgradePicker(true)}
-                  />
-                )}
-              </div>
+            <CardSection
+              title="Upgrades"
+              action={
+                <>
+                  {editable ? (
+                    <AddButton
+                      label="Add Upgrade"
+                      size="sm"
+                      onClick={() => setShowUpgradePicker(true)}
+                    />
+                  ) : (
+                    <ViewButton
+                      label="View Upgrades"
+                      size="sm"
+                      onClick={() => setShowUpgradePicker(true)}
+                    />
+                  )}
+                </>
+              }
+            >
               {upgradeRefs.length === 0 ? (
                 <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>None fitted</p>
               ) : (
@@ -184,7 +182,7 @@ export function PieceRow({
                   ))}
                 </div>
               )}
-            </div>
+            </CardSection>
           ) : undefined
         }
         library={{

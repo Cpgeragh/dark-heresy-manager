@@ -1,6 +1,7 @@
 // src/pages/CharacterSheet/weapons/MeleeCard.tsx
 // MeleeCard: see MeleePicker.tsx and CustomMeleeForm.tsx for the weapon picker and custom-weapon form.
 
+import { CardSection } from "../../../ui/CardSection";
 import { useState } from "react";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import type { MeleeWeapon, WeaponAmmoEntry } from "../../../types/Character";
@@ -17,8 +18,6 @@ import {
 import {
   uiChipRow,
   uiDividerSection,
-  uiSplitRow,
-  uiTextLabel,
   uiTextPlaceholder,
   uiStackField,
   uiStackBody,
@@ -427,17 +426,20 @@ export function MeleeCard({
         />
 
         {isPistolProfile && pistolProfile && (
-          <div className={`${uiDividerSection} ${uiStackList}`}>
-            <div className={`${uiSplitRow}`}>
-              <span className={uiTextLabel}>Ammo</span>
-              {editable && (
-                <AddButton
-                  label="Add Ammo"
-                  size="sm"
-                  onClick={() => setShowPistolAmmoPicker(true)}
-                />
-              )}
-            </div>
+          <CardSection
+            title="Ammo"
+            action={
+              <>
+                {editable && (
+                  <AddButton
+                    label="Add Ammo"
+                    size="sm"
+                    onClick={() => setShowPistolAmmoPicker(true)}
+                  />
+                )}
+              </>
+            }
+          >
             {pistolAmmoFamily && (
               <NestedChip colour={pistolAmmoFamily.colour}>{pistolAmmoFamily.label}</NestedChip>
             )}
@@ -469,7 +471,7 @@ export function MeleeCard({
                 ))}
               </div>
             )}
-          </div>
+          </CardSection>
         )}
 
         {isThrown && (
@@ -482,26 +484,29 @@ export function MeleeCard({
 
         {/* Upgrades */}
         {(upgradeRefs.length > 0 || visibleCompatible.length > 0) && (
-          <div className={`${uiDividerSection} ${uiStackList}`}>
-            <div className={uiSplitRow}>
-              <span className={uiTextLabel}>Upgrades</span>
-              {(editable
-                ? visibleCompatible.length > 0
-                : upgradeRefs.length > 0 || visibleCompatible.length > 0) &&
-                (editable ? (
-                  <AddButton
-                    label="Add Upgrade"
-                    size="sm"
-                    onClick={() => setShowUpgradePicker(true)}
-                  />
-                ) : (
-                  <ViewButton
-                    label="View Upgrades"
-                    size="sm"
-                    onClick={() => setShowUpgradePicker(true)}
-                  />
-                ))}
-            </div>
+          <CardSection
+            title="Upgrades"
+            action={
+              <>
+                {(editable
+                  ? visibleCompatible.length > 0
+                  : upgradeRefs.length > 0 || visibleCompatible.length > 0) &&
+                  (editable ? (
+                    <AddButton
+                      label="Add Upgrade"
+                      size="sm"
+                      onClick={() => setShowUpgradePicker(true)}
+                    />
+                  ) : (
+                    <ViewButton
+                      label="View Upgrades"
+                      size="sm"
+                      onClick={() => setShowUpgradePicker(true)}
+                    />
+                  ))}
+              </>
+            }
+          >
             {upgradeRefs.length === 0 ? (
               <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>None fitted</p>
             ) : (
@@ -516,7 +521,7 @@ export function MeleeCard({
                 ))}
               </div>
             )}
-          </div>
+          </CardSection>
         )}
 
         {showUpgradePicker && (

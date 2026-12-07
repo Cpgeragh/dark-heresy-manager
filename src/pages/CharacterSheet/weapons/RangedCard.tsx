@@ -1,6 +1,7 @@
 // src/pages/CharacterSheet/weapons/RangedCard.tsx
 // RangedCard: see RangedPicker.tsx and CustomRangedForm.tsx for the weapon picker and custom-weapon form.
 
+import { CardSection } from "../../../ui/CardSection";
 import { useState } from "react";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import type {
@@ -29,8 +30,6 @@ import {
   uiChipRow,
   uiDividerSection,
   uiSplitRow,
-  uiCell,
-  uiNoticeBox,
   uiTextBody,
   uiTextLabel,
   uiTextPlaceholder,
@@ -41,14 +40,13 @@ import {
   uiStackBody,
   uiStackList,
   uiButtonRow,
+  uiLinedRow,
 } from "../../../ui/styles/editableStyles";
 import { AccordionCard } from "../../../ui/AccordionCard";
 import {
   colourButtonOutlineCyan,
   colourButtonOutlineOrange,
-  colourNoticeAmber,
   colourToggleSelected,
-  colourFillInset,
 } from "../../../ui/styles/colourTokens";
 import { Button } from "../../../ui/buttons/Button";
 import { ToggleButton } from "../../../ui/buttons/ToggleButton";
@@ -96,7 +94,7 @@ import { AmmoEntryRow } from "./AmmoEntryRow";
 import { AmmoPicker } from "./AmmoPicker";
 import { formatAmmoWeight } from "./formatAmmoWeight";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
-import { uiCorner } from "../../../ui/styles/shapeStyles";
+
 import { uiIconSize } from "../../../ui/styles/iconStyles";
 
 // ─── Ranged Card ──────────────────────────────────────────────────────────────
@@ -607,10 +605,7 @@ export function RangedCard({
                 {(grenades ?? [])
                   .filter((g) => g.type !== "Mine")
                   .map((g) => (
-                    <div
-                      key={g.id}
-                      className={`${uiCorner} ${colourFillInset} px-2.5 lg:px-3 py-2 lg:py-2.5 ${uiSplitRow}`}
-                    >
+                    <div key={g.id} className={`${uiLinedRow} ${uiSplitRow}`}>
                       <span className={`${uiItemName} truncate`}>{g.name}</span>
                       <QuantityControl
                         quantity={g.quantity}
@@ -627,10 +622,7 @@ export function RangedCard({
                     </div>
                   ))}
                 {(archeotechGrenades ?? []).map((g) => (
-                  <div
-                    key={g.id}
-                    className={`${uiNoticeBox} ${colourNoticeAmber} px-2 lg:px-3 py-1.5 lg:py-2 ${uiSplitRow}`}
-                  >
+                  <div key={g.id} className={`${uiLinedRow} ${uiSplitRow}`}>
                     <span className={`${uiItemName} truncate`}>{g.name}</span>
                     <Chip colour="amber">Archeotech</Chip>
                   </div>
@@ -660,10 +652,7 @@ export function RangedCard({
                     ? (readWeightKg(effective.weight) ?? 0) * 0.1 * (slot.rounds / magazineCapacity)
                     : 0;
                 return (
-                  <div
-                    key={slot.id}
-                    className={`${uiCell} px-2 lg:px-3 py-1.5 lg:py-2 ${uiStackField}`}
-                  >
+                  <div key={slot.id} className={`${uiLinedRow} ${uiStackField}`}>
                     <div className={`${uiSplitRow} flex-wrap`}>
                       <div className={`${uiChipRow} items-center min-w-0`}>
                         <span className={uiTextLabel}>Magazine {index + 1}</span>
@@ -750,16 +739,18 @@ export function RangedCard({
 
         {/* Regular weapon: ammo entries */}
         {hasAmmo && !usesMagazineSlots && (
-          <div className={`${uiDividerSection} ${uiStackList}`}>
-            <div className={uiSplitRow}>
-              <span className={uiTextLabel}>Ammo</span>
-              {editable ? (
-                <AddButton label="Add Ammo" size="sm" onClick={() => setShowAmmoPicker(true)} />
-              ) : (
-                <ViewButton label="View Ammo" size="sm" onClick={() => setShowAmmoPicker(true)} />
-              )}
-            </div>
-
+          <CardSection
+            title="Ammo"
+            action={
+              <>
+                {editable ? (
+                  <AddButton label="Add Ammo" size="sm" onClick={() => setShowAmmoPicker(true)} />
+                ) : (
+                  <ViewButton label="View Ammo" size="sm" onClick={() => setShowAmmoPicker(true)} />
+                )}
+              </>
+            }
+          >
             {activeAmmoFamily && (
               <div className={`${uiChipRow} items-center`}>
                 <NestedChip colour={activeAmmoFamily.colour}>{activeAmmoFamily.label}</NestedChip>
@@ -808,31 +799,34 @@ export function RangedCard({
                 })}
               </div>
             )}
-          </div>
+          </CardSection>
         )}
 
         {/* Upgrades */}
         {(upgradeRefs.length > 0 || visibleCompatible.length > 0) && (
-          <div className={`${uiDividerSection} ${uiStackList}`}>
-            <div className={uiSplitRow}>
-              <span className={uiTextLabel}>Upgrades</span>
-              {(editable
-                ? visibleCompatible.length > 0
-                : upgradeRefs.length > 0 || visibleCompatible.length > 0) &&
-                (editable ? (
-                  <AddButton
-                    label="Add Upgrade"
-                    size="sm"
-                    onClick={() => setShowUpgradePicker(true)}
-                  />
-                ) : (
-                  <ViewButton
-                    label="View Upgrades"
-                    size="sm"
-                    onClick={() => setShowUpgradePicker(true)}
-                  />
-                ))}
-            </div>
+          <CardSection
+            title="Upgrades"
+            action={
+              <>
+                {(editable
+                  ? visibleCompatible.length > 0
+                  : upgradeRefs.length > 0 || visibleCompatible.length > 0) &&
+                  (editable ? (
+                    <AddButton
+                      label="Add Upgrade"
+                      size="sm"
+                      onClick={() => setShowUpgradePicker(true)}
+                    />
+                  ) : (
+                    <ViewButton
+                      label="View Upgrades"
+                      size="sm"
+                      onClick={() => setShowUpgradePicker(true)}
+                    />
+                  ))}
+              </>
+            }
+          >
             {upgradeRefs.length === 0 ? (
               <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>None fitted</p>
             ) : (
@@ -847,7 +841,7 @@ export function RangedCard({
                 ))}
               </div>
             )}
-          </div>
+          </CardSection>
         )}
 
         {showUpgradePicker && (
