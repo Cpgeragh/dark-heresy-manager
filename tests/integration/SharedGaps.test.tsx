@@ -11,6 +11,7 @@ import { EntryDetailLine } from "../../src/ui/EntryDetailLine";
 import { QuantityControl } from "../../src/ui/QuantityControl";
 import { uiUnderLabel } from "../../src/ui/styles/editableStyles";
 import { uiGapBeside, uiGapPair } from "../../src/ui/styles/gapStyles";
+import { uiFieldLabelGap } from "../../src/ui/styles/marginStyles";
 
 const has = (value: string) => value.split(" ");
 
@@ -51,10 +52,11 @@ describe("shared gaps on the screens that use them", () => {
     expect(screen.getByText("Keep this").closest("label")).toHaveClass(...has(uiGapBeside));
   });
 
-  it("puts the label gap on the form field's control and holds no gap of its own", () => {
+  it("puts the field label gap on the form field's label and holds no gap of its own", () => {
     const { container } = render(<FormField label="Name" value="" onChange={vi.fn()} editable />);
 
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveClass(...has(uiUnderLabel));
+    expect(screen.getByText("Name").closest("label")).toHaveClass(...has(uiFieldLabelGap));
+    expect(screen.getByRole("textbox", { name: "Name" })).not.toHaveClass(...has(uiUnderLabel));
     expect(container.firstElementChild?.className).not.toMatch(/(?:^|\s)gap-/);
   });
 });

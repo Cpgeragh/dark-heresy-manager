@@ -25,10 +25,10 @@ Prefetching may begin after the route is usable, but it must not block the initi
 ## State and derivation rules
 
 - Keep canonical character data in the route owner and pass the smallest stable props needed by each tab.
-- Memoize expensive filtering, grouping, and reference-data joins when their inputs are stable.
+- Memoise expensive filtering, grouping, and reference-data joins when their inputs are stable.
 - Do not copy derived collections into state unless the user can edit that derived representation independently.
 - Preserve stable keys for item rows; array position is not a valid identity for reorderable data.
-- Keep persistence callbacks stable where row memoization depends on referential equality.
+- Keep persistence callbacks stable where row memoisation depends on referential equality.
 - Record instrumentation metadata only; never record character text or message contents.
 
 ## Acceptance signals
@@ -49,4 +49,4 @@ Timing values are `Pending re-measurement`. Use the `large-character` profile an
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Separate mobile and desktop trees      | Rejected because it duplicates subscriptions, state, and hidden interactive controls                   |
 | Global character context for every tab | Rejected unless selector-level subscriptions prevent whole-sheet rerenders                             |
-| Virtualize every list                  | Use only when measured row cost and list size justify focus, measurement, and accessibility complexity |
+| Virtualise every list                  | Use only when measured row cost and list size justify focus, measurement, and accessibility complexity |

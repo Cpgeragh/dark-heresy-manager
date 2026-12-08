@@ -87,10 +87,8 @@ interface Props {
   /** True when the filtered list is empty: renders the empty-state message. */
   isEmpty: boolean;
   emptyMessage?: string;
-  /** Content for a non-close header action, such as a two-step modal's back arrow. */
-  closeLabel?: ReactNode;
-  /** Accessible label for the close/back button. Defaults to "Close". */
-  closeAriaLabel?: string;
+  /** Show the shared Back button when returning from a nested picker step. */
+  backNavigation?: boolean;
   /**
    * When true the search input row is hidden.
    * Use for a second "form" step that replaces the search list.
@@ -133,8 +131,7 @@ export function PickerModal({
   onClose,
   isEmpty,
   emptyMessage = "No matches.",
-  closeLabel,
-  closeAriaLabel = "Close",
+  backNavigation = false,
   hideSearch = false,
   filterRow,
   footer,
@@ -167,9 +164,8 @@ export function PickerModal({
     >
       <ModalHeader
         title={title}
-        onClose={onClose}
-        action={closeAriaLabel === "Close" ? undefined : closeLabel}
-        actionAriaLabel={closeAriaLabel}
+        onBack={backNavigation ? onClose : undefined}
+        onClose={backNavigation ? undefined : onClose}
       />
 
       {/* Search */}
@@ -216,7 +212,14 @@ export function PickerModal({
       </div>
 
       {/* Optional footer (e.g. "Add Custom" button or specialisation form) */}
-      {footer && <div className={`${uiPanelEdgePadding} ${uiDividerTop}`}>{footer}</div>}
+      {footer && (
+        <div>
+          <div className={uiPageGutter} aria-hidden="true">
+            <div className={uiDividerTop} />
+          </div>
+          <div className={uiPanelEdgePadding}>{footer}</div>
+        </div>
+      )}
     </ModalShell>
   );
 }

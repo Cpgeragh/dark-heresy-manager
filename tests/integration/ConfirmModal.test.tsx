@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { ConfirmModal } from "../../src/ui/modals/ConfirmModal";
-import { colourShadowStrong } from "../../src/ui/styles/colourTokens";
+import { uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
+import { colourModalSurface, colourShadowModal } from "../../src/ui/styles/colourTokens";
 
 function renderModal(props: Partial<Parameters<typeof ConfirmModal>[0]> = {}) {
   const onConfirm = vi.fn();
@@ -32,10 +33,17 @@ describe("ConfirmModal", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
   });
 
-  it("carries the shared strong shadow", () => {
+  it("uses the shared popup surface and borderless close button", () => {
     renderModal();
 
-    expect(screen.getByRole("dialog", { name: "Rotate Code" })).toHaveClass(colourShadowStrong);
+    expect(screen.getByRole("dialog", { name: "Rotate Code" })).toHaveClass(
+      colourModalSurface,
+      colourShadowModal,
+      "border-0"
+    );
+    expect(screen.getByRole("button", { name: "Close" })).toHaveClass(
+      ...uiIconButtonBorderless.split(" ")
+    );
   });
 
   it("puts the confirm button before the cancel button", () => {

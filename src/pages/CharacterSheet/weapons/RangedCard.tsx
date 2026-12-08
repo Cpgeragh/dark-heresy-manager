@@ -750,14 +750,12 @@ export function RangedCard({
                 {editable ? (
                   <AddButton
                     label="Add Ammo"
-                    borderless
                     size="sm"
                     onClick={() => setShowAmmoPicker(true)}
                   />
                 ) : (
                   <ViewButton
                     label="View Ammo"
-                    borderless
                     size="sm"
                     onClick={() => setShowAmmoPicker(true)}
                   />
@@ -830,14 +828,12 @@ export function RangedCard({
                   (editable ? (
                     <AddButton
                       label="Add Upgrade"
-                      borderless
                       size="sm"
                       onClick={() => setShowUpgradePicker(true)}
                     />
                   ) : (
                     <ViewButton
                       label="View Upgrades"
-                      borderless
                       size="sm"
                       onClick={() => setShowUpgradePicker(true)}
                     />

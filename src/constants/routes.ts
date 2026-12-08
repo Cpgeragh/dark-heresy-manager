@@ -5,7 +5,7 @@
  * Use these instead of hardcoding paths to:
  * - Prevent typos
  * - Make refactoring easier
- * - Centralize route definitions
+ * - Centralise route definitions
  */
 
 // Static routes

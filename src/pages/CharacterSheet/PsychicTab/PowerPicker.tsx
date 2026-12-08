@@ -8,7 +8,6 @@ import {
 } from "../../../data/reference/psychicReference";
 import type { CampaignCustomItem } from "../../../types/CustomItems";
 import { Chip } from "../../../ui/chips/Chip";
-import { ArrowLeft } from "../../../ui/icons/PickerArrows";
 import { FilterButton } from "../../../ui/pickers/FilterButton";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
 import { PickerCustomAction, PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
@@ -147,8 +146,7 @@ export function PowerPicker({
       query={query}
       onQueryChange={setQuery}
       onClose={onClose}
-      closeLabel={backToRoutes ? <ArrowLeft /> : undefined}
-      closeAriaLabel={backToRoutes ? "Back" : "Close"}
+      backNavigation={backToRoutes}
       suspended={suspended}
       scrollPositionRef={listScrollPositionRef}
       isEmpty={filtered.length === 0 && filteredCustom.length === 0}

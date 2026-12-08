@@ -7,7 +7,7 @@ import type {
 } from "../../../types/Character";
 import { Button } from "../../../ui/buttons/Button";
 import { ModalShell } from "../../../ui/modals/ModalShell";
-import { CenteredTitleHeader } from "../../../ui/CenteredTitleHeader";
+import { ModalHeader } from "../../../ui/modals/ModalHeader";
 import {
   uiDividerTop,
   uiPanelEdgePadding,
@@ -56,7 +56,7 @@ export function CompleteBackgroundSetupModal({
       viewportAware
       className={`${uiPopupMaxHeight} ${uiWidthLarge} overflow-y-auto`}
     >
-      <CenteredTitleHeader size="page" title="Complete Background" />
+      <ModalHeader title="Complete Background" />
 
       <div className={`${uiStackBody} ${uiPanelBodyPadding}`}>
         <p className={`${uiTextSizeBody} ${colourTextPrimary}`}>

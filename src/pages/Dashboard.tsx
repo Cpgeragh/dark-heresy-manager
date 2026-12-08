@@ -474,7 +474,6 @@ function DmCampaignList({
               <div className={`relative ${uiLayerLocal} shrink-0`}>
                 <IconButton
                   label={`Manage ${campaign.name}`}
-                  borderless
                   className={uiTouchTarget}
                   aria-haspopup="dialog"
                   aria-expanded={openActionsId === campaign.id}

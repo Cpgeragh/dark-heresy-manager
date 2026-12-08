@@ -5,6 +5,7 @@ import { uiTextError, uiUnderLabel } from "../ui/styles/editableStyles";
 import { FormLabel } from "../ui/forms/FormLabel";
 import { colourMetadataLabelText } from "../ui/styles/colourTokens";
 import { fieldControlClass } from "../ui/styles/fieldStyles";
+import { uiFieldLabelGap } from "../ui/styles/marginStyles";
 import { useDebouncedDraft } from "../hooks/useDebouncedDraft";
 import { uiTextSizeTiny } from "../ui/styles/textSizeStyles";
 
@@ -79,7 +80,7 @@ export function FormField({
 
   return (
     <div className={`flex flex-col ${className}`}>
-      <FormLabel htmlFor={inputId} required={required}>
+      <FormLabel htmlFor={inputId} required={required} className={uiFieldLabelGap}>
         {label}
       </FormLabel>
 
@@ -103,7 +104,7 @@ export function FormField({
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined
           }
           aria-invalid={hasError}
-          className={`${uiUnderLabel} ${controlClass}`}
+          className={controlClass}
         />
       ) : (
         <input
@@ -125,7 +126,7 @@ export function FormField({
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined
           }
           aria-invalid={hasError}
-          className={`${uiUnderLabel} ${controlClass}`}
+          className={controlClass}
         />
       )}
 

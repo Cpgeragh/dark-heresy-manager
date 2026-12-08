@@ -23,8 +23,6 @@ export type IconButtonProps = Omit<
   label: string;
   /** Compact size for controls inside cards. */
   size?: "md" | "sm";
-  /** Hides the outline while preserving the button size and focus ring. */
-  borderless?: boolean;
   /** The look of a screen's main action: 44px square, with corner brackets for an outline and a glowing icon. */
   primary?: boolean;
   /** Shows a spinner in place of the icon and blocks clicks while the action is in progress. */
@@ -36,7 +34,6 @@ export type IconButtonProps = Omit<
 export function IconButton({
   label,
   size = "md",
-  borderless = false,
   primary = false,
   loading = false,
   className = "",
@@ -54,8 +51,8 @@ export function IconButton({
       aria-label={label}
       aria-busy={busy || undefined}
       disabled={disabled || busy}
-      className={`${size === "sm" ? uiIconButtonCompact : uiIconButton} ${borderless ? uiIconButtonBorderless : ""} ${
-        primary ? uiPrimaryActionButton : ""
+      className={`${size === "sm" ? uiIconButtonCompact : uiIconButton} ${
+        primary ? uiPrimaryActionButton : uiIconButtonBorderless
       } ${busy ? "cursor-wait" : uiDisabledControl} ${uiPressFeedback(!disabled && !busy)} ${className}`.trim()}
       onClick={handleClick}
       {...buttonProps}

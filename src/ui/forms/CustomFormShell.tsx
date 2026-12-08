@@ -2,6 +2,7 @@ import { useId, type ReactNode } from "react";
 import { CustomFormFooter } from "./CustomFormFooter";
 import { PickerBody, PickerModal } from "../pickers/PickerModal";
 import { uiStackBody } from "../styles/editableStyles";
+import { uiPopupFormBottomInset } from "../styles/paddingStyles";
 
 import { uiPopupMaxHeight } from "../styles/sizeStyles";
 interface CustomFormShellProps {
@@ -16,8 +17,6 @@ interface CustomFormShellProps {
   savingLabel?: string;
   /** Keeps the scroll place of a long form while a sub-picker replaces it. */
   scrollPositionRef?: { current: number };
-  closeLabel?: ReactNode;
-  closeAriaLabel?: string;
   maxHeight?: string;
   maxWidth?: string;
   bodyClassName?: string;
@@ -43,8 +42,6 @@ export function CustomFormShell({
   saving = false,
   savingLabel,
   scrollPositionRef,
-  closeLabel,
-  closeAriaLabel,
   maxHeight = uiPopupMaxHeight,
   maxWidth,
   bodyClassName = "",
@@ -56,8 +53,6 @@ export function CustomFormShell({
     <PickerModal
       title={title}
       suspended={suspended}
-      closeLabel={closeLabel}
-      closeAriaLabel={closeAriaLabel}
       scrollPositionRef={scrollPositionRef}
       query=""
       onQueryChange={() => {}}
@@ -82,7 +77,7 @@ export function CustomFormShell({
       <PickerBody className={bodyClassName}>
         <form
           id={formId}
-          className={uiStackBody}
+          className={`${uiStackBody} ${uiPopupFormBottomInset}`}
           onSubmit={(event) => {
             event.preventDefault();
             if (canSubmit && !saving) void onSubmit();

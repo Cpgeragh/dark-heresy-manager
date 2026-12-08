@@ -436,7 +436,6 @@ export function MeleeCard({
                 {editable && (
                   <AddButton
                     label="Add Ammo"
-                    borderless
                     size="sm"
                     onClick={() => setShowPistolAmmoPicker(true)}
                   />
@@ -500,14 +499,12 @@ export function MeleeCard({
                   (editable ? (
                     <AddButton
                       label="Add Upgrade"
-                      borderless
                       size="sm"
                       onClick={() => setShowUpgradePicker(true)}
                     />
                   ) : (
                     <ViewButton
                       label="View Upgrades"
-                      borderless
                       size="sm"
                       onClick={() => setShowUpgradePicker(true)}
                     />

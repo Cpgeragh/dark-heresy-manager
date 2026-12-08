@@ -1,4 +1,4 @@
-# Save latency and synchronization contract
+# Save latency and synchronisation contract
 
 Repository paths in this document refer to the checked-out commit.
 
@@ -49,7 +49,7 @@ A save the server can refuse waits on screen. Every removal and downgrade also w
 
 `updateCharacteristic` in `useCharacterMutations` saves through `patchFieldWithResult`, so it takes the same options and resolves to `true` when the save is accepted and `false` when it is refused.
 
-## Acknowledgement and synchronization
+## Acknowledgement and synchronisation
 
 A resolved mutation promise means the write or callable was acknowledged. It does not prove that every active listener has delivered the new state. Performance instrumentation records mutation acknowledgement separately from listener snapshots.
 
@@ -78,6 +78,6 @@ Run online and offline-recovery cases with the local performance controls. Quant
 
 | Alternative                                   | Constraint                                                                    |
 | --------------------------------------------- | ----------------------------------------------------------------------------- |
-| Write on every keystroke                      | Rejected because it increases write volume and synchronization churn          |
+| Write on every keystroke                      | Rejected because it increases write volume and synchronisation churn          |
 | Save only with an explicit page button        | Rejected for ordinary inline edits because navigation could strand local work |
-| Treat acknowledgement as full synchronization | Rejected because listener delivery is a separate asynchronous boundary        |
+| Treat acknowledgement as full synchronisation | Rejected because listener delivery is a separate asynchronous boundary        |

@@ -26,7 +26,7 @@ Any failure blocks performance sign-off because a comparison against an invalid 
 | Character rendering        | `large-character`        | React commits and interaction latency                  | Pending re-measurement |
 | Campaign lists and pickers | `large-dm`               | Input latency, commits, and listener stability         | Pending re-measurement |
 | Message paging             | `long-thread`            | Page latency and listener/read behaviour               | Pending re-measurement |
-| Text and numeric saves     | `large-character`        | Acknowledgement and listener-synchronization intervals | Pending re-measurement |
+| Text and numeric saves     | `large-character`        | Acknowledgement and listener-synchronisation intervals | Pending re-measurement |
 | Repeated use               | Relevant warmed fixtures | Post-cleanup listeners, DOM, and heap trend            | Pending re-measurement |
 | JavaScript delivery        | Production build         | Build inventory and comparable size report             | Pending re-measurement |
 | Test execution             | Full automated suite     | Per-layer duration and runner details                  | Pending re-measurement |

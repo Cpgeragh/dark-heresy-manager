@@ -24,7 +24,7 @@ Claim history remains with each character. Protected-operation audit records use
 
 ## Campaign and character deletion
 
-Campaign and character deletion use protected resumable jobs. The protected preflight authorizes the caller, counts affected documents, and stores a job without deleting descendants. The client displays that count; user confirmation starts bounded chunk processing. The server reauthorizes processing but does not compare a new count at confirmation time. Parent documents are deleted last.
+Campaign and character deletion use protected resumable jobs. The protected preflight authorises the caller, counts affected documents, and stores a job without deleting descendants. The client displays that count; user confirmation starts bounded chunk processing. The server reauthorises processing but does not compare a new count at confirmation time. Parent documents are deleted last.
 
 | Deletion target | Descendant data removed before the parent                                                                 |
 | --------------- | --------------------------------------------------------------------------------------------------------- |

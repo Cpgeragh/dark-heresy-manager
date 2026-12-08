@@ -15,7 +15,7 @@ The guard runs in the separate `dark-heresy-billing-guard` project. It does not 
 
 Detaching a billing account is a cost-containment backstop, not a graceful shutdown. Google Cloud services stop, while Firebase projects are downgraded to the Spark plan and may exceed its quotas. Google warns that some Cloud resources can be removed and become non-recoverable. In-flight work, delayed budget events, and usage posted after the notification can still create cost. A verified backup and a named recovery operator are prerequisites for a live trigger.
 
-## Event and authorization flow
+## Event and authorisation flow
 
 ```mermaid
 flowchart LR

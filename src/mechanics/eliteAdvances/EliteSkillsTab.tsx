@@ -7,7 +7,6 @@ import { SectionHeader } from "../../ui/SectionHeader";
 import { EntryDetailLine } from "../../ui/EntryDetailLine";
 import { XpCostForm } from "../../ui/forms/XpCostForm";
 import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
-import { ArrowLeft } from "../../ui/icons/PickerArrows";
 import { SkillCategoryCard } from "../../pages/CharacterSheet/SkillsTab/SkillCategoryCard";
 import {
   groupByCategory,
@@ -315,8 +314,7 @@ export function EliteSkillsTab({
           query=""
           onQueryChange={() => undefined}
           onClose={() => setOpenFamily(null)}
-          closeLabel={<ArrowLeft />}
-          closeAriaLabel="Back"
+          backNavigation
           hideSearch
           isEmpty={false}
           suspended={pendingManual !== null}

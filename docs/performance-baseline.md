@@ -13,7 +13,7 @@ Performance claims must be tied to a build, fixture, browser, hardware profile, 
 | Character navigation  | Time from action to usable initial tab         | Pending definition  | Pending re-measurement |
 | Dense tab change      | Input-to-next-paint latency                    | Pending definition  | Pending re-measurement |
 | Text save             | Edit to write acknowledgement                  | Pending definition  | Pending re-measurement |
-| Text synchronization  | Edit to relevant listener snapshot             | Pending definition  | Pending re-measurement |
+| Text synchronisation  | Edit to relevant listener snapshot             | Pending definition  | Pending re-measurement |
 | Quantity change       | Final input to coalesced acknowledgement       | Pending definition  | Pending re-measurement |
 | Large picker search   | Input-to-updated-results latency               | Pending definition  | Pending re-measurement |
 | Repeated route use    | Post-cleanup listener and heap stability       | No sustained growth | Pending re-measurement |

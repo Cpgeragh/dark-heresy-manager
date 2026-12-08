@@ -1,8 +1,48 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { FormField } from "../../src/components/FormField";
+import { colourMetadataLabelText } from "../../src/ui/styles/colourTokens";
+import { uiUnderLabel } from "../../src/ui/styles/editableStyles";
+import { uiFieldLabelGap } from "../../src/ui/styles/marginStyles";
 
 describe("FormField", () => {
+  it("puts the field label gap under the label and none on the box", () => {
+    render(<FormField label="Display Name" value="" onChange={() => undefined} />);
+
+    const label = screen.getByText("Display Name").closest("label")!;
+    expect(label).toHaveClass(uiFieldLabelGap);
+    expect(screen.getByRole("textbox", { name: "Display Name" })).not.toHaveClass(uiUnderLabel);
+  });
+
+  it("gives the multi-line box no gap of its own either", () => {
+    render(<FormField label="Notes" type="textarea" value="" onChange={() => undefined} />);
+
+    expect(screen.getByRole("textbox", { name: "Notes" })).not.toHaveClass(uiUnderLabel);
+  });
+
+  it("draws the label in the label blue", () => {
+    render(<FormField label="Display Name" value="" onChange={() => undefined} />);
+
+    expect(screen.getByText("Display Name").closest("label")).toHaveClass(colourMetadataLabelText);
+  });
+
+  it("keeps the tight gap above its description and its error line", () => {
+    const { rerender } = render(
+      <FormField
+        label="Display Name"
+        value=""
+        onChange={() => undefined}
+        description="Shown to GMs"
+      />
+    );
+    expect(screen.getByText("Shown to GMs")).toHaveClass(uiUnderLabel);
+
+    rerender(
+      <FormField label="Display Name" value="" onChange={() => undefined} error="Required" />
+    );
+    expect(screen.getByRole("alert")).toHaveClass(uiUnderLabel);
+  });
+
   it("asks the browser not to autofill single-line fields", () => {
     render(<FormField label="Character Name" value="" onChange={() => undefined} />);
     const input = screen.getByRole("textbox", { name: "Character Name" });

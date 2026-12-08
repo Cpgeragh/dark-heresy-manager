@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import { RecoveryCodeDisplay } from "../../src/ui/RecoveryCodeDisplay";
-import { uiCodeText } from "../../src/ui/styles/editableStyles";
+import { uiCodeText, uiSectionHeaderContentInset } from "../../src/ui/styles/editableStyles";
 
 describe("RecoveryCodeDisplay", () => {
   it("shows the code under a red Recovery Code title", () => {
@@ -13,6 +13,7 @@ describe("RecoveryCodeDisplay", () => {
     const code = screen.getByText("DH-ABCD-1234");
     expect(code.tagName).toBe("CODE");
     expect(code).toHaveClass(...uiCodeText.split(" "));
+    expect(code).toHaveClass(...uiSectionHeaderContentInset.split(" "));
     expect(title.compareDocumentPosition(code) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

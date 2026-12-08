@@ -342,7 +342,6 @@ export default function Settings({
       >
         <ViewButton
           label="Reveal Account Recovery Code"
-          borderless
           onClick={handleReveal}
           disabled={revealing}
           loading={revealing}

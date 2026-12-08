@@ -6,6 +6,8 @@ import "@testing-library/jest-dom";
 
 import { PickerModal } from "../../src/ui/pickers/PickerModal";
 import { PickerCard } from "../../src/ui/pickers/PickerCard";
+import { uiDividerTop, uiPanelEdgePadding } from "../../src/ui/styles/editableStyles";
+import { uiPageGutter } from "../../src/ui/styles/paddingStyles";
 
 function setup(overrides: Partial<React.ComponentProps<typeof PickerModal>> = {}) {
   const onClose = vi.fn();
@@ -49,6 +51,33 @@ describe("PickerModal", () => {
     const { onClose } = setup();
     await user.click(screen.getByLabelText("Close"));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows only a Back button when it returns to an earlier step", async () => {
+    const user = userEvent.setup();
+    const { onClose } = setup({ backNavigation: true });
+
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back" }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a Close button and no Back button by default", () => {
+    setup();
+
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+  });
+
+  it("draws the footer line inset by the page gutter, above the edge padded footer", () => {
+    setup({ footer: <button>Add custom</button> });
+
+    const footer = screen.getByText("Add custom").parentElement as HTMLElement;
+    expect(footer).toHaveClass(...uiPanelEdgePadding.split(" "));
+    const lineBox = footer.previousElementSibling as HTMLElement;
+    expect(lineBox).toHaveClass(uiPageGutter);
+    expect(lineBox.firstElementChild).toHaveClass(...uiDividerTop.split(" "));
   });
 
   it("closes on backdrop click but not when clicking inside the panel", async () => {

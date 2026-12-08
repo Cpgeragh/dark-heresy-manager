@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import { Button, type ButtonVariant } from "../buttons/Button";
-import { CenteredTitleHeader } from "../CenteredTitleHeader";
 import { uiTwoColumnGrid, uiStackBody, uiTextBody } from "../styles/editableStyles";
 import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
@@ -71,11 +70,7 @@ export function ConfirmModal({
       closeOnEscape={dismissible && !waiting}
       className={uiWidthSmall}
     >
-      {dismissible ? (
-        <ModalHeader title={title} onClose={close} />
-      ) : (
-        <CenteredTitleHeader title={title} />
-      )}
+      <ModalHeader title={title} onClose={dismissible ? close : undefined} />
       <div className={`${uiPanelBodyPadding} ${uiStackBody}`}>
         {message && <p className={`${uiTextSizeBody} ${uiTextBody} text-center`}>{message}</p>}
         {children}

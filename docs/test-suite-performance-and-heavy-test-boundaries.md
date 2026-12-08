@@ -8,7 +8,7 @@ Repository paths in this document refer to the checked-out commit.
 | ----------------------------- | ---------------------------------------- | -------------------------------------------------------- |
 | `npm run test:fast`           | Node and parallel jsdom projects         | Unit tests and ordinary component or integration tests   |
 | `npm run test:heavy`          | jsdom                                    | Resource-heavy Gear and Talents integration suites       |
-| `npm run test:rules`          | Firestore emulator                       | Firestore authorization, validation, and query contracts |
+| `npm run test:rules`          | Firestore emulator                       | Firestore authorisation, validation, and query contracts |
 | `npm run test:functions:unit` | Node in `functions/`                     | Pure and mocked protected-backend behaviour              |
 | `npm run test:functions`      | Auth, Firestore, and Functions emulators | Deployed callable integration behaviour                  |
 | `npm run test:all`            | All layers above                         | Full automated test contract                             |
@@ -38,4 +38,4 @@ Suite runtimes and test counts are `Pending re-measurement`.
 
 Historic counts must not be copied into this document.
 
-When a suite becomes slow, identify file-level duration and setup cost before changing the boundary. A faster suite that omits a security or lifecycle contract is not an acceptable optimization.
+When a suite becomes slow, identify file-level duration and setup cost before changing the boundary. A faster suite that omits a security or lifecycle contract is not an acceptable optimisation.

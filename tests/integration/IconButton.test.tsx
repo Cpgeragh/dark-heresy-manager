@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AddButton } from "../../src/ui/buttons/AddButton";
 import { EditButton } from "../../src/ui/buttons/EditButton";
+import { ManageDevicesButton } from "../../src/ui/buttons/ManageDevicesButton";
+import { RemoveButton } from "../../src/ui/buttons/RemoveButton";
 import { ViewButton } from "../../src/ui/buttons/ViewButton";
 import {
   uiIconButtonBorderless,
@@ -24,10 +26,31 @@ describe("icon buttons", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("has no red outline of its own, only the transparent one that keeps its size", () => {
+    render(<EditButton label="Edit name" />);
+
+    const button = screen.getByRole("button", { name: "Edit name" });
+    expect(button.className).not.toContain("border-red");
+    expect(button).toHaveClass("border", "!border-transparent");
+  });
+
+  it("keeps the compact size one step smaller than the normal one", () => {
+    render(
+      <>
+        <EditButton label="Normal" />
+        <EditButton label="Compact" size="sm" />
+      </>
+    );
+
+    expect(screen.getByRole("button", { name: "Normal" })).toHaveClass("p-1.5");
+    expect(screen.getByRole("button", { name: "Compact" })).toHaveClass("p-1");
+  });
+
   it("takes the main action look only when it is primary, with a larger icon", () => {
     const { rerender } = render(<AddButton label="Add item" primary />);
     const primary = screen.getByRole("button", { name: "Add item" });
     expect(primary).toHaveClass(...uiPrimaryActionButton.split(" "));
+    expect(primary).not.toHaveClass("[&>svg]:scale-[1.166667]");
     expect(primary.querySelector("svg")).toHaveClass(...uiIconSize.px24.split(" "));
 
     rerender(<AddButton label="Add item" />);
@@ -60,14 +83,21 @@ describe("icon buttons", () => {
     expect(button).toHaveClass("primary-action-corners", "disabled:opacity-50");
   });
 
-  it("drops its outline but keeps its size and ring when borderless", () => {
-    const { rerender } = render(<AddButton label="Add item" borderless />);
-    expect(screen.getByRole("button", { name: "Add item" })).toHaveClass(
-      ...uiIconButtonBorderless.split(" ")
+  it("uses borderless icons for regular and compact actions by default", () => {
+    render(
+      <>
+        <EditButton label="Edit Display Name" />
+        <ViewButton label="Reveal Account Recovery Code" />
+        <ManageDevicesButton label="Manage Devices" />
+        <RemoveButton label="Delete Account" />
+        <AddButton label="Add item" size="sm" />
+      </>
     );
 
-    rerender(<AddButton label="Add item" />);
-    expect(screen.getByRole("button", { name: "Add item" })).not.toHaveClass("!border-transparent");
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toHaveClass(...uiIconButtonBorderless.split(" "));
+    }
+    expect(screen.getByRole("button", { name: "Add item" })).toHaveClass("p-1");
   });
 
   it("swaps the icon for a spinner, marks itself busy and ignores clicks while loading", async () => {

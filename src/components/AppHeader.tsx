@@ -75,7 +75,6 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
             {isOnDashboard && (
               <IconButton
                 label="Share App"
-                borderless
                 onClick={() => setShareOpen(true)}
                 icon={<QrCodeIcon className={uiIconSize.px18} />}
               />
@@ -91,7 +90,6 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
             {isOnDashboard && (
               <IconButton
                 label="Settings"
-                borderless
                 onClick={onOpenSettings}
                 icon={<GearIcon className={uiIconSize.px18} />}
               />
@@ -102,7 +100,6 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
               <div className="relative flex" ref={kebabRef}>
                 <IconButton
                   label="Options"
-                  borderless
                   onClick={() => setKebabOpen((v) => !v)}
                   icon={<GearIcon className={uiIconSize.px18} />}
                 />

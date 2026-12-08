@@ -35,6 +35,14 @@ describe("TitleToolbar", () => {
     expect(bar.className.split(" ")).not.toContain("border");
   });
 
+  it("carries the mark that tells the page to start closer to the top bar", () => {
+    render(<TitleToolbar title="Skills" />);
+
+    expect(screen.getByRole("heading", { name: "Skills" }).parentElement).toHaveAttribute(
+      "data-title-toolbar"
+    );
+  });
+
   it("adds the caller's own classes", () => {
     render(<TitleToolbar title="Skills" className="mb-4" />);
 

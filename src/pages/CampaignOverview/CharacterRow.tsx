@@ -13,13 +13,16 @@ import {
 import {
   uiInlineRow,
   uiTextPlaceholder,
-  uiTextMeta,
   uiStackField,
-  uiTextErrorLine,
+  uiTextErrorLineBody,
   uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { DividedListRow } from "../../ui/DividedList";
-import { colourSuccessPlain, colourTextPrimary } from "../../ui/styles/colourTokens";
+import {
+  colourMetadataLabelText,
+  colourSuccessPlain,
+  colourTextPrimary,
+} from "../../ui/styles/colourTokens";
 import { HistoryButton } from "../../ui/buttons/HistoryButton";
 import { IconButton } from "../../ui/buttons/IconButton";
 import { RemoveButton } from "../../ui/buttons/RemoveButton";
@@ -39,7 +42,7 @@ import { PortraitUpload } from "../../components/PortraitUpload";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { uiIconSize } from "../../ui/styles/iconStyles";
 import { uiWidthSmall } from "../../ui/styles/widthStyles";
-import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiTextSizeBody, uiTextSizeLarge, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
 import { EmptyListMessage } from "../../ui/EmptyListMessage";
 import { uiLineName, uiWeightStrong } from "../../ui/styles/typographyStyles";
 import { uiPanelBodyPadding } from "../../ui/styles/paddingStyles";
@@ -221,7 +224,6 @@ export function CharacterRow({
               />
               <IconButton
                 label={`Manage ${characterName}`}
-                borderless
                 aria-haspopup="dialog"
                 aria-expanded={manageOpen}
                 onClick={(event) => {
@@ -248,7 +250,7 @@ export function CharacterRow({
             label="Recovery Code"
             info="Show this character's Recovery Code so its player can claim it."
           >
-            <ViewButton label="Reveal Recovery Code" borderless onClick={handleReveal} />
+            <ViewButton label="Reveal Recovery Code" onClick={handleReveal} />
           </ManageActionRow>
           <ManageActionRow
             label="History"
@@ -301,14 +303,12 @@ export function CharacterRow({
           <ModalHeader title="History" onClose={() => setHistoryRequested(false)} />
           <div className={`${uiPanelBodyPadding} ${uiStackField}`}>
             {logsError ? (
-              <p className={uiTextErrorLine}>Unable to load character history.</p>
+              <p className={uiTextErrorLineBody}>Unable to load character history.</p>
             ) : logs.length === 0 ? (
-              <EmptyListMessage flush size="small">
-                No history yet.
-              </EmptyListMessage>
+              <EmptyListMessage flush>No history yet.</EmptyListMessage>
             ) : (
               logs.map((log) => (
-                <p key={log.id} className={uiTextMeta}>
+                <p key={log.id} className={`${uiTextSizeLarge} ${colourMetadataLabelText}`}>
                   <span className={colourTextPrimary}>{formatAction(log.action)}</span>
                   {log.timestamp && <span> · {formatTimestamp(log.timestamp)}</span>}
                 </p>

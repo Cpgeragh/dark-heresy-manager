@@ -2,7 +2,6 @@
 
 import { PickerList, PickerModal } from "./PickerModal";
 import { PickerCard } from "./PickerCard";
-import { ArrowLeft } from "../icons/PickerArrows";
 import { Chip } from "../chips/Chip";
 import { uiTextBody, uiCardHeaderPadding } from "../styles/editableStyles";
 import { uiTextSizeBody } from "../styles/textSizeStyles";
@@ -45,8 +44,7 @@ export function OptionPickerScreen({
   return (
     <PickerModal
       title={title}
-      closeLabel={standalone ? undefined : <ArrowLeft />}
-      closeAriaLabel={standalone ? undefined : "Back"}
+      backNavigation={!standalone}
       maxWidth={maxWidth}
       query=""
       onQueryChange={() => {}}

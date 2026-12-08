@@ -5,10 +5,7 @@ import { useChatInbox } from "../../context/useChatInbox";
 import { useChatsContext } from "../../context/useChatsContext";
 import { restoreChat } from "../../services/chatService";
 import type { ChatSummaryWithId } from "../../types/Firestore";
-import { CloseButton } from "../../ui/buttons/CloseButton";
-import { TitleHeaderActionButton } from "../../ui/buttons/TitleHeaderActionButton";
-import { CenteredTitleHeader } from "../../ui/CenteredTitleHeader";
-import { ArrowLeft } from "../../ui/icons/PickerArrows";
+import { ModalHeader } from "../../ui/modals/ModalHeader";
 import { ModalShell } from "../../ui/modals/ModalShell";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
 import { uiStackBody } from "../../ui/styles/editableStyles";
@@ -71,17 +68,13 @@ export function ChatInboxModal({ accountId }: { accountId: string }) {
       viewportAware
       className={`${uiWidthMedium} ${uiPopupFixedHeight} overflow-hidden open:flex flex-col`}
     >
-      <CenteredTitleHeader
+      <ModalHeader
         className="shrink-0"
         title={title}
-        left={
-          target ? (
-            <TitleHeaderActionButton aria-label="Back to messages" onClick={openInbox}>
-              <ArrowLeft />
-            </TitleHeaderActionButton>
-          ) : undefined
-        }
-        right={<CloseButton ariaLabel="Close messages" onClick={close} />}
+        onBack={target ? openInbox : undefined}
+        backLabel="Back to messages"
+        onClose={close}
+        closeLabel="Close messages"
       />
       {target ? (
         <ChatConversation

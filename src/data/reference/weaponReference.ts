@@ -3536,7 +3536,7 @@ const RAW_RANGED_WEAPON_REFERENCE: RawRangedWeaponRef[] = [
     reload: "Full",
     specialRules: "By ammunition",
     description:
-      "The most powerful launcher weapon, they fire a variety of specialised rounds at long distances. Each missile is fitted with stabilization and guidance systems to aid their accuracy.",
+      "The most powerful launcher weapon, they fire a variety of specialised rounds at long distances. Each missile is fitted with stabilisation and guidance systems to aid their accuracy.",
     weight: "35 kg",
     value: "3,000 Thrones",
     availability: "Scarce",
@@ -3555,7 +3555,7 @@ const RAW_RANGED_WEAPON_REFERENCE: RawRangedWeaponRef[] = [
     reload: "2 Full",
     specialRules: "Blast (1)",
     description:
-      "The largest melta weapon and usually only found within the ranks of the Astartes or on Imperial vehicles. This huge weapon can fire in much longer ranges and creates a larger blast area, cooking several square meters at a time. It also generates much more heat than its smaller cousins, and most users must insulate themselves with protective clothing or armour.",
+      "The largest melta weapon and usually only found within the ranks of the Astartes or on Imperial vehicles. This huge weapon can fire in much longer ranges and creates a larger blast area, cooking several square metres at a time. It also generates much more heat than its smaller cousins, and most users must insulate themselves with protective clothing or armour.",
     weight: "55 kg",
     value: "8,500 Thrones",
     availability: "Very Rare",
@@ -3822,7 +3822,7 @@ const RAW_RANGED_WEAPON_REFERENCE: RawRangedWeaponRef[] = [
     reload: "Full",
     specialRules: "—",
     description:
-      "This class of bolt pistol is produced under secret license for the Ordos Calixis by the Fane of Orthlack on Scintilla, and is based on the ancient and venerated Godwyn-De’az patterns used by Adepta Sororitas. Although bolt pistols are both relatively rare and expensive to maintain, their great killing power is extremely valued, and the Sacristan, branded and sealed with the symbol of the Holy Ordos itself, is the chosen sidearm of many Inquisitors and senior Acolytes alike who see it as a mark of rank.\n\nUnless the firer has a Strength Bonus of 4 or more, the Sacristan imposes a –10 penalty on Ballistic Skill Tests due to its massive size and recoil.",
+      "This class of bolt pistol is produced under secret licence for the Ordos Calixis by the Fane of Orthlack on Scintilla, and is based on the ancient and venerated Godwyn-De’az patterns used by Adepta Sororitas. Although bolt pistols are both relatively rare and expensive to maintain, their great killing power is extremely valued, and the Sacristan, branded and sealed with the symbol of the Holy Ordos itself, is the chosen sidearm of many Inquisitors and senior Acolytes alike who see it as a mark of rank.\n\nUnless the firer has a Strength Bonus of 4 or more, the Sacristan imposes a –10 penalty on Ballistic Skill Tests due to its massive size and recoil.",
     weight: "3.3 kg",
     value: "380 Thrones",
     availability: "Rare",
@@ -4366,8 +4366,8 @@ const RAW_MELEE_WEAPON_REFERENCE: RawMeleeWeaponRef[] = [
     specialRules: "—",
     description:
       "Fire Lance / Flame Hammer: ignores 3 points of the target's Toughness Bonus after modifiers such as Unnatural Toughness. " +
-      "Cauterizes wounds it inflicts, so ongoing bleeding effects caused by the weapon are ignored. " +
-      "May fire once as a Flamer; after doing so it needs refuelling and no longer ignores Toughness or cauterizes wounds until recharged.",
+      "Cauterises wounds it inflicts, so ongoing bleeding effects caused by the weapon are ignored. " +
+      "May fire once as a Flamer; after doing so it needs refuelling and no longer ignores Toughness or cauterises wounds until recharged.",
     weight: "4 kg",
     value: "550 Thrones",
     availability: "Rare",
@@ -4382,8 +4382,8 @@ const RAW_MELEE_WEAPON_REFERENCE: RawMeleeWeaponRef[] = [
     specialRules: "Unwieldy",
     description:
       "Fire Lance / Flame Hammer: ignores 3 points of the target's Toughness Bonus after modifiers such as Unnatural Toughness. " +
-      "Cauterizes wounds it inflicts, so ongoing bleeding effects caused by the weapon are ignored. " +
-      "May fire once as a Flamer; after doing so it needs refuelling and no longer ignores Toughness or cauterizes wounds until recharged.",
+      "Cauterises wounds it inflicts, so ongoing bleeding effects caused by the weapon are ignored. " +
+      "May fire once as a Flamer; after doing so it needs refuelling and no longer ignores Toughness or cauterises wounds until recharged.",
     twoHanded: true,
     weight: "8 kg",
     value: "800 Thrones",

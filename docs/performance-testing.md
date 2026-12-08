@@ -56,10 +56,10 @@ Performance mode exposes `window.__DHM_PERFORMANCE__`. Its snapshot contains met
 - listener start, snapshot, and stop events with result counts;
 - current active-listener count;
 - named journey marks;
-- mutation acknowledgement durations and sanitized error codes; and
+- mutation acknowledgement durations and sanitised error codes; and
 - JavaScript heap size when the browser exposes it.
 
-Call `reset()` immediately before one journey and use `mark(name)` for deterministic boundaries. Mutation completion measures promise settlement, not the later listener update; correlate it with the next relevant listener snapshot for end-to-end synchronization.
+Call `reset()` immediately before one journey and use `mark(name)` for deterministic boundaries. Mutation completion measures promise settlement, not the later listener update; correlate it with the next relevant listener snapshot for end-to-end synchronisation.
 
 Automation in an isolated page context can dispatch `dhm-performance-snapshot-request` and read `data-dhm-performance-snapshot` from the root element. Reset and named-mark events are `dhm-performance-reset` and `dhm-performance-mark`. The transparent `#dhm-performance-snapshot` control provides the same snapshot when direct event dispatch is unavailable.
 

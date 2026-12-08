@@ -3,9 +3,10 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { colourAmberPlain } from "../styles/colourTokens";
-import { editableInputClass, uiStackList, uiTextErrorLine } from "../styles/editableStyles";
+import { editableInputClass, uiTextErrorLine } from "../styles/editableStyles";
+import { uiFieldLabelGap } from "../styles/marginStyles";
 import { ConfirmModal } from "./ConfirmModal";
-import { uiTextSizeSmall } from "../styles/textSizeStyles";
+import { uiTextSizeLarge, uiTextSizeSmall } from "../styles/textSizeStyles";
 
 interface DeleteConfirmModalProps {
   title: string;
@@ -39,7 +40,7 @@ export function DeleteConfirmModal({
   return (
     <ConfirmModal
       title={title}
-      message={message}
+      message={message && <span className={uiTextSizeLarge}>{message}</span>}
       confirmLabel="Delete Permanently"
       confirmVariant="danger"
       confirmDisabled={typed !== "DELETE" || !ready}
@@ -50,10 +51,10 @@ export function DeleteConfirmModal({
     >
       {details}
       {error && <span className={uiTextErrorLine}>{error}</span>}
-      <div className={uiStackList}>
+      <div>
         <label
           htmlFor={inputId}
-          className={`block text-center ${uiTextSizeSmall} ${colourAmberPlain}`}
+          className={`block text-center ${uiTextSizeSmall} ${colourAmberPlain} ${uiFieldLabelGap}`}
         >
           {typedLabel}
         </label>

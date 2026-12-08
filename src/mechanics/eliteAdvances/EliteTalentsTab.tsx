@@ -22,7 +22,6 @@ import { Chip } from "../../ui/chips/Chip";
 import { EntryDetailLine } from "../../ui/EntryDetailLine";
 import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { PickerCard } from "../../ui/pickers/PickerCard";
-import { ArrowLeft } from "../../ui/icons/PickerArrows";
 import { uiSplitRow, uiStackList, uiAfterHeadingGap } from "../../ui/styles/editableStyles";
 import { removeWeaponTrainingGroup } from "../../utils/weaponTrainingRemoval";
 import { EntryCard, TalentGroupCard } from "../talents/TalentEntryCards";
@@ -350,8 +349,7 @@ export function EliteTalentsTab({
           query=""
           onQueryChange={() => undefined}
           onClose={() => setOpenTalentId(null)}
-          closeLabel={<ArrowLeft />}
-          closeAriaLabel="Back"
+          backNavigation
           hideSearch
           isEmpty={false}
           suspended={acquisitionPending}

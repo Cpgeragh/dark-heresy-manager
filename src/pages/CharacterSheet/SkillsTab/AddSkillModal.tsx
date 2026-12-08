@@ -5,7 +5,6 @@ import type { SkillWithComputed } from "./skillsConstants";
 import { groupByCategory, nameWithinCategory } from "./skillCategoryGroups";
 import { SkillCategoryCard } from "./SkillCategoryCard";
 import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
-import { ArrowLeft } from "../../../ui/icons/PickerArrows";
 import { SkillRow } from "./SkillRow";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 
@@ -70,8 +69,7 @@ export function AddSkillModal({
         query=""
         onQueryChange={() => {}}
         onClose={() => setOpenCategory(null)}
-        closeLabel={<ArrowLeft />}
-        closeAriaLabel="Back"
+        backNavigation
         hideSearch
         isEmpty={skills.length === 0}
       >

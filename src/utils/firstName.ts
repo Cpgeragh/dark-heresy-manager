@@ -1,4 +1,4 @@
-/** Keep first-name input compact and capitalize its first character. */
+/** Keep first-name input compact and capitalise its first character. */
 export function formatFirstNameInput(value: string): string {
   const compact = value.replace(/\s/g, "");
   if (!compact) return "";

@@ -1,38 +1,52 @@
 // Shared centred header for modal dialogs.
 
 import type { ReactNode } from "react";
-import { CloseButton } from "../buttons/CloseButton";
-import { TitleHeaderActionButton } from "../buttons/TitleHeaderActionButton";
-import { CenteredTitleHeader } from "../CenteredTitleHeader";
+import { TitleToolbar } from "../TitleToolbar";
+import { IconButton } from "../buttons/IconButton";
+import { CloseIcon } from "../icons/CloseIcon";
+import { ArrowLeft } from "../icons/PickerArrows";
+import { uiIconButtonIconSize } from "../styles/buttonStyles";
+import { uiInsetY, uiPageGutter } from "../styles/paddingStyles";
 
 interface ModalHeaderProps {
-  action?: ReactNode;
-  actionAriaLabel?: string;
+  backLabel?: string;
   className?: string;
-  onClose: () => void;
+  closeLabel?: string;
+  onBack?: () => void;
+  onClose?: () => void;
   title: ReactNode;
 }
 
 export function ModalHeader({
-  action,
-  actionAriaLabel = "Back",
+  backLabel = "Back",
   className = "",
+  closeLabel = "Close",
+  onBack,
   onClose,
   title,
 }: ModalHeaderProps) {
-  return (
-    <CenteredTitleHeader
-      className={className}
-      title={title}
-      right={
-        action === undefined ? (
-          <CloseButton onClick={onClose} />
-        ) : (
-          <TitleHeaderActionButton onClick={onClose} aria-label={actionAriaLabel}>
-            {action}
-          </TitleHeaderActionButton>
-        )
-      }
+  const backButton = onBack && (
+    <IconButton
+      label={backLabel}
+      onClick={onBack}
+      icon={<ArrowLeft className={uiIconButtonIconSize.md} />}
     />
+  );
+  const closeButton = onClose && (
+    <IconButton
+      label={closeLabel}
+      onClick={onClose}
+      icon={<CloseIcon className={uiIconButtonIconSize.md} />}
+    />
+  );
+
+  return (
+    <div className={`${uiPageGutter} ${uiInsetY} ${className}`.trim()}>
+      <TitleToolbar
+        title={title}
+        left={closeButton ? backButton : undefined}
+        right={closeButton ?? backButton}
+      />
+    </div>
   );
 }

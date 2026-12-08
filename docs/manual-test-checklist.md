@@ -1155,13 +1155,18 @@ Use a disposable campaign with a DM and two players on separate profiles, plus a
 - [ ] The inbox button (a tray icon) sits in the header on every page except a character sheet, left of the Settings or Options button, for both DM and player, and opens the Inbox pop-up
 - [ ] The pop-up closes when you move to another page, and stays open when you only switch tabs on a character sheet
 - [ ] With no chats the list says so, with no loading text and no empty-state flash while the list loads
-- [ ] The header button shows the unread total across all chats (99+ above 99), it updates live, and the badge disappears when everything is read
+- [ ] The header button's badge counts the chats that have unread messages (99+ above 99), so two unread chats with the same player count as 2, its name reads such as "Inbox, 3 unread chats" or "Inbox, 1 unread chat", it updates live, and the badge disappears when everything is read (`HeaderMessagesButton.tsx`, `unreadChatCount`)
 - [ ] As DM, every claimed character row in Campaign Overview has a message icon button (a speech bubble beside the gear) that opens that chat; unclaimed characters have none, and neither do players
 - [ ] As a player, each of your character cards has a message icon button that opens the chat with your DM; pressing either button does not open the character sheet
 - [ ] On a character sheet the header button is a speech bubble that opens that character's chat directly, and it is already there when the sheet appears, with no switch from the tray icon; on an unclaimed character there is no header button; the sheet has no Messages button of its own
-- [ ] Rows show the character name, an unread badge, the other person and campaign, a preview and a time (clock time today, Yesterday, then a short date), newest first, with a Closed chip on closed chats
+- [ ] Rows show the character name, the campaign and a time (the 24-hour clock time while the chat is under 24 hours old, then a short date), newest first, with a Closed chip on closed chats; they show no other person's name and no message preview (`ChatInboxRow.tsx`)
+- [ ] An unread chat row glows softly amber and shows a small amber dot beside the character name, with no number, and the glow and dot go once the chat is opened (`UnreadBadge`, `uiSoftAmberGlowPulse`)
+- [ ] The rows of the inbox and of Recently deleted are filled rounded rows in the lighter navy used inside pop-ups, with a small gap between them, and the Recently deleted note is centred in the amber note style (`DividedList`, `colourFillModalRow`)
 - [ ] The DM's rows show the character's portrait and the player's rows show the DM's initials (DM portraits are not built yet); portraits fade in without pop-in while scrolling a long list, and a missing portrait shows initials
 - [ ] The conversation shows messages oldest to newest under Today, Yesterday and full-date dividers in local time, scrolls to the bottom on new arrivals, and shows "No messages yet" for an empty chat
+- [ ] Under each message the time sits centred in small amber text, outside the bubble: a message under a day old shows only the 24-hour time, an older one shows a date such as "8 Dec at 08:20", and one older than five months shows the full date with the year (`formatChatMessageTime`)
+- [ ] Your own messages are sky blue with white text and the other person's are the raised grey, each on its own side (`colourFillSky`)
+- [ ] The message column stays centred in the window whether or not the browser shows a scrollbar (`uiChatScrollbarGutter`)
 - [ ] In a chat with more than 200 messages, the latest 100 show first; each Load older messages press prepends at most 100 with no gaps or duplicates and no jump to the bottom
 - [ ] Sending arrives live in the other person's pop-up and raises only their unread count; the sender's own count stays zero
 - [ ] Your own message appears at once, dimmed with no time, and turns solid when the server confirms, even for the first message after a quiet spell; a failed send removes it and puts the text back in the box; double-clicking Send writes one message; empty or whitespace messages cannot be sent; entry stops at 2,000 characters
@@ -1169,7 +1174,7 @@ Use a disposable campaign with a DM and two players on separate profiles, plus a
 - [ ] As DM on an unclaimed character, the chat shows a note and no reply box
 - [ ] After a release or force release the chat shows a closed note and no reply box, and the messages stay; the same player reclaiming the character resumes the old chat; a different player gets a fresh empty chat while the old one stays closed in both inboxes
 - [ ] Neither side can edit or delete an individual message; an unrelated account cannot read a chat or send into it; a linked device sees the same chats and sends as the same account
-- [ ] Delete chat asks "Move to Recently deleted?" with Yes and No; Yes returns to the list, the chat leaves the list and the unread total, and a toast says it can be restored for 7 days; the other person's copy is unchanged
+- [ ] Delete chat asks "Move to Recently deleted?" with Yes and No; Yes returns to the list, the chat leaves the list and the unread chat count, and a toast says it can be restored for 7 days; the other person's copy is unchanged
 - [ ] The Recently deleted tab lists the chat with "Deleted" or "Earlier messages deleted", the days left ("N days left", "1 day left" or "Removal due") and a Restore button; Restore returns it with the old messages in time order before any newer ones and a "Chat restored." toast
 - [ ] A deleted chat that the other person messages again shows only the newer messages in Chats, and its hidden history is still restorable from Recently deleted
 - [ ] **Staging only:** after 7 days the daily purge (03:00 UK time) deletes the old messages and the entry; a restore during a purge wins; one manual run deletes only chats older than 7 days
@@ -1491,9 +1496,10 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The error page's circle has a thin one pixel line like the avatars, and the top bar blurs what scrolls behind it by the same amount as the toast, less than before
 - [ ] The avatars, the portrait badge, the unread badge, the ammunition dot, the Stepper pill and the timeline bar look the same as before, and the side menu, the header menu, the pop-ups, the toast and the picker custom button keep their thin lines
 - [ ] The lines above the rows of a list (the accordion rows, the stacked entry rows and the lined cells) show on every row but the first, the Experience ledger shows no line under its last entry, and the recovery code still shows a slashed zero
-- [ ] The header Home and Back link, the Options button (a gear picture), the section menu button, the inbox button, and the scroll to top button all have the same red outline and red icon as the Add and Edit buttons, shrink slightly when pressed, and show a red ring when focused (`IconButton`, `uiIconButton`)
+- [ ] The game text reads in UK spelling where it was changed: Cauterises on the weapon qualities, metres and licence in the weapon descriptions, neutralising, synthesised, appetising, civilised and stabilisation in the consumable, drug, gear, homeworld and weapon descriptions
+- [ ] The header Home and Back link, the Options button (a gear picture), the section menu button, the inbox button, and the scroll to top button all have no outline and the same red icon as the Add and Edit buttons, shrink slightly when pressed, and show a red ring when focused (`IconButton`, `uiIconButton`, `uiIconButtonBorderless`)
 - [ ] Every icon button is a square, and the section menu button is a 40px square, a little larger than the 32px others
-- [ ] The scroll to top button keeps its floating position and shadow and shows a dark fill behind its red outline
+- [ ] The scroll to top button keeps its floating position and shadow and shows a dark fill behind its red icon
 - [ ] Every card you tap to open or choose lightens its header and turns its name white on hover, sinks slightly when pressed, and shows a red focus ring, including the Grenade, Shield, Archeotech, Companion, Psychic power, Skill, Melee and Ranged cards and the Ranged picker rows (`CardOverlayButton`)
 - [ ] A card that is held open or cannot be tapped, such as a Skill row outside a picker, shows no hover tint and keeps a plain name
 - [ ] Choosing a companion in the Companion picker still shows a spinner and the waiting cursor on that card until it saves
@@ -1550,7 +1556,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The Reveal link on a character row and on a My Character card looks and behaves the same (`RevealCodeButton.tsx`)
 - [ ] The plus and minus buttons on the wounds, fate and similar counters match the ones on Gear, Drugs and ammo quantities, and every info button in a modal uses the same raised style (`uiStepButtonColour`, `uiInfoButton`)
 - [ ] The "Select installation side" options in the implant picker look like the other picker rows (`ImplantPicker.tsx`)
-- [ ] The Share App, Settings, Messages and Manage campaign buttons, and the header's Dashboard and Back link, are red icon buttons with no outline, the same size as before, and still show a faint red tint when hovered (`IconButton` `borderless`, `uiIconButtonLink`)
+- [ ] The Share App, Settings, Messages and Manage campaign buttons, and the header's Dashboard and Back link, are red icon buttons with no outline, the same size as before, and still show a faint red tint when hovered (`IconButton`, `uiIconButtonBorderless`, `uiIconButtonLink`)
 - [ ] Every selected pick-one button shows the soft look of its colour in semi-bold text, including the Psychic power, Archeotech and Armour piece form rows, the Melee and Ranged card profile buttons, the Career starting choices, the craftsmanship rows and the Origin selector (`colourToggleSelected`)
 - [ ] The Remove, Claim This Character, Archive and Publish buttons use the same outlined design as the other buttons, in red, emerald or amber, with no solid fill (`Button`)
 - [ ] Outline buttons such as Add XP, Remove XP, Spend XP and the Career path and branch buttons show their text at the same strength as their border
@@ -1585,7 +1591,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] With the device set to reduce motion, a pulsing button or pill stops fading and keeps a steady bright glow (`uiGlowPulse`)
 - [ ] The Add, View, Create, Claim, Equip and Stow heading buttons are 44px squares drawn as four red corner brackets, with a larger plus or eye that has a small red glow, and a faint red tint behind the icon when hovered; the View button matches the Add button, and a disabled one is dimmed like any disabled button (`IconButton` `primary`, `uiPrimaryActionButton`)
 - [ ] The corner brackets of the Add and View heading buttons follow the same corner as the cards, and the blurred backing of the floating phone button is the same blur as the other backdrops (`primary-action-corners`, `uiFloatingActionBackdrop`)
-- [ ] The small Add and View buttons inside cards, such as Add Ammo, Add Upgrade, Add Quirk and Add Exotic Weapon Training, have no outline and keep their size and red colour (`IconButton` `borderless`)
+- [ ] The small Add and View buttons inside cards, such as Add Ammo, Add Upgrade, Add Quirk and Add Exotic Weapon Training, have no outline and keep their size and red colour, like every other icon button (`IconButton` `size="sm"`)
 - [ ] A filled row that is a link, such as a campaign on the Dashboard or a character on the Party page, fills slate when hovered or focused, but not while the pointer is over the button inside it; a row holding its own link reacts the same way (`DividedListRow`, `uiRowLinkFeedback`, `uiRowOverlayLinkFeedback`)
 - [ ] The gap under a section heading and above its first row or its empty message is the same on the Dashboard, the Party page, Settings devices and the Manage windows, and the page starts the same distance under the top bar on every page (`uiAfterHeadingGap`, `uiMainPadding`, `EmptyListMessage`)
 - [ ] The Characteristics, Bonus and Movement headings are the light blue label colour and a step larger than the numbers under them (`uiCellLabel`, `uiCellValueSm`)
@@ -1604,6 +1610,14 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] Every tick box with a sentence, in the Touched by the Fates and removed Disorder confirmations, the GM review line, the recovery code confirmation in Onboarding, the Also remove XP option in the session delete pop-up and the Stacks with worn armour option in the custom Archeotech armour form, has the same 16 pixel box with a red tick, the same text size and grey, and the same gap; the box lines up with the first line of a long sentence and the pointer shows over the whole row (`CheckboxRow`)
 - [ ] The recovery code confirmation in Onboarding stays centred and shows its red star after the sentence, and the Also remove XP box cannot be clicked while the delete is saving (`CheckboxRow`)
 - [ ] The Concealed Weapon Bionic pop-up has the same header, divider lines and Back and Cancel footer as the other pickers, and its title and buttons stay in place while a long weapon list scrolls (`PickerModal`)
+- [ ] Every pop-up title bar has its title centred with its button on the right: a Close cross, or a Back arrow where the pop-up returns to an earlier step; inside a chat the Messages window shows Back on the left and Close on the right, and the startup error and Complete Background pop-ups show no button (`ModalHeader`)
+- [ ] A pop-up has no outline, a dark fill and a soft red glow round its edge, its text is the normal light grey, and filled rows inside it are the lighter navy (`ModalShell`, `colourShadowModal`, `colourFillModalRow`)
+- [ ] The label above a text box in a form is in the label blue with about 10px between it and the box, in the Display Name, campaign and character pop-ups and above the typed DELETE box, and a pop-up form has a little extra room under its last box (`uiFieldLabelGap`, `uiPopupFormBottomInset`)
+- [ ] The question in a Delete confirmation is in the larger text size (`DeleteConfirmModal`)
+- [ ] The QR code in the Share App pop-up has space below it, and a recovery code under its red title lines up with the title's text and not with its red bar (`QrModal`, `uiSectionHeaderContentInset`)
+- [ ] A page with a title bar under the top bar starts closer to the top bar than a page without one (`uiMainPadding`, `data-title-toolbar`)
+- [ ] The Claim History on the Admin tab and the XP History on the Experience tab show their times on a 24-hour clock (`formatDateTime`)
+- [ ] The corner brackets of the Add and View heading buttons are about 2px thick and a little brighter than before (`primary-action-corners`)
 - [ ] Position Portrait shows Save and Cancel in two equal columns, like the other pop-ups (`uiTwoColumnGrid`)
 - [ ] The chat message box keeps its taller size, with the Send button the same height beside it (`editableInputLargeClass`)
 - [ ] A Tech-Priest's Cybernetics tab shows each of the six Mechanicus Implants once, under Implants, with no separate Mechanicus Implants section (`CyberneticsTab`)
@@ -1659,7 +1673,7 @@ Use an editable character with a career, and slow the network in the browser's d
 - [ ] The information windows of the drug picker, the Elite Advances, Mutations, Malignancies, Disorders, armour and weapon qualities, companion profiles, careers, homeworlds and implants use the same sky-blue heading over their text, and the Side Effects heading in a drug window is no longer a different colour (`InfoSection.tsx`)
 - [ ] Every Experience rank card, the current one included, starts collapsed, and the rank titles use the same size as other card names (`ExperienceTab.tsx`)
 - [ ] The Archived campaigns button, the Claim History button and the development stack trace button share one look: a chevron that turns when open, and they show and hide their content (`DisclosureButton.tsx`)
-- [ ] The Notes cards and the Chat inbox rows have the same header padding as the expandable cards, and the stowed grenade name has the same weight as other item names (`uiCardHeaderPadding`)
+- [ ] The Notes cards have the same header padding as the expandable cards, the Messages inbox rows are filled rows with the shared row padding, and the stowed grenade name has the same weight as other item names (`uiCardHeaderPadding`)
 
 ## Coverage notes
 

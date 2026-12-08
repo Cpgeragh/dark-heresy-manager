@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 
 import { FormField } from "../../src/components/FormField";
 import { CustomFormShell } from "../../src/ui/forms/CustomFormShell";
+import { uiPopupFormBottomInset } from "../../src/ui/styles/paddingStyles";
 
 function renderShell(canSubmit: boolean, saving = false) {
   const onSubmit = vi.fn();
@@ -36,6 +37,21 @@ describe("CustomFormShell", () => {
 
     await user.click(dialog.getByRole("button", { name: "Cancel" }));
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("keeps extra room under the form to balance the line under its header", () => {
+    renderShell(true);
+
+    const form = screen.getByRole("textbox", { name: "Display Name" }).closest("form");
+    expect(form).toHaveClass(uiPopupFormBottomInset);
+  });
+
+  it("has a Close button and no Back button", () => {
+    renderShell(true);
+    const dialog = within(screen.getByRole("dialog", { name: "Short Form" }));
+
+    expect(dialog.getByRole("button", { name: "Close" })).toBeInTheDocument();
+    expect(dialog.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
   });
 
   it("presses a focused button inside the form on Enter, without sending the form", async () => {

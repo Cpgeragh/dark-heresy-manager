@@ -12,7 +12,9 @@ import {
   uiRoundedDividedEntry,
   uiSplitRow,
 } from "../../src/ui/styles/editableStyles";
+import { uiFieldLabelGap } from "../../src/ui/styles/marginStyles";
 import { uiPopupMaxHeight } from "../../src/ui/styles/sizeStyles";
+import { uiTextSizeLarge } from "../../src/ui/styles/textSizeStyles";
 import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 describe("ManageModal and ManageActionRow", () => {
@@ -139,6 +141,14 @@ describe("DeleteConfirmModal", () => {
 
     await user.click(button);
     expect(props.onConfirm).toHaveBeenCalledOnce();
+  });
+
+  it("writes the message in the larger size and gives the typed word label the field label gap", async () => {
+    const props = renderModal();
+
+    const dialog = await screen.findByRole("dialog", { name: "Delete Thing" });
+    expect(within(dialog).getByText(props.message)).toHaveClass(uiTextSizeLarge);
+    expect(within(dialog).getByText(props.typedLabel)).toHaveClass(uiFieldLabelGap);
   });
 
   it("stays disabled while the count is not ready, even with DELETE typed", async () => {

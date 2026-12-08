@@ -35,7 +35,6 @@ import {
 import { colourAmberPlain } from "../../ui/styles/colourTokens";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerField } from "../../ui/pickers/PickerField";
-import { ArrowLeft } from "../../ui/icons/PickerArrows";
 import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { PickerRowText } from "../../ui/pickers/PickerRowParts";
 import { getGrantedTalentEntries, getGrantedWeaponTrainingIds } from "./talentEffects";
@@ -517,8 +516,7 @@ export function TalentAcquisitionModal({
     return (
       <PickerModal
         title="Life-Critical Removals"
-        closeLabel={<ArrowLeft />}
-        closeAriaLabel="Back"
+        backNavigation
         placeholder="Search installed items…"
         query={fatalRemovalQuery}
         onQueryChange={setFatalRemovalQuery}

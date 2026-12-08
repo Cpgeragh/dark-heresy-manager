@@ -5,7 +5,11 @@ import "@testing-library/jest-dom";
 import { RequiredMark } from "../../src/ui/forms/RequiredMark";
 import { RequiredFieldsNote } from "../../src/ui/forms/CustomFormFooter";
 import { FormLabel } from "../../src/ui/forms/FormLabel";
-import { colourHeadingAccent, colourRequiredText } from "../../src/ui/styles/colourTokens";
+import {
+  colourHeadingAccent,
+  colourMetadataLabelText,
+  colourRequiredText,
+} from "../../src/ui/styles/colourTokens";
 
 describe("RequiredMark", () => {
   it("renders an asterisk in the required colour that screen readers skip", () => {
@@ -70,7 +74,7 @@ describe("FormLabel", () => {
     );
 
     expect(container.querySelector("legend")).toHaveClass(
-      "text-slate-200",
+      colourMetadataLabelText,
       "font-medium",
       "uppercase"
     );

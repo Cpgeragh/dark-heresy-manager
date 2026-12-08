@@ -8,5 +8,5 @@ interface ExoticCustomWeaponButtonProps {
 
 /** DM-only trigger for granting an off-career Exotic Weapon Training specialisation. */
 export function ExoticCustomWeaponButton({ onClick }: ExoticCustomWeaponButtonProps) {
-  return <AddButton label="Add Exotic Weapon Training" borderless size="sm" onClick={onClick} />;
+  return <AddButton label="Add Exotic Weapon Training" size="sm" onClick={onClick} />;
 }

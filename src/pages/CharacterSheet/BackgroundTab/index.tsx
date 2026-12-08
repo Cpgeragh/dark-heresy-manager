@@ -411,7 +411,6 @@ export function BackgroundTab({
               {editable && (
                 <AddButton
                   label="Add Quirk"
-                  borderless
                   size="sm"
                   onClick={() => setShowQuirkPicker(true)}
                   className={`absolute left-full ${uiSpaceBeside} top-1/2 -translate-y-1/2 -mt-px`}

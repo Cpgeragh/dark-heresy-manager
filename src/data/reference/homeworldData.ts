@@ -189,7 +189,7 @@ export const HOMEWORLD_LIST: readonly HomeworldData[] = [
     source: SkillSource.CR,
     roll: "36–55",
     description:
-      "Much of humanity hails from one of the myriad civilized worlds of the Imperium, where, despite bewildering diversity, Imperial culture and faith in the God-Emperor is strong. Adaptable and varied, characters with this Origin make good all-rounders and have the widest choice of careers available to them.",
+      "Much of humanity hails from one of the myriad civilised worlds of the Imperium, where, despite bewildering diversity, Imperial culture and faith in the God-Emperor is strong. Adaptable and varied, characters with this Origin make good all-rounders and have the widest choice of careers available to them.",
     traits: [
       {
         name: "Blessed Ignorance",

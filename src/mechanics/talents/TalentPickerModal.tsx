@@ -29,7 +29,6 @@ import {
 } from "../../ui/pickers/PickerModal";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerField } from "../../ui/pickers/PickerField";
-import { ArrowLeft } from "../../ui/icons/PickerArrows";
 import {
   sanitizeNonNegativeIntegerInput,
   sanitizePositiveIntegerInput,
@@ -541,8 +540,7 @@ export function TalentPickerModal({
         query={query}
         onQueryChange={setQuery}
         onClose={() => (overflowBackCloses ? onClose() : setShowOverflow(false))}
-        closeLabel={unlockedTab ? undefined : <ArrowLeft />}
-        closeAriaLabel={unlockedTab ? "Close" : "Back"}
+        backNavigation={!unlockedTab}
         suspended={suspended}
         scrollPositionRef={overflowScrollPositionRef}
         isEmpty={unlockedTab ? false : allIsEmpty}

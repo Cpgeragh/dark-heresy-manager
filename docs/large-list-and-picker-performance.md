@@ -10,7 +10,7 @@ Firestore-backed lists use the bounded windows in `src/constants/firestoreLimits
 
 ## Rendering requirements
 
-- Compute normalized search text once per source-data change, not once per row on every keystroke.
+- Compute normalised search text once per source-data change, not once per row on every keystroke.
 - Keep row props and keys stable across filtering.
 - Avoid mounting hidden duplicate result trees for responsive layouts.
 - Render lightweight summary rows; defer expensive details to the selected screen or modal.
@@ -29,10 +29,10 @@ Firestore-backed lists use the bounded windows in `src/constants/firestoreLimits
 
 Quantitative latency and row-count thresholds are `Pending re-measurement`.
 
-## Virtualization decision
+## Virtualisation decision
 
 | Alternative            | Constraint                                                                                                |
 | ---------------------- | --------------------------------------------------------------------------------------------------------- |
 | Paginate server data   | Preferred when the backing query can exceed its live window                                               |
-| Virtualize client rows | Use after measurement proves rendering is the bottleneck and focus/variable-height behaviour is specified |
+| Virtualise client rows | Use after measurement proves rendering is the bottleneck and focus/variable-height behaviour is specified |
 | Raise the query limit  | Rejected without a cost, rules, and UI review                                                             |

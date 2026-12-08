@@ -45,7 +45,7 @@ A reusable checklist to run through before deploying anything (rules, Functions,
 
 - [ ] `firebase.json`'s hosting predeploy runs `scripts/buildForDeploy.mjs`; confirm `GCLOUD_PROJECT` selects staging mode only for `dark-heresy-manager-staging` and that each approved production target uses the default production build
 - [ ] The hosting predeploy rebuilds `dist` and runs `npm run check:build-inventory`; do not bypass the hook or deploy older local output
-- [ ] `firebase.json` hosting headers, SPA rewrite, and predeploy hook still match the intended production behavior
+- [ ] `firebase.json` hosting headers, SPA rewrite, and predeploy hook still match the intended production behaviour
 - [ ] The staging smoke test covers a direct SPA deep link, the service-worker update path, and the deployed Content Security Policy before production deployment
 
 ## Tests

@@ -1387,7 +1387,7 @@ export const GEAR_REFERENCE: GearRef[] = [
     name: "Poi-Savant",
     source: SkillSource.IH,
     description:
-      "A hand-held cogitation device, the poi-savant measures various levels of bio-chemicals and searches for signs of a diverse number of dangerous toxins in any substance that it is used to analyse. Any substance the poi-savant clears as “edible” is safe for human consumption, though not necessarily appetizing.\n\nPoi-savants were specifically designed to be easy to use; their operator need only make a Routine (+20) Tech-Use Test to employ them correctly. A failed Test gives inconclusive readings, while a failure by three or more degrees indicates that a blameless substance is toxic or vice versa (GM decision).",
+      "A hand-held cogitation device, the poi-savant measures various levels of bio-chemicals and searches for signs of a diverse number of dangerous toxins in any substance that it is used to analyse. Any substance the poi-savant clears as “edible” is safe for human consumption, though not necessarily appetising.\n\nPoi-savants were specifically designed to be easy to use; their operator need only make a Routine (+20) Tech-Use Test to employ them correctly. A failed Test gives inconclusive readings, while a failure by three or more degrees indicates that a blameless substance is toxic or vice versa (GM decision).",
     weight: "—",
     value: "300 Thrones",
     availability: "Rare",

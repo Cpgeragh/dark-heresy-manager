@@ -20,7 +20,6 @@ import { formatMoneyInput, sanitizeMoneyInput } from "../../../ui/format/moneyFo
 import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
 import { PickerRowText } from "../../../ui/pickers/PickerRowParts";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
-import { ArrowLeft } from "../../../ui/icons/PickerArrows";
 import { ITEM_TYPES, type ItemType } from "./archeotechConstants";
 import { EXTENDED_AVAILABILITY_OPTIONS } from "../../../constants/availability";
 import { chipColours, colourToggleSelected } from "../../../ui/styles/colourTokens";
@@ -203,8 +202,7 @@ export function CustomArcheotechForm({
         title={title}
         query=""
         onQueryChange={() => {}}
-        closeLabel={<ArrowLeft />}
-        closeAriaLabel="Back"
+        backNavigation
         onClose={onBack ?? onCancel}
         isEmpty={false}
         hideSearch

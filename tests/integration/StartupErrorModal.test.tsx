@@ -14,4 +14,12 @@ describe("StartupErrorModal", () => {
     expect(dialog).not.toHaveClass("max-w-md");
     expect(screen.getByRole("button", { name: "Try Again" })).toBeInTheDocument();
   });
+
+  it("has a title and no Close or Back button, so Try Again is the only way out", () => {
+    render(<StartupErrorModal />);
+
+    expect(screen.getByRole("heading", { level: 2, name: "Unable to Load" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+  });
 });

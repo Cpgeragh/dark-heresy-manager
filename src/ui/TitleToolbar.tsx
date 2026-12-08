@@ -16,7 +16,7 @@ interface TitleToolbarProps {
 
 export function TitleToolbar({ title, left, right, className = "" }: TitleToolbarProps) {
   return (
-    <div className={`${uiThreePartRow} ${uiDividerSectionEnd} ${className}`.trim()}>
+    <div data-title-toolbar="" className={`${uiThreePartRow} ${uiDividerSectionEnd} ${className}`.trim()}>
       <div className={uiInlineRow}>{left}</div>
       <h2 className={uiToolbarTitle}>{title}</h2>
       <div className={uiInlineRowEnd}>{right}</div>

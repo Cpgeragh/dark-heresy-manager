@@ -2,7 +2,6 @@
 
 import {
   colourBorderFuchsia,
-  colourBorderRed,
   colourControlRaised,
   colourCustomEntryText,
   colourEnabledHoverFuchsiaTint,
@@ -110,7 +109,7 @@ export const uiCardTapHeader = "transition";
 /** Icon size inside an icon button, matched to the button's own size. */
 export const uiIconButtonIconSize = { md: uiIconSize.px18, sm: uiIconSize.px16 } as const;
 
-const uiIconButtonBase = `inline-flex items-center justify-center ${uiCorner} border ${colourBorderRed} ${colourHeadingAccent} ${colourEnabledHoverRedTint} transition shrink-0 ${uiFocusRing}`;
+const uiIconButtonBase = `inline-flex items-center justify-center ${uiCorner} border ${colourHeadingAccent} ${colourEnabledHoverRedTint} transition shrink-0 ${uiFocusRing}`;
 
 export const uiIconButtonCompact = `${uiIconButtonBase} p-1`;
 
@@ -119,7 +118,7 @@ export const uiIconButton = `${uiIconButtonBase} p-1.5`;
 /** With no outline to fill the space, the icon inside is drawn a sixth larger, so an 18px icon reads as 21px. */
 const uiBorderlessIconScale = "[&>svg]:scale-[1.166667]";
 
-/** An icon button with no outline. It keeps its size and its focus ring. */
+/** The default icon button look. The transparent border keeps its size and its focus ring. */
 export const uiIconButtonBorderless = `!border-transparent ${uiBorderlessIconScale}`;
 
 /** The borderless icon button look for a link, which has no enabled state to hang the hover tint on. */
@@ -132,5 +131,5 @@ export const uiIconButtonLink = `${uiIconButton} ${uiIconButtonBorderless} ${col
  */
 export const uiPrimaryActionButton = `primary-action-corners relative h-11 w-11 !border-transparent after:transition-colors enabled:hover:!bg-transparent enabled:hover:before:opacity-100 ${colourPrimaryActionHoverTint} ${colourPrimaryActionIconGlow}`;
 
-/** Same shape as uiIconButton, fuchsia instead of red, for a DM's off-catalog custom-entry action. */
+/** Same shape as uiIconButton, fuchsia instead of red, for a DM's off-catalogue custom-entry action. */
 export const uiIconButtonCustom = `inline-flex items-center justify-center ${uiCorner} border ${colourBorderFuchsia} ${colourCustomEntryText} ${colourEnabledHoverFuchsiaTint} ${uiPressFeedback()} transition p-1.5 shrink-0 ${uiFocusRing}`;
