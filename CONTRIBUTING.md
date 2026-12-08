@@ -35,7 +35,7 @@ Use the guarded local app for ordinary development unless work explicitly requir
 
 ## Firebase environment configuration
 
-The `requiredEnvVars` object in `src/firebase.ts` is the client configuration boundary. Copy `.env.example` to the environment file used by Vite and set every required value. Staging also requires `VITE_RECAPTCHA_SITE_KEY`.
+The `requiredEnvVars` object in `src/firebase.ts` is the client configuration boundary. Set every required value in the environment file used by Vite. Staging also requires `VITE_RECAPTCHA_SITE_KEY`.
 
 All `VITE_` values are public browser configuration. Server secrets belong in Google Secret Manager and must never appear in a Vite environment file. The local safety checker rejects unapproved browser-exposed variable names.
 

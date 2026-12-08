@@ -28,7 +28,7 @@ const requiredEnvVars = {
 for (const [key, value] of Object.entries(requiredEnvVars)) {
   if (!value) {
     throw new Error(
-      `Missing Firebase config value "${key}". Check your .env file matches .env.example.`
+      `Missing Firebase config value "${key}". Check your .env file has every variable listed in requiredEnvVars.`
     );
   }
 }

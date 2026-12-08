@@ -69,7 +69,7 @@ VITE_FIREBASE_APP_ID
 VITE_RECAPTCHA_SITE_KEY
 ```
 
-Copy `.env.example` to `.env`, supply the selected project's public web configuration, and confirm the project ID before starting Vite. Staging also requires the reCAPTCHA Enterprise site key. Do not place server secrets or service-account credentials in a `VITE_` variable.
+Create `.env` with the variables above, supply the selected project's public web configuration, and confirm the project ID before starting Vite. Staging also requires the reCAPTCHA Enterprise site key. Do not place server secrets or service-account credentials in a `VITE_` variable.
 
 ## Common commands
 
