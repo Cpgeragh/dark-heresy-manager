@@ -19,7 +19,9 @@ import { ChatConversation } from "./ChatConversation";
 import { ChatInboxList } from "./ChatInboxList";
 import { getChatId, type ChatTarget } from "./chatTarget";
 import { uiWidthMedium } from "../../ui/styles/widthStyles";
+import { uiPanelBodyPadding } from "../../ui/styles/paddingStyles";
 
+import { uiPopupFixedHeight } from "../../ui/styles/sizeStyles";
 type ListTab = "chats" | "bin";
 
 const LIST_TABS_ID = "chat-inbox-tabs";
@@ -67,7 +69,7 @@ export function ChatInboxModal({ accountId }: { accountId: string }) {
       ariaLabel={title}
       onClose={close}
       viewportAware
-      className={`${uiWidthMedium} h-[80vh] max-h-[40rem] overflow-hidden open:flex flex-col`}
+      className={`${uiWidthMedium} ${uiPopupFixedHeight} overflow-hidden open:flex flex-col`}
     >
       <CenteredTitleHeader
         className="shrink-0"
@@ -92,7 +94,7 @@ export function ChatInboxModal({ accountId }: { accountId: string }) {
       ) : (
         <div
           ref={setScrollArea}
-          className={`min-h-0 flex-1 overflow-y-auto p-4 lg:p-5 ${uiStackBody}`}
+          className={`min-h-0 flex-1 overflow-y-auto ${uiPanelBodyPadding} ${uiStackBody}`}
         >
           <SegmentedTabs
             id={LIST_TABS_ID}

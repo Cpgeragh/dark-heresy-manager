@@ -19,6 +19,7 @@ import {
   uiDividerLeft,
   uiDividerSection,
   uiDividerTop,
+  uiDividerTopSkipFirst,
   uiHeadingRule,
   uiLinedCell,
   uiLinedRow,
@@ -53,7 +54,8 @@ describe("the thin line layouts", () => {
   });
 
   it("parts stacked rows with a line above, none above the first", () => {
-    expect(uiLinedRow).toBe(`${uiDividerTop} py-2 first:border-t-0 first:pt-0`);
+    expect(uiLinedRow).toBe(`${uiDividerTopSkipFirst} py-2 first:pt-0`);
+    expect(uiDividerTopSkipFirst).toBe(`${uiDividerTop} first:border-t-0`);
   });
 
   it("parts a card section with the brighter line and room under it", () => {

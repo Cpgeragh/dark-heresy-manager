@@ -4,7 +4,8 @@ import { PickerList, PickerModal } from "./PickerModal";
 import { PickerCard } from "./PickerCard";
 import { ArrowLeft } from "../icons/PickerArrows";
 import { Chip } from "../chips/Chip";
-import { uiTextBody } from "../styles/editableStyles";
+import { uiTextBody, uiCardHeaderPadding } from "../styles/editableStyles";
+import { uiTextSizeBody } from "../styles/textSizeStyles";
 
 export type PickerOption =
   | string
@@ -54,7 +55,9 @@ export function OptionPickerScreen({
       hideSearch
     >
       <PickerList>
-        {intro && <p className={`px-3 py-2 text-sm ${uiTextBody} lg:text-base`}>{intro}</p>}
+        {intro && (
+          <p className={`${uiCardHeaderPadding} ${uiTextSizeBody} ${uiTextBody}`}>{intro}</p>
+        )}
         {options.map((option) => {
           const value = typeof option === "string" ? option : option.value;
           const label = typeof option === "string" ? option : option.label;
@@ -77,7 +80,7 @@ export function OptionPickerScreen({
                     <Chip colour="amber">Owned</Chip>
                   ) : null}
                   {rankChips?.map((rank) => (
-                    <Chip key={rank} colour="fuchsia" className="font-code">
+                    <Chip key={rank} colour="fuchsia">
                       {rank}
                     </Chip>
                   ))}

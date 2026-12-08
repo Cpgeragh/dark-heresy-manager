@@ -67,19 +67,10 @@ export function EliteSkillCard({
       pickerLines={pickerLines}
       chips={
         <>
-          {skill.source && (
-            <Chip colour={sourceChipColour(skill.source)} className="font-code">
-              {skill.source}
-            </Chip>
-          )}
-          {cost !== undefined && (
-            <Chip colour="amber" className="font-code">
-              {cost} XP
-            </Chip>
-          )}
+          {skill.source && <Chip colour={sourceChipColour(skill.source)}>{skill.source}</Chip>}
+          {cost !== undefined && <Chip colour="amber">{cost} XP</Chip>}
           <Chip
             colour={characteristicChipColour(skill.characteristic)}
-            className="font-code"
             aria-label={`${characteristicName} ${total}`}
           >
             {CHAR_LABEL[skill.characteristic]} {total}

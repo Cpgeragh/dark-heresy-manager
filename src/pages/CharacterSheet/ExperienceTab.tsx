@@ -26,7 +26,6 @@ import {
   uiCardTitle,
   uiTextBody,
   uiTextLabel,
-  uiTextError,
   uiTextPlaceholder,
   uiTextMeta,
   uiStackBody,
@@ -41,10 +40,12 @@ import {
   uiLabelValueGrid,
   uiSplitRow,
   uiSplitRowTop,
-  uiDividerBottom,
   uiDividerSection,
   uiDesktopColumnDivider,
   uiDividerLeft,
+  uiTextErrorLineBody,
+  uiUnderLabel,
+  uiDividerSectionEnd,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { DividedList, DividedListRow } from "../../ui/DividedList";
@@ -85,6 +86,19 @@ import { useXpHistory } from "../../hooks/useXpHistory";
 import { xpHistoryDate } from "../../utils/xpHistory";
 import { uiCorner } from "../../ui/styles/shapeStyles";
 import { uiWidthSmall, uiWidthMedium } from "../../ui/styles/widthStyles";
+import {
+  uiTextSizeBody,
+  uiTextSizeHeading,
+  uiTextSizeNumber,
+  uiTextSizeNumberBig,
+  uiTextSizeXpSummaryLabel,
+} from "../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
+import { uiCapsLabel, uiWeightStrong } from "../../ui/styles/typographyStyles";
+import { uiPanelBodyPadding, uiSummaryCellPadding } from "../../ui/styles/paddingStyles";
+import { uiButtonSizes } from "../../ui/styles/buttonStyles";
+import { uiSpaceBelowTight } from "../../ui/styles/marginStyles";
+import { uiGapPair } from "../../ui/styles/gapStyles";
 
 interface ExperienceTabProps {
   campaignId: string;
@@ -133,8 +147,8 @@ const CAREER_PURCHASE_GROUPS: readonly {
 
 type XpAction = XpTransaction["type"];
 
-const XP_SUMMARY_LABEL_CLASS = `whitespace-nowrap text-[10px] uppercase tracking-wide ${colourMetadataLabelText} sm:text-sm lg:text-base`;
-const ACTIVE_RANK_CHOICE_CLASS = `inline-flex w-full items-center justify-center ${uiCorner} px-4 py-2 text-sm font-semibold lg:text-base ${colourCareerPathOutline}`;
+const XP_SUMMARY_LABEL_CLASS = `whitespace-nowrap ${uiTextSizeXpSummaryLabel} ${uiCapsLabel} ${colourMetadataLabelText}`;
+const ACTIVE_RANK_CHOICE_CLASS = `inline-flex w-full items-center justify-center ${uiCorner} ${uiButtonSizes.md} ${uiWeightStrong} ${colourCareerPathOutline}`;
 const RANK_DETAIL_KEYS = ["career", "additional"] as const;
 type RankDetailKey = (typeof RANK_DETAIL_KEYS)[number];
 const RANK_DETAIL_OPTIONS = [
@@ -202,7 +216,7 @@ function XpTransactionModal({
         ? "Remove XP"
         : "Add XP";
   const modalTitle = isSpend ? (
-    <span className="inline-flex items-center justify-center gap-1.5">
+    <span className={`inline-flex items-center justify-center ${uiGapPair}`}>
       <span>{title}</span>
       <span className={uiInfoModalWrapper}>
         <InfoModal
@@ -234,9 +248,9 @@ function XpTransactionModal({
   return (
     <ModalShell ariaLabel={title} onClose={onClose} className={`${uiWidthSmall} overflow-y-auto`}>
       <ModalHeader title={modalTitle} onClose={onClose} />
-      <div className={`${uiStackBody} p-4 lg:p-5`}>
+      <div className={`${uiStackBody} ${uiPanelBodyPadding}`}>
         {!isSpend && (
-          <p className={`text-sm ${uiTextBody} lg:text-base`}>
+          <p className={`${uiTextSizeBody} ${uiTextBody}`}>
             {isRemove
               ? "Correct excess awarded XP. This decreases Total XP without changing Spent XP."
               : "Award XP to the character. This increases Total XP without changing Spent XP."}
@@ -288,7 +302,7 @@ function XpTransactionModal({
         </div>
 
         {(isSpend || isRemove) && amountDraft !== "" && amount > availableForAction && (
-          <p className={`text-sm ${uiTextError} lg:text-base`} role="alert">
+          <p className={uiTextErrorLineBody} role="alert">
             {isRemove
               ? `Only ${remaining} unspent XP can be removed.`
               : `Only ${availableForAction} XP is available for this cost.`}
@@ -533,7 +547,7 @@ function RankUpModal({
       >
         <div>
           <div className={uiTextLabel}>Current Rank</div>
-          <div className={`mt-1 text-lg ${colourTextPrimary} lg:text-xl`}>
+          <div className={`${uiUnderLabel} ${uiTextSizeHeading} ${colourTextPrimary}`}>
             {getRankDisplayName(character.experience.alternateRanks ?? [], progression.currentRank)}
           </div>
         </div>
@@ -650,7 +664,7 @@ function RankUpModal({
           <section className={uiStackSection}>
             <div>
               <SectionHeader as="h3">Final XP Adjustments</SectionHeader>
-              <p className={`mt-1 text-sm lg:text-base ${uiTextBody}`}>
+              <p className={`${uiUnderLabel} ${uiTextSizeBody} ${uiTextBody}`}>
                 The DM may apply an XP cost to ranking up.
               </p>
             </div>
@@ -666,12 +680,10 @@ function RankUpModal({
         ) : (
           <section className={uiStackList}>
             <div className={uiTextLabel}>Applied Rank Up XP Cost</div>
-            <div className={`${uiSplitRowTop} text-sm lg:text-base`}>
+            <div className={`${uiSplitRowTop} ${uiTextSizeBody}`}>
               <div className={uiLabelValueGrid}>
                 <span className={uiTextLabel}>Amount</span>
-                <span className={`font-code ${colourTextPrimary}`}>
-                  {appliedRankUpCostAmount} XP
-                </span>
+                <span className={`${colourTextPrimary}`}>{appliedRankUpCostAmount} XP</span>
                 <span className={uiTextLabel}>Reason</span>
                 <span className={uiTextBody}>
                   {appliedRankUpCostReason || "No reason provided"}
@@ -733,7 +745,7 @@ function RankEntryList({
   showKind?: boolean;
 }) {
   if (entries.length === 0) {
-    return <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>{emptyText}</p>;
+    return <EmptyListMessage flush>{emptyText}</EmptyListMessage>;
   }
 
   return (
@@ -741,17 +753,15 @@ function RankEntryList({
       {entries.map((entry) => (
         <li
           key={entry.id}
-          className={`${uiSplitRowTop} ${uiDividerBottom} pb-2 last:border-b-0 last:pb-0`}
+          className={`${uiSplitRowTop} ${uiDividerSectionEnd} last:border-b-0 last:pb-0`}
         >
           <div className={`min-w-0 ${uiStackField}`}>
-            <div className={`text-sm ${colourTextPrimary} lg:text-base`}>{entry.name}</div>
+            <div className={`${uiTextSizeBody} ${colourTextPrimary}`}>{entry.name}</div>
             {showKind && (
               <Chip colour={ENTRY_KIND_COLOURS[entry.kind]}>{ENTRY_KIND_LABELS[entry.kind]}</Chip>
             )}
           </div>
-          <span className={`shrink-0 font-code text-sm ${uiTextBody} lg:text-base`}>
-            {entry.cost} XP
-          </span>
+          <span className={`shrink-0 ${uiTextSizeBody} ${uiTextBody}`}>{entry.cost} XP</span>
         </li>
       ))}
     </ul>
@@ -788,7 +798,7 @@ function CareerPurchaseList({
   emptyText: string;
 }) {
   if (entries.length === 0) {
-    return <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>{emptyText}</p>;
+    return <EmptyListMessage flush>{emptyText}</EmptyListMessage>;
   }
 
   return (
@@ -822,7 +832,7 @@ function RankLedgerSection({
     <section className={`${uiStackSection} ${className}`.trim()}>
       <div className={uiSplitRow}>
         <SectionHeader as="h3">{title}</SectionHeader>
-        <span className={`shrink-0 font-code text-sm ${uiTextBody}`}>{total} XP</span>
+        <span className={`shrink-0 ${uiTextSizeBody} ${uiTextBody}`}>{total} XP</span>
       </div>
       {groupCareerPurchases ? (
         <CareerPurchaseList entries={entries} emptyText={emptyText} />
@@ -954,32 +964,40 @@ export function ExperienceTab({
       {!editable && <Chip colour="slate">Read-only</Chip>}
 
       <section className={`${uiSummaryGrid} grid-cols-3`}>
-        <div className="flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4">
-          <div className={`mb-1 w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>Total XP</div>
+        <div
+          className={`flex min-w-0 flex-col items-center justify-center text-center ${uiSummaryCellPadding}`}
+        >
+          <div className={`${uiSpaceBelowTight} w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>
+            Total XP
+          </div>
           <div
-            className={`w-full text-center font-code text-xl font-semibold ${colourTextPrimary} sm:text-2xl lg:text-3xl`}
+            className={`w-full text-center ${uiTextSizeNumberBig} ${uiWeightStrong} ${colourTextPrimary}`}
           >
             {experience.total}
           </div>
         </div>
 
         <div
-          className={`flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4 ${uiDividerLeft}`}
+          className={`flex min-w-0 flex-col items-center justify-center text-center ${uiSummaryCellPadding} ${uiDividerLeft}`}
         >
-          <div className={`mb-1 w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>Spent XP</div>
+          <div className={`${uiSpaceBelowTight} w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>
+            Spent XP
+          </div>
           <div
-            className={`w-full text-center font-code text-xl font-semibold ${colourTextPrimary} sm:text-2xl lg:text-3xl`}
+            className={`w-full text-center ${uiTextSizeNumberBig} ${uiWeightStrong} ${colourTextPrimary}`}
           >
             {experience.spent}
           </div>
         </div>
 
         <div
-          className={`flex min-w-0 flex-col items-center justify-center p-2 text-center sm:p-3 lg:p-4 ${uiDividerLeft}`}
+          className={`flex min-w-0 flex-col items-center justify-center text-center ${uiSummaryCellPadding} ${uiDividerLeft}`}
         >
-          <div className={`mb-1 w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>Remaining XP</div>
+          <div className={`${uiSpaceBelowTight} w-full text-center ${XP_SUMMARY_LABEL_CLASS}`}>
+            Remaining XP
+          </div>
           <div
-            className={`w-full text-center font-code text-xl font-semibold sm:text-2xl lg:text-3xl ${
+            className={`w-full text-center ${uiTextSizeNumberBig} ${uiWeightStrong} ${
               remaining < 0 ? colourErrorText : colourTextPrimary
             }`}
           >
@@ -992,7 +1010,7 @@ export function ExperienceTab({
         <SectionHeader>XP History</SectionHeader>
         <DividedList>
           {xpHistoryError ? (
-            <p className={`text-sm ${uiTextError} lg:text-base`}>XP history could not be loaded.</p>
+            <p className={uiTextErrorLineBody}>XP history could not be loaded.</p>
           ) : xpHistory.length === 0 ? (
             <p className={uiTextPlaceholder}>No XP adjustments have been recorded yet.</p>
           ) : (
@@ -1003,24 +1021,21 @@ export function ExperienceTab({
                 <DividedListRow as="article" key={entry.id} className={uiSplitRowTop}>
                   <div className={`min-w-0 ${uiStackField}`}>
                     <div
-                      className={`font-code text-lg font-semibold ${
+                      className={`${uiTextSizeHeading} ${uiWeightStrong} ${
                         entry.amountXp < 0 ? colourAmberPlain : colourSuccessPlain
                       }`}
                     >
                       {entry.amountXp > 0 ? "+" : ""}
                       {entry.amountXp} XP
                     </div>
-                    <div className={`text-sm ${colourTextPrimary} lg:text-base`}>
-                      {entry.reason}
-                    </div>
+                    <div className={`${uiTextSizeBody} ${colourTextPrimary}`}>{entry.reason}</div>
                     <div className={uiTextMeta}>
                       {actor}
                       {date ? ` · ${date.toLocaleString("en-IE")}` : ""}
                     </div>
                   </div>
                   <div className={`${uiTextMeta} shrink-0 text-right`}>
-                    Balance{" "}
-                    <span className={`font-code ${colourTextPrimary}`}>{entry.balanceXp} XP</span>
+                    Balance <span className={`${colourTextPrimary}`}>{entry.balanceXp} XP</span>
                   </div>
                 </DividedListRow>
               );
@@ -1036,7 +1051,7 @@ export function ExperienceTab({
             <div className={uiSplitRow}>
               <div>
                 <div className={uiTextLabel}>Current Rank</div>
-                <div className={`mt-1 text-lg ${colourTextPrimary} lg:text-xl`}>
+                <div className={`${uiUnderLabel} ${uiTextSizeHeading} ${colourTextPrimary}`}>
                   {currentRankCard?.name ?? progression.currentRank.name}
                 </div>
               </div>
@@ -1044,7 +1059,7 @@ export function ExperienceTab({
                 <div className={uiTextLabel}>
                   {progression.nextBand ? "Next Rank unlocks at" : "Career Progression"}
                 </div>
-                <div className={`mt-1 font-code text-lg ${colourTextPrimary} lg:text-xl`}>
+                <div className={`${uiUnderLabel} ${uiTextSizeHeading} ${colourTextPrimary}`}>
                   {progression.nextBand
                     ? `${progression.nextBand.min} Spent XP`
                     : "Final Rank reached"}
@@ -1054,7 +1069,7 @@ export function ExperienceTab({
 
             {progression.nextBand && (
               <p
-                className={`text-sm lg:text-base ${
+                className={`${uiTextSizeBody} ${
                   progression.canRankUp ? colourAmberPlain : uiTextBody
                 }`}
               >
@@ -1103,9 +1118,9 @@ export function ExperienceTab({
 
         {rankCards.length === 0 ? (
           <div>
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
+            <EmptyListMessage flush>
               Select a Career and Rank to begin the Rank ledger.
-            </p>
+            </EmptyListMessage>
           </div>
         ) : (
           <div className={uiStackList}>
@@ -1123,19 +1138,15 @@ export function ExperienceTab({
                     bodyId={detailsId}
                     metadata={
                       <div className={uiChipRow}>
-                        <Chip colour="fuchsia" className="font-code">
-                          Rank {card.tier}
-                        </Chip>
-                        <Chip colour="amber" className="font-code">
-                          {card.xpLevel} XP
-                        </Chip>
+                        <Chip colour="fuchsia">Rank {card.tier}</Chip>
+                        <Chip colour="amber">{card.xpLevel} XP</Chip>
                         {card.isCurrent && <Chip colour="emerald">Current</Chip>}
                       </div>
                     }
                     actions={
                       <div className="sm:text-right">
-                        <div className={`${uiTextMeta} uppercase tracking-wide`}>Card Spent</div>
-                        <div className={`font-code text-xl ${colourTextPrimary} lg:text-2xl`}>
+                        <div className={`${uiTextMeta} ${uiCapsLabel}`}>Card Spent</div>
+                        <div className={`${uiTextSizeNumber} ${colourTextPrimary}`}>
                           {card.spentTotal} XP
                         </div>
                       </div>

@@ -114,6 +114,7 @@ import { PsychicTab } from "../../src/pages/CharacterSheet/PsychicTab";
 import { ToastProvider } from "../../src/components/Toast";
 import type { PsychicBlock, TalentsAndTraitsBlock } from "../../src/types/Character";
 import type { CampaignCustomItem } from "../../src/types/CustomItems";
+import { uiStackList } from "../../src/ui/styles/editableStyles";
 
 const emptyPsychic: PsychicBlock = { psyRating: 2, minorPowers: [], majorPowers: [] };
 const emptyTalents: TalentsAndTraitsBlock = { homeworld: "", talents: [], traits: [] };
@@ -794,11 +795,11 @@ describe("PsychicTab", () => {
     renderTab({ talents });
 
     for (const heading of screen.getAllByRole("heading", { name: "Minor Powers" })) {
-      expect(heading.parentElement).toHaveClass("flex-col", "items-start", "gap-2");
+      expect(heading.parentElement).toHaveClass("flex-col", "items-start", uiStackList);
       expect(within(heading.parentElement!).getByText("Available: 1")).toBeInTheDocument();
     }
     for (const heading of screen.getAllByRole("heading", { name: "Major Powers" })) {
-      expect(heading.parentElement).toHaveClass("flex-col", "items-start", "gap-2");
+      expect(heading.parentElement).toHaveClass("flex-col", "items-start", uiStackList);
       expect(within(heading.parentElement!).getByText("Available: 1")).toBeInTheDocument();
     }
   });

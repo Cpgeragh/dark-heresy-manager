@@ -16,8 +16,16 @@ import {
   colourNoticeAmberTitle,
   colourNoticeAmberText,
 } from "../ui/styles/colourTokens";
-import { uiNoticeBox, uiStackSection, uiButtonRow } from "../ui/styles/editableStyles";
+import {
+  uiNoticeBox,
+  uiStackSection,
+  uiButtonRow,
+  uiCardHeaderPadding,
+} from "../ui/styles/editableStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiTextSizeBody, uiTextSizeSmall } from "../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../ui/styles/typographyStyles";
+import { uiGapPair } from "../ui/styles/gapStyles";
 
 interface Props {
   ownUid: string;
@@ -71,14 +79,14 @@ export function RecoveryBackupBanner({
   }
 
   return (
-    <div className={`${uiNoticeBox} ${colourNoticeAmber} p-3 lg:p-4 ${uiStackSection}`}>
+    <div className={`${uiNoticeBox} ${colourNoticeAmber} ${uiCardHeaderPadding} ${uiStackSection}`}>
       <p
-        className={`inline-flex items-center gap-1.5 text-sm lg:text-base font-semibold ${colourNoticeAmberTitle}`}
+        className={`inline-flex items-center ${uiGapPair} ${uiTextSizeBody} ${uiWeightStrong} ${colourNoticeAmberTitle}`}
       >
         <WarningIcon className={`${uiIconSize.inline} shrink-0`} />
         <span>Back up your recovery code</span>
       </p>
-      <p className={`text-xs lg:text-sm ${colourNoticeAmberText}`}>
+      <p className={`${uiTextSizeSmall} ${colourNoticeAmberText}`}>
         It's the only way to restore your account on a new device or if your browser data is
         cleared.
       </p>
@@ -101,7 +109,7 @@ export function RecoveryBackupBanner({
             </Button>
           </div>
           {!copied && (
-            <p className={`text-xs lg:text-sm ${colourNoticeAmberText}`}>Copy your code first.</p>
+            <p className={`${uiTextSizeSmall} ${colourNoticeAmberText}`}>Copy your code first.</p>
           )}
         </>
       ) : (

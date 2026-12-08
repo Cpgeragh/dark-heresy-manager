@@ -5,6 +5,8 @@ import {
   uiTextLabel,
   uiTextPlaceholder,
 } from "./styles/editableStyles";
+import { uiTextSizeSmall } from "./styles/textSizeStyles";
+import { uiGapPair } from "./styles/gapStyles";
 
 interface EntryDetailLineProps {
   label: string;
@@ -16,11 +18,11 @@ interface EntryDetailLineProps {
 export function EntryDetailLine({ label, value, info }: EntryDetailLineProps) {
   const hasValue = value !== undefined && value !== "";
   return (
-    <div className="flex items-center gap-1.5">
+    <div className={`flex items-center ${uiGapPair}`}>
       <span className={`${uiTextLabel} shrink-0`}>{label}</span>
-      {hasValue && <span className={`text-xs lg:text-sm ${uiTextBody}`}>{value}</span>}
+      {hasValue && <span className={`${uiTextSizeSmall} ${uiTextBody}`}>{value}</span>}
       {info && <span className={uiInfoModalWrapper}>{info}</span>}
-      {!hasValue && !info && <span className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>-</span>}
+      {!hasValue && !info && <span className={`${uiTextSizeSmall} ${uiTextPlaceholder}`}>-</span>}
     </div>
   );
 }

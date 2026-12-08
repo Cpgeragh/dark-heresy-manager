@@ -16,6 +16,7 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import "@testing-library/jest-dom";
 import type { Character } from "../../src/types/Character";
 import { uiFloatingEdge } from "../../src/ui/styles/floatingStyles";
+import { uiSquareButtonSize } from "../../src/ui/styles/sizeStyles";
 
 const useCampaignCustomItemsRawMock = vi.fn<(...args: unknown[]) => unknown>(() => ({
   items: [],
@@ -674,7 +675,8 @@ describe("CharacterSheet Scroll to top", () => {
     expect(screen.getByRole("button", { name: "Scroll to top" })).toHaveClass(
       "fixed",
       "bottom-6",
-      uiFloatingEdge
+      uiFloatingEdge,
+      ...uiSquareButtonSize.split(" ")
     );
     Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
   });

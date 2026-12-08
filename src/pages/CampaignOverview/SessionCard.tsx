@@ -27,16 +27,19 @@ import {
   uiSplitRow,
   uiStackList,
   uiTextBody,
-  uiTextError,
   uiTextLabel,
   uiTextMeta,
   uiTextNotice,
+  uiTextErrorLine,
 } from "../../ui/styles/editableStyles";
 import { toSessionDate } from "../../utils/sessionDate";
 import { isSessionOpen } from "../../utils/sessionStatus";
 import { CloseSessionConfirmModal } from "./CloseSessionConfirmModal";
 import { SessionForm } from "./SessionForm";
 import { uiIconSize } from "../../ui/styles/iconStyles";
+import { uiTextSizeBody, uiTextSizeLarge, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../../ui/styles/typographyStyles";
+import { uiGapPair } from "../../ui/styles/gapStyles";
 
 interface Character {
   id: string;
@@ -160,7 +163,7 @@ export function SessionCard({
         className={`${uiStackList}${tappable ? ` pointer-events-none relative ${uiLayerLocal}` : ""}`}
       >
         <div className={uiSplitRow}>
-          <span className="font-semibold lg:text-lg">{dateStr}</span>
+          <span className={`${uiWeightStrong} ${uiTextSizeLarge}`}>{dateStr}</span>
           <div
             className={`${uiInlineRow}${tappable ? ` pointer-events-auto relative ${uiLayerLocal}` : ""}`}
           >
@@ -205,18 +208,16 @@ export function SessionCard({
         </div>
 
         {attendeeNames.length > 0 && (
-          <div className="flex items-center gap-1.5">
+          <div className={`flex items-center ${uiGapPair}`}>
             <span className={uiTextLabel}>Attendees</span>
-            <span className={`text-xs lg:text-sm ${uiTextBody}`}>{attendeeNames.join(", ")}</span>
+            <span className={`${uiTextSizeSmall} ${uiTextBody}`}>{attendeeNames.join(", ")}</span>
           </div>
         )}
         {tappable && onCloseSession && !hasSavedSummary && (
           <p className={uiTextNotice}>Save the session notes before closing.</p>
         )}
 
-        {session.summary && (
-          <p className={`text-sm lg:text-base ${uiTextBody}`}>{session.summary}</p>
-        )}
+        {session.summary && <p className={`${uiTextSizeBody} ${uiTextBody}`}>{session.summary}</p>}
 
         {isDM && session.dmNotes && (
           <p className={`${uiTextMeta} ${uiDividerSection}`}>DM: {session.dmNotes}</p>
@@ -276,7 +277,7 @@ export function SessionCard({
           details={
             session.xpApplied === true ? (
               <>
-                <p className={`text-xs lg:text-sm ${uiTextError}`}>
+                <p className={uiTextErrorLine}>
                   This session's XP was already applied. Deleting it won't remove that XP unless
                   checked below.
                 </p>

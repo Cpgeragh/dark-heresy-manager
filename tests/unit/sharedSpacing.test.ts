@@ -42,7 +42,7 @@ describe("shared spacing sizes", () => {
     expect(uiAfterHeadingPadding).toBe("!pt-section-gap");
     expect(uiStackPageShell).toBe("space-y-section-gap");
     expect(uiBelowTabsGap).toBe("mt-page-gap");
-    expect(uiMainPadding).toBe("px-4 pb-6 pt-page-gap lg:px-6");
+    expect(uiMainPadding).toBe("px-4 lg:px-6 pb-6 pt-page-gap");
     expect(uiManageList.split(" ")).toContain("!pt-section-gap");
     expect(uiPlaqueRow.split(" ")).toContain("mb-section-gap");
   });

@@ -1,7 +1,8 @@
 import { ROUTES } from "../constants/routes";
 import { Button } from "./buttons/Button";
 import { ErrorState } from "./ErrorState";
-import { uiPageTitle, uiStackBody } from "./styles/editableStyles";
+import { uiPageTitle, uiStackBody, uiButtonRow } from "./styles/editableStyles";
+import { uiMessageBlock } from "./styles/paddingStyles";
 
 interface RouteLoadErrorProps {
   resource: "campaign" | "character";
@@ -12,7 +13,7 @@ const RESOURCE_TITLES = { campaign: "Campaign", character: "Character" } as cons
 
 export function RouteLoadError({ resource, fullPage = false }: RouteLoadErrorProps) {
   return (
-    <div className={`${uiStackBody} py-10 text-center`}>
+    <div className={`${uiStackBody} ${uiMessageBlock} text-center`}>
       {fullPage ? (
         <>
           <h1 className={uiPageTitle}>Unable to Load This {RESOURCE_TITLES[resource]}</h1>
@@ -26,7 +27,7 @@ export function RouteLoadError({ resource, fullPage = false }: RouteLoadErrorPro
           connection problem.
         </ErrorState>
       )}
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className={`${uiButtonRow} justify-center`}>
         <Button variant="secondary" onClick={() => window.location.reload()}>
           Try Again
         </Button>

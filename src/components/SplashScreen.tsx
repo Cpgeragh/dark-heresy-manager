@@ -9,7 +9,21 @@ import {
 import { uiSpinner, uiTextBody, uiTextPlaceholder } from "../ui/styles/editableStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiWidthSplashTitle } from "../ui/styles/widthStyles";
+import {
+  uiTextSizeBody,
+  uiTextSizeDisplay,
+  uiTextSizeSplashTagline,
+} from "../ui/styles/textSizeStyles";
+import {
+  uiFontHeading,
+  uiLineFit,
+  uiTrackingSplashSubtitle,
+  uiTrackingSplashTagline,
+  uiTrackingSplashTitle,
+  uiWeightBold,
+} from "../ui/styles/typographyStyles";
 
+import { uiScreenHeight } from "../ui/styles/sizeStyles";
 interface SplashScreenProps {
   label: string;
 }
@@ -20,7 +34,7 @@ export function SplashScreen({ label }: SplashScreenProps) {
 
   return (
     <div
-      className={`min-h-svh flex flex-col items-center justify-center gap-5 ${colourPageBackground} ${colourTextPrimary}`}
+      className={`${uiScreenHeight} flex flex-col items-center justify-center gap-5 ${colourPageBackground} ${colourTextPrimary}`}
     >
       <div className="flex flex-col items-center gap-3">
         <div className="h-20 w-[51px] flex items-center justify-center">
@@ -37,12 +51,12 @@ export function SplashScreen({ label }: SplashScreenProps) {
           className={`h-[58px] ${uiWidthSplashTitle} flex flex-col items-center justify-center gap-1 text-center`}
         >
           <span
-            className={`font-cinzel text-4xl font-bold tracking-[0.1em] ${colourSplashTitle} leading-none whitespace-nowrap`}
+            className={`${uiFontHeading} ${uiTextSizeDisplay} ${uiWeightBold} ${uiTrackingSplashTitle} ${colourSplashTitle} ${uiLineFit} whitespace-nowrap`}
           >
             Dark Heresy
           </span>
           <span
-            className={`font-cinzel text-sm tracking-[0.55em] ${uiTextBody} uppercase leading-none whitespace-nowrap`}
+            className={`${uiFontHeading} ${uiTextSizeBody} ${uiTrackingSplashSubtitle} ${uiTextBody} uppercase ${uiLineFit} whitespace-nowrap`}
           >
             Manager
           </span>
@@ -68,7 +82,7 @@ export function SplashScreen({ label }: SplashScreenProps) {
       <div className="h-4 flex items-center justify-center">
         {showLabel && (
           <span
-            className={`text-[0.6rem] tracking-widest uppercase leading-none whitespace-nowrap ${
+            className={`${uiTextSizeSplashTagline} ${uiTrackingSplashTagline} uppercase ${uiLineFit} whitespace-nowrap ${
               isUpdating ? colourAmberPlain : uiTextPlaceholder
             }`}
           >

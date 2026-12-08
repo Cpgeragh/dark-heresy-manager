@@ -21,10 +21,18 @@ import {
   colourCareerPathOutline,
   colourCareerPathOutlineMuted,
 } from "../styles/colourTokens";
-import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../styles/buttonStyles";
+import {
+  uiButtonSizes,
+  uiDisabledControl,
+  uiFocusRing,
+  uiPressFeedback,
+  type ButtonSize,
+} from "../styles/buttonStyles";
 import { LoadingDots } from "../LoadingDots";
 import { usePendingClick } from "../usePendingClick";
 import { uiCorner } from "../styles/shapeStyles";
+import { uiWeightStrong } from "../styles/typographyStyles";
+import { uiGapPair } from "../styles/gapStyles";
 
 export type ButtonVariant =
   | "primary"
@@ -42,7 +50,7 @@ export type ButtonVariant =
   | "success"
   | "successOutline";
 
-export type ButtonSize = "xs" | "sm" | "md" | "lg";
+export type { ButtonSize };
 
 interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
   variant?: ButtonVariant;
@@ -76,13 +84,6 @@ const VARIANTS: Record<ButtonVariant, string> = {
   successOutline: colourButtonSuccessOutline,
 };
 
-const SIZES: Record<ButtonSize, string> = {
-  xs: "px-2 py-0.5 text-xs lg:text-sm",
-  sm: "px-3 py-1 text-xs lg:px-4 lg:py-1.5 lg:text-sm",
-  md: "px-4 py-2 text-sm lg:text-base",
-  lg: "px-4 py-3 text-base lg:text-lg",
-};
-
 export function Button({
   variant = "primary",
   size = "md",
@@ -107,12 +108,12 @@ export function Button({
       aria-busy={busy || undefined}
       disabled={disabled || busy}
       className={[
-        `inline-flex items-center justify-center gap-1 whitespace-nowrap ${uiCorner} font-semibold transition`,
+        `inline-flex items-center justify-center ${uiGapPair} whitespace-nowrap ${uiCorner} ${uiWeightStrong} transition`,
         busy ? "cursor-wait" : uiDisabledControl,
         uiPressFeedback(!disabled && !busy),
         uiFocusRing,
         VARIANTS[variant],
-        SIZES[size],
+        uiButtonSizes[size],
         fullWidth ? "w-full" : "",
         pulse ? uiGlowPulse : "",
         className,

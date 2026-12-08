@@ -10,7 +10,11 @@ import { uiTextBody, uiTextPlaceholder, uiStackBody } from "../ui/styles/editabl
 import { colourFillPanel } from "../ui/styles/colourTokens";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiWidthLarge } from "../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../ui/styles/textSizeStyles";
+import { uiLineFit } from "../ui/styles/typographyStyles";
+import { uiPanelBodyPadding } from "../ui/styles/paddingStyles";
 
+import { uiPopupMaxHeight } from "../ui/styles/sizeStyles";
 interface InfoModalProps {
   title: string;
   content?: ReactNode;
@@ -22,7 +26,7 @@ interface InfoModalProps {
 export function InfoModal({ title, content, as = "button", suspended = false }: InfoModalProps) {
   const [open, setOpen] = useState(false);
 
-  const triggerClassName = `inline-flex h-3.5 w-[18px] shrink-0 items-center justify-center text-sm leading-none transform-gpu ${uiInfoButton}`;
+  const triggerClassName = `inline-flex ${uiIconSize.px16} shrink-0 items-center justify-center ${uiTextSizeBody} ${uiLineFit} transform-gpu ${uiInfoButton}`;
   const triggerIcon = <InfoIcon className={uiIconSize.px10} />;
 
   return (
@@ -66,16 +70,14 @@ export function InfoModal({ title, content, as = "button", suspended = false }: 
           ariaLabel={title}
           suspended={suspended}
           onClose={() => setOpen(false)}
-          className={`${uiWidthLarge} max-h-[70vh] lg:max-h-[85vh] overflow-y-auto whitespace-normal`}
+          className={`${uiWidthLarge} ${uiPopupMaxHeight} overflow-y-auto whitespace-normal`}
         >
           <ModalHeader
             title={title}
             onClose={() => setOpen(false)}
             className={`sticky top-0 ${colourFillPanel}`}
           />
-          <div
-            className={`px-4 lg:px-5 py-3 lg:py-4 text-sm lg:text-base ${uiTextBody} ${uiStackBody}`}
-          >
+          <div className={`${uiPanelBodyPadding} ${uiTextSizeBody} ${uiTextBody} ${uiStackBody}`}>
             {content ?? <p className={uiTextPlaceholder}>No description recorded.</p>}
           </div>
         </ModalShell>

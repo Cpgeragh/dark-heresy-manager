@@ -16,7 +16,6 @@ import { SectionHeader } from "../../../ui/SectionHeader";
 import { ErrorState } from "../../../ui/ErrorState";
 import {
   uiSectionColumns,
-  uiTextPlaceholder,
   uiStackSection,
   uiDesktopColumnDivider,
   uiStackPage,
@@ -43,6 +42,7 @@ import {
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { keepPersonalNotes } from "../../../utils/personalNotes";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -648,7 +648,7 @@ export function GearTab({
           </div>
 
           {gear.length === 0 && !showCustomForm && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No items recorded.</p>
+            <EmptyListMessage flush>No items recorded.</EmptyListMessage>
           )}
 
           <div className={uiStackList}>{gearRows}</div>
@@ -674,7 +674,7 @@ export function GearTab({
           </div>
 
           {consumables.length === 0 && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No consumables recorded.</p>
+            <EmptyListMessage flush>No consumables recorded.</EmptyListMessage>
           )}
 
           <div className={uiStackList}>{consumableRows}</div>

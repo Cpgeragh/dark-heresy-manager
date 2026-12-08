@@ -19,6 +19,14 @@ import { MessageInput } from "../MessageInput";
 import { useToast } from "../Toast";
 import { ChatMessageList } from "./ChatMessageList";
 import { getChatId, type ChatTarget } from "./chatTarget";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import {
+  uiMessageBlock,
+  uiChatColumnPadding,
+  uiInsetY,
+  uiPageGutter,
+} from "../../ui/styles/paddingStyles";
+import { uiSpaceAbove, uiSpaceBelow } from "../../ui/styles/marginStyles";
 
 // If the list never shows the confirmed message, the dimmed copy is dropped after this long.
 const PENDING_FALLBACK_MS = 10_000;
@@ -85,7 +93,9 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
 
   if (!chatId) {
     return (
-      <p className={`text-sm lg:text-base ${uiTextPlaceholder} text-center py-10 px-6`}>
+      <p
+        className={`${uiTextSizeBody} ${uiTextPlaceholder} text-center ${uiMessageBlock} ${uiPageGutter}`}
+      >
         Nobody has claimed this character yet, so there is nobody to message.
       </p>
     );
@@ -132,9 +142,11 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <PendingOverlay active={loading} cover="flat" />
-      <div className="min-h-0 flex-1 overflow-y-auto px-4">
+      <div className={`min-h-0 flex-1 overflow-y-auto ${uiChatColumnPadding}`}>
         {error ? (
-          <ErrorState className="py-10 text-center">Unable to load this conversation.</ErrorState>
+          <ErrorState className={`${uiMessageBlock} text-center`}>
+            Unable to load this conversation.
+          </ErrorState>
         ) : loading ? null : (
           <ChatMessageList
             messages={shownMessages}
@@ -147,7 +159,7 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
         )}
       </div>
       {chat && (
-        <div className={`${uiButtonRowEnd} px-4 pt-2`}>
+        <div className={`${uiButtonRowEnd} ${uiChatColumnPadding} ${uiSpaceAbove}`}>
           <Button variant="secondary" size="sm" onClick={handleExport}>
             Export chat
           </Button>
@@ -164,11 +176,11 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
         </div>
       )}
       {closed ? (
-        <p className={`${uiTextMeta} px-4 py-3 text-center`}>
+        <p className={`${uiTextMeta} ${uiChatColumnPadding} ${uiInsetY} text-center`}>
           This chat is closed because the character was released or deleted. You can still read it.
         </p>
       ) : (
-        <div className="px-4 pt-2 pb-4">
+        <div className={`${uiChatColumnPadding} ${uiSpaceAbove} ${uiSpaceBelow}`}>
           <MessageInput
             onSend={handleSend}
             placeholder={chat ? `Message ${chat.otherName}…` : "Write a message…"}

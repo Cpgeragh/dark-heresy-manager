@@ -29,10 +29,14 @@ import {
   colourInputAccent,
 } from "../ui/styles/colourTokens";
 import { uiFocusRing, uiPressFeedback } from "../ui/styles/buttonStyles";
-import { uiCorner } from "../ui/styles/shapeStyles";
+import { uiCorner, uiCornerRound } from "../ui/styles/shapeStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiWidthSmall } from "../ui/styles/widthStyles";
+import { uiPanelBodyPadding } from "../ui/styles/paddingStyles";
 
+import { uiAvatarSize } from "../ui/styles/sizeStyles";
+import { uiGapBeside } from "../ui/styles/gapStyles";
+import { uiBorderLine } from "../ui/styles/borderStyles";
 // ── Canvas helper ─────────────────────────────────────────────────────────────
 
 function createImage(url: string): Promise<HTMLImageElement> {
@@ -154,9 +158,9 @@ export function PortraitUpload({
   return (
     <>
       {/* Portrait circle */}
-      <div className="relative shrink-0 w-12 h-12 lg:w-14 lg:h-14">
+      <div className={`relative shrink-0 ${uiAvatarSize}`}>
         <div
-          className={`w-12 h-12 lg:w-14 lg:h-14 rounded-full overflow-hidden ${colourControlRaised} border flex items-center justify-center`}
+          className={`${uiAvatarSize} ${uiCornerRound} overflow-hidden ${colourControlRaised} ${uiBorderLine} flex items-center justify-center`}
         >
           {currentPortraitUrl ? (
             <img src={currentPortraitUrl} alt="Portrait" className="w-full h-full object-cover" />
@@ -173,7 +177,7 @@ export function PortraitUpload({
               e.stopPropagation();
               fileInputRef.current?.click();
             }}
-            className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border ${colourBorderRed} ${colourHeadingAccent} flex items-center justify-center ${colourHoverAccentTint} ${uiPressFeedback()} ${uiFocusRing} transition`}
+            className={`absolute -bottom-1 -right-1 ${uiIconSize.px18} ${uiCornerRound} ${uiBorderLine} ${colourBorderRed} ${colourHeadingAccent} flex items-center justify-center ${colourHoverAccentTint} ${uiPressFeedback()} ${uiFocusRing} transition`}
             aria-label="Upload portrait"
           >
             <PlusIcon className={uiIconSize.px12} />
@@ -197,7 +201,7 @@ export function PortraitUpload({
           className={`${uiWidthSmall} overflow-y-auto`}
         >
           <ModalHeader title="Position Portrait" onClose={handleCancel} />
-          <div className={`p-4 lg:p-5 ${uiStackBody}`}>
+          <div className={`${uiPanelBodyPadding} ${uiStackBody}`}>
             {/* Cropper */}
             <div className={`relative h-64 ${uiCorner} overflow-hidden ${colourFillControl}`}>
               <Cropper
@@ -214,7 +218,7 @@ export function PortraitUpload({
             </div>
 
             {/* Zoom slider */}
-            <div className="flex items-center gap-3">
+            <div className={`flex items-center ${uiGapBeside}`}>
               <span className={uiTextMeta}>Zoom</span>
               <input
                 type="range"

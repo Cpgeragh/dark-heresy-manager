@@ -10,10 +10,16 @@ import {
   uiStackBody,
   uiStackList,
   uiLinedRow,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { sourceChipColour } from "../../ui/styles/sourceStyles";
-import { colourMetadataLabelText, colourAccentBar } from "../../ui/styles/colourTokens";
+import { colourMetadataLabelText } from "../../ui/styles/colourTokens";
+import { uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiLineParagraph } from "../../ui/styles/typographyStyles";
+import { uiLineIndent } from "../../ui/styles/paddingStyles";
+import { uiSpaceBelowTight } from "../../ui/styles/marginStyles";
+import { uiAccentBar } from "../../ui/styles/borderStyles";
 
 export function CareerInfoContent({
   career,
@@ -28,9 +34,11 @@ export function CareerInfoContent({
 
   return (
     <div className={uiStackBody}>
-      <blockquote className={`border-l-2 ${colourAccentBar} pl-3`}>
-        <p className={`${uiTextBody} leading-relaxed`}>“{career.quote}”</p>
-        <footer className={`mt-1 text-xs lg:text-sm ${uiTextBody}`}>— {career.attribution}</footer>
+      <blockquote className={`${uiAccentBar} ${uiLineIndent}`}>
+        <p className={`${uiTextBody} ${uiLineParagraph}`}>“{career.quote}”</p>
+        <footer className={`${uiUnderLabel} ${uiTextSizeSmall} ${uiTextBody}`}>
+          — {career.attribution}
+        </footer>
       </blockquote>
 
       <p className={uiTextDescription}>{career.description}</p>
@@ -73,7 +81,7 @@ export function CareerInfoContent({
           <div className={uiStackList}>
             {career.specialTable.rows.map((row) => (
               <div key={row.result} className={uiLinedRow}>
-                <p className={`text-xs lg:text-sm font-code ${colourMetadataLabelText} mb-1`}>
+                <p className={`${uiTextSizeSmall} ${colourMetadataLabelText} ${uiSpaceBelowTight}`}>
                   {row.result}
                 </p>
                 <p className={uiTextDescription}>{row.effect}</p>
@@ -140,11 +148,7 @@ export function CareerPicker({
             onSelect={() => onSelect(career)}
             infoTitle={career.name}
             information={<CareerInfoContent career={career} homeworld={homeworld} />}
-            chips={
-              <Chip colour={sourceChipColour(career.source)} className="font-code">
-                {career.source}
-              </Chip>
-            }
+            chips={<Chip colour={sourceChipColour(career.source)}>{career.source}</Chip>}
           />
         ))}
       </PickerList>

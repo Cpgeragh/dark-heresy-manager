@@ -3,7 +3,11 @@ import {
   colourBorderControl,
   colourTimelineMarker,
 } from "./styles/colourTokens";
-import { uiTextBody } from "./styles/editableStyles";
+import { uiTextBody, uiUnderLabel } from "./styles/editableStyles";
+import { uiTextSizeSmall, uiTextSizeTiny } from "./styles/textSizeStyles";
+import { uiWeightNormal, uiWeightStrong } from "./styles/typographyStyles";
+import { uiCornerRound } from "./styles/shapeStyles";
+import { uiBorderLine } from "./styles/borderStyles";
 
 export interface SegmentedTimelineSegment {
   width: number;
@@ -30,7 +34,9 @@ export function SegmentedTimeline({ value, segments, totalWidth }: SegmentedTime
   return (
     <div className="w-full">
       <div className="relative">
-        <div className={`relative h-2 rounded-full overflow-hidden border ${colourBorderControl}`}>
+        <div
+          className={`relative h-2 ${uiCornerRound} overflow-hidden ${uiBorderLine} ${colourBorderControl}`}
+        >
           <div className="absolute inset-0 flex">
             {segments.map((segment, index) => (
               <div
@@ -58,12 +64,14 @@ export function SegmentedTimeline({ value, segments, totalWidth }: SegmentedTime
           style={{ left: `${progressPct}%` }}
         />
       </div>
-      <div className={`relative h-4 mt-1.5 text-xs lg:text-sm font-semibold ${colourTextPrimary}`}>
+      <div
+        className={`relative h-4 ${uiUnderLabel} ${uiTextSizeSmall} ${uiWeightStrong} ${colourTextPrimary}`}
+      >
         <span className="absolute left-0 -translate-x-1/2">0</span>
         {breakpoints.map((breakpoint) => (
           <span
             key={breakpoint}
-            className={`absolute -translate-x-1/2 text-[10px] lg:text-xs font-normal ${uiTextBody}`}
+            className={`absolute -translate-x-1/2 ${uiTextSizeTiny} ${uiWeightNormal} ${uiTextBody}`}
             style={{ left: `${(breakpoint / totalWidth) * 100}%` }}
           >
             {breakpoint}

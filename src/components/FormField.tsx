@@ -1,11 +1,12 @@
 // src/components/FormField.tsx
 
 import { useCallback } from "react";
-import { uiTextError } from "../ui/styles/editableStyles";
+import { uiTextError, uiUnderLabel } from "../ui/styles/editableStyles";
 import { FormLabel } from "../ui/forms/FormLabel";
 import { colourMetadataLabelText } from "../ui/styles/colourTokens";
 import { fieldControlClass } from "../ui/styles/fieldStyles";
 import { useDebouncedDraft } from "../hooks/useDebouncedDraft";
+import { uiTextSizeTiny } from "../ui/styles/textSizeStyles";
 
 interface FormFieldProps {
   label: string;
@@ -77,7 +78,7 @@ export function FormField({
   const displayedValue = debounceMs > 0 ? draft : value;
 
   return (
-    <div className={`flex flex-col gap-0.5 ${className}`}>
+    <div className={`flex flex-col ${className}`}>
       <FormLabel htmlFor={inputId} required={required}>
         {label}
       </FormLabel>
@@ -102,7 +103,7 @@ export function FormField({
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined
           }
           aria-invalid={hasError}
-          className={controlClass}
+          className={`${uiUnderLabel} ${controlClass}`}
         />
       ) : (
         <input
@@ -124,7 +125,7 @@ export function FormField({
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined
           }
           aria-invalid={hasError}
-          className={controlClass}
+          className={`${uiUnderLabel} ${controlClass}`}
         />
       )}
 
@@ -132,7 +133,7 @@ export function FormField({
       {hasError && (
         <span
           id={`${inputId}-error`}
-          className={`text-[10px] lg:text-xs ${uiTextError} mt-0.5`}
+          className={`${uiTextSizeTiny} ${uiTextError} ${uiUnderLabel}`}
           role="alert"
         >
           {error}
@@ -143,7 +144,7 @@ export function FormField({
       {!hasError && description && (
         <span
           id={`${inputId}-desc`}
-          className={`text-[10px] lg:text-xs ${colourMetadataLabelText} mt-0.5`}
+          className={`${uiTextSizeTiny} ${colourMetadataLabelText} ${uiUnderLabel}`}
         >
           {description}
         </span>

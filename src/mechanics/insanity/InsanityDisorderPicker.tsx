@@ -36,6 +36,8 @@ import {
 import { chipColours } from "../../ui/styles/colourTokens";
 import { severityChipColour } from "./insanityUi";
 import { createLocalId } from "../../utils/createLocalId";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import { uiSpaceBelow } from "../../ui/styles/marginStyles";
 
 /** A card drawn in a picker has no Remove or Escalate, so those handlers do nothing. */
 const noop = () => undefined;
@@ -253,14 +255,17 @@ export function InsanityDisorderPicker({
       >
         <PickerBody>
           <div>
-            <p className={`mb-2 text-sm lg:text-base ${uiTextBody} text-center`}>Choose Severity</p>
+            <p className={`${uiSpaceBelow} ${uiTextSizeBody} ${uiTextBody} text-center`}>
+              Choose Severity
+            </p>
             <div className={uiButtonRow}>
               {selected.severityOptions.map((option) => (
                 <ToggleButton
                   key={option}
                   selected={activeSeverity === option}
                   selectedClassName={chipColours[severityChipColour[option]]}
-                  className="flex-1 py-1.5 lg:py-2 text-sm lg:text-base font-medium"
+                  size="md"
+                  className="flex-1"
                   onClick={() => setSeverity(option)}
                 >
                   {option}

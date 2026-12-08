@@ -10,7 +10,6 @@ import { ErrorState } from "../../ui/ErrorState";
 import { PendingOverlay } from "../../ui/PendingOverlay";
 import { SectionHeader } from "../../ui/SectionHeader";
 import {
-  uiTextPlaceholder,
   uiTextMeta,
   uiTextBody,
   uiStackPage,
@@ -24,6 +23,9 @@ import { colourMetadataLabelText, colourTextPrimary } from "../../ui/styles/colo
 import { DisclosureButton } from "../../ui/buttons/DisclosureButton";
 import { useWakeServer } from "../../context/useServerWake";
 import { DM_ADMIN_JOBS } from "../../context/wakeJobs";
+import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
+import { uiSpaceAbove, uiSpaceBelow } from "../../ui/styles/marginStyles";
 
 interface AdminTabProps {
   campaignId: string;
@@ -77,7 +79,7 @@ export function AdminTab({
       {showClaimHistory && latest && (
         <p className={uiTextMeta}>
           Last ownership event:{" "}
-          <span className={`font-code ${uiTextBody}`}>
+          <span className={`${uiTextBody}`}>
             {latest.action} by {latestActorLabel}
           </span>
         </p>
@@ -85,12 +87,12 @@ export function AdminTab({
 
       {/* OWNERSHIP */}
       <section>
-        <div className={`${uiSplitRow} mb-2`}>
+        <div className={`${uiSplitRow} ${uiSpaceBelow}`}>
           <SectionHeader as="h3">Ownership</SectionHeader>
           <Chip colour="slate">DM authority</Chip>
         </div>
 
-        <div className={`${uiStackField} text-sm lg:text-base`}>
+        <div className={`${uiStackField} ${uiTextSizeBody}`}>
           <div>
             Current owner:{" "}
             <span className={colourTextPrimary}>
@@ -101,20 +103,20 @@ export function AdminTab({
           {character.userId && (
             <div>
               Owner UID:{" "}
-              <span className={`font-code ${colourTextPrimary} break-all`}>{character.userId}</span>
+              <span className={`${colourTextPrimary} break-all`}>{character.userId}</span>
             </div>
           )}
 
           <div>
             Player editable:{" "}
-            <span className={`font-code ${colourTextPrimary}`}>
+            <span className={`${colourTextPrimary}`}>
               {character.isEditableByPlayer ? "true" : "false"}
             </span>
           </div>
         </div>
 
         {/* ACTIONS */}
-        <div className={`${uiButtonRow} mt-4`}>
+        <div className={`${uiButtonRow} ${uiSpaceAbove}`}>
           <Button
             variant="danger"
             onClick={onDMForceRelease}
@@ -158,7 +160,7 @@ export function AdminTab({
 
       {/* CLAIM HISTORY */}
       <section className="relative">
-        <div className={`${uiSplitRow} mb-2`}>
+        <div className={`${uiSplitRow} ${uiSpaceBelow}`}>
           <SectionHeader as="h3">Claim History</SectionHeader>
           <Chip colour="slate">Immutable</Chip>
         </div>
@@ -171,18 +173,16 @@ export function AdminTab({
         </DisclosureButton>
 
         {showClaimHistory && (
-          <div className="mt-3">
+          <div className={uiSpaceAbove}>
             {claimLogError ? (
               <ErrorState>Unable to load claim history.</ErrorState>
             ) : claimLog.length === 0 ? (
-              <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-                No claim events recorded yet.
-              </p>
+              <EmptyListMessage flush>No claim events recorded yet.</EmptyListMessage>
             ) : (
               <DividedList as="ul" followsHeading={false} className={uiScrollingList}>
                 {claimLog.map((entry, index) => (
-                  <DividedListRow as="li" key={entry.id ?? index} className="text-xs lg:text-sm">
-                    <div className={`font-code ${colourTextPrimary}`}>
+                  <DividedListRow as="li" key={entry.id ?? index} className={uiTextSizeSmall}>
+                    <div className={`${colourTextPrimary}`}>
                       {entry.action} @
                       {entry.timestamp && "toDate" in entry.timestamp
                         ? ` ${entry.timestamp.toDate().toLocaleString()}`
@@ -190,7 +190,7 @@ export function AdminTab({
                     </div>
 
                     <div className={colourMetadataLabelText}>
-                      Actor: <span className="font-code break-all">{entry.actorUid}</span>
+                      Actor: <span className={`break-all`}>{entry.actorUid}</span>
                     </div>
                   </DividedListRow>
                 ))}

@@ -18,6 +18,7 @@ import { AccordionCard } from "../../../ui/AccordionCard";
 import { StatusBadge } from "../../../ui/chips/StatusBadge";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import { InfoParagraph } from "../../../ui/InfoSection";
+import { uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
 
 interface PowerCardProps extends CustomItemLibraryActionProps<"power"> {
   power: PsychicPower;
@@ -43,12 +44,8 @@ function PowerIdentityChips({
     return null;
 
   return (
-    <div className={`${uiChipRow} items-center text-xs lg:text-sm`}>
-      {sourceLabel && (
-        <Chip colour={sourceChipColour(sourceLabel)} className="font-code">
-          {sourceLabel}
-        </Chip>
-      )}
+    <div className={`${uiChipRow} items-center ${uiTextSizeSmall}`}>
+      {sourceLabel && <Chip colour={sourceChipColour(sourceLabel)}>{sourceLabel}</Chip>}
       {power.discipline && (
         <Chip colour={disciplineColours[power.discipline] ?? disciplineColours.default}>
           {power.discipline}

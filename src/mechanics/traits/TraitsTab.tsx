@@ -19,10 +19,10 @@ import { IndependentCardGrid } from "../../ui/layout/IndependentCardGrid";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { AccordionCard } from "../../ui/AccordionCard";
 import {
-  uiTextPlaceholder,
   uiStackList,
   uiStackPage,
   uiSplitRow,
+  uiAfterHeadingGap,
 } from "../../ui/styles/editableStyles";
 import { TraitAcquisitionModal } from "./TraitAcquisitionModal";
 import { CustomTraitForm } from "./CustomTraitForm";
@@ -32,6 +32,7 @@ import { createDraftCustomItem, saveDraftCustomItem } from "../../services/custo
 import { useToast } from "../../components/Toast";
 import type { CampaignCustomItem, CustomTraitData } from "../../types/CustomItems";
 import { recordComponentRender } from "../../performance/performanceMetrics";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
 
 interface TraitsTabProps {
   talents: TalentsAndTraitsBlock;
@@ -364,7 +365,7 @@ export function TraitsTab({
   return (
     <div className={uiStackPage}>
       <div>
-        <div className={`${uiSplitRow} mb-3`}>
+        <div className={uiSplitRow}>
           <SectionHeader>Traits</SectionHeader>
           <ScreenAddButton
             editable={editable}
@@ -373,10 +374,8 @@ export function TraitsTab({
             onClick={() => setShowPicker(true)}
           />
         </div>
-        <section className={uiStackList}>
-          {displayTraits.length === 0 && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>None added yet.</p>
-          )}
+        <section className={`${uiStackList} ${uiAfterHeadingGap}`}>
+          {displayTraits.length === 0 && <EmptyListMessage flush>None added yet.</EmptyListMessage>}
           <IndependentCardGrid
             breakpoint="lg"
             items={cards.map((card) => (

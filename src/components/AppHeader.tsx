@@ -16,7 +16,11 @@ import { colourPopoverSurface, colourShadowStrong } from "../ui/styles/colourTok
 import { uiLayerForeground } from "../ui/styles/layerStyles";
 import { uiCorner } from "../ui/styles/shapeStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiPanelBodyPadding } from "../ui/styles/paddingStyles";
+import { uiSpaceAbove } from "../ui/styles/marginStyles";
 
+import { uiWidthDrawer } from "../ui/styles/widthStyles";
+import { uiBorderLine } from "../ui/styles/borderStyles";
 interface AppHeaderProps {
   currentPath: string;
   onOpenSettings: () => void;
@@ -105,7 +109,7 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
 
                 {kebabOpen && (
                   <div
-                    className={`absolute right-0 top-full mt-2 ${uiLayerForeground} w-72 ${colourPopoverSurface} border ${uiCorner} ${colourShadowStrong} p-4`}
+                    className={`absolute right-0 top-full ${uiSpaceAbove} ${uiLayerForeground} ${uiWidthDrawer} ${colourPopoverSurface} ${uiBorderLine} ${uiCorner} ${colourShadowStrong} ${uiPanelBodyPadding}`}
                   >
                     {kebabContent}
                   </div>

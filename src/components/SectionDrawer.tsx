@@ -18,7 +18,12 @@ import { uiDividerBottom, uiPanelEdgePadding, uiSplitRow } from "../ui/styles/ed
 import { uiDrawerDuration, uiLayerForeground } from "../ui/styles/layerStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiWidthDrawer } from "../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../ui/styles/textSizeStyles";
+import { uiCapsLabel, uiWeightStrong } from "../ui/styles/typographyStyles";
+import { uiInsetY } from "../ui/styles/paddingStyles";
 
+import { uiSquareButtonSize } from "../ui/styles/sizeStyles";
+import { uiBorderRight } from "../ui/styles/borderStyles";
 // ================================================================
 // NAVIGATION STRUCTURE
 // ================================================================
@@ -112,7 +117,7 @@ function EntryList({
   onSelect: (id: string) => void;
 }) {
   return (
-    <ul className="py-2">
+    <ul className={uiInsetY}>
       {entries.map((entry, index) =>
         isGroup(entry) ? (
           <li key={`group:${entry.label}`}>
@@ -249,7 +254,7 @@ function SectionDrawerContent({
         label="Open section navigation"
         borderless
         onClick={open}
-        className="h-10 w-10"
+        className={uiSquareButtonSize}
         icon={<MenuIcon className={uiIconSize.px18} />}
       />
 
@@ -259,7 +264,7 @@ function SectionDrawerContent({
       <div
         ref={drawerRef}
         tabIndex={-1}
-        className={`fixed inset-y-0 left-0 ${uiLayerForeground} ${uiWidthDrawer} ${colourPopoverSurface} border-r flex flex-col outline-none ${colourShadowStrong} transition-transform ${uiDrawerDuration} ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 ${uiLayerForeground} ${uiWidthDrawer} ${colourPopoverSurface} ${uiBorderRight} flex flex-col outline-none ${colourShadowStrong} transition-transform ${uiDrawerDuration} ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
         role="dialog"
         aria-modal="true"
         aria-label="Section navigation"
@@ -268,7 +273,9 @@ function SectionDrawerContent({
       >
         {/* Drawer header */}
         <div className={`${uiSplitRow} ${uiPanelEdgePadding} ${uiDividerBottom} shrink-0`}>
-          <span className={`text-sm font-semibold ${colourTextPrimary} uppercase tracking-wide`}>
+          <span
+            className={`${uiTextSizeBody} ${uiWeightStrong} ${colourTextPrimary} ${uiCapsLabel}`}
+          >
             Navigate
           </span>
           <CloseButton onClick={close} ariaLabel="Close navigation" />

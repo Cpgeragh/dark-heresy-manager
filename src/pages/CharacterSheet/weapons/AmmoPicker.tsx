@@ -9,6 +9,7 @@ import {
   uiStackList,
   uiButtonRow,
 } from "../../../ui/styles/editableStyles";
+import { uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
 
 // ─── Ammo Picker ──────────────────────────────────────────────────────────────
 
@@ -55,7 +56,7 @@ export function AmmoPicker({
       footer={
         editable && showCustom ? (
           <div className={uiStackList}>
-            <p className={`text-xs lg:text-sm ${uiTextBody}`}>Custom / unlisted ammo</p>
+            <p className={`${uiTextSizeSmall} ${uiTextBody}`}>Custom / unlisted ammo</p>
             <div className={uiButtonRow}>
               <input
                 type="text"

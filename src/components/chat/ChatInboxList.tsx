@@ -4,6 +4,8 @@ import type { ChatSummaryWithId } from "../../types/Firestore";
 import { ErrorState } from "../../ui/ErrorState";
 import { uiStackList, uiTextPlaceholder } from "../../ui/styles/editableStyles";
 import { ChatInboxItem } from "./ChatInboxItem";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import { uiMessageBlock } from "../../ui/styles/paddingStyles";
 
 interface ChatInboxListProps {
   chats: ChatSummaryWithId[];
@@ -21,14 +23,18 @@ export function ChatInboxList({
   onOpenChat,
 }: ChatInboxListProps) {
   if (error) {
-    return <ErrorState className="py-10 text-center">Unable to load your chats.</ErrorState>;
+    return (
+      <ErrorState className={`${uiMessageBlock} text-center`}>
+        Unable to load your chats.
+      </ErrorState>
+    );
   }
 
   if (loading) return null;
 
   if (chats.length === 0) {
     return (
-      <p className={`text-sm lg:text-base ${uiTextPlaceholder} text-center py-10 px-6`}>
+      <p className={`${uiTextSizeBody} ${uiTextPlaceholder} text-center ${uiMessageBlock}`}>
         You have no chats yet.
       </p>
     );

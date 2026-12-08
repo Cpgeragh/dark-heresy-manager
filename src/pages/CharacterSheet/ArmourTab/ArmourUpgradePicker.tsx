@@ -3,6 +3,7 @@ import { Button } from "../../../ui/buttons/Button";
 import { NestedItemMetaChips } from "../../../ui/chips/ItemMetaChips";
 import { PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
 import { UpgradeEntryCard } from "../../../ui/UpgradeEntryCard";
+import { uiUnderLabel, uiChipRow } from "../../../ui/styles/editableStyles";
 
 export function ArmourUpgradeCard({
   upgrade,
@@ -29,7 +30,7 @@ export function ArmourUpgradeCard({
           value={upgrade.value}
           availability={upgrade.availability}
           source={upgrade.source}
-          className="flex flex-wrap gap-1 mt-1"
+          className={`${uiChipRow} ${uiUnderLabel}`}
         />
       }
       rules={upgrade.description}

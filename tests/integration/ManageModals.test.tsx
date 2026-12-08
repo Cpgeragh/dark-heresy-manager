@@ -12,6 +12,7 @@ import {
   uiRoundedDividedEntry,
   uiSplitRow,
 } from "../../src/ui/styles/editableStyles";
+import { uiPopupMaxHeight } from "../../src/ui/styles/sizeStyles";
 import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
 
 describe("ManageModal and ManageActionRow", () => {
@@ -23,7 +24,7 @@ describe("ManageModal and ManageActionRow", () => {
     );
 
     const dialog = screen.getByRole("dialog", { name: "Manage Thing window" });
-    expect(dialog).toHaveClass(uiWidthMedium);
+    expect(dialog).toHaveClass(uiWidthMedium, uiPopupMaxHeight);
     expect(dialog).not.toHaveClass("max-w-md");
   });
 

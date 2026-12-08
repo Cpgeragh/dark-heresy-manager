@@ -25,12 +25,7 @@ import { craftsmanshipAvailability, craftsmanshipValue } from "./cyberneticsHelp
 import { isInstalled } from "../../../utils/cyberneticInstalled";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { ErrorState } from "../../../ui/ErrorState";
-import {
-  uiTextPlaceholder,
-  uiStackPage,
-  uiStackSection,
-  uiSplitRow,
-} from "../../../ui/styles/editableStyles";
+import { uiStackPage, uiStackSection, uiSplitRow } from "../../../ui/styles/editableStyles";
 import { useCampaignCustomItems } from "../../../hooks/useCampaignCustomItems";
 import { useCustomItemLibraryActions } from "../../../hooks/useCustomItemLibraryActions";
 import { createDraftCustomItem, saveDraftCustomItem } from "../../../services/customItemService";
@@ -65,6 +60,7 @@ import {
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { keepPersonalNotes } from "../../../utils/personalNotes";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -932,9 +928,7 @@ export function CyberneticsTab({
         {integratedRanged.length === 0 &&
           integratedMelee.length === 0 &&
           archeotechIntegratedItems.length === 0 && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-              No integrated weapons installed.
-            </p>
+            <EmptyListMessage flush>No integrated weapons installed.</EmptyListMessage>
           )}
 
         <IndependentCardGrid items={integratedWeaponCards} />
@@ -960,7 +954,7 @@ export function CyberneticsTab({
         </div>
 
         {cybernetics.length === 0 && archeotechCyberneticItems.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No implants.</p>
+          <EmptyListMessage flush>No implants.</EmptyListMessage>
         )}
 
         <IndependentCardGrid items={implantRows} />

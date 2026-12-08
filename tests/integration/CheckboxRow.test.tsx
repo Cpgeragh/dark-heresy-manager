@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 import { CheckboxRow } from "../../src/ui/forms/CheckboxRow";
 import { uiFocusRing } from "../../src/ui/styles/buttonStyles";
 import { colourInputAccent } from "../../src/ui/styles/colourTokens";
+import { uiIconSize } from "../../src/ui/styles/iconStyles";
 import { uiTextBody } from "../../src/ui/styles/editableStyles";
 
 describe("CheckboxRow", () => {
@@ -40,8 +41,7 @@ describe("CheckboxRow", () => {
     );
 
     expect(screen.getByRole("checkbox")).toHaveClass(
-      "h-4",
-      "w-4",
+      ...uiIconSize.px16.split(" "),
       "shrink-0",
       colourInputAccent,
       ...uiFocusRing.split(" ")

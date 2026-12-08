@@ -9,6 +9,7 @@ import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
 import { uiWidthMedium } from "../styles/widthStyles";
 
+import { uiPopupMaxHeight } from "../styles/sizeStyles";
 interface ManageModalProps {
   title: string;
   ariaLabel: string;
@@ -33,7 +34,7 @@ export function ManageModal({
       ariaLabel={ariaLabel}
       onClose={onClose}
       suspended={suspended}
-      className={`relative min-h-0 max-h-[85vh] ${uiWidthMedium} flex flex-col overflow-hidden`}
+      className={`relative min-h-0 ${uiPopupMaxHeight} ${uiWidthMedium} flex flex-col overflow-hidden`}
       viewportAware
     >
       <ModalHeader title={title} onClose={onClose} />

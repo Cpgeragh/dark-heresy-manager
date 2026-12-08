@@ -1,6 +1,7 @@
 import { NestedChip } from "../chips/Chip";
 import { uiLayerLocal } from "../styles/layerStyles";
 import { EntryActionButton } from "./EntryActionButton";
+import { uiCapsLabel } from "../styles/typographyStyles";
 
 interface StateToggleButtonProps {
   active: boolean;
@@ -30,7 +31,7 @@ export function StateToggleButton({
 }: StateToggleButtonProps) {
   if (!editable) {
     return active ? (
-      <NestedChip colour="emerald" className="uppercase tracking-wide shrink-0">
+      <NestedChip colour="emerald" className={`${uiCapsLabel} shrink-0`}>
         {statusLabel}
       </NestedChip>
     ) : null;

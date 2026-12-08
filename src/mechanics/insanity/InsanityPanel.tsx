@@ -34,6 +34,7 @@ import {
   uiStackBody,
   uiStackList,
   uiDesktopColumnDivider,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
 import { SegmentedTimeline } from "../../ui/SegmentedTimeline";
@@ -61,6 +62,10 @@ import {
 } from "./insanityUi";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { uiWidthContent } from "../../ui/styles/widthStyles";
+import { uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiCapsLabel } from "../../ui/styles/typographyStyles";
+import { uiLineIndent } from "../../ui/styles/paddingStyles";
+import { uiGapPair } from "../../ui/styles/gapStyles";
 
 interface InsanityPanelProps {
   insanity?: InsanityBlock;
@@ -100,7 +105,7 @@ function InsanityStatusChips({ points }: { points: number }) {
         totalWidth={INSANITY_TIMELINE_TOTAL_WIDTH}
       />
 
-      <div className="flex justify-center items-center gap-1.5">
+      <div className={`flex justify-center items-center ${uiGapPair}`}>
         <Chip size="lg" colour={insanityDegreeChipColour(entry)}>
           {entry.degree}
         </Chip>
@@ -114,7 +119,7 @@ function InsanityStatusChips({ points }: { points: number }) {
 
       {entry.terminal ? (
         <p
-          className={`text-center text-xs lg:text-sm uppercase tracking-wide ${colourTerminalText} ${uiDividerSection}`}
+          className={`text-center ${uiTextSizeSmall} ${uiCapsLabel} ${colourTerminalText} ${uiDividerSection}`}
         >
           Character retires from play
         </p>
@@ -126,7 +131,7 @@ function InsanityStatusChips({ points }: { points: number }) {
               <Chip colour={insanityDegreeChipColour(entry)}>
                 Trauma Modifier: {entry.traumaModifier}
               </Chip>
-              <span className="inline-flex items-center gap-1">
+              <span className={`inline-flex items-center ${uiGapPair}`}>
                 <Chip colour={insanityDisorderLevelChipColour(entry)}>
                   Disorder Level: {insanityDisorderLevelLabel(entry)}
                 </Chip>
@@ -139,11 +144,13 @@ function InsanityStatusChips({ points }: { points: number }) {
               </span>
             </div>
           </div>
-          <div className={`flex flex-col items-center ${uiStackField} ${uiDividerLeft} pl-3`}>
+          <div
+            className={`flex flex-col items-center ${uiStackField} ${uiDividerLeft} ${uiLineIndent}`}
+          >
             <span className={uiTextLabel}>Thresholds</span>
-            <div className="flex flex-col items-center gap-1">
+            <div className={`flex flex-col items-center ${uiStackField}`}>
               {next && (
-                <p className={`text-xs lg:text-sm ${uiTextBody} text-center`}>
+                <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
                   <span className={uiThresholdValue}>{next.min - safePoints}</span> pt
                   {next.min - safePoints === 1 ? "" : "s"} until Trauma Test{" "}
                   <span onClick={(event) => event.stopPropagation()} className={uiInfoModalWrapper}>
@@ -155,7 +162,7 @@ function InsanityStatusChips({ points }: { points: number }) {
                 </p>
               )}
               {nextDegree && (
-                <p className={`text-xs lg:text-sm ${uiTextBody} text-center`}>
+                <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
                   <span className={uiThresholdValue}>{nextDegree.min - safePoints}</span> pt
                   {nextDegree.min - safePoints === 1 ? "" : "s"} until{" "}
                   <span className="whitespace-nowrap">{nextDegree.degree}</span>
@@ -281,8 +288,8 @@ export function InsanityPanel({
   return (
     <div className={uiStackPage}>
       <div className={`flex flex-col items-center ${uiStackSection}`}>
-        <div className="inline-flex flex-col items-center gap-2">
-          <span className="inline-flex items-center gap-1">
+        <div className="inline-flex flex-col items-center">
+          <span className={`inline-flex items-center ${uiGapPair}`}>
             <FormLabel as="span">Points</FormLabel>
             {recordedSources.length > 0 && (
               <span className={uiInfoModalWrapper}>
@@ -301,13 +308,15 @@ export function InsanityPanel({
               </span>
             )}
           </span>
-          <Stepper
-            value={effectivePoints}
-            max={100}
-            editable={editable}
-            onChange={handlePointsChange}
-            dangerClassName={insanityStepperClass(getInsanityTrackEntry(effectivePoints))}
-          />
+          <div className={uiUnderLabel}>
+            <Stepper
+              value={effectivePoints}
+              max={100}
+              editable={editable}
+              onChange={handlePointsChange}
+              dangerClassName={insanityStepperClass(getInsanityTrackEntry(effectivePoints))}
+            />
+          </div>
         </div>
         <InsanityStatusChips points={effectivePoints} />
       </div>

@@ -6,6 +6,15 @@ import {
 } from "./colourTokens";
 import { uiDisabledLook, uiFocusRing } from "./buttonStyles";
 import { uiCorner } from "./shapeStyles";
+import { uiCounterSize } from "./sizeStyles";
+import {
+  uiTextSizeBody,
+  uiTextSizeLarge,
+  uiTextSizeNumber,
+  uiTextSizeSmall,
+} from "./textSizeStyles";
+import { uiWeightStrong } from "./typographyStyles";
+import { uiFieldPaddingLarge } from "./paddingStyles";
 
 /** Padding and text size of a text box: compact, large beside a button, or a big total. */
 export type FieldSize = "default" | "large" | "total";
@@ -30,10 +39,9 @@ type FieldColourOptions = Pick<FieldControlOptions, "editable" | "invalid">;
 export const uiFillWidth = "min-w-0 flex-1";
 
 const fieldSizeClass: Record<FieldSize, string> = {
-  default: "border px-2 py-1 text-sm lg:text-base",
-  large: "border px-3 lg:px-4 py-2 lg:py-2.5 text-sm lg:text-base",
-  total:
-    "border px-2 lg:px-3 py-1.5 lg:py-2 text-center text-xl lg:text-2xl font-semibold font-code",
+  default: `border px-2 py-1 ${uiTextSizeBody}`,
+  large: `border ${uiFieldPaddingLarge} ${uiTextSizeBody}`,
+  total: `border px-2 lg:px-3 py-1.5 lg:py-2 text-center ${uiTextSizeNumber} ${uiWeightStrong}`,
 };
 
 /** The width each size takes when the caller names none. */
@@ -94,14 +102,14 @@ export type CounterFieldSize = "xs" | "sm" | "md";
 
 /** The typing box of a counter, sized to the plus and minus buttons beside it. */
 const counterFieldSize: Record<CounterFieldSize, string> = {
-  xs: "h-5 w-8 text-xs",
-  sm: "h-7 sm:h-auto lg:h-8 w-12 lg:w-14 text-sm lg:text-base",
-  md: "h-9 sm:h-auto lg:h-9 w-14 lg:w-16 text-base lg:text-lg",
+  xs: `${uiCounterSize.xs.field} ${uiTextSizeSmall}`,
+  sm: `${uiCounterSize.sm.field} ${uiTextSizeBody}`,
+  md: `${uiCounterSize.md.field} ${uiTextSizeLarge}`,
 };
 
 export function counterFieldClass(size: CounterFieldSize) {
-  return `${counterFieldSize[size]} border text-center font-code ${fieldColourClass({ editable: true })}`;
+  return `${counterFieldSize[size]} border text-center ${fieldColourClass({ editable: true })}`;
 }
 
 /** The typing box inside a Stepper pill, which draws the border and fill around it. */
-export const uiStepperField = `h-full px-1 text-center bg-transparent text-base lg:text-lg font-code ${colourTextPrimary} ${uiFocusRing} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`;
+export const uiStepperField = `h-full px-1 text-center bg-transparent ${uiTextSizeLarge} ${colourTextPrimary} ${uiFocusRing} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`;

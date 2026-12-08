@@ -4,9 +4,9 @@ import { makeCurrentRankPurchase, type TalentData } from "shared-rules";
 import type { TraitData } from "../../data/reference/traitData";
 import {
   editableInputClass,
-  uiTextError,
   uiTextPlaceholder,
   uiStackBody,
+  uiTextErrorLine,
 } from "../../ui/styles/editableStyles";
 import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
@@ -55,6 +55,7 @@ import {
   type UnlockedAllTab,
 } from "../../ui/pickers/unlockedAllTabs";
 import { uiWidthMedium } from "../../ui/styles/widthStyles";
+import { uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
 
 export type AnyListItem = TalentData | TraitData;
 
@@ -656,7 +657,7 @@ export function TalentPickerModal({
                   autoComplete="off"
                 />
                 {!traitData?.hideSpecialisationHelp && (
-                  <p className={`text-xs ${uiTextPlaceholder}`}>
+                  <p className={`${uiTextSizeSmall} ${uiTextPlaceholder}`}>
                     {talentData.specialisationMax !== undefined
                       ? `Whole number ${talentData.specialisationMin}–${talentData.specialisationMax}.`
                       : `Whole number, ${talentData.specialisationMin} or higher.`}
@@ -680,9 +681,7 @@ export function TalentPickerModal({
                 autoComplete="off"
               />
             )}
-            {duplicateChoice && (
-              <p className={`text-xs lg:text-sm ${uiTextError}`}>That choice is already owned.</p>
-            )}
+            {duplicateChoice && <p className={uiTextErrorLine}>That choice is already owned.</p>}
             <Button fullWidth onClick={handleSpecAdd} disabled={!canAdd}>
               Add {picked.name}
             </Button>
@@ -763,7 +762,7 @@ export function TalentPickerModal({
                     ))
                   : cost !== undefined && <Chip colour="amber">{cost} XP</Chip>}
                 {rankChips?.map((rankName) => (
-                  <Chip key={rankName} colour="fuchsia" className="font-code">
+                  <Chip key={rankName} colour="fuchsia">
                     {rankName}
                   </Chip>
                 ))}

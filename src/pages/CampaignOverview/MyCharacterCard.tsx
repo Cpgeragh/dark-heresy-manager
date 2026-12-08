@@ -18,6 +18,9 @@ import {
   colourErrorText,
 } from "../../ui/styles/colourTokens";
 import { uiIconSize } from "../../ui/styles/iconStyles";
+import { uiTextSizeBody, uiTextSizeLarge } from "../../ui/styles/textSizeStyles";
+import { uiLineName, uiWeightStrong } from "../../ui/styles/typographyStyles";
+import { uiGapPair, uiGapBeside } from "../../ui/styles/gapStyles";
 
 export function MyCharacterCard({
   character,
@@ -51,7 +54,7 @@ export function MyCharacterCard({
 
   return (
     <DividedListRow to={buildRoute.characterSheet(campaignId, character.id)} className="block">
-      <div className="flex items-center gap-3">
+      <div className={`flex items-center ${uiGapBeside}`}>
         <div onClick={(e) => e.stopPropagation()}>
           <PortraitUpload
             campaignId={campaignId}
@@ -61,23 +64,25 @@ export function MyCharacterCard({
           />
         </div>
         <div className={`flex-1 ${uiStackField}`}>
-          <div className={`font-semibold ${colourTextPrimary} leading-tight lg:text-lg`}>
+          <div
+            className={`${uiWeightStrong} ${colourTextPrimary} ${uiLineName} ${uiTextSizeLarge}`}
+          >
             {name}
           </div>
           {(career || rank) && (
-            <div className={`text-sm lg:text-base ${colourMetadataLabelText}`}>
+            <div className={`${uiTextSizeBody} ${colourMetadataLabelText}`}>
               {[career, rank].filter(Boolean).join(" · ")}
             </div>
           )}
           {(character.wounds || xpLeft !== null) && (
-            <div className={`flex flex-wrap gap-3 ${uiTextMeta}`}>
+            <div className={`flex flex-wrap ${uiGapBeside} ${uiTextMeta}`}>
               {character.wounds && (
-                <span className="inline-flex items-center gap-1">
+                <span className={`inline-flex items-center ${uiGapPair}`}>
                   <HeartIcon className={`${uiIconSize.inline} shrink-0`} />
                   <span
                     className={
                       character.wounds.current <= 2
-                        ? `${colourErrorText} font-semibold`
+                        ? `${colourErrorText} ${uiWeightStrong}`
                         : colourTextPrimary
                     }
                   >
@@ -88,10 +93,12 @@ export function MyCharacterCard({
                 </span>
               )}
               {xpLeft !== null && (
-                <span className="inline-flex items-center gap-1">
+                <span className={`inline-flex items-center ${uiGapPair}`}>
                   <ExperienceIcon className={`${uiIconSize.inline} shrink-0`} />
                   <span
-                    className={xpLeft < 0 ? `${colourErrorText} font-semibold` : colourTextPrimary}
+                    className={
+                      xpLeft < 0 ? `${colourErrorText} ${uiWeightStrong}` : colourTextPrimary
+                    }
                   >
                     {xpLeft}
                   </span>
@@ -100,7 +107,7 @@ export function MyCharacterCard({
               )}
             </div>
           )}
-          <div className={`${uiTextMeta} font-code`} onClick={(e) => e.stopPropagation()}>
+          <div className={`${uiTextMeta}`} onClick={(e) => e.stopPropagation()}>
             Recovery:{" "}
             {revealedCode ?? <RevealCodeButton revealing={revealing} onReveal={handleReveal} />}
           </div>

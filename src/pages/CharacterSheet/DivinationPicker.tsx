@@ -55,9 +55,7 @@ export function DivinationPicker({
             chips={
               <>
                 <RollChip>{divination.roll}</RollChip>
-                <Chip colour={sourceChipColour(divination.source)} className="font-code">
-                  {divination.source}
-                </Chip>
+                <Chip colour={sourceChipColour(divination.source)}>{divination.source}</Chip>
               </>
             }
           />

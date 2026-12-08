@@ -36,12 +36,12 @@ describe("Chip", () => {
 
   it("keeps extra classes alongside the palette classes", () => {
     render(
-      <Chip colour="sky" className="font-code shrink-0">
+      <Chip colour="sky" className="text-center shrink-0">
         Label
       </Chip>
     );
 
-    expect(screen.getByText("Label")).toHaveClass("text-sky-300", "font-code", "shrink-0");
+    expect(screen.getByText("Label")).toHaveClass("text-sky-300", "text-center", "shrink-0");
   });
 
   it("uses the small size only for nested chips", () => {

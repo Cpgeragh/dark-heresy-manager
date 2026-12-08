@@ -28,6 +28,8 @@ import {
   meleeWeaponFromReference,
   previewVersionId,
 } from "./weaponSnapshotHelpers";
+import { uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
+import { uiSpaceBelow } from "../../../ui/styles/marginStyles";
 
 export function MeleePicker({
   editable = true,
@@ -128,14 +130,17 @@ export function MeleePicker({
       >
         <PickerBody>
           <div>
-            <p className={`text-xs lg:text-sm ${uiTextBody} mb-2`}>Select weapon craftsmanship:</p>
+            <p className={`${uiTextSizeSmall} ${uiTextBody} ${uiSpaceBelow}`}>
+              Select weapon craftsmanship:
+            </p>
             <div className={uiButtonRow}>
               {CRAFTSMANSHIP_OPTIONS.map((q) => (
                 <ToggleButton
                   key={q}
                   selected={craftsmanship === q}
                   selectedClassName={CRAFTSMANSHIP_STYLE[q]}
-                  className="flex-1 py-1.5 lg:py-2 text-sm lg:text-base font-medium"
+                  size="md"
+                  className="flex-1"
                   onClick={() => setCraftsmanship(q)}
                 >
                   {q}

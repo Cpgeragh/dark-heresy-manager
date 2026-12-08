@@ -32,6 +32,8 @@ import {
   previewVersionId,
   rangedWeaponFromReference,
 } from "./weaponSnapshotHelpers";
+import { uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
+import { uiSpaceBelow } from "../../../ui/styles/marginStyles";
 
 type SelectedIntegrated =
   | { kind: "ranged"; ref: RangedWeaponRef }
@@ -113,14 +115,17 @@ export function IntegratedWeaponPicker({
       >
         <PickerBody>
           <div>
-            <p className={`text-xs lg:text-sm ${uiTextBody} mb-2`}>Select weapon craftsmanship:</p>
+            <p className={`${uiTextSizeSmall} ${uiTextBody} ${uiSpaceBelow}`}>
+              Select weapon craftsmanship:
+            </p>
             <div className={uiButtonRow}>
               {CRAFTSMANSHIP_OPTIONS.map((option) => (
                 <ToggleButton
                   key={option}
                   selected={craftsmanship === option}
                   selectedClassName={CRAFTSMANSHIP_STYLE[option]}
-                  className="flex-1 py-1.5 lg:py-2 text-sm lg:text-base font-medium"
+                  size="md"
+                  className="flex-1"
                   onClick={() => setCraftsmanship(option)}
                 >
                   {option}

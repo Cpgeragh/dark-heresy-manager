@@ -15,6 +15,8 @@ import { uiBackdropBlur } from "../styles/layerStyles";
 import { uiCorner } from "../styles/shapeStyles";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 
+import { uiWidthPopupEdge } from "../styles/widthStyles";
+import { uiBorderLine } from "../styles/borderStyles";
 export const MODAL_OPENED_EVENT = "dhm:modal-opened";
 export const MODAL_LAYER_CHANGED_EVENT = "dhm:modal-layer-changed";
 
@@ -162,7 +164,7 @@ export function ModalShell({
       onClose={() => {
         if (!unmountingRef.current) onClose();
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${colourModalSurface} border ${uiCorner} ${colourShadowStrong} p-0${colourTextPrimary} ${
+      className={`m-auto ${uiWidthPopupEdge} ${colourModalSurface} ${uiBorderLine} ${uiCorner} ${colourShadowStrong} p-0${colourTextPrimary} ${
         suspended
           ? `invisible ${colourDimmingDialogNone} ${uiBackdropBlur.dialogNone}`
           : `${colourDimmingDialog} ${uiBackdropBlur.dialog}`

@@ -50,7 +50,7 @@ export function SkillFamilyCard({
             <Chip
               key={characteristic}
               colour={characteristicChipColour(characteristic)}
-              className="font-code shrink-0"
+              className={`shrink-0`}
             >
               {CHAR_LABEL[characteristic]}
             </Chip>

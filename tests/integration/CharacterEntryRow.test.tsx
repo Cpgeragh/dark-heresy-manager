@@ -28,10 +28,7 @@ describe("CharacterEntryRow actions", () => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "Expand" }).parentElement).toHaveClass(
-      "ml-2",
-      "lg:ml-3"
-    );
+    expect(screen.getByRole("button", { name: "Expand" }).parentElement).toHaveClass("ml-2");
   });
 
   it("renders no action area when there are no actions", () => {

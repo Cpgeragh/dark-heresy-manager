@@ -25,6 +25,7 @@ import {
   uiInfoModalWrapper,
   uiItemName,
   uiStackBody,
+  uiStackField,
 } from "../../../ui/styles/editableStyles";
 import { BackgroundPickerField } from "./BackgroundPickerField";
 import { CareerInfoContent, CareerPicker, RankInfoContent } from "../CareerPicker";
@@ -259,11 +260,11 @@ export function BackgroundSetupFields({
           selected={!!selectedHomeworld}
           value={
             selectedHomeworld && (
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
                 <span className={`${uiItemName} truncate`}>{selectedHomeworld.name}</span>
                 <div className={`${uiChipRow} items-center`}>
                   <RollChip>{selectedHomeworld.roll}</RollChip>
-                  <Chip colour={sourceChipColour(selectedHomeworld.source)} className="font-code">
+                  <Chip colour={sourceChipColour(selectedHomeworld.source)}>
                     {selectedHomeworld.source}
                   </Chip>
                 </div>
@@ -293,10 +294,10 @@ export function BackgroundSetupFields({
           selected={!!header.career}
           value={
             selectedCareer && (
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
                 <span className={`${uiItemName} truncate`}>{selectedCareer.name}</span>
                 <div className={`${uiChipRow} items-center`}>
-                  <Chip colour={sourceChipColour(selectedCareer.source)} className="font-code">
+                  <Chip colour={sourceChipColour(selectedCareer.source)}>
                     {selectedCareer.source}
                   </Chip>
                 </div>
@@ -326,11 +327,11 @@ export function BackgroundSetupFields({
             label="Sanctioning Effect"
             selected
             value={
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
                 <span className={`${uiItemName} truncate`}>{sanctioning.resultName}</span>
                 <div className={`${uiChipRow} items-center`}>
                   {sanctioningRef && <RollChip>{sanctioningRef.roll}</RollChip>}
-                  <Chip colour={sourceChipColour(selectedCareer.source)} className="font-code">
+                  <Chip colour={sourceChipColour(selectedCareer.source)}>
                     {selectedCareer.source}
                   </Chip>
                 </div>
@@ -356,7 +357,7 @@ export function BackgroundSetupFields({
           value={
             selectedCareer &&
             selectedRank && (
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
                 <span className={`${uiItemName} truncate`}>{selectedRank.name}</span>
                 <div className={`${uiChipRow} items-center`}>
                   <Chip colour="fuchsia">Rank {selectedRank.tier}</Chip>
@@ -367,7 +368,7 @@ export function BackgroundSetupFields({
                       {selectedRank.paths.join(" / ")}
                     </Chip>
                   )}
-                  <Chip colour={sourceChipColour(selectedCareer.source)} className="font-code">
+                  <Chip colour={sourceChipColour(selectedCareer.source)}>
                     {selectedCareer.source}
                   </Chip>
                 </div>
@@ -396,17 +397,14 @@ export function BackgroundSetupFields({
             label="Advance Scheme"
             selected
             value={
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
                 <span className={`${uiItemName} truncate`}>
                   {selectedAdvanceScheme?.name ?? selectedRank.name}
                 </span>
                 <div className={`${uiChipRow} items-center`}>
                   <Chip colour="fuchsia">Rank 1</Chip>
                   {selectedAdvanceSchemeSource && (
-                    <Chip
-                      colour={sourceChipColour(selectedAdvanceSchemeSource)}
-                      className="font-code"
-                    >
+                    <Chip colour={sourceChipColour(selectedAdvanceSchemeSource)}>
                       {selectedAdvanceSchemeSource}
                     </Chip>
                   )}

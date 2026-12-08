@@ -21,7 +21,8 @@ import {
   uiSectionShell,
   uiSpinner,
   uiStackSection,
-  uiDividerTop,
+  uiCardBodyPadding,
+  uiDividerTopSkipFirst,
 } from "./styles/editableStyles";
 import { uiLayerLocal } from "./styles/layerStyles";
 import { usePendingClick } from "./usePendingClick";
@@ -33,7 +34,7 @@ const CARD_SHELL = {
   pink: `${uiNoticeBox} ${colourNoticePink}`,
   red: `${uiNoticeBox} ${colourNoticeRed}`,
   /** A row inside another card: a thin line above it in place of a box of its own. */
-  row: `${uiDividerTop} first:border-t-0`,
+  row: uiDividerTopSkipFirst,
 } as const;
 
 interface AccordionCardProps {
@@ -154,7 +155,7 @@ export function AccordionCard({
         />
       </div>
       {open && children && (
-        <div id={bodyId} className={`px-3 pb-3 lg:px-4 lg:pb-4 ${uiStackSection}`}>
+        <div id={bodyId} className={`${uiCardBodyPadding} ${uiStackSection}`}>
           {typeof children === "function" ? children() : children}
         </div>
       )}

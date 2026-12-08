@@ -22,7 +22,7 @@ import {
   RANGED_WEAPON_REFERENCE,
 } from "../../data/reference/weaponReference";
 import type { PatchOptions } from "../../hooks/useOptimisticOverlay";
-import { uiChipRow, uiStackPage } from "../../ui/styles/editableStyles";
+import { uiChipRow, uiStackPage, uiTextNotice, uiUnderLabel } from "../../ui/styles/editableStyles";
 import { sanitizeNonNegativeIntegerInput } from "../../utils/formInput";
 import { canConfirmManualCostPurchase } from "../../utils/dmGatedPurchase";
 import { removeWeaponTrainingGroup } from "../../utils/weaponTrainingRemoval";
@@ -40,6 +40,8 @@ import { FormLabel } from "../../ui/forms/FormLabel";
 import { ConfirmModal } from "../../ui/modals/ConfirmModal";
 import { RemoveEntryModal } from "../../ui/modals/RemoveEntryModal";
 import { uiWidthContent } from "../../ui/styles/widthStyles";
+import { uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiSpaceBelowTight } from "../../ui/styles/marginStyles";
 
 const EXOTIC_WEAPON_TRAINING_OPTIONS = Array.from(
   new Set(
@@ -235,7 +237,7 @@ export function WeaponTrainingTab({
     <div className={`${uiStackPage} text-center`}>
       {WEAPON_TRAINING_GROUPS.map((group) => (
         <fieldset key={group.label}>
-          <FormLabel as="legend" className="block w-full mb-1.5">
+          <FormLabel as="legend" className={`block w-full ${uiSpaceBelowTight}`}>
             {group.label}
           </FormLabel>
           <div className={`${uiChipRow} justify-center`}>
@@ -290,7 +292,7 @@ export function WeaponTrainingTab({
             })}
           </div>
           {group.items.some((item) => grantedTraining.includes(item.id)) && (
-            <p className={`mt-1 text-xs ${colourAmberPlain}`}>
+            <p className={`${uiUnderLabel} ${uiTextSizeSmall} ${colourAmberPlain}`}>
               Granted by a Talent, Trait, or Career effect:{" "}
               {group.items
                 .filter((item) => grantedTraining.includes(item.id))
@@ -301,7 +303,7 @@ export function WeaponTrainingTab({
           {hasKnaveOfPistols &&
             (group.label === "Basic Weapon Training" ||
               group.label === "Heavy Weapon Training") && (
-              <p className={`mt-1 text-xs ${colourAmberPlain}`}>
+              <p className={`${uiUnderLabel} ${uiTextSizeSmall} ${colourAmberPlain}`}>
                 Knave of Pistols prevents acquiring new training in this group.
               </p>
             )}
@@ -309,7 +311,7 @@ export function WeaponTrainingTab({
       ))}
 
       <fieldset>
-        <FormLabel as="legend" className="block w-full mb-1.5">
+        <FormLabel as="legend" className={`block w-full ${uiSpaceBelowTight}`}>
           Exotic Weapon Training
         </FormLabel>
 
@@ -350,7 +352,7 @@ export function WeaponTrainingTab({
           {isDM && <ExoticCustomWeaponButton onClick={() => setShowExoticPicker(true)} />}
         </div>
         {grantedExotics.length > 0 && (
-          <p className={`mt-1 text-xs ${colourAmberPlain}`}>
+          <p className={`${uiUnderLabel} ${uiTextSizeSmall} ${colourAmberPlain}`}>
             Granted by Sicarius Tutoring (Guardsman)
           </p>
         )}
@@ -436,7 +438,7 @@ export function WeaponTrainingTab({
           onSubmit={confirmAddExotic}
         >
           {hasKnaveOfPistols && (
-            <p className={`text-xs ${colourAmberPlain}`}>
+            <p className={uiTextNotice}>
               Knave of Pistols limits this list to pistol-only specialisations.
             </p>
           )}

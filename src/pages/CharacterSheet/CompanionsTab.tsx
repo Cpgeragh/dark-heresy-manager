@@ -19,17 +19,19 @@ import {
   uiChipRow,
   uiDividerSection,
   uiStackField,
-  uiTextPlaceholder,
   uiStackSection,
   uiStackBody,
   uiStackList,
   uiSplitRow,
+  uiAfterHeadingGap,
 } from "../../ui/styles/editableStyles";
 import { SKILL_DESCRIPTIONS } from "../../data/reference/skillDescriptions";
 import { TALENT_DESCRIPTIONS } from "../../data/reference/talentDescriptions";
 import { TALENT_LIST } from "shared-rules";
 import { TRAIT_DESCRIPTIONS } from "../../data/reference/traitDescriptions";
 import { GEAR_REFERENCE } from "../../data/reference/gearReference";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
+import { uiSpaceAbove } from "../../ui/styles/marginStyles";
 
 const CHARACTERISTICS: { key: keyof CompanionRef["characteristics"]; label: string }[] = [
   { key: "ws", label: "WS" },
@@ -200,7 +202,7 @@ function CompanionProfileDetails({
 }) {
   return (
     <>
-      <div className={`${uiChipRow} mt-2`}>
+      <div className={`${uiChipRow} ${uiSpaceAbove}`}>
         {CHARACTERISTICS.map(({ key, label }) => (
           <StatChip key={key} label={label} value={companionReference.characteristics[key]} />
         ))}
@@ -208,17 +210,17 @@ function CompanionProfileDetails({
         <StatChip label="Wounds" value={companionReference.wounds} />
       </div>
 
-      <div className={`${uiStackList} ${uiDividerSection} mt-2`}>
-        <SectionHeader as="h3" className="mb-2">
-          Abilities
-        </SectionHeader>
-        <ProfileEntries
-          companionName={companionReference.name}
-          title="Skills"
-          entries={companionReference.skills}
-          describe={skillModalText}
-          modalAs={modalAs}
-        />
+      <div className={`${uiStackList} ${uiDividerSection} ${uiSpaceAbove}`}>
+        <SectionHeader as="h3">Abilities</SectionHeader>
+        <div className={uiAfterHeadingGap}>
+          <ProfileEntries
+            companionName={companionReference.name}
+            title="Skills"
+            entries={companionReference.skills}
+            describe={skillModalText}
+            modalAs={modalAs}
+          />
+        </div>
         <ProfileEntries
           companionName={companionReference.name}
           title="Talents"
@@ -235,17 +237,17 @@ function CompanionProfileDetails({
         />
       </div>
 
-      <div className={`${uiStackList} ${uiDividerSection} mt-2`}>
-        <SectionHeader as="h3" className="mb-2">
-          Equipment
-        </SectionHeader>
-        <ProfileEntries
-          companionName={companionReference.name}
-          title="Armour"
-          entries={companionReference.armour}
-          describe={() => NO_ADDITIONAL_RULES}
-          modalAs={modalAs}
-        />
+      <div className={`${uiStackList} ${uiDividerSection} ${uiSpaceAbove}`}>
+        <SectionHeader as="h3">Equipment</SectionHeader>
+        <div className={uiAfterHeadingGap}>
+          <ProfileEntries
+            companionName={companionReference.name}
+            title="Armour"
+            entries={companionReference.armour}
+            describe={() => NO_ADDITIONAL_RULES}
+            modalAs={modalAs}
+          />
+        </div>
         <ProfileEntries
           companionName={companionReference.name}
           title="Gear"
@@ -262,7 +264,7 @@ function CompanionProfileDetails({
         />
       </div>
 
-      <div className={`${uiChipRow} ${uiDividerSection} mt-2`}>
+      <div className={`${uiChipRow} ${uiDividerSection} ${uiSpaceAbove}`}>
         <ItemMetaChips source={companionReference.source} bare />
       </div>
     </>
@@ -338,7 +340,7 @@ export function CompanionsTab({
       </div>
 
       {companions.length === 0 ? (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No companions recorded.</p>
+        <EmptyListMessage flush>No companions recorded.</EmptyListMessage>
       ) : (
         <div className={uiStackList}>
           {companions.map((companion) => (

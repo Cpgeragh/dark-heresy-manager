@@ -27,6 +27,8 @@ import {
   uiStackField,
   uiStackPage,
   uiDesktopColumnDivider,
+  uiUnderLabel,
+  uiAfterHeadingGap,
 } from "../../../ui/styles/editableStyles";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { uiFieldButtonFeedback } from "../../../ui/styles/buttonStyles";
@@ -56,6 +58,10 @@ import { AddButton } from "../../../ui/buttons/AddButton";
 import { BackgroundPickerField } from "./BackgroundPickerField";
 import { BackgroundSetupFields } from "./BackgroundSetupFields";
 import { FormLabel } from "../../../ui/forms/FormLabel";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
+import { uiWeightStrong } from "../../../ui/styles/typographyStyles";
+import { uiSpaceBelowTight, uiSpaceBeside } from "../../../ui/styles/marginStyles";
+import { uiGapPair } from "../../../ui/styles/gapStyles";
 
 interface BackgroundTabProps {
   header: CharacterHeader;
@@ -238,11 +244,11 @@ export function BackgroundTab({
 
   const appearanceSection = (
     <div>
-      <SectionHeader className="mb-3">Appearance</SectionHeader>
-      <section className={uiStackBody}>
+      <SectionHeader>Appearance</SectionHeader>
+      <section className={`${uiStackBody} ${uiAfterHeadingGap}`}>
         <div className={`${uiTwoColumnGrid} sm:grid-cols-3`}>
           <div className={uiStackField}>
-            <div className="flex items-center gap-1.5">
+            <div className={`flex items-center ${uiGapPair}`}>
               <FormLabel htmlFor="background-age">Age</FormLabel>
               {sanctioningAgeIncrease && (
                 <span className={uiInfoModalWrapper}>
@@ -250,8 +256,8 @@ export function BackgroundTab({
                     title="Age"
                     content={
                       <div>
-                        <div className={`font-semibold ${colourTextPrimary}`}>Modifiers</div>
-                        <ul className={`mt-1 ${uiStackField}`}>
+                        <div className={`${uiWeightStrong} ${colourTextPrimary}`}>Modifiers</div>
+                        <ul className={`${uiUnderLabel} ${uiStackField}`}>
                           <li>Sanctioned Psyker: +{sanctioningAgeIncrease}</li>
                         </ul>
                       </div>
@@ -282,7 +288,7 @@ export function BackgroundTab({
                   if (e.key === "Escape") setEditingAge(false);
                 }}
                 placeholder="e.g. 25"
-                className={editableInputClass(editable) + " font-code"}
+                className={editableInputClass(editable)}
                 autoComplete="off"
               />
             ) : (
@@ -295,7 +301,7 @@ export function BackgroundTab({
                   setAgeDraft(header.age !== undefined ? String(header.age) : "");
                   setEditingAge(true);
                 }}
-                className={`${editableInputClass(editable)} ${uiFieldButtonFeedback(editable)} font-code text-left`}
+                className={`${editableInputClass(editable)} ${uiFieldButtonFeedback(editable)} text-left`}
               >
                 {displayedAge !== undefined ? (
                   displayedAge
@@ -321,7 +327,7 @@ export function BackgroundTab({
                   if (event.key === "Enter") event.currentTarget.blur();
                 }}
                 placeholder="e.g. 1.90"
-                className={editableInputClass(editable) + " font-code"}
+                className={editableInputClass(editable)}
                 autoComplete="off"
               />
               <span className={uiTextMeta}>m</span>
@@ -343,7 +349,7 @@ export function BackgroundTab({
                   if (event.key === "Enter") event.currentTarget.blur();
                 }}
                 placeholder="e.g. 65"
-                className={editableInputClass(editable) + " font-code"}
+                className={editableInputClass(editable)}
                 autoComplete="off"
               />
               <span className={uiTextMeta}>kg</span>
@@ -399,7 +405,7 @@ export function BackgroundTab({
         <Divider />
 
         <div>
-          <FormLabel as="span" className="block mb-1.5">
+          <FormLabel as="span" className={`block ${uiSpaceBelowTight}`}>
             <span className="relative">
               Quirks
               {editable && (
@@ -408,13 +414,13 @@ export function BackgroundTab({
                   borderless
                   size="sm"
                   onClick={() => setShowQuirkPicker(true)}
-                  className="absolute left-full ml-2 top-1/2 -translate-y-1/2 -mt-px"
+                  className={`absolute left-full ${uiSpaceBeside} top-1/2 -translate-y-1/2 -mt-px`}
                 />
               )}
             </span>
           </FormLabel>
           {(header.quirks ?? []).length === 0 && !editable && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>None.</p>
+            <EmptyListMessage flush>None.</EmptyListMessage>
           )}
           <div className={`${uiChipRow}`}>
             {[...(header.quirks ?? [])]
@@ -455,8 +461,8 @@ export function BackgroundTab({
 
   const backgroundSection = (
     <div>
-      <SectionHeader className="mb-3">Background</SectionHeader>
-      <section className={uiStackBody}>
+      <SectionHeader>Background</SectionHeader>
+      <section className={`${uiStackBody} ${uiAfterHeadingGap}`}>
         <BackgroundSetupFields
           header={header}
           talents={talents}
@@ -475,11 +481,11 @@ export function BackgroundTab({
           selected={!!header.divination}
           value={
             selectedDivination && (
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
                 <span className={uiItemName}>{selectedDivination.result}</span>
                 <div className={`${uiChipRow} items-center`}>
                   <RollChip>{selectedDivination.roll}</RollChip>
-                  <Chip colour={sourceChipColour(selectedDivination.source)} className="font-code">
+                  <Chip colour={sourceChipColour(selectedDivination.source)}>
                     {selectedDivination.source}
                   </Chip>
                 </div>
@@ -522,8 +528,8 @@ export function BackgroundTab({
     <div className={`${uiStackPage} ${colourTextPrimary}`}>
       {/* IDENTITY */}
       <div>
-        <SectionHeader className="mb-3">Identity</SectionHeader>
-        <section className={uiStackBody}>
+        <SectionHeader>Identity</SectionHeader>
+        <section className={`${uiStackBody} ${uiAfterHeadingGap}`}>
           <FormField
             label="Character Name"
             value={header.characterName ?? ""}

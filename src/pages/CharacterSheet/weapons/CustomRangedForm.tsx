@@ -378,7 +378,7 @@ export function CustomRangedForm({
                 key={option}
                 selected={craftsmanship === option}
                 selectedClassName={CRAFTSMANSHIP_STYLE[option]}
-                className="text-xs lg:text-sm px-2 lg:px-3 py-1 lg:py-1.5"
+                size="sm"
                 onClick={() => setCraftsmanship(option)}
               >
                 {option}
@@ -424,7 +424,7 @@ export function CustomRangedForm({
               <ToggleButton
                 selected={singleShot}
                 selectedClassName={colourToggleSelected.slate}
-                className="px-2 py-1 text-sm lg:text-base font-medium"
+                size="sm"
                 onClick={() => setSingleShot((value) => !value)}
               >
                 Single

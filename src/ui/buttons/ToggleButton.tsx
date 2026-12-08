@@ -1,13 +1,21 @@
 // src/ui/buttons/ToggleButton.tsx
-// One button in a pick-one row, such as craftsmanship or a weapon profile. The unselected look and
-// the behaviour are shared; the caller passes the selected colour and its own size classes.
+// One button in a pick-one row, such as craftsmanship or a weapon profile. The unselected look, the
+// size and the behaviour are shared; the caller passes the selected colour and any layout classes.
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { colourToggleUnselected, colourToggleUnselectedHover } from "../styles/colourTokens";
-import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../styles/buttonStyles";
+import {
+  uiButtonSizes,
+  uiDisabledControl,
+  uiFocusRing,
+  uiPressFeedback,
+  type ButtonSize,
+} from "../styles/buttonStyles";
 import { uiCorner } from "../styles/shapeStyles";
+import { uiWeightMedium } from "../styles/typographyStyles";
+import { uiBorderLine } from "../styles/borderStyles";
 
-const TOGGLE_BASE = `${uiCorner} border transition ${uiFocusRing} ${uiDisabledControl}`;
+const TOGGLE_BASE = `${uiCorner} ${uiBorderLine} ${uiWeightMedium} transition ${uiFocusRing} ${uiDisabledControl}`;
 
 const TOGGLE_UNSELECTED = colourToggleUnselected;
 
@@ -16,7 +24,8 @@ export function toggleButtonClass(
   selected: boolean,
   selectedClassName: string,
   className = "",
-  interactive = true
+  interactive = true,
+  size?: ButtonSize
 ) {
   return [
     TOGGLE_BASE,
@@ -24,6 +33,7 @@ export function toggleButtonClass(
       ? selectedClassName
       : `${TOGGLE_UNSELECTED} ${interactive ? colourToggleUnselectedHover : ""}`,
     uiPressFeedback(interactive),
+    size ? uiButtonSizes[size] : "",
     className,
   ]
     .filter(Boolean)
@@ -37,7 +47,9 @@ interface ToggleButtonProps extends Omit<
   selected: boolean;
   /** Colour classes shown while selected. */
   selectedClassName: string;
-  /** Size and layout classes. */
+  /** The padding and text size, the same sizes `Button` uses. */
+  size?: ButtonSize;
+  /** Layout classes. */
   className?: string;
   children: ReactNode;
 }
@@ -45,6 +57,7 @@ interface ToggleButtonProps extends Omit<
 export function ToggleButton({
   selected,
   selectedClassName,
+  size,
   className,
   children,
   disabled,
@@ -55,7 +68,7 @@ export function ToggleButton({
       type="button"
       aria-pressed={selected}
       disabled={disabled}
-      className={toggleButtonClass(selected, selectedClassName, className, !disabled)}
+      className={toggleButtonClass(selected, selectedClassName, className, !disabled, size)}
       {...rest}
     >
       {children}

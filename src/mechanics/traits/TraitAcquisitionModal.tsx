@@ -17,10 +17,10 @@ import { Chip } from "../../ui/chips/Chip";
 import {
   editableInputClass,
   uiTextBody,
-  uiTextError,
   uiStackBody,
   uiStackList,
   uiUnderLabel,
+  uiTextErrorLineBody,
 } from "../../ui/styles/editableStyles";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
@@ -30,6 +30,7 @@ import { sanitizePositiveIntegerInput } from "../../utils/formInput";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { CustomFormFooter } from "../../ui/forms/CustomFormFooter";
 import { uiWidthMedium } from "../../ui/styles/widthStyles";
+import {} from "../../ui/styles/textSizeStyles";
 
 export interface TraitAcquisitionResult {
   entry: TalentEntry;
@@ -665,7 +666,7 @@ export function TraitAcquisitionModal({
                 disabled={upgradeCandidates.length === 0}
               />
               {upgradeCandidates.length === 0 && (
-                <p className={`text-sm ${uiTextError}`}>
+                <p className={uiTextErrorLineBody}>
                   No installed Poor or Common cybernetic can be upgraded.
                 </p>
               )}

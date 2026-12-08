@@ -23,7 +23,7 @@ import { EntryDetailLine } from "../../ui/EntryDetailLine";
 import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { PickerCard } from "../../ui/pickers/PickerCard";
 import { ArrowLeft } from "../../ui/icons/PickerArrows";
-import { uiSplitRow, uiStackList, uiTextPlaceholder } from "../../ui/styles/editableStyles";
+import { uiSplitRow, uiStackList, uiAfterHeadingGap } from "../../ui/styles/editableStyles";
 import { removeWeaponTrainingGroup } from "../../utils/weaponTrainingRemoval";
 import { EntryCard, TalentGroupCard } from "../talents/TalentEntryCards";
 import { TalentPickerModal, type UnlockedTalentTab } from "../talents/TalentPickerModal";
@@ -37,6 +37,7 @@ import {
 } from "./eliteAdvanceAccess";
 import { buildFixedTalentPurchase } from "./eliteAdvancePurchase";
 import { getEliteTalentPurchases, getEliteTrainingPurchases } from "./eliteAdvancePurchases";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
 
 interface EliteTalentsTabProps {
   talents: TalentsAndTraitsBlock;
@@ -287,7 +288,7 @@ export function EliteTalentsTab({
 
   return (
     <div>
-      <div className={`${uiSplitRow} mb-3`}>
+      <div className={uiSplitRow}>
         <SectionHeader>Elite Talents</SectionHeader>
         <ScreenAddButton
           editable={editable}
@@ -296,9 +297,9 @@ export function EliteTalentsTab({
           onClick={() => setShowPicker(true)}
         />
       </div>
-      <section className={uiStackList}>
+      <section className={`${uiStackList} ${uiAfterHeadingGap}`}>
         {talentPurchases.length === 0 && trainingPurchases.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No Elite talents purchased.</p>
+          <EmptyListMessage flush>No Elite talents purchased.</EmptyListMessage>
         )}
         <div className={uiStackList}>
           {talentCards}

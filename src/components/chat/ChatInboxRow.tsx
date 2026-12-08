@@ -11,12 +11,14 @@ import {
   uiSectionShell,
   uiTextMeta,
   uiSplitRow,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { formatChatListTime } from "../../utils/formatChatListTime";
 import { ChatAvatar, type ChatAvatarPicture } from "./ChatAvatar";
 import { uiLayerLocal } from "../../ui/styles/layerStyles";
 import { UnreadBadge } from "./UnreadBadge";
 import { uiCardHeaderPadding } from "../../ui/styles/editableStyles";
+import { uiGapBeside } from "../../ui/styles/gapStyles";
 
 interface ChatInboxRowProps {
   chat: ChatSummaryWithId;
@@ -37,7 +39,7 @@ export function ChatInboxRow({ chat, picture, onOpen }: ChatInboxRowProps) {
 
   return (
     <div
-      className={`${uiSectionShell} ${uiCardTapHeader} relative flex items-center gap-3 ${uiCardHeaderPadding} text-left`}
+      className={`${uiSectionShell} ${uiCardTapHeader} relative flex items-center ${uiGapBeside} ${uiCardHeaderPadding} text-left`}
     >
       <CardOverlayButton label={label} onClick={onOpen} />
       <div
@@ -54,7 +56,7 @@ export function ChatInboxRow({ chat, picture, onOpen }: ChatInboxRowProps) {
             {chat.otherName} · {chat.campaignName}
           </p>
           {chat.lastMessage && (
-            <p className={`${uiTextMeta} truncate mt-0.5`}>{chat.lastMessage}</p>
+            <p className={`${uiTextMeta} truncate ${uiUnderLabel}`}>{chat.lastMessage}</p>
           )}
         </div>
         {time && <span className={`${uiTextMeta} shrink-0 self-start`}>{time}</span>}

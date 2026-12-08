@@ -12,8 +12,10 @@ import {
   colourTextBody,
   colourTextOnFill,
 } from "./styles/colourTokens";
-import { uiFocusRing, uiPressFeedback } from "./styles/buttonStyles";
+import { uiFocusRing, uiPressFeedback, uiButtonSizes } from "./styles/buttonStyles";
 import { uiCorner } from "./styles/shapeStyles";
+import { uiTextSizeTiny } from "./styles/textSizeStyles";
+import { uiFontHeading, uiTrackingTitle, uiWeightStrong } from "./styles/typographyStyles";
 
 export interface SegmentedTabOption<T extends string> {
   value: T;
@@ -31,14 +33,12 @@ interface SegmentedTabsProps<T extends string> {
   className?: string;
 }
 
-const tabButtonBase = `${uiCorner} px-3 lg:px-4 py-1.5 lg:py-2 text-xs lg:text-sm font-cinzel font-semibold tracking-wide transition`;
-const tabButtonBaseNarrow = `${uiCorner} px-2 lg:px-4 py-1.5 lg:py-2 text-xs lg:text-sm font-cinzel font-semibold tracking-wide transition`;
-const tabButtonBaseCompact = `${uiCorner} px-1 py-1.5 text-[11px] font-cinzel font-semibold tracking-wide transition`;
+const tabButtonBase = `${uiCorner} ${uiButtonSizes.sm} ${uiFontHeading} ${uiWeightStrong} ${uiTrackingTitle} transition`;
+/** Three or more tabs share the bar's width, so their labels get the least padding and the smallest text. */
+const tabButtonBaseCompact = `${uiCorner} px-1 py-1.5 ${uiTextSizeTiny} ${uiFontHeading} ${uiWeightStrong} ${uiTrackingTitle} transition`;
 
 function tabButtonClass(optionCount: number) {
-  if (optionCount <= 2) return tabButtonBase;
-  if (optionCount === 3) return tabButtonBaseNarrow;
-  return tabButtonBaseCompact;
+  return optionCount <= 2 ? tabButtonBase : tabButtonBaseCompact;
 }
 
 export function SegmentedTabs<T extends string>({

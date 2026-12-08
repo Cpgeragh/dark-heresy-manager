@@ -62,11 +62,7 @@ export function CorruptionEntryRow({
         chips={
           <>
             {display.roll && <RollChip>{display.roll}</RollChip>}
-            {entry.source && (
-              <Chip colour={sourceChipColour(entry.source)} className="font-code">
-                {entry.source}
-              </Chip>
-            )}
+            {entry.source && <Chip colour={sourceChipColour(entry.source)}>{entry.source}</Chip>}
             {rollEntries
               .filter((rollEntry) => rollEntry.value !== undefined)
               .map((rollEntry) => (

@@ -43,6 +43,7 @@ vi.mock("../../src/components/IdentityRecoveryForm", () => ({
 }));
 
 import Onboarding from "../../src/pages/Onboarding";
+import { uiMainPadding } from "../../src/ui/styles/editableStyles";
 
 function renderOnboarding() {
   render(
@@ -63,6 +64,14 @@ beforeEach(() => {
   createAccountMock.mockResolvedValue({ code: "DH-ABCD-1234" });
   saveFirstNameMock.mockResolvedValue(undefined);
   getRecoveryCodeMock.mockResolvedValue(null);
+});
+
+describe("Onboarding page frame", () => {
+  it("uses the same main padding as the other pages", () => {
+    renderOnboarding();
+
+    expect(screen.getByRole("main")).toHaveClass(...uiMainPadding.split(" "));
+  });
 });
 
 describe("Onboarding recovery code", () => {

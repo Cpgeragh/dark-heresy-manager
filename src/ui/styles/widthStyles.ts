@@ -19,6 +19,9 @@ export const uiWidthPage = "max-w-7xl";
 /** The side menu: a fixed width that never covers the whole of a narrow phone. */
 export const uiWidthDrawer = "w-72 max-w-[85vw]";
 
+/** The width of a pop-up or the toast stack on a narrow screen: the screen less a margin each side. */
+export const uiWidthPopupEdge = "w-[calc(100%-2rem)]";
+
 /** The share of the conversation one chat message may fill. */
 export const uiWidthChatBubble = "max-w-[75%]";
 

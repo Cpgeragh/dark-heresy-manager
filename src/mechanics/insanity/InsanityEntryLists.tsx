@@ -16,7 +16,6 @@ import { SectionHeader } from "../../ui/SectionHeader";
 import {
   uiSplitRow,
   uiInfoModalWrapper,
-  uiTextPlaceholder,
   uiTextDescription,
   uiStackList,
 } from "../../ui/styles/editableStyles";
@@ -31,6 +30,8 @@ import {
 } from "./insanityReference";
 import { disorderTypeChipColour, severityChipColour } from "./insanityUi";
 import { ConfirmModal } from "../../ui/modals/ConfirmModal";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
+import { uiGapPair } from "../../ui/styles/gapStyles";
 
 function severityDescription(severity: InsanityDisorderSeverity): string {
   return INSANITY_SEVERITIES.find((entry) => entry.severity === severity)?.description ?? "";
@@ -76,7 +77,7 @@ export function DisorderRow({
           <>
             <Chip colour={disorderTypeChipColour(disorder.type)}>{disorder.type}</Chip>
             {!preview && (
-              <span className="inline-flex items-center gap-1">
+              <span className={`inline-flex items-center ${uiGapPair}`}>
                 <Chip colour={severityChipColour[disorder.severity]}>{disorder.severity}</Chip>
                 <span className={uiInfoModalWrapper}>
                   <InfoModal
@@ -89,9 +90,7 @@ export function DisorderRow({
               </span>
             )}
             {disorder.source && (
-              <Chip colour={sourceChipColour(disorder.source)} className="font-code">
-                {disorder.source}
-              </Chip>
+              <Chip colour={sourceChipColour(disorder.source)}>{disorder.source}</Chip>
             )}
           </>
         }
@@ -164,11 +163,7 @@ export function TraumaRow({
         roll || trauma.source ? (
           <>
             {roll && <RollChip>{roll}</RollChip>}
-            {trauma.source && (
-              <Chip colour={sourceChipColour(trauma.source)} className="font-code">
-                {trauma.source}
-              </Chip>
-            )}
+            {trauma.source && <Chip colour={sourceChipColour(trauma.source)}>{trauma.source}</Chip>}
           </>
         ) : undefined
       }
@@ -190,7 +185,7 @@ export function TraumaRow({
 export function TraumaHeader({ editable, onAdd }: { editable: boolean; onAdd: () => void }) {
   return (
     <div className={`${uiSplitRow}`}>
-      <span className="inline-flex items-center gap-1.5">
+      <span className={`inline-flex items-center ${uiGapPair}`}>
         <SectionHeader>Temporary Trauma</SectionHeader>
         <span className={uiInfoModalWrapper}>
           <InfoModal
@@ -219,9 +214,7 @@ export function TraumaList({
   onRemove: (id: string) => unknown;
 }) {
   if (trauma.length === 0) {
-    return (
-      <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No temporary trauma recorded.</p>
-    );
+    return <EmptyListMessage flush>No temporary trauma recorded.</EmptyListMessage>;
   }
   return (
     <div className={uiStackList}>
@@ -311,5 +304,5 @@ export function DisordersList({
     );
   }
 
-  return <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No disorders recorded.</p>;
+  return <EmptyListMessage flush>No disorders recorded.</EmptyListMessage>;
 }

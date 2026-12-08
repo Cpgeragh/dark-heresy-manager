@@ -14,7 +14,6 @@ module.exports = {
         'page-gap': '40px',
       },
       fontFamily: {
-        code: ["'IM Fell English'", 'Georgia', 'serif'],
       cinzel: ["'Cinzel'", 'serif'],
       },
       scale: {

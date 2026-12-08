@@ -25,8 +25,8 @@ import {
   editableInputClass,
   uiSplitRow,
   uiStackList,
-  uiTextPlaceholder,
   uiUnderLabel,
+  uiAfterHeadingGap,
 } from "../../ui/styles/editableStyles";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { EntryCard } from "../talents/TalentEntryCards";
@@ -35,6 +35,7 @@ import { EliteAdvanceDetails } from "./eliteAdvanceDetails";
 import { getAlternateRankNames } from "./eliteAdvanceNames";
 import { buildPackageRemoval } from "./eliteAdvanceRemoval";
 import { EliteUnlockedAllPicker, type EliteListTab } from "./EliteUnlockedAllPicker";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
 
 interface ElitePackagesTabProps {
   talents: TalentsAndTraitsBlock;
@@ -281,7 +282,7 @@ export function ElitePackagesTab({
 
   return (
     <div>
-      <div className={`${uiSplitRow} mb-3`}>
+      <div className={uiSplitRow}>
         <SectionHeader>Elite Packages</SectionHeader>
         <ScreenAddButton
           editable={editable}
@@ -290,11 +291,9 @@ export function ElitePackagesTab({
           onClick={() => setShowPicker(true)}
         />
       </div>
-      <section className={uiStackList}>
+      <section className={`${uiStackList} ${uiAfterHeadingGap}`}>
         {entries.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-            No Elite Packages purchased.
-          </p>
+          <EmptyListMessage flush>No Elite Packages purchased.</EmptyListMessage>
         )}
         <div className={uiStackList}>
           {[...entries]

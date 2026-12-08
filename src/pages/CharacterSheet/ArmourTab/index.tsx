@@ -32,6 +32,7 @@ import {
   uiStackPage,
   uiStackSection,
   uiSplitRow,
+  uiAfterHeadingGap,
 } from "../../../ui/styles/editableStyles";
 import {
   uiTable,
@@ -63,6 +64,9 @@ import {
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import type { PatchOptions } from "../../../hooks/useOptimisticOverlay";
 import { keepPersonalNotes } from "../../../utils/personalNotes";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
+import { uiWeightStrong } from "../../../ui/styles/typographyStyles";
+import { uiGapPair } from "../../../ui/styles/gapStyles";
 
 interface ArmourTabProps {
   campaignId: string;
@@ -544,8 +548,8 @@ export function ArmourTab({
   return (
     <div className={uiStackPage}>
       <section>
-        <SectionHeader className="mb-2">Location Summary</SectionHeader>
-        <div>
+        <SectionHeader>Location Summary</SectionHeader>
+        <div className={uiAfterHeadingGap}>
           <div className={uiTableScroll}>
             <table className={`${uiTable} lg:table-fixed`} aria-label="Armour location summary">
               <thead>
@@ -563,7 +567,7 @@ export function ArmourTab({
                     AP
                   </th>
                   <th scope="col" className={uiTableNumberHeaderCell}>
-                    <span className="inline-flex items-center gap-1">
+                    <span className={`inline-flex items-center ${uiGapPair}`}>
                       Misc
                       {hasMisc && (
                         <span className={uiInfoModalWrapper}>
@@ -621,7 +625,7 @@ export function ArmourTab({
                       <td className={`${uiTableNumberCell} ${misc > 0 ? "" : uiTextPlaceholder}`}>
                         {misc > 0 ? `+${misc}` : "-"}
                       </td>
-                      <td className={`${uiTableNumberCell} font-semibold`}>{total}</td>
+                      <td className={`${uiTableNumberCell} ${uiWeightStrong}`}>{total}</td>
                     </tr>
                   );
                 })}
@@ -660,7 +664,7 @@ export function ArmourTab({
             />
           </div>
           {worn.length === 0 && archeotechArmourWorn.length === 0 && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No armour worn.</p>
+            <EmptyListMessage flush>No armour worn.</EmptyListMessage>
           )}
           {worn.length > 0 && (
             <IndependentCardGrid items={worn.map((piece) => renderArmourRow(piece, true))} />
@@ -698,7 +702,7 @@ export function ArmourTab({
             />
           </div>
           {stowed.length === 0 && archeotechArmourStowed.length === 0 && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No armour stowed.</p>
+            <EmptyListMessage flush>No armour stowed.</EmptyListMessage>
           )}
           {stowed.length > 0 && (
             <IndependentCardGrid items={stowed.map((piece) => renderArmourRow(piece, false))} />
@@ -737,7 +741,7 @@ export function ArmourTab({
             />
           </div>
           {forceFields.length === 0 && archeotechForceFieldItems.length === 0 && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No force field equipped.</p>
+            <EmptyListMessage flush>No force field equipped.</EmptyListMessage>
           )}
           {forceFields.length > 0 && (
             <IndependentCardGrid items={forceFields.map(renderForceFieldRow)} />

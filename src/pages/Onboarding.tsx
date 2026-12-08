@@ -18,6 +18,7 @@ import {
   uiPanelEdgePadding,
   uiStackBody,
   uiStackList,
+  uiMainPadding,
 } from "../ui/styles/editableStyles";
 import { Button } from "../ui/buttons/Button";
 import { TitleHeaderActionButton } from "../ui/buttons/TitleHeaderActionButton";
@@ -47,7 +48,12 @@ import {
   rememberAccountConnection,
 } from "../services/accountConnectionMarker";
 import { uiWidthContent } from "../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../ui/styles/textSizeStyles";
+import { uiPanelBodyPadding } from "../ui/styles/paddingStyles";
+import { uiSpaceBelowTight } from "../ui/styles/marginStyles";
 
+import { uiScreenHeight } from "../ui/styles/sizeStyles";
+import { uiGapPair } from "../ui/styles/gapStyles";
 type Step = "welcome" | "show-code" | "link";
 
 interface Props {
@@ -320,17 +326,17 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
   }
 
   return (
-    <div className={`flex min-h-svh flex-col ${colourPageBackground} ${colourTextPrimary}`}>
+    <div className={`flex ${uiScreenHeight} flex-col ${colourPageBackground} ${colourTextPrimary}`}>
       <AppHeaderShell />
 
-      <main className="flex flex-1 items-center justify-center p-6">
+      <main className={`flex flex-1 items-center justify-center ${uiMainPadding}`}>
         <div className={`${uiWidthContent} w-full`}>
           {/* ── Welcome ── */}
           {step === "welcome" && previousAccount && !createNewConfirmed && (
             <Panel spacing="none" padding="none" className="overflow-hidden">
               <CenteredTitleHeader as="h1" size="page" title="Reconnect Your Account" />
-              <div className={`${uiStackBody} p-4 lg:p-5`}>
-                <p className={`text-sm lg:text-base ${colourTextPrimary}`}>
+              <div className={`${uiStackBody} ${uiPanelBodyPadding}`}>
+                <p className={`${uiTextSizeBody} ${colourTextPrimary}`}>
                   This device previously connected to an account. Use your recovery code to
                   reconnect to it.
                 </p>
@@ -361,14 +367,14 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
               <CenteredTitleHeader as="h1" size="page" title="Create Your Account" />
 
               <form
-                className={`${uiStackBody} p-4 lg:p-5`}
+                className={`${uiStackBody} ${uiPanelBodyPadding}`}
                 onSubmit={(event) => {
                   event.preventDefault();
                   void handleGetStarted();
                 }}
               >
                 <div>
-                  <div className="mb-1 flex items-center gap-1.5">
+                  <div className={`${uiSpaceBelowTight} flex items-center ${uiGapPair}`}>
                     <FormLabel htmlFor="onboarding-first-name">First Name</FormLabel>
                     <span className={uiInfoModalWrapper}>
                       <InfoModal
@@ -392,7 +398,7 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
                 </div>
 
                 <div>
-                  <div className="mb-1 flex items-center gap-1.5">
+                  <div className={`${uiSpaceBelowTight} flex items-center ${uiGapPair}`}>
                     <FormLabel htmlFor="onboarding-device-name" required>
                       Device Name
                     </FormLabel>
@@ -463,7 +469,7 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
                 }
               />
 
-              <div className={`${uiStackBody} p-4 lg:p-5`}>
+              <div className={`${uiStackBody} ${uiPanelBodyPadding}`}>
                 <IdentityRecoveryForm
                   flow={recoveryFlow}
                   deviceNoun="device"
@@ -513,14 +519,14 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
                     if (savedConfirmed && !busy) void handleFinish();
                   }}
                 >
-                  <div className={`${uiStackBody} p-4 lg:p-5`}>
-                    <p className={`text-center text-sm lg:text-base ${colourTextPrimary}`}>
+                  <div className={`${uiStackBody} ${uiPanelBodyPadding}`}>
+                    <p className={`text-center ${uiTextSizeBody} ${colourTextPrimary}`}>
                       Use this code to connect another device or recover your account.
                     </p>
 
                     <RecoveryCodeDisplay code={code} />
 
-                    <p className={`text-sm lg:text-base ${colourAmberPlain} text-center`}>
+                    <p className={`${uiTextSizeBody} ${colourAmberPlain} text-center`}>
                       Keep it private. Anyone with this code may be able to access your account.
                     </p>
 
@@ -560,7 +566,7 @@ export default function Onboarding({ user, onComplete, effectiveUserId, firstNam
                   </div>
                 </form>
               ) : (
-                <div className="p-6 text-center">
+                <div className={`${uiPanelBodyPadding} text-center`}>
                   <Button
                     onClick={() => void handleViewExistingCode()}
                     loading={codeLoading}

@@ -56,6 +56,7 @@ import {
   uiStackSection,
   uiStackPage,
   uiSplitRow,
+  uiTextNotice,
 } from "../ui/styles/editableStyles";
 import { AddButton } from "../ui/buttons/AddButton";
 import { Button } from "../ui/buttons/Button";
@@ -84,7 +85,7 @@ import { CustomFormShell } from "../ui/forms/CustomFormShell";
 import { CustomFormSection } from "../ui/forms/CustomFormSection";
 import { RecoveryCodeInput } from "../ui/forms/RecoveryCodeInput";
 import { formatRecoveryCodeInput } from "../utils/recoveryCode";
-import { colourAmberPlain, colourTextMuted } from "../ui/styles/colourTokens";
+import { colourTextMuted } from "../ui/styles/colourTokens";
 import { DESKTOP_LAYOUT_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { useSwipeableTabs } from "../hooks/useSwipeableTabs";
 import { SegmentedTabs, type SegmentedTabOption } from "../ui/SegmentedTabs";
@@ -98,6 +99,8 @@ import { uiCorner } from "../ui/styles/shapeStyles";
 import { ConfirmModal } from "../ui/modals/ConfirmModal";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiWidthSmall, uiWidthMedium } from "../ui/styles/widthStyles";
+import {} from "../ui/styles/textSizeStyles";
+import { uiSpaceAbove } from "../ui/styles/marginStyles";
 
 interface Props {
   user: User;
@@ -150,7 +153,7 @@ function campaignCreationErrorMessage(error: unknown): string {
 
 function CampaignListLimitNotice() {
   return (
-    <p className={`text-xs ${colourAmberPlain} lg:text-sm`}>
+    <p className={uiTextNotice}>
       Showing the first {FIRESTORE_QUERY_LIMITS.activeCampaignsPerRole} campaigns.
     </p>
   );
@@ -548,7 +551,7 @@ function DmCampaignList({
           </DisclosureButton>
 
           {showArchived && (
-            <DividedList followsHeading={false} className="mt-2">
+            <DividedList followsHeading={false} className={uiSpaceAbove}>
               {archivedCampaigns.map((campaign) => (
                 <DividedListRow key={campaign.id}>
                   <div className={`${uiSplitRow} ${uiInactiveItem}`}>

@@ -3,7 +3,9 @@ import { InfoModal } from "../components/InfoModal";
 import { CellControl, EntryCell } from "./EntryCell";
 import { EntryDetailLine } from "./EntryDetailLine";
 import { RemoveEntryButton } from "./RemoveEntryButton";
-import { uiSplitRow, uiTextBody } from "./styles/editableStyles";
+import { uiSplitRow, uiTextBody, uiUnderLabel } from "./styles/editableStyles";
+import { uiTextSizeSmall } from "./styles/textSizeStyles";
+import { uiWeightMedium } from "./styles/typographyStyles";
 
 /** A fitted upgrade on an armour piece or weapon: its name with Remove, its chips, and a Rules icon. */
 export function UpgradeEntryCard({
@@ -31,13 +33,13 @@ export function UpgradeEntryCard({
   return (
     <EntryCell onSelect={onSelect} label={name}>
       <div className={uiSplitRow}>
-        <span className={`text-xs lg:text-sm font-medium ${uiTextBody}`}>{name}</span>
+        <span className={`${uiTextSizeSmall} ${uiWeightMedium} ${uiTextBody}`}>{name}</span>
         {editable && (
           <RemoveEntryButton kind="Upgrade" name={name} from={removeFrom} onRemove={onRemove} />
         )}
       </div>
       {chips}
-      <div className="mt-1">
+      <div className={uiUnderLabel}>
         <EntryDetailLine label="Rules" info={onSelect ? <CellControl>{info}</CellControl> : info} />
       </div>
     </EntryCell>

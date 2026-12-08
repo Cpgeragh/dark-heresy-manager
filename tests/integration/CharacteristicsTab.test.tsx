@@ -8,6 +8,7 @@ import { CharacteristicsTab } from "../../src/pages/CharacterSheet/Characteristi
 import { getCharacteristicModifierTotals } from "../../src/mechanics/corruption/characteristicModifierTotals";
 import { CHARACTERISTIC_BONUS_DIVISOR } from "../../src/constants/gameRules";
 import { colourGlowSilver } from "../../src/ui/styles/colourTokens";
+import { uiCompactCellPadding } from "../../src/ui/styles/paddingStyles";
 import type { CharField } from "../../src/types/Character";
 import type { Characteristics, CorruptionBlock } from "../../src/types/Character";
 
@@ -287,6 +288,22 @@ describe("CharacteristicsTab", () => {
     expect(willpowerCard.querySelector(".text-emerald-400, .text-red-400")).not.toBeInTheDocument();
   });
 
+  it("draws a movement mode cell with the same compact padding as the movement cells above it", () => {
+    renderTab(
+      undefined,
+      { points: 0, malignancies: [] },
+      {
+        homeworld: "",
+        talents: [],
+        traits: [{ uid: "f1", talentId: "flyer", name: "Flyer", specialisation: "8" }],
+      }
+    );
+
+    const mode = screen.getByText("Fly").parentElement as HTMLElement;
+    expect(mode).toHaveClass(...uiCompactCellPadding.split(" "));
+    expect(mode.className).not.toMatch(/(?:^|\s)py-1\.5(?:\s|$)/);
+  });
+
   it("shows a Talent adjustment and its source", async () => {
     const user = userEvent.setup();
     renderTab(
@@ -417,7 +434,7 @@ describe("CharacteristicsTab mobile peek carousel", () => {
     /** Drags a finger to the left from `target` and gives the row of cards before and after. */
     function drag(target: (area: HTMLElement) => Element) {
       renderTab();
-      const area = document.querySelector<HTMLElement>(".overflow-x-hidden.py-3")!;
+      const area = document.querySelector<HTMLElement>(".overflow-x-hidden.py-2")!;
       area.getBoundingClientRect = () => ({ top: 100, bottom: 300 }) as DOMRect;
       const track = area.firstElementChild as HTMLElement;
       const before = track.style.transform;

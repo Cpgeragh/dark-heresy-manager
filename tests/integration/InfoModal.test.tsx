@@ -5,6 +5,8 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { InfoModal } from "../../src/components/InfoModal";
+import { uiIconSize } from "../../src/ui/styles/iconStyles";
+import { uiPopupMaxHeight } from "../../src/ui/styles/sizeStyles";
 import { uiWidthLarge } from "../../src/ui/styles/widthStyles";
 
 describe("InfoModal", () => {
@@ -34,6 +36,19 @@ describe("InfoModal", () => {
     const dialog = screen.getByRole("dialog", { name: "Frag Grenade" });
     expect(dialog).toHaveClass(...uiWidthLarge.split(" "));
     expect(dialog).not.toHaveClass("max-w-sm");
+  });
+
+  it("opens no taller than every other pop-up and draws its button as the 16 pixel square", async () => {
+    const user = userEvent.setup();
+    render(<InfoModal title="Frag Grenade" content={<p>Boom.</p>} />);
+    const trigger = screen.getByRole("button", { name: "Show information about Frag Grenade" });
+    expect(trigger).toHaveClass(...uiIconSize.px16.split(" "));
+
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Frag Grenade" });
+    expect(dialog).toHaveClass(uiPopupMaxHeight);
+    expect(dialog.className).not.toMatch(/(?:^|\s)lg:max-h-/);
   });
 
   it("says no description was recorded when it is given no content", async () => {

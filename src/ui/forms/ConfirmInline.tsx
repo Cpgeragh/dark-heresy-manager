@@ -8,6 +8,9 @@
 import { useRef, useState } from "react";
 import { Button } from "../buttons/Button";
 import { colourAmberPlain, colourErrorText } from "../styles/colourTokens";
+import { uiTextSizeSmall } from "../styles/textSizeStyles";
+import { uiGapPair } from "../styles/gapStyles";
+import { uiStackField } from "../styles/editableStyles";
 
 interface ConfirmInlineProps {
   /** Label on the resting trigger button. */
@@ -91,9 +94,12 @@ export function ConfirmInline({
   const effectiveBusy = busy || submitting;
 
   return (
-    <div className="flex flex-col items-start gap-1" onClick={(e) => e.preventDefault()}>
-      <div className="flex items-center gap-1">
-        {question && <span className={`text-xs lg:text-sm ${accent}`}>{question}</span>}
+    <div
+      className={`flex flex-col items-start ${uiStackField}`}
+      onClick={(e) => e.preventDefault()}
+    >
+      <div className={`flex items-center ${uiGapPair}`}>
+        {question && <span className={`${uiTextSizeSmall} ${accent}`}>{question}</span>}
         <Button
           variant={confirmVariant}
           size={size}

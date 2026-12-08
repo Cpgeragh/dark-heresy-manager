@@ -16,6 +16,7 @@ import {
 import { PRODUCT_LIMITS } from "../constants/productLimits";
 import { useWakeServer } from "../context/useServerWake";
 import { LINK_DEVICE_JOBS } from "../context/wakeJobs";
+import { uiTextSizeBody } from "../ui/styles/textSizeStyles";
 
 interface IdentityRecoveryFormProps {
   flow: IdentityRecoveryFlow;
@@ -67,7 +68,7 @@ export function IdentityRecoveryForm({
         void flow.link(onLinked);
       }}
     >
-      {description && <p className={`${uiTextBody} text-sm lg:text-base`}>{description}</p>}
+      {description && <p className={`${uiTextBody} ${uiTextSizeBody}`}>{description}</p>}
 
       <RecoveryCodeInput
         value={flow.code}

@@ -3,6 +3,7 @@ import { CustomFormFooter } from "./CustomFormFooter";
 import { PickerBody, PickerModal } from "../pickers/PickerModal";
 import { uiStackBody } from "../styles/editableStyles";
 
+import { uiPopupMaxHeight } from "../styles/sizeStyles";
 interface CustomFormShellProps {
   title: string;
   children: ReactNode;
@@ -44,7 +45,7 @@ export function CustomFormShell({
   scrollPositionRef,
   closeLabel,
   closeAriaLabel,
-  maxHeight = "max-h-[92vh]",
+  maxHeight = uiPopupMaxHeight,
   maxWidth,
   bodyClassName = "",
   suspended = false,

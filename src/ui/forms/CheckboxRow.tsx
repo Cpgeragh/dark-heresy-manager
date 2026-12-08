@@ -4,7 +4,10 @@ import { colourInputAccent } from "../styles/colourTokens";
 import { uiTextBody } from "../styles/editableStyles";
 import { uiCornerSmall } from "../styles/shapeStyles";
 import { RequiredMark } from "./RequiredMark";
+import { uiTextSizeBody } from "../styles/textSizeStyles";
 
+import { uiIconSize } from "../styles/iconStyles";
+import { uiGapBeside } from "../styles/gapStyles";
 interface CheckboxRowProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -26,7 +29,7 @@ export function CheckboxRow({
 }: CheckboxRowProps) {
   return (
     <label
-      className={`flex items-start gap-3 text-sm lg:text-base ${uiTextBody} ${
+      className={`flex items-start ${uiGapBeside} ${uiTextSizeBody} ${uiTextBody} ${
         disabled ? "" : "cursor-pointer"
       } ${className}`.trim()}
     >
@@ -36,7 +39,7 @@ export function CheckboxRow({
         disabled={disabled}
         required={required}
         onChange={(event) => onChange(event.target.checked)}
-        className={`mt-0.5 h-4 w-4 shrink-0 lg:mt-1 ${uiCornerSmall} ${colourInputAccent} ${uiFocusRing}`}
+        className={`mt-0.5 ${uiIconSize.px16} shrink-0 lg:mt-1 ${uiCornerSmall} ${colourInputAccent} ${uiFocusRing}`}
       />
       <span>
         {children}

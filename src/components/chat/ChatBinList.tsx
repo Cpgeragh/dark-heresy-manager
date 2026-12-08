@@ -4,6 +4,8 @@ import { CHAT_LIMITS } from "shared-rules";
 import type { ChatSummaryWithId } from "../../types/Firestore";
 import { uiStackList, uiTextMeta, uiTextPlaceholder } from "../../ui/styles/editableStyles";
 import { ChatBinRow } from "./ChatBinRow";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import { uiMessageBlock } from "../../ui/styles/paddingStyles";
 
 interface ChatBinListProps {
   chats: ChatSummaryWithId[];
@@ -22,7 +24,7 @@ export function ChatBinList({ chats, onRestore }: ChatBinListProps) {
         good.
       </p>
       {newestFirst.length === 0 ? (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder} text-center py-10 px-6`}>
+        <p className={`${uiTextSizeBody} ${uiTextPlaceholder} text-center ${uiMessageBlock}`}>
           Nothing has been deleted.
         </p>
       ) : (

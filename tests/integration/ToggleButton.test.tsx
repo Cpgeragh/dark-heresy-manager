@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { describe, expect, it, vi } from "vitest";
 import { ToggleButton, toggleButtonClass } from "../../src/ui/buttons/ToggleButton";
+import { uiButtonSizes } from "../../src/ui/styles/buttonStyles";
 
 const selectedColour = "border-sky-400 bg-sky-500/10 text-sky-300";
 
@@ -51,13 +52,13 @@ describe("ToggleButton", () => {
     expect(button).not.toHaveClass("bg-slate-800");
   });
 
-  it("keeps the size classes the caller passes and calls onClick", async () => {
+  it("keeps the layout classes the caller passes and calls onClick", async () => {
     const onClick = vi.fn();
     render(
       <ToggleButton
         selected={false}
         selectedClassName={selectedColour}
-        className="px-2 py-1 text-xs"
+        className="flex-1 font-medium"
         onClick={onClick}
       >
         Good
@@ -65,9 +66,46 @@ describe("ToggleButton", () => {
     );
 
     const button = screen.getByRole("button", { name: "Good" });
-    expect(button).toHaveClass("px-2", "py-1", "text-xs");
+    expect(button).toHaveClass("flex-1", "font-medium");
     await userEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes the same padding and text size as the Button of that size", () => {
+    for (const size of ["xs", "sm", "md", "lg"] as const) {
+      const { unmount } = render(
+        <ToggleButton selected={false} selectedClassName={selectedColour} size={size}>
+          Good
+        </ToggleButton>
+      );
+      expect(screen.getByRole("button", { name: "Good" })).toHaveClass(
+        ...uiButtonSizes[size].split(" ")
+      );
+      unmount();
+    }
+  });
+
+  it("sets the medium weight itself, so no caller types it", () => {
+    render(
+      <ToggleButton selected={false} selectedClassName={selectedColour}>
+        Good
+      </ToggleButton>
+    );
+
+    expect(screen.getByRole("button", { name: "Good" })).toHaveClass("font-medium");
+    expect(toggleButtonClass(false, selectedColour, "relative")).toContain("font-medium");
+  });
+
+  it("has no size classes when no size is given", () => {
+    render(
+      <ToggleButton selected={false} selectedClassName={selectedColour}>
+        Good
+      </ToggleButton>
+    );
+
+    const button = screen.getByRole("button", { name: "Good" });
+    expect(button.className).not.toMatch(/(^|\s)(px|py)-\d/);
+    expect(button.className).not.toMatch(/(^|\s)text-(xs|sm|base|lg)(\s|$)/);
   });
 
   it("uses the shared press, focus and disabled treatments", () => {
@@ -90,5 +128,11 @@ describe("toggleButtonClass", () => {
     expect(toggleButtonClass(false, selectedColour, "relative")).toContain("border-slate-600");
     expect(toggleButtonClass(true, selectedColour, "relative")).toContain("border-sky-400");
     expect(toggleButtonClass(true, selectedColour, "relative")).toContain("relative");
+  });
+
+  it("gives a radio label the same size as a button of that size", () => {
+    expect(toggleButtonClass(false, selectedColour, "relative", true, "sm")).toContain(
+      uiButtonSizes.sm
+    );
   });
 });

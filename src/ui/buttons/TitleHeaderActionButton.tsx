@@ -2,7 +2,9 @@ import type { ButtonHTMLAttributes } from "react";
 import { colourHoverTextPrimary, colourTextMuted } from "../styles/colourTokens";
 import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../styles/buttonStyles";
 import { uiCorner } from "../styles/shapeStyles";
+import { uiTextSizeHeading } from "../styles/textSizeStyles";
 
+import { uiSquareButtonSize } from "../styles/sizeStyles";
 type TitleHeaderActionButtonProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
 /** Shared borderless action used in centred picker and form headers. */
@@ -16,9 +18,9 @@ export function TitleHeaderActionButton({
     <button
       type={type}
       disabled={disabled}
-      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center ${uiCorner} text-lg ${colourTextMuted} ${
+      className={`inline-flex ${uiSquareButtonSize} shrink-0 items-center justify-center ${uiCorner} ${uiTextSizeHeading} ${colourTextMuted} ${
         disabled ? "" : colourHoverTextPrimary
-      } transition ${uiPressFeedback(!disabled)} ${uiFocusRing} ${uiDisabledControl} lg:text-xl ${className}`.trim()}
+      } transition ${uiPressFeedback(!disabled)} ${uiFocusRing} ${uiDisabledControl} ${className}`.trim()}
       {...props}
     />
   );

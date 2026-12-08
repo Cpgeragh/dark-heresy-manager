@@ -40,6 +40,7 @@ import { colourTextPrimary, colourPageBackground } from "./ui/styles/colourToken
 import { uiMainPadding } from "./ui/styles/editableStyles";
 import { uiWidthPage } from "./ui/styles/widthStyles";
 
+import { uiScreenHeight } from "./ui/styles/sizeStyles";
 const Settings = lazy(loadSettings);
 const CharacterSheet = lazy(loadCharacterSheet);
 const CampaignOverview = lazy(() => import("./pages/CampaignOverview"));
@@ -235,7 +236,7 @@ function AppContent() {
             <UpdateStallNotice />
             <AppCodePreparation shownPath={shownPath} pathname={location.pathname} />
             <CloseChatInboxOnNavigation />
-            <div className={`min-h-screen ${colourPageBackground} ${colourTextPrimary}`}>
+            <div className={`${uiScreenHeight} ${colourPageBackground} ${colourTextPrimary}`}>
               {/* HEADER */}
               <AppHeader currentPath={currentPath} onOpenSettings={() => setSettingsOpen(true)} />
 

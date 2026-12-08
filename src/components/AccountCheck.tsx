@@ -2,6 +2,8 @@ import { useState } from "react";
 import { exportAccountDiagnostics } from "../accountDiagnostics";
 import { Button } from "../ui/buttons/Button";
 import { uiLayerForeground } from "../ui/styles/layerStyles";
+import { uiTextSizeSmall } from "../ui/styles/textSizeStyles";
+import { uiSpaceBeside } from "../ui/styles/marginStyles";
 
 export function AccountCheck() {
   const [message, setMessage] = useState("");
@@ -25,7 +27,7 @@ export function AccountCheck() {
       <Button size="xs" variant="neutral" onClick={copy}>
         Copy account check
       </Button>
-      <span role="status" className="ml-2 text-xs">
+      <span role="status" className={`${uiSpaceBeside} ${uiTextSizeSmall}`}>
         {message}
       </span>
     </div>

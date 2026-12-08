@@ -1,6 +1,14 @@
-import { uiTextLabel, uiLinedCell } from "../styles/editableStyles";
+import { uiTextLabel, uiLinedCell, uiUnderLabel } from "../styles/editableStyles";
 import { colourTextPrimary } from "../styles/colourTokens";
+import {
+  uiTextSizeSmall,
+  uiTextSizeStatCaptionFit,
+  uiTextSizeStatValueFit,
+} from "../styles/textSizeStyles";
+import { uiLineName, uiLineStatValue } from "../styles/typographyStyles";
 
+import { uiValueBoxMinWidth } from "../styles/sizeStyles";
+import { uiTinyBoxPadding } from "../styles/paddingStyles";
 interface StatChipProps {
   label: string;
   value: string | number;
@@ -17,24 +25,24 @@ function StatChipBase({ label, value, size, valueColour = colourTextPrimary }: S
   if (size === "sm") {
     return (
       <div
-        className={`${uiLinedCell} flex min-w-0 flex-col items-center px-[clamp(2px,1vw,6px)] py-0.5 lg:min-w-[38px] lg:px-1.5 [&>span:last-child]:max-w-full [&>span:last-child]:whitespace-nowrap [&>span:last-child]:text-center [&>span:last-child]:!text-[clamp(9px,2.8vw,12px)] [&>span:last-child]:leading-tight lg:[&>span:last-child]:!text-xs`}
+        className={`${uiLinedCell} flex ${uiValueBoxMinWidth} flex-col items-center px-[clamp(2px,1vw,6px)] py-0.5 lg:px-1.5 [&>span:last-child]:max-w-full [&>span:last-child]:whitespace-nowrap [&>span:last-child]:text-center ${uiTextSizeStatValueFit} ${uiLineStatValue}`}
       >
         <span
-          className={`${uiTextLabel} max-w-full whitespace-nowrap text-center !text-[clamp(8px,2.5vw,10px)] leading-tight lg:!text-xs`}
+          className={`${uiTextLabel} max-w-full whitespace-nowrap text-center ${uiTextSizeStatCaptionFit} ${uiLineName}`}
         >
           {label}
         </span>
-        <span className={`text-xs font-code ${valueColour} mt-0.5`}>{displayValue}</span>
+        <span className={`${uiTextSizeSmall} ${valueColour} ${uiUnderLabel}`}>{displayValue}</span>
       </div>
     );
   }
 
   return (
     <div
-      className={`${uiLinedCell} flex flex-col items-center px-2 py-0.5 min-w-[36px] lg:min-w-[44px]`}
+      className={`${uiLinedCell} flex flex-col items-center ${uiTinyBoxPadding} ${uiValueBoxMinWidth}`}
     >
       <span className={uiTextLabel}>{label}</span>
-      <span className={`text-xs lg:text-sm font-code ${valueColour} mt-0.5`}>{displayValue}</span>
+      <span className={`${uiTextSizeSmall} ${valueColour} ${uiUnderLabel}`}>{displayValue}</span>
     </div>
   );
 }

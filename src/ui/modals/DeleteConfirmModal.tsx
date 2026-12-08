@@ -3,8 +3,9 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { colourAmberPlain } from "../styles/colourTokens";
-import { editableInputClass, uiStackList, uiTextError } from "../styles/editableStyles";
+import { editableInputClass, uiStackList, uiTextErrorLine } from "../styles/editableStyles";
 import { ConfirmModal } from "./ConfirmModal";
+import { uiTextSizeSmall } from "../styles/textSizeStyles";
 
 interface DeleteConfirmModalProps {
   title: string;
@@ -48,11 +49,11 @@ export function DeleteConfirmModal({
       onCancel={onCancel}
     >
       {details}
-      {error && <span className={`text-xs ${uiTextError}`}>{error}</span>}
+      {error && <span className={uiTextErrorLine}>{error}</span>}
       <div className={uiStackList}>
         <label
           htmlFor={inputId}
-          className={`block text-center text-xs lg:text-sm ${colourAmberPlain}`}
+          className={`block text-center ${uiTextSizeSmall} ${colourAmberPlain}`}
         >
           {typedLabel}
         </label>

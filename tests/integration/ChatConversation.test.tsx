@@ -8,6 +8,7 @@ import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
 import type { ChatMessage, ChatSummaryWithId } from "../../src/types/Firestore";
 import { uiButtonRowEnd } from "../../src/ui/styles/editableStyles";
+import { uiPageGutter } from "../../src/ui/styles/paddingStyles";
 
 const useChatMessagesMock = vi.fn();
 vi.mock("../../src/hooks/useChatMessages", () => ({
@@ -150,14 +151,14 @@ describe("ChatConversation", () => {
     renderConversation();
 
     const wrapper = screen.getByPlaceholderText("Message Marcus…").parentElement?.parentElement;
-    expect(wrapper).toHaveClass("px-4", "pt-2", "pb-4");
+    expect(wrapper).toHaveClass("px-4", "mt-2", "mb-2");
   });
 
   it("lays the Export chat and Move to Recently Deleted buttons out in the shared end row", () => {
     renderConversation();
 
     const row = screen.getByRole("button", { name: "Export chat" }).parentElement;
-    expect(row).toHaveClass(...uiButtonRowEnd.split(" "), "px-4", "pt-2");
+    expect(row).toHaveClass(...uiButtonRowEnd.split(" "), "px-4", "mt-2");
     expect(row).toContainElement(screen.getByRole("button", { name: "Move to Recently Deleted" }));
   });
 
@@ -331,6 +332,9 @@ describe("ChatConversation", () => {
     });
 
     expect(screen.getByText(/Nobody has claimed this character yet/)).toBeInTheDocument();
+    expect(screen.getByText(/Nobody has claimed this character yet/)).toHaveClass(
+      ...uiPageGutter.split(" ")
+    );
     expect(screen.queryByRole("button", { name: "Send" })).not.toBeInTheDocument();
     expect(useChatMessagesMock).toHaveBeenCalledWith("dm-1", null, null);
   });

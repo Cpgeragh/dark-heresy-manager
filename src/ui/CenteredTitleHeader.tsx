@@ -6,6 +6,7 @@ import {
   uiPanelEdgePadding,
   uiThreePartRow,
 } from "./styles/editableStyles";
+import { uiTextSizeBody, uiTextSizeLarge } from "./styles/textSizeStyles";
 
 interface CenteredTitleHeaderProps {
   as?: "h1" | "h2";
@@ -24,7 +25,7 @@ export function CenteredTitleHeader({
   size = "modal",
   title,
 }: CenteredTitleHeaderProps) {
-  const titleSizeClass = size === "page" ? "text-base lg:text-lg" : "text-sm lg:text-base";
+  const titleSizeClass = size === "page" ? uiTextSizeLarge : uiTextSizeBody;
 
   return (
     <div

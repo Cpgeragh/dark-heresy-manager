@@ -13,34 +13,49 @@ import {
   uiTextPlaceholder,
   uiStackBody,
   uiStackList,
+  uiCardHeaderPadding,
 } from "../styles/editableStyles";
 import { ModalHeader } from "../modals/ModalHeader";
 import { ModalShell } from "../modals/ModalShell";
-import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../styles/buttonStyles";
+import {
+  uiDisabledControl,
+  uiFocusRing,
+  uiPressFeedback,
+  uiButtonSizes,
+} from "../styles/buttonStyles";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { CHARACTER_SAVE_JOBS } from "../../context/wakeJobs";
 import { useWakeServer } from "../../context/useServerWake";
 import { colourPickerCustomAction } from "../styles/colourTokens";
 import { uiCorner } from "../styles/shapeStyles";
 import { uiWidthLarge } from "../styles/widthStyles";
+import { uiTextSizeBody } from "../styles/textSizeStyles";
+import { uiWeightBold } from "../styles/typographyStyles";
+import { uiPanelBodyPadding, uiMessageBlock, uiPageGutter } from "../styles/paddingStyles";
 
+import { uiPopupMaxHeight, uiPopupFixedHeight } from "../styles/sizeStyles";
+import { uiBorderLine } from "../styles/borderStyles";
 export function PickerBody({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`p-4 lg:p-5 ${uiStackBody} ${className}`.trim()} {...props} />;
+  return <div className={`${uiPanelBodyPadding} ${uiStackBody} ${className}`.trim()} {...props} />;
 }
 
 /** The padded stack that holds a picker's rows. */
 export function PickerList({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`${uiStackList} p-3 lg:p-4 ${className}`.trim()} {...props} />;
+  return <div className={`${uiStackList} ${uiCardHeaderPadding} ${className}`.trim()} {...props} />;
 }
 
 /** The message a picker shows in place of its rows when nothing matches. */
 export function PickerEmptyMessage({ children = "No matches." }: { children?: ReactNode }) {
   return (
-    <p className={`p-4 lg:p-5 text-sm lg:text-base ${uiTextPlaceholder} text-center`}>{children}</p>
+    <p
+      className={`${uiMessageBlock} ${uiPageGutter} ${uiTextSizeBody} ${uiTextPlaceholder} text-center`}
+    >
+      {children}
+    </p>
   );
 }
 
-const pickerFixedHeight = "h-[85vh]";
+const pickerFixedHeight = uiPopupFixedHeight;
 
 export type PickerCustomActionProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
@@ -53,10 +68,10 @@ export function PickerCustomAction({
   return (
     <button
       type={type}
-      className={`group ${uiInlineRow} w-full justify-center ${uiCorner} border ${colourPickerCustomAction} py-2.5 text-sm transition ${uiDisabledControl} lg:text-base ${uiPressFeedback(!props.disabled)} ${uiFocusRing} ${className}`.trim()}
+      className={`group ${uiInlineRow} w-full justify-center ${uiCorner} ${uiBorderLine} ${colourPickerCustomAction} ${uiButtonSizes.md} transition ${uiDisabledControl} ${uiPressFeedback(!props.disabled)} ${uiFocusRing} ${className}`.trim()}
       {...props}
     >
-      <span className="font-bold" style={{ WebkitTextStroke: "0.35px currentColor" }}>
+      <span className={uiWeightBold} style={{ WebkitTextStroke: "0.35px currentColor" }}>
         {children}
       </span>
     </button>
@@ -91,7 +106,7 @@ interface Props {
    * Use for "Add Custom …" buttons or specialisation confirm forms.
    */
   footer?: ReactNode;
-  /** Override the container max-height. Defaults to "max-h-[85vh]". */
+  /** Override the container max-height. Defaults to the shared pop-up height. */
   maxHeight?: string;
   /** Keeps the pop-up the same height on every tab, so switching tabs never resizes it. */
   fixedHeight?: boolean;
@@ -123,7 +138,7 @@ export function PickerModal({
   hideSearch = false,
   filterRow,
   footer,
-  maxHeight = "max-h-[85vh]",
+  maxHeight = uiPopupMaxHeight,
   fixedHeight = false,
   maxWidth = uiWidthLarge,
   scrollPositionRef,

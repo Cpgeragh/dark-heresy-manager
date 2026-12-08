@@ -20,7 +20,11 @@ import {
 } from "../ui/styles/colourTokens";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiStepperField } from "../ui/styles/fieldStyles";
+import { uiTextSizeNumber, uiTextSizeStepperSymbol } from "../ui/styles/textSizeStyles";
+import { uiLineFit, uiWeightBold, uiWeightStrong } from "../ui/styles/typographyStyles";
 
+import { uiCounterSize } from "../ui/styles/sizeStyles";
+import { uiCornerRound } from "../ui/styles/shapeStyles";
 interface StepperProps {
   value: number;
   min?: number;
@@ -86,17 +90,17 @@ export function Stepper({
     [editable, min, max, value, onChange]
   );
 
-  const btnClass = `flex items-center justify-center h-full w-7 sm:w-8 lg:w-10 text-lg lg:text-2xl font-bold leading-none pt-0.5 transition select-none ${
+  const btnClass = `flex items-center justify-center h-full ${uiCounterSize.stepper.button} ${uiTextSizeStepperSymbol} ${uiWeightBold} ${uiLineFit} pt-0.5 transition select-none ${
     editable ? `${uiStepButtonColour} ${uiFocusRingInset}` : uiStepButtonDisabled
   }`;
   const dividerClass = `h-full w-px ${editable ? colourControlDivider : colourControlDividerDisabled}`;
-  const valueClass = `flex items-center justify-center h-full min-w-7 sm:min-w-8 lg:min-w-10 px-1.5 text-center text-xl lg:text-2xl font-semibold font-code select-none transition-colors ${
+  const valueClass = `flex items-center justify-center h-full ${uiCounterSize.stepper.value} px-1.5 text-center ${uiTextSizeNumber} ${uiWeightStrong} select-none transition-colors ${
     dangerClassName || colourTextPrimary
   }`;
 
   return (
     <div
-      className={`inline-flex items-center h-7 sm:h-8 lg:h-10 rounded-full border-2 overflow-hidden ${colourControlShadow} ${
+      className={`inline-flex items-center ${uiCounterSize.stepper.pill} ${uiCornerRound} border-2 overflow-hidden ${colourControlShadow} ${
         editable ? colourControlSurface : colourControlSurfaceDisabled
       }`}
     >

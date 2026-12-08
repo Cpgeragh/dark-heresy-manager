@@ -14,6 +14,7 @@ import { RangedCard } from "../weapons/RangedCard";
 import { MeleeCard } from "../weapons/MeleeCard";
 import { isInstalled } from "../../../utils/cyberneticInstalled";
 import { uiWidthMedium } from "../../../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../../../ui/styles/textSizeStyles";
 
 type WeaponChoice = { id: string; type: "ranged" | "melee"; name: string };
 
@@ -71,7 +72,7 @@ export function ConcealedWeaponBionicInstaller({
       }
     >
       <PickerBody>
-        <p className={`text-sm lg:text-base ${uiTextBody}`}>
+        <p className={`${uiTextSizeBody} ${uiTextBody}`}>
           {selectingArm
             ? "Choose the existing Bionic Arm that will house the weapon."
             : "Choose an unmodified pistol or one-handed melee weapon."}

@@ -19,7 +19,13 @@ import { uiThreePartRow, uiInlineRowEnd } from "../../ui/styles/editableStyles";
 import { uiCorner } from "../../ui/styles/shapeStyles";
 import { uiIconSize } from "../../ui/styles/iconStyles";
 import { uiWidthSmall } from "../../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import { uiPanelBodyPadding } from "../../ui/styles/paddingStyles";
 
+import { uiSquareButtonSize } from "../../ui/styles/sizeStyles";
+import { uiGapBeside } from "../../ui/styles/gapStyles";
+import { uiBorderLine } from "../../ui/styles/borderStyles";
+import { uiBackdropBlur } from "../../ui/styles/layerStyles";
 interface ToastItemProps {
   toast: Toast;
 }
@@ -56,10 +62,10 @@ export function ToastItem({ toast }: ToastItemProps) {
       aria-atomic="true"
       className={`
         ${toastColours[toast.type]}
-        border ${uiCorner} p-4 ${colourShadowRaised}
-        backdrop-blur-sm
+        ${uiBorderLine} ${uiCorner} ${uiPanelBodyPadding} ${colourShadowRaised}
+        ${uiBackdropBlur.page}
         animate-slide-in-right
-        ${uiThreePartRow} gap-3 overflow-hidden
+        ${uiThreePartRow} ${uiGapBeside} overflow-hidden
         w-full ${uiWidthSmall}
       `}
     >
@@ -67,7 +73,7 @@ export function ToastItem({ toast }: ToastItemProps) {
       <div className="flex h-8 items-center justify-center">{icons[toast.type]}</div>
 
       {/* Message */}
-      <div className="min-w-0 whitespace-pre-wrap break-words text-center text-sm">
+      <div className={`min-w-0 whitespace-pre-wrap break-words text-center ${uiTextSizeBody}`}>
         {toast.message}
       </div>
 
@@ -77,7 +83,7 @@ export function ToastItem({ toast }: ToastItemProps) {
           <button
             type="button"
             onClick={handleCopy}
-            className={`inline-flex h-8 w-8 items-center justify-center ${uiCorner} transition ${colourHoverToastControl} ${uiPressFeedback()} ${uiFocusRing}`}
+            className={`inline-flex ${uiSquareButtonSize} items-center justify-center ${uiCorner} transition ${colourHoverToastControl} ${uiPressFeedback()} ${uiFocusRing}`}
             aria-label="Copy message to clipboard"
             title="Copy to clipboard"
           >
@@ -92,7 +98,7 @@ export function ToastItem({ toast }: ToastItemProps) {
         <button
           type="button"
           onClick={handleDismiss}
-          className={`inline-flex h-8 w-8 items-center justify-center ${uiCorner} transition ${colourHoverToastControl} ${uiPressFeedback()} ${uiFocusRing} lg:h-9 lg:w-9`}
+          className={`inline-flex ${uiSquareButtonSize} items-center justify-center ${uiCorner} transition ${colourHoverToastControl} ${uiPressFeedback()} ${uiFocusRing}`}
           aria-label="Dismiss notification"
           title="Dismiss"
         >

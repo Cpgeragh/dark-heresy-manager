@@ -12,10 +12,11 @@ import {
 } from "../../services/characterService";
 import {
   uiInlineRow,
-  uiTextError,
   uiTextPlaceholder,
   uiTextMeta,
   uiStackField,
+  uiTextErrorLine,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { DividedListRow } from "../../ui/DividedList";
 import { colourSuccessPlain, colourTextPrimary } from "../../ui/styles/colourTokens";
@@ -38,6 +39,11 @@ import { PortraitUpload } from "../../components/PortraitUpload";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { uiIconSize } from "../../ui/styles/iconStyles";
 import { uiWidthSmall } from "../../ui/styles/widthStyles";
+import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
+import { uiLineName, uiWeightStrong } from "../../ui/styles/typographyStyles";
+import { uiPanelBodyPadding } from "../../ui/styles/paddingStyles";
+import { uiGapBeside } from "../../ui/styles/gapStyles";
 
 function formatAction(action: ClaimLogAction): string {
   switch (action) {
@@ -184,8 +190,8 @@ export function CharacterRow({
         to={`/campaign/${campaignId}/character/${characterId}`}
         className="relative block"
       >
-        <div className="flex items-center gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className={`flex items-center ${uiGapBeside}`}>
+          <div className={`flex min-w-0 flex-1 items-center ${uiGapBeside}`}>
             <PortraitUpload
               campaignId={campaignId}
               characterId={characterId}
@@ -194,11 +200,11 @@ export function CharacterRow({
             />
             <div className="min-w-0">
               <span
-                className={`font-semibold ${colourTextPrimary} text-sm lg:text-base leading-tight`}
+                className={`${uiWeightStrong} ${colourTextPrimary} ${uiTextSizeBody} ${uiLineName}`}
               >
                 {characterName}
               </span>
-              <p className="text-xs lg:text-sm mt-0.5">
+              <p className={`${uiTextSizeSmall} ${uiUnderLabel}`}>
                 {userId ? (
                   <span className={colourSuccessPlain}>Claimed</span>
                 ) : (
@@ -293,13 +299,13 @@ export function CharacterRow({
           className={`${uiWidthSmall} overflow-y-auto`}
         >
           <ModalHeader title="History" onClose={() => setHistoryRequested(false)} />
-          <div className={`p-4 lg:p-5 ${uiStackField}`}>
+          <div className={`${uiPanelBodyPadding} ${uiStackField}`}>
             {logsError ? (
-              <p className={`text-xs lg:text-sm ${uiTextError}`}>
-                Unable to load character history.
-              </p>
+              <p className={uiTextErrorLine}>Unable to load character history.</p>
             ) : logs.length === 0 ? (
-              <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>No history yet.</p>
+              <EmptyListMessage flush size="small">
+                No history yet.
+              </EmptyListMessage>
             ) : (
               logs.map((log) => (
                 <p key={log.id} className={uiTextMeta}>

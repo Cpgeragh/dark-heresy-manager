@@ -8,6 +8,7 @@ import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../styles/butto
 import { uiCorner } from "../styles/shapeStyles";
 import { uiIconSize } from "../styles/iconStyles";
 
+import { uiSquareButtonSize } from "../styles/sizeStyles";
 export type CloseButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "aria-label" | "children"
@@ -27,7 +28,7 @@ export function CloseButton({
       type={type}
       aria-label={ariaLabel}
       disabled={disabled}
-      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center ${uiCorner} ${colourTextMuted} ${
+      className={`inline-flex ${uiSquareButtonSize} shrink-0 items-center justify-center ${uiCorner} ${colourTextMuted} ${
         disabled ? "" : colourHoverTextPrimary
       } transition ${uiPressFeedback(!disabled)} ${uiFocusRing} ${uiDisabledControl} ${className}`.trim()}
       {...props}

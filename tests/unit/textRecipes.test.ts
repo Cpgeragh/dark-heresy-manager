@@ -44,7 +44,7 @@ describe("shared text recipes", () => {
   });
 
   it("builds the threshold number from the amber text colour", () => {
-    expect(uiThresholdValue).toBe(`font-code text-sm lg:text-base font-bold ${colourAmberPlain}`);
+    expect(uiThresholdValue).toBe(`text-sm lg:text-base font-bold ${colourAmberPlain}`);
   });
 
   it("keeps the primary text colour in one token", () => {
@@ -138,7 +138,7 @@ describe("shared text recipes", () => {
       /text-xs lg:text-sm \$\{uiTextBody\} bg-slate-800\/60 rounded p-3 lg:p-4 leading-relaxed/,
       /text-xs lg:text-sm \$\{colourMetadataLabelText\}/,
       /text-xs \$\{colourMetadataLabelText\} lg:text-sm/,
-      /font-code text-sm lg:text-base font-bold text-amber-400/,
+      /text-sm lg:text-base font-bold text-amber-400/,
     ];
     const offenders: string[] = [];
 

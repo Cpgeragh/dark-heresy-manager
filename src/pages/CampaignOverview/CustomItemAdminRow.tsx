@@ -12,6 +12,8 @@ import {
   uiSection,
   uiSplitRowTop,
   uiTextError,
+  uiTextErrorLine,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { ConfirmInline } from "../../ui/forms/ConfirmInline";
 import { ArchiveCustomItemButton } from "../../ui/forms/ArchiveCustomItemButton";
@@ -29,6 +31,8 @@ import { useCustomItemLibraryActions } from "../../hooks/useCustomItemLibraryAct
 import { CUSTOM_ITEM_CATEGORY_LABELS } from "../../constants/customItems";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { colourMetadataLabelText, colourTextPrimary } from "../../ui/styles/colourTokens";
+import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiCapsLabel, uiWeightMedium } from "../../ui/styles/typographyStyles";
 
 type ManagementBusyAction = "restore" | "delete";
 type PreflightState = {
@@ -38,12 +42,14 @@ type PreflightState = {
 };
 
 function impactDetails(state: PreflightState) {
-  if (state.error) return <span className={`text-xs ${uiTextError}`}>{state.error}</span>;
+  if (state.error) return <span className={uiTextErrorLine}>{state.error}</span>;
   if (!state.result) return null;
   return (
     <span
       className={
-        state.result.safe ? `text-xs ${colourMetadataLabelText}` : `text-xs ${uiTextError}`
+        state.result.safe
+          ? `${uiTextSizeSmall} ${colourMetadataLabelText}`
+          : `${uiTextSizeSmall} ${uiTextError}`
       }
     >
       {state.result.safe
@@ -142,13 +148,15 @@ export function CustomItemAdminRow({
       <div className={uiSplitRowTop}>
         <div className="min-w-0">
           <div className={`${uiChipRow} items-center`}>
-            <span className={`text-sm font-medium ${colourTextPrimary}`}>{item.name}</span>
-            <Chip colour="slate" className="uppercase tracking-wide">
+            <span className={`${uiTextSizeBody} ${uiWeightMedium} ${colourTextPrimary}`}>
+              {item.name}
+            </span>
+            <Chip colour="slate" className={uiCapsLabel}>
               {CUSTOM_ITEM_CATEGORY_LABELS[item.category]}
             </Chip>
             <StatusBadge status={item.status} />
           </div>
-          <p className={`text-xs ${colourMetadataLabelText} mt-0.5`}>
+          <p className={`${uiTextSizeSmall} ${colourMetadataLabelText} ${uiUnderLabel}`}>
             {item.creator.characterName ?? "Unknown character"}
           </p>
         </div>

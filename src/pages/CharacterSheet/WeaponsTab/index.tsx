@@ -50,7 +50,6 @@ import {
 import { SectionHeader } from "../../../ui/SectionHeader";
 import {
   uiSectionColumns,
-  uiTextPlaceholder,
   uiStackSection,
   uiStackPage,
   uiSplitRow,
@@ -87,6 +86,7 @@ import {
   getRangedSlots,
   MAX_GRENADE_TYPES,
 } from "./weaponInventoryModel";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1539,7 +1539,7 @@ export function WeaponsTab({
           </div>
 
           {allRangedEntries.length === 0 && !showCustomRanged && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No ranged weapons.</p>
+            <EmptyListMessage flush>No ranged weapons.</EmptyListMessage>
           )}
 
           {rangedRows}
@@ -1578,7 +1578,7 @@ export function WeaponsTab({
           </div>
 
           {allMeleeEntries.length === 0 && !showCustomMelee && (
-            <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No melee weapons.</p>
+            <EmptyListMessage flush>No melee weapons.</EmptyListMessage>
           )}
 
           {meleeRows}
@@ -1616,9 +1616,7 @@ export function WeaponsTab({
         </div>
 
         {allGrenadeEntries.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-            No grenades or mines carried.
-          </p>
+          <EmptyListMessage flush>No grenades or mines carried.</EmptyListMessage>
         )}
 
         <IndependentCardGrid items={grenadeRows} />
@@ -1645,7 +1643,7 @@ export function WeaponsTab({
         </div>
 
         {(shields ?? []).length === 0 && archeotechShieldItems.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No shields carried.</p>
+          <EmptyListMessage flush>No shields carried.</EmptyListMessage>
         )}
 
         <IndependentCardGrid items={shieldRows} />

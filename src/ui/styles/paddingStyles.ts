@@ -1,0 +1,40 @@
+// src/ui/styles/paddingStyles.ts
+// The paddings shared by more than one screen. The card paddings (`uiCardHeaderPadding` and
+// `uiCardBodyPadding`) and the window edge bar (`uiPanelEdgePadding`) are in editableStyles.ts, and
+// the padding of each button size is in `uiButtonSizes` in buttonStyles.ts.
+
+/** The padding inside the body of a pop-up, and inside a card body on the welcome screen. */
+export const uiPanelBodyPadding = "p-4 lg:p-5";
+
+/** The room above and below a message that stands in the middle of an area: an error or an empty list. */
+export const uiMessageBlock = "py-10";
+
+/** The indent after a vertical line, such as the quote bar on a career or the divider beside thresholds. */
+export const uiLineIndent = "pl-3";
+
+/** The padding of a small characteristic or movement value box. */
+export const uiCompactCellPadding = "py-1 lg:py-1.5 px-0.5 lg:px-1";
+
+/** The padding of one of the three experience totals. */
+export const uiSummaryCellPadding = "p-2 sm:p-3 lg:p-4";
+
+/** The extra room above a row of buttons or inputs that sits under a group of fields. */
+export const uiRowBelowFields = "pt-1";
+
+/** The side inset of each column in the chat window: the messages, the buttons and the input. */
+export const uiChatColumnPadding = "px-4";
+
+/** The padding of a large text box, and of a chat bubble, which sits beside one. */
+export const uiFieldPaddingLarge = "px-3 lg:px-4 py-2 lg:py-2.5";
+
+/** The side padding of the page, shared by the top bar and the content under it. */
+export const uiPageGutter = "px-4 lg:px-6";
+
+/** The padding of a control-sized chip, and of the small boxes that match one. */
+export const uiChipControlPadding = "px-2.5 py-1 lg:px-3 lg:py-1.5";
+
+/** The padding of the smallest box that holds a value or a label: the extra small button, the count badge and a stat box. */
+export const uiTinyBoxPadding = "px-2 py-0.5";
+
+/** The vertical inset of a list, a container or a short row that has no padding of its own. */
+export const uiInsetY = "py-2";

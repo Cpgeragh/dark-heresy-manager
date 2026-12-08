@@ -25,7 +25,6 @@ import {
   uiInfoModalWrapper,
   uiTextLabel,
   uiTextBody,
-  uiTextPlaceholder,
   uiTextDescription,
   uiThresholdValue,
   uiStackSection,
@@ -34,6 +33,7 @@ import {
   uiStackPage,
   uiStackBody,
   uiDesktopColumnDivider,
+  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
@@ -63,6 +63,11 @@ import {
 } from "./corruptionUi";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { uiWidthContent } from "../../ui/styles/widthStyles";
+import { uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
+import { uiCapsLabel } from "../../ui/styles/typographyStyles";
+import { uiLineIndent } from "../../ui/styles/paddingStyles";
+import { uiGapPair } from "../../ui/styles/gapStyles";
 
 interface CorruptionPanelProps {
   corruption?: CorruptionBlock;
@@ -110,7 +115,7 @@ function CorruptionStatusChips({ points }: { points: number }) {
         totalWidth={CORRUPTION_TIMELINE_TOTAL_WIDTH}
       />
 
-      <div className="flex justify-center items-center gap-1.5">
+      <div className={`flex justify-center items-center ${uiGapPair}`}>
         <Chip size="lg" colour={corruptionDegreeChipColour(entry)}>
           {entry.degree}
         </Chip>
@@ -124,7 +129,7 @@ function CorruptionStatusChips({ points }: { points: number }) {
 
       {entry.terminal ? (
         <p
-          className={`text-center text-xs lg:text-sm uppercase tracking-wide ${colourTerminalText} ${uiDividerSection}`}
+          className={`text-center ${uiTextSizeSmall} ${uiCapsLabel} ${colourTerminalText} ${uiDividerSection}`}
         >
           Character removed from play
         </p>
@@ -136,7 +141,7 @@ function CorruptionStatusChips({ points }: { points: number }) {
               <Chip colour={corruptionDegreeChipColour(entry)}>
                 Malignancy Test Modifier: {entry.malignancyModifier}
               </Chip>
-              <span className="inline-flex items-center gap-1">
+              <span className={`inline-flex items-center ${uiGapPair}`}>
                 <Chip colour={corruptionDegreeChipColour(entry)}>
                   Mutation Level: {corruptionMutationLevelLabel(entry)}
                 </Chip>
@@ -149,11 +154,13 @@ function CorruptionStatusChips({ points }: { points: number }) {
               </span>
             </div>
           </div>
-          <div className={`flex flex-col items-center ${uiStackField} ${uiDividerLeft} pl-3`}>
+          <div
+            className={`flex flex-col items-center ${uiStackField} ${uiDividerLeft} ${uiLineIndent}`}
+          >
             <span className={uiTextLabel}>Thresholds</span>
-            <div className="flex flex-col items-center gap-1">
+            <div className={`flex flex-col items-center ${uiStackField}`}>
               {nextMalignancyTest !== undefined && (
-                <p className={`text-xs lg:text-sm ${uiTextBody} text-center`}>
+                <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
                   <span className={uiThresholdValue}>{nextMalignancyTest - safePoints}</span> pt
                   {nextMalignancyTest - safePoints === 1 ? "" : "s"} until Malignancy Test{" "}
                   <span onClick={(event) => event.stopPropagation()} className={uiInfoModalWrapper}>
@@ -167,7 +174,7 @@ function CorruptionStatusChips({ points }: { points: number }) {
                 </p>
               )}
               {nextDegree && (
-                <p className={`text-xs lg:text-sm ${uiTextBody} text-center`}>
+                <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
                   <span className={uiThresholdValue}>{nextDegree.min - safePoints}</span> pt
                   {nextDegree.min - safePoints === 1 ? "" : "s"} until {nextDegree.degree}
                 </p>
@@ -267,7 +274,7 @@ function MalignanciesList({
     );
   }
 
-  return <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No malignancies recorded.</p>;
+  return <EmptyListMessage flush>No malignancies recorded.</EmptyListMessage>;
 }
 
 function MutationsList({
@@ -284,7 +291,7 @@ function MutationsList({
   emptyLabel: string;
 }) {
   if (mutations.length === 0) {
-    return <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>{emptyLabel}</p>;
+    return <EmptyListMessage flush>{emptyLabel}</EmptyListMessage>;
   }
   return (
     <div className={uiStackList}>
@@ -507,15 +514,17 @@ export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPa
   return (
     <div className={uiStackPage}>
       <div className={`flex flex-col items-center ${uiStackSection}`}>
-        <div className="inline-flex flex-col items-center gap-2">
+        <div className="inline-flex flex-col items-center">
           <FormLabel as="span">Points</FormLabel>
-          <Stepper
-            value={value.points}
-            max={100}
-            editable={editable}
-            onChange={handlePointsChange}
-            dangerClassName={corruptionStepperClass(getCorruptionTrackEntry(value.points))}
-          />
+          <div className={uiUnderLabel}>
+            <Stepper
+              value={value.points}
+              max={100}
+              editable={editable}
+              onChange={handlePointsChange}
+              dangerClassName={corruptionStepperClass(getCorruptionTrackEntry(value.points))}
+            />
+          </div>
         </div>
         <CorruptionStatusChips points={value.points} />
       </div>

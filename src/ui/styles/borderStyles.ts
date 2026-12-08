@@ -1,0 +1,15 @@
+// src/ui/styles/borderStyles.ts
+// The lines drawn round or along the edge of a box. A line with its colour and a gap beside it is a
+// divider (`uiDividerTop`, `uiDividerBottom` and `uiDividerLeft` in editableStyles.ts), and the
+// corners are in shapeStyles.ts.
+
+import { colourAccentBar } from "./colourTokens";
+
+/** The one thin line round a box. Its colour is added beside it. */
+export const uiBorderLine = "border";
+
+/** The thin line along the right edge of a panel, such as the side menu. */
+export const uiBorderRight = "border-r";
+
+/** The red bar along the left edge of a heading or a quotation. */
+export const uiAccentBar = `border-l-2 ${colourAccentBar}`;

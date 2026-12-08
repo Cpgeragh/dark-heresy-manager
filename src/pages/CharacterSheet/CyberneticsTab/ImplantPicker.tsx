@@ -30,6 +30,7 @@ import {
   uiStackField,
   editableInputClass,
   uiButtonRow,
+  uiPanelEdgePadding,
 } from "../../../ui/styles/editableStyles";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import { formatMoneyInput } from "../../../ui/format/moneyFormat";
@@ -51,6 +52,8 @@ import { AssignedItemPickScreen } from "../../../ui/pickers/AssignedItemPickScre
 import { AssignedOnAddNote } from "../../../ui/pickers/AssignedOnAddNote";
 import { FormLabel } from "../../../ui/forms/FormLabel";
 import { uiWidthMedium } from "../../../ui/styles/widthStyles";
+import { uiTextSizeBody, uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
+import { uiSpaceBelow } from "../../../ui/styles/marginStyles";
 
 interface Props {
   editable?: boolean;
@@ -198,7 +201,7 @@ export function ImplantPicker({
           </div>
         </PickerBody>
 
-        <div className={`${uiTwoColumnGrid} px-4 lg:px-5 py-3 lg:py-4`}>
+        <div className={`${uiTwoColumnGrid} ${uiPanelEdgePadding}`}>
           <Button
             onClick={() => {
               onSelect(
@@ -250,7 +253,7 @@ export function ImplantPicker({
         <ModalHeader title={selected.name} onClose={resetPicker} />
 
         <PickerList>
-          <p className={`text-sm lg:text-base ${uiTextBody}`}>Select installation side:</p>
+          <p className={`${uiTextSizeBody} ${uiTextBody}`}>Select installation side:</p>
           {options.map((opt) => (
             <PickerCard
               key={opt.label}
@@ -261,7 +264,7 @@ export function ImplantPicker({
           ))}
         </PickerList>
 
-        <div className="px-4 lg:px-5 py-3 lg:py-4">
+        <div className={uiPanelEdgePadding}>
           <Button fullWidth variant="neutral" onClick={resetPicker}>
             Back
           </Button>
@@ -283,7 +286,7 @@ export function ImplantPicker({
 
         <PickerBody>
           {location && (
-            <div className={`${uiInlineRow} text-xs lg:text-sm ${uiTextBody}`}>
+            <div className={`${uiInlineRow} ${uiTextSizeSmall} ${uiTextBody}`}>
               <span>Installing on:</span>
               <Chip colour="slate">
                 {location.map((item) => ARMOUR_LOCATION_LABELS[item]).join(" & ")}
@@ -292,7 +295,7 @@ export function ImplantPicker({
           )}
 
           <div>
-            <p className={`text-sm lg:text-base ${uiTextBody} mb-2`}>
+            <p className={`${uiTextSizeBody} ${uiTextBody} ${uiSpaceBelow}`}>
               Select craftsmanship quality:
             </p>
             <div className={uiButtonRow}>
@@ -301,7 +304,8 @@ export function ImplantPicker({
                   key={q}
                   selected={craftsmanship === q}
                   selectedClassName={CRAFTSMANSHIP_STYLE[q]}
-                  className="flex-1 py-1.5 lg:py-2 text-sm lg:text-base font-medium"
+                  size="md"
+                  className="flex-1"
                   onClick={() => setCraftsmanship(q)}
                 >
                   {q}
@@ -322,7 +326,7 @@ export function ImplantPicker({
           />
         </PickerBody>
 
-        <div className={`${uiTwoColumnGrid} px-4 lg:px-5 py-3 lg:py-4`}>
+        <div className={`${uiTwoColumnGrid} ${uiPanelEdgePadding}`}>
           <Button
             onClick={() => {
               if (selected.id === "ih-concealed-weapon-bionic") {

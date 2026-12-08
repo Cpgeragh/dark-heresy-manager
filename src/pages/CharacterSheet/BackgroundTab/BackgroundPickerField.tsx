@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
 import { Button } from "../../../ui/buttons/Button";
-import { uiSectionShell, uiSplitRow, uiTextPlaceholder } from "../../../ui/styles/editableStyles";
+import {
+  uiSectionShell,
+  uiSplitRow,
+  uiTextPlaceholder,
+  uiUnderLabel,
+} from "../../../ui/styles/editableStyles";
 import { FormLabel } from "../../../ui/forms/FormLabel";
+import { uiTextSizeBody } from "../../../ui/styles/textSizeStyles";
+import { uiFieldPaddingLarge, uiChipControlPadding } from "../../../ui/styles/paddingStyles";
 
+import { uiTouchHeight } from "../../../ui/styles/sizeStyles";
+import { uiGapPair } from "../../../ui/styles/gapStyles";
 interface BackgroundPickerFieldProps {
   label: string;
   selected: boolean;
@@ -28,9 +37,9 @@ export function BackgroundPickerField({
   compact = false,
 }: BackgroundPickerFieldProps) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col">
       <div className={uiSplitRow}>
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className={`flex min-w-0 items-center ${uiGapPair}`}>
           <FormLabel as="span">{label}</FormLabel>
           {info}
         </div>
@@ -46,16 +55,16 @@ export function BackgroundPickerField({
           </Button>
         )}
       </div>
-      <div className={uiSectionShell + " overflow-hidden"}>
+      <div className={`${uiUnderLabel} ${uiSectionShell} overflow-hidden`}>
         <div
           className={
             compact
-              ? "min-h-9 px-2.5 py-1.5 lg:px-3 lg:py-2"
-              : "min-h-11 px-3 py-2.5 lg:px-4 lg:py-3"
+              ? `${uiTouchHeight} ${uiChipControlPadding}`
+              : `${uiTouchHeight} ${uiFieldPaddingLarge}`
           }
         >
           <div
-            className={`min-w-0 ${compact ? "text-sm lg:text-base" : ""} ${selected ? "" : uiTextPlaceholder}`}
+            className={`min-w-0 ${compact ? uiTextSizeBody : ""} ${selected ? "" : uiTextPlaceholder}`}
           >
             {selected ? value : emptyText}
           </div>

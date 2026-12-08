@@ -2,7 +2,7 @@ import { TALENT_LIST, type EliteAdvanceData } from "shared-rules";
 import { DEFAULT_SKILLS } from "../../data/reference/defaultSkills";
 import { TRAIT_LIST } from "../../data/reference/traitData";
 import { InfoParagraph, InfoSection } from "../../ui/InfoSection";
-import { uiStackBody, uiStackField, uiTextBody } from "../../ui/styles/editableStyles";
+import { uiStackBody, uiTextBody, uiBulletList } from "../../ui/styles/editableStyles";
 
 function getSkillName(skillId: string): string {
   return DEFAULT_SKILLS.find((skill) => skill.id === skillId)?.name ?? skillId;
@@ -42,7 +42,7 @@ export function EliteAdvanceDetails({ advance }: { advance: EliteAdvanceData }) 
       )}
       {advance.grantedSkills && advance.grantedSkills.length > 0 && (
         <InfoSection heading="Granted skills">
-          <ul className={`list-disc ${uiStackField} pl-5`}>
+          <ul className={uiBulletList}>
             {advance.grantedSkills.map((skill) => (
               <li key={`${skill.skillId}-${skill.level}`}>{getSkillName(skill.skillId)}</li>
             ))}
@@ -51,7 +51,7 @@ export function EliteAdvanceDetails({ advance }: { advance: EliteAdvanceData }) 
       )}
       {advance.grantedTalents && advance.grantedTalents.length > 0 && (
         <InfoSection heading="Granted talents">
-          <ul className={`list-disc ${uiStackField} pl-5`}>
+          <ul className={uiBulletList}>
             {advance.grantedTalents.map((talentId) => (
               <li key={talentId}>{getTalentName(talentId)}</li>
             ))}
@@ -60,7 +60,7 @@ export function EliteAdvanceDetails({ advance }: { advance: EliteAdvanceData }) 
       )}
       {advance.grantedTraits && advance.grantedTraits.length > 0 && (
         <InfoSection heading="Granted traits">
-          <ul className={`list-disc ${uiStackField} pl-5`}>
+          <ul className={uiBulletList}>
             {advance.grantedTraits.map((traitId) => (
               <li key={traitId}>{getTraitName(traitId)}</li>
             ))}
@@ -69,7 +69,7 @@ export function EliteAdvanceDetails({ advance }: { advance: EliteAdvanceData }) 
       )}
       {(advance.grantedMinorPsychicPowers ?? 0) > 0 && (
         <InfoSection heading="Granted psychic powers">
-          <ul className={`list-disc ${uiStackField} pl-5`}>
+          <ul className={uiBulletList}>
             <li>
               {advance.grantedMinorPsychicPowers} random permanent Minor Psychic Power
               {advance.grantedMinorPsychicPowers === 1 ? "" : "s"}
@@ -79,7 +79,7 @@ export function EliteAdvanceDetails({ advance }: { advance: EliteAdvanceData }) 
       )}
       {advance.unlockedAdvances && advance.unlockedAdvances.length > 0 && (
         <InfoSection heading="Unlocked advances">
-          <ul className={`list-disc ${uiStackField} pl-5`}>
+          <ul className={uiBulletList}>
             {advance.unlockedAdvances.map((unlocked, index) => (
               <li key={`${unlocked.kind}-${unlocked.skillId ?? unlocked.talentId}-${index}`}>
                 {getUnlockedAdvanceName(unlocked)} — {unlocked.cost} XP
@@ -91,7 +91,7 @@ export function EliteAdvanceDetails({ advance }: { advance: EliteAdvanceData }) 
       )}
       {advance.consequences && advance.consequences.length > 0 && (
         <InfoSection heading="Consequences">
-          <ul className={`list-disc ${uiStackField} pl-5`}>
+          <ul className={uiBulletList}>
             {advance.consequences.map((consequence) => (
               <li key={consequence}>{consequence}</li>
             ))}
@@ -100,7 +100,7 @@ export function EliteAdvanceDetails({ advance }: { advance: EliteAdvanceData }) 
       )}
       {advance.effects && advance.effects.length > 0 && (
         <InfoSection heading="Effects">
-          <ul className={`list-disc ${uiStackField} pl-5`}>
+          <ul className={uiBulletList}>
             {advance.effects.map((effect) => (
               <li key={effect}>{effect}</li>
             ))}

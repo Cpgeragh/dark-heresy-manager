@@ -23,12 +23,15 @@ import {
   uiStackField,
   uiStackBody,
   uiButtonRow,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import { sanitizePositiveIntegerInput } from "../../../utils/formInput";
 import { parseDamageType, getKnownSpecialRuleNames } from "./weaponDamageFormatting";
 import { FormLabel } from "../../../ui/forms/FormLabel";
 import { uiIconSize } from "../../../ui/styles/iconStyles";
 import { uiFillWidth } from "../../../ui/styles/fieldStyles";
+import { uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
+import { uiLineFit } from "../../../ui/styles/typographyStyles";
 
 export function WeaponQualitySelector({
   selected,
@@ -181,10 +184,10 @@ export function UpgradeCard({
       onSelect={onSelect}
       onRemove={() => onRemove(upgrade.id)}
       chips={
-        <div className="flex flex-wrap gap-1 mt-1">
+        <div className={`${uiChipRow} ${uiUnderLabel}`}>
           <NestedChip colour="slate">
             <WeightIcon className={`${uiIconSize.inline} shrink-0`} />
-            <span className="leading-none">{displayedWeightModifier}</span>
+            <span className={uiLineFit}>{displayedWeightModifier}</span>
           </NestedChip>
           <NestedItemMetaChips
             value={upgrade.value}
@@ -197,7 +200,7 @@ export function UpgradeCard({
       rules={
         <div className={uiStackBody}>
           <p className={uiTextDescription}>{upgrade.description}</p>
-          <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>{upgrade.applicableTo}</p>
+          <p className={`${uiTextSizeSmall} ${uiTextPlaceholder}`}>{upgrade.applicableTo}</p>
         </div>
       }
     />

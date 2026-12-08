@@ -26,6 +26,8 @@ import {
   uiStackPage,
   uiStackField,
   uiStackBody,
+  uiUnderLabel,
+  uiAfterHeadingGap,
 } from "../../ui/styles/editableStyles";
 import {
   colourSuccessPlain,
@@ -35,6 +37,10 @@ import {
 import { SectionHeader } from "../../ui/SectionHeader";
 import { WOUNDS_CRITICAL_THRESHOLD, FATE_CRITICAL_THRESHOLD } from "../../constants/gameRules";
 import { recordComponentRender } from "../../performance/performanceMetrics";
+import { uiTextSizeSmall, uiTextSizeVitalsLabel } from "../../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../../ui/styles/typographyStyles";
+import { uiSpaceBelow, uiSpaceBeside } from "../../ui/styles/marginStyles";
+import { uiGapPair } from "../../ui/styles/gapStyles";
 
 const VITALS_RULE_TEXT = {
   criticalDamage:
@@ -145,22 +151,22 @@ export function VitalsTab({
   };
 
   function dangerClass(value: number, criticalThreshold: number): string {
-    return value <= criticalThreshold ? `${colourErrorText} font-semibold` : "";
+    return value <= criticalThreshold ? `${colourErrorText} ${uiWeightStrong}` : "";
   }
 
   function dangerClassAbove(value: number, threshold: number): string {
-    return value > threshold ? `${colourErrorText} font-semibold` : "";
+    return value > threshold ? `${colourErrorText} ${uiWeightStrong}` : "";
   }
 
   return (
     <div className={`${uiStackPage} ${colourTextPrimary}`}>
       <div>
-        <SectionHeader className="mb-2">Combat Status</SectionHeader>
-        <section className={uiSection}>
+        <SectionHeader>Combat Status</SectionHeader>
+        <section className={`${uiSection} ${uiAfterHeadingGap}`}>
           <div className="grid grid-cols-2 sm:grid-cols-4">
             <div className={uiFourSplitCells[0]}>
               <div
-                className={`flex items-center justify-center gap-1 text-xs lg:text-base ${colourTextPrimary} mb-2`}
+                className={`flex items-center justify-center ${uiGapPair} ${uiTextSizeVitalsLabel} ${colourTextPrimary} ${uiSpaceBelow}`}
               >
                 <span>Total Wounds</span>
                 {woundSources.length > 0 && (
@@ -205,7 +211,7 @@ export function VitalsTab({
                 )}
                 {editable && woundAdjustment !== 0 && (
                   <span
-                    className={`ml-1 text-xs font-code ${woundAdjustment > 0 ? colourSuccessPlain : colourErrorText}`}
+                    className={`${uiSpaceBeside} ${uiTextSizeSmall} ${woundAdjustment > 0 ? colourSuccessPlain : colourErrorText}`}
                   >
                     = {woundsLimit} ({woundAdjustment > 0 ? "+" : ""}
                     {woundAdjustment})
@@ -215,7 +221,9 @@ export function VitalsTab({
             </div>
 
             <div className={uiFourSplitCells[1]}>
-              <div className={`text-xs lg:text-base ${colourTextPrimary} mb-2`}>Current Wounds</div>
+              <div className={`${uiTextSizeVitalsLabel} ${colourTextPrimary} ${uiSpaceBelow}`}>
+                Current Wounds
+              </div>
               <div className="flex-1 flex items-center justify-center">
                 <Stepper
                   value={wounds.current}
@@ -228,8 +236,10 @@ export function VitalsTab({
             </div>
 
             <div className={uiFourSplitCells[2]}>
-              <div className="flex items-center justify-center gap-1 mb-2">
-                <span className={`text-xs lg:text-base ${colourTextPrimary}`}>Critical Damage</span>
+              <div className={`flex items-center justify-center ${uiGapPair} ${uiSpaceBelow}`}>
+                <span className={`${uiTextSizeVitalsLabel} ${colourTextPrimary}`}>
+                  Critical Damage
+                </span>
                 <span className={uiInfoModalWrapper}>
                   <InfoModal
                     title="Critical Damage"
@@ -247,8 +257,8 @@ export function VitalsTab({
             </div>
 
             <div className={uiFourSplitCells[3]}>
-              <div className="flex items-center justify-center gap-1 mb-2">
-                <span className={`text-xs lg:text-base ${colourTextPrimary}`}>Fatigue</span>
+              <div className={`flex items-center justify-center ${uiGapPair} ${uiSpaceBelow}`}>
+                <span className={`${uiTextSizeVitalsLabel} ${colourTextPrimary}`}>Fatigue</span>
                 <span className={uiInfoModalWrapper}>
                   <InfoModal
                     title="Fatigue"
@@ -265,7 +275,11 @@ export function VitalsTab({
                 />
               </div>
               {wounds.fatigue > toughnessBonus && (
-                <div className={`text-xs ${colourErrorText} font-semibold mt-1`}>Unconscious</div>
+                <div
+                  className={`${uiTextSizeSmall} ${colourErrorText} ${uiWeightStrong} ${uiUnderLabel}`}
+                >
+                  Unconscious
+                </div>
               )}
             </div>
           </div>
@@ -273,7 +287,7 @@ export function VitalsTab({
       </div>
 
       <div>
-        <div className="flex items-center gap-1.5 mb-2">
+        <div className={`flex items-center ${uiGapPair} ${uiSpaceBelow}`}>
           <SectionHeader>Fate Points</SectionHeader>
           <span className={uiInfoModalWrapper}>
             <InfoModal
@@ -309,7 +323,7 @@ export function VitalsTab({
           <div className="grid grid-cols-2">
             <div className={uiTwoSplitCells[0]}>
               <div
-                className={`flex items-center justify-center gap-1 text-xs lg:text-base ${colourTextPrimary} mb-2`}
+                className={`flex items-center justify-center ${uiGapPair} ${uiTextSizeVitalsLabel} ${colourTextPrimary} ${uiSpaceBelow}`}
               >
                 <span>Total</span>
                 {(fateEffects.overrideSource || fateEffects.modifierSources.length > 0) && (
@@ -354,7 +368,7 @@ export function VitalsTab({
                   <div className={uiCellValue}>{fateLimit}</div>
                 )}
                 {editable && fateLimit !== fate.total && (
-                  <span className={`ml-1 text-xs font-code ${colourSuccessPlain}`}>
+                  <span className={`${uiSpaceBeside} ${uiTextSizeSmall} ${colourSuccessPlain}`}>
                     = {fateLimit}
                   </span>
                 )}
@@ -362,7 +376,9 @@ export function VitalsTab({
             </div>
 
             <div className={uiTwoSplitCells[1]}>
-              <div className={`text-xs lg:text-base ${colourTextPrimary} mb-2`}>Current</div>
+              <div className={`${uiTextSizeVitalsLabel} ${colourTextPrimary} ${uiSpaceBelow}`}>
+                Current
+              </div>
               <div className="flex-1 flex items-center justify-center">
                 <Stepper
                   value={fate.current}

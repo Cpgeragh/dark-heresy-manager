@@ -17,7 +17,6 @@ import {
   uiSectionShell,
   uiTextBody,
   uiOverlayItemNameHover,
-  uiTextPlaceholder,
   uiTextDescription,
   uiStackSection,
   uiButtonRow,
@@ -29,6 +28,10 @@ import { CharacterEntryRowContent } from "../../ui/CharacterEntryRow";
 import { createLocalId } from "../../utils/createLocalId";
 import type { PatchOptions } from "../../hooks/useOptimisticOverlay";
 import { uiCardHeaderPadding } from "../../ui/styles/editableStyles";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
+import { uiLineParagraph } from "../../ui/styles/typographyStyles";
+import { uiSpaceAbove } from "../../ui/styles/marginStyles";
 
 interface NotesTabProps {
   notes: NoteEntry[];
@@ -147,9 +150,9 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
       )}
 
       {sorted.length === 0 ? (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No notes yet.</p>
+        <EmptyListMessage flush>No notes yet.</EmptyListMessage>
       ) : filtered.length === 0 ? (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No notes match your search.</p>
+        <EmptyListMessage flush>No notes match your search.</EmptyListMessage>
       ) : (
         <IndependentCardGrid
           items={filtered.map((entry) => (
@@ -168,12 +171,12 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
                 metadata={
                   <>
                     <p
-                      className={`mt-2 text-sm ${uiTextBody} leading-relaxed line-clamp-3 min-h-[4.3rem]`}
+                      className={`${uiSpaceAbove} ${uiTextSizeBody} ${uiTextBody} ${uiLineParagraph} line-clamp-3 min-h-[4.3rem]`}
                     >
                       {entry.text}
                     </p>
                     <div>
-                      <Chip colour="cyan" className="mt-2">
+                      <Chip colour="cyan" className={uiSpaceAbove}>
                         {formatDate(entry.updatedAt)}
                       </Chip>
                     </div>

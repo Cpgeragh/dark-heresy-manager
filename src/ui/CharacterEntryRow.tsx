@@ -11,8 +11,12 @@ import {
   uiStackField,
   uiSplitRowTop,
   uiInlineRowEnd,
+  uiCardHeaderPadding,
 } from "./styles/editableStyles";
 import { uiLayerLocal } from "./styles/layerStyles";
+import { uiTextSizeBody } from "./styles/textSizeStyles";
+import { uiSpaceBeside } from "./styles/marginStyles";
+import { uiGapPair } from "./styles/gapStyles";
 
 interface CharacterEntryRowContentProps {
   name: ReactNode;
@@ -57,7 +61,7 @@ export function CharacterEntryRowContent({
     >
       {leading && <div className="shrink-0">{leading}</div>}
       <div className={`min-w-0 flex-1 ${uiStackField}`}>
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className={`flex min-w-0 items-center ${uiGapPair}`}>
           <div className={`${nameClassName} break-words`}>{name}</div>
           {badge}
           {info && (
@@ -83,7 +87,7 @@ export function CharacterEntryRowContent({
             </div>
           )}
           {actions}
-          {expandControl && <div className="ml-2 lg:ml-3">{expandControl}</div>}
+          {expandControl && <div className={uiSpaceBeside}>{expandControl}</div>}
         </div>
       )}
     </div>
@@ -109,10 +113,12 @@ export function CharacterEntryRow({
   interactive,
 }: CharacterEntryRowProps) {
   const containerClass =
-    tone === "archeotech" ? `${uiNoticeBox} ${colourNoticeAmber} p-3 lg:p-4` : uiSection;
+    tone === "archeotech"
+      ? `${uiNoticeBox} ${colourNoticeAmber} ${uiCardHeaderPadding}`
+      : uiSection;
 
   return (
-    <div className={`${containerClass} ${inactive ? uiInactiveItem : ""} text-sm lg:text-base`}>
+    <div className={`${containerClass} ${inactive ? uiInactiveItem : ""} ${uiTextSizeBody}`}>
       <CharacterEntryRowContent
         name={name}
         badge={badge}

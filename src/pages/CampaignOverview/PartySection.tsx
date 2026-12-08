@@ -18,7 +18,6 @@ import {
   uiPlaqueRowPair,
   uiPlaqueRowSingle,
   uiStackSection,
-  uiTextPlaceholder,
 } from "../../ui/styles/editableStyles";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { FormField } from "../../components/FormField";
@@ -210,7 +209,7 @@ export function PartySection({
         {summariesError ? (
           <ErrorState>Unable to load the party roster. Please refresh the page.</ErrorState>
         ) : partyMembers.length === 0 ? (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No one else has joined yet.</p>
+          <EmptyListMessage flush>No one else has joined yet.</EmptyListMessage>
         ) : null}
       </div>
     </div>

@@ -4,18 +4,14 @@ import { useMemo, useState } from "react";
 import { useSessions } from "../../hooks/useSessions";
 import { useCampaignCharacterSummaries } from "../../hooks/useCampaignCharacterSummaries";
 import { applySessionXp } from "../../services/sessionService";
-import {
-  uiStackBody,
-  uiStackList,
-  uiTextNotice,
-  uiTextPlaceholder,
-} from "../../ui/styles/editableStyles";
+import { uiStackBody, uiStackList, uiTextNotice } from "../../ui/styles/editableStyles";
 import { Button } from "../../ui/buttons/Button";
 import { ErrorState } from "../../ui/ErrorState";
 import { useRouteLoading } from "../../context/useRouteReady";
 import { BeginSessionForm } from "./BeginSessionForm";
 import { SessionCard } from "./SessionCard";
 import { SectionPending } from "./SectionPending";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
 
 interface SessionHistorySectionProps {
   campaignId: string;
@@ -79,7 +75,7 @@ export function SessionHistorySection({ campaignId, isDM }: SessionHistorySectio
       {sessionsError ? (
         <ErrorState>Unable to load sessions. Please refresh the page.</ErrorState>
       ) : sessions.length === 0 ? (
-        <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No sessions recorded yet.</p>
+        <EmptyListMessage flush>No sessions recorded yet.</EmptyListMessage>
       ) : (
         <div className={uiStackList}>
           {sessions.map((session) => (

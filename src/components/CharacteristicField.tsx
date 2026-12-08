@@ -14,6 +14,7 @@ import {
   editableInputClass,
   uiTextError,
   uiDividerSection,
+  uiStackField,
 } from "../ui/styles/editableStyles";
 import {
   colourAdvanceHover,
@@ -27,6 +28,21 @@ import { recordComponentRender } from "../performance/performanceMetrics";
 import { uiCornerSmall } from "../ui/styles/shapeStyles";
 import { ConfirmModal } from "../ui/modals/ConfirmModal";
 import { uiWidthAdvanceSquare } from "../ui/styles/widthStyles";
+import {
+  uiTextSizeBody,
+  uiTextSizeLarge,
+  uiTextSizeSmall,
+  uiTextSizeTiny,
+} from "../ui/styles/textSizeStyles";
+import { uiLineFit, uiWeightBold, uiWeightStrong } from "../ui/styles/typographyStyles";
+import {
+  uiSpaceAbove,
+  uiSpaceBelow,
+  uiSpaceBelowTight,
+  uiSpaceBeside,
+} from "../ui/styles/marginStyles";
+import { uiGapPair } from "../ui/styles/gapStyles";
+import { uiBorderLine } from "../ui/styles/borderStyles";
 
 interface Props {
   label: string;
@@ -159,12 +175,14 @@ export function CharacteristicField({
 
   return (
     <>
-      <div className={`${uiDividerSection} mb-4`}>
-        {!hideLabel && <div className="font-semibold lg:text-lg mb-1">{label}</div>}
+      <div className={`${uiDividerSection} ${uiSpaceBelow}`}>
+        {!hideLabel && (
+          <div className={`${uiWeightStrong} ${uiTextSizeLarge} ${uiSpaceBelowTight}`}>{label}</div>
+        )}
 
         {/* Base value */}
-        <div className={`${uiInlineRow} mb-2`}>
-          <span className={`text-sm lg:text-base ${colourMetadataLabelText}`}>Base:</span>
+        <div className={`${uiInlineRow} ${uiSpaceBelow}`}>
+          <span className={`${uiTextSizeBody} ${colourMetadataLabelText}`}>Base:</span>
           <input
             type="text"
             inputMode="numeric"
@@ -183,8 +201,8 @@ export function CharacteristicField({
         </div>
 
         {/* Advances */}
-        <div className="flex min-w-0 items-start gap-2 mb-2">
-          <span className={`shrink-0 pt-1 text-sm lg:text-base ${colourMetadataLabelText}`}>
+        <div className={`flex min-w-0 items-start ${uiGapPair} ${uiSpaceBelow}`}>
+          <span className={`shrink-0 pt-1 ${uiTextSizeBody} ${colourMetadataLabelText}`}>
             Advances:
           </span>
           <div className={`${uiStatGrid} min-w-0 flex-1 grid-cols-4`}>
@@ -194,7 +212,7 @@ export function CharacteristicField({
               const locked = cost === null;
               const clickable = editable && !locked;
               return (
-                <div key={idx} className="flex min-w-0 flex-col items-center gap-0.5">
+                <div key={idx} className={`flex min-w-0 flex-col items-center ${uiStackField}`}>
                   <button
                     type="button"
                     onClick={() => toggleAdvance(idx)}
@@ -208,7 +226,7 @@ export function CharacteristicField({
                     }`}
                     aria-pressed={filled}
                     tabIndex={clickable ? 0 : -1}
-                    className={`aspect-square ${uiWidthAdvanceSquare} border ${uiCornerSmall} flex items-center justify-center transition
+                    className={`aspect-square ${uiWidthAdvanceSquare} ${uiBorderLine} ${uiCornerSmall} flex items-center justify-center transition
                       ${filled ? colourAdvanceFilled : colourAdvanceEmpty}
                       ${
                         clickable
@@ -217,7 +235,7 @@ export function CharacteristicField({
                       }`}
                   />
                   {typeof cost === "number" && (
-                    <span className={`text-[10px] leading-none font-code ${colourAmberPlain}`}>
+                    <span className={`${uiTextSizeTiny} ${uiLineFit} ${colourAmberPlain}`}>
                       {cost}
                     </span>
                   )}
@@ -228,16 +246,16 @@ export function CharacteristicField({
         </div>
 
         {/* Total */}
-        <div className="text-sm lg:text-base">
+        <div className={uiTextSizeBody}>
           <span className={colourMetadataLabelText}>Total:</span>
-          <span className="ml-2 font-bold">{total}</span>
+          <span className={`${uiSpaceBeside} ${uiWeightBold}`}>{total}</span>
         </div>
 
         {/* Error message */}
         {error && editable && (
           <div
             id={`${label}-error`}
-            className={`text-xs lg:text-sm ${uiTextError} mt-2`}
+            className={`${uiTextSizeSmall} ${uiTextError} ${uiSpaceAbove}`}
             role="alert"
           >
             {error}

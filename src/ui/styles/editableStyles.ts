@@ -2,7 +2,6 @@
 
 import {
   colourPeerHoverTextStrong,
-  colourAccentBar,
   colourAmberPlain,
   colourBorderSurface,
   colourDivider,
@@ -21,9 +20,31 @@ import {
   colourTextPrimary,
   colourHeadingRule,
 } from "./colourTokens";
+import { uiAccentBar } from "./borderStyles";
 import { fieldControlClass, type FieldWidth } from "./fieldStyles";
 import { uiCorner } from "./shapeStyles";
+import { uiTouchHeight } from "./sizeStyles";
 import { uiWidthContent } from "./widthStyles";
+import {
+  uiTextSizeBody,
+  uiTextSizeHeading,
+  uiTextSizeLarge,
+  uiTextSizeNumber,
+  uiTextSizeSmall,
+  uiTextSizeTiny,
+  uiTextSizeToolbarTitle,
+} from "./textSizeStyles";
+import {
+  uiCapsLabel,
+  uiFontHeading,
+  uiLineName,
+  uiLineParagraph,
+  uiSlashedZero,
+  uiWeightBold,
+  uiWeightMedium,
+  uiWeightStrong,
+} from "./typographyStyles";
+import { uiPageGutter } from "./paddingStyles";
 
 /**
  * Shared UI styles and tokens.
@@ -59,7 +80,7 @@ export function editableTextareaClass(isEditable: boolean) {
 // Use these instead of hardcoding the same Tailwind strings across components.
 
 /** Section header label: amber left-border accent, sits outside or at the top of its box. */
-export const uiSectionHeader = `border-l-2 ${colourAccentBar} pl-2 text-xs lg:text-sm font-cinzel font-semibold uppercase tracking-widest ${colourHeadingAccent}`;
+export const uiSectionHeader = `${uiAccentBar} pl-2${uiTextSizeSmall} ${uiFontHeading} ${uiWeightStrong} uppercase tracking-widest ${colourHeadingAccent}`;
 
 /** Standard card shell: bright border and semi-transparent background, without padding. */
 export const uiSectionShell = `${uiCorner} border ${colourBorderSurface} ${colourFillCard}`;
@@ -67,11 +88,17 @@ export const uiSectionShell = `${uiCorner} border ${colourBorderSurface} ${colou
 /** The padding of a card header, shared by every card that is tapped to open, expand or choose. */
 export const uiCardHeaderPadding = "p-3 lg:p-4";
 
+/** The padding of the body of a card, under its header: the same sides and bottom as the header padding. */
+export const uiCardBodyPadding = "px-3 pb-3 lg:px-4 lg:pb-4";
+
 /** The padding of a bar that marks the edge of a window, drawer or panel: a title bar, a search or filter row, or a footer. */
 export const uiPanelEdgePadding = "px-4 py-3 lg:px-5 lg:py-4";
 
 /** Grey line along the top edge of an element, with no padding under it. */
 export const uiDividerTop = `border-t ${colourDivider}`;
+
+/** Grey line along the top edge of each row of a list, with none above the first row. */
+export const uiDividerTopSkipFirst = `${uiDividerTop} first:border-t-0`;
 
 /** Grey line along the bottom edge of an element, with no padding above it. */
 export const uiDividerBottom = `border-b ${colourDivider}`;
@@ -81,6 +108,9 @@ export const uiDividerLeft = `border-l ${colourDivider}`;
 
 /** Grey line above a section inside a card, with the standard gap under it before the section's content. */
 export const uiDividerSection = `${uiDividerTop} pt-2`;
+
+/** Grey line under a section or a bar, with the standard gap above it after the section's content. */
+export const uiDividerSectionEnd = `${uiDividerBottom} pb-2`;
 
 /** Items standing side by side, kept apart by a thin upright line instead of a box each. */
 export const uiLinedCell = `${uiDividerLeft} first:border-l-0`;
@@ -92,7 +122,7 @@ export const uiRuledHeadingRow = "flex items-center gap-3";
 export const uiHeadingRule = `flex-1 border-t ${colourHeadingRule}`;
 
 /** Items stacked in a list, kept apart by a thin line instead of a box each. */
-export const uiLinedRow = `${uiDividerTop} py-2 first:border-t-0 first:pt-0`;
+export const uiLinedRow = `${uiDividerTopSkipFirst} py-2 first:pt-0`;
 
 /** The brighter line, with room under it, that parts one section of a card from the one above. */
 export const uiSectionBreak = `border-t ${colourBorderSurface} pt-3`;
@@ -116,13 +146,13 @@ export const uiAfterHeadingPadding = "!pt-section-gap";
 export const uiStackPageShell = "space-y-section-gap";
 
 /** The padding round the main area of every page, with the larger gap under the top bar. */
-export const uiMainPadding = "px-4 pb-6 pt-page-gap lg:px-6";
+export const uiMainPadding = `${uiPageGutter} pb-6 pt-page-gap`;
 
 /** The gap between a row of tabs and the page content under it. */
 export const uiBelowTabsGap = "mt-page-gap";
 
 /** The list inside a Manage window: it scrolls and keeps the gap under the window title. */
-export const uiManageList = `min-h-0 flex-1 overflow-y-auto px-4 pb-4 lg:px-6 ${uiAfterHeadingPadding}`;
+export const uiManageList = `min-h-0 flex-1 overflow-y-auto ${uiPageGutter} pb-4 ${uiAfterHeadingPadding}`;
 
 /** A list that scrolls inside its section once it grows taller than 16rem. */
 export const uiScrollingList = "max-h-64 overflow-y-auto pr-1";
@@ -131,7 +161,7 @@ export const uiScrollingList = "max-h-64 overflow-y-auto pr-1";
 export const uiRowMinHeight = "min-h-12";
 
 /** The least size of a button that is easy to tap. */
-export const uiTouchTarget = "min-h-11 min-w-11";
+export const uiTouchTarget = `${uiTouchHeight} min-w-11`;
 
 /** One value in a box that is split by thin lines into side by side values. */
 export const uiSplitCell = "flex flex-col p-2 text-center lg:p-3";
@@ -231,6 +261,9 @@ export const uiStackList = "space-y-2";
 /** Gap between a label and its value or control, and between bullet items. */
 export const uiStackField = "space-y-1";
 
+/** A bulleted list, with its items close together. */
+export const uiBulletList = `list-disc ${uiStackField} pl-5`;
+
 /** De-emphasised card content that is present but not currently active. */
 export const uiInactiveItem = "opacity-60";
 
@@ -241,16 +274,16 @@ export const uiInactivePreview = "pointer-events-none opacity-50";
 export const uiNoticeBox = `${uiCorner} border`;
 
 /** Recovery code text: code font, wide tracking, selectable in one tap. */
-export const uiCodeText = `font-code [font-feature-settings:'zero'] text-lg lg:text-xl ${colourTextPrimary} tracking-widest break-all select-all`;
+export const uiCodeText = `${uiSlashedZero} ${uiTextSizeHeading} ${colourTextPrimary} tracking-widest break-all select-all`;
 
 /** Label inside a compact stat cell (tight column grids: Quick View, bonuses, movement). */
-export const uiCellLabel = `text-base lg:text-lg ${colourMetadataLabelText} leading-tight`;
+export const uiCellLabel = `${uiTextSizeLarge} ${colourMetadataLabelText} ${uiLineName}`;
 
 /** Value inside a compact stat cell, a step smaller than its label. */
-export const uiCellValueSm = `text-sm lg:text-base font-semibold font-code ${colourTextPrimary} leading-tight`;
+export const uiCellValueSm = `${uiTextSizeBody} ${uiWeightStrong} ${colourTextPrimary} ${uiLineName}`;
 
 /** Value inside a standard-width display cell: matches the Stepper value size. */
-export const uiCellValue = `text-xl lg:text-2xl font-semibold font-code ${colourTextPrimary}`;
+export const uiCellValue = `${uiTextSizeNumber} ${uiWeightStrong} ${colourTextPrimary}`;
 
 // ─── Shared text tone tokens ─────────────────────────────────────────────────
 // Use these to keep real content readable and reserve the dimmest grey for
@@ -263,13 +296,13 @@ export const uiTextBody = colourTextBody;
 export const uiTextPlaceholder = colourTextPlaceholder;
 
 /** Tiny uppercase label text used beside values. */
-export const uiTextLabel = `text-[10px] lg:text-xs ${colourMetadataLabelText} uppercase tracking-wide`;
+export const uiTextLabel = `${uiTextSizeTiny} ${colourMetadataLabelText} ${uiCapsLabel}`;
 
 /** Role label on a campaign plaque, such as Game Master. */
-export const uiRoleLabel = `font-cinzel text-xs font-semibold uppercase tracking-widest ${colourMetadataLabelText} lg:text-sm`;
+export const uiRoleLabel = `${uiFontHeading} ${uiTextSizeSmall} ${uiWeightStrong} uppercase tracking-widest ${colourMetadataLabelText}`;
 
 /** Name on a campaign plaque. */
-export const uiRoleName = `text-lg lg:text-xl ${colourTextPrimary} break-words`;
+export const uiRoleName = `${uiTextSizeHeading} ${colourTextPrimary} break-words`;
 
 /** One campaign plaque: its label above its name, both centred. */
 export const uiRolePlaque = "min-w-0 text-center";
@@ -283,35 +316,44 @@ export const uiPlaqueRowPair = "grid-cols-2 gap-x-5";
 /** A lone plaque, only as wide as its text on a wide screen. */
 export const uiPlaqueRowSingle = "lg:w-fit";
 
-/** Shared error colour. Components retain the size appropriate to their layout. */
+/** Shared error colour. `uiTextErrorLine` and `uiTextErrorLineBody` add the size. */
 export const uiTextError = colourErrorText;
 export const uiTextGMNote = colourTextGMNote;
 
 /** Description paragraph inside an info modal, picker detail screen or card body. */
-export const uiTextDescription = `text-sm lg:text-base ${uiTextBody} leading-relaxed`;
+export const uiTextDescription = `${uiTextSizeBody} ${uiTextBody} ${uiLineParagraph}`;
 
 /** Filled box that holds the description on an item detail screen. */
-export const uiDescriptionBox = `text-xs lg:text-sm ${uiTextBody} ${colourFillInset} ${uiCorner} p-3 lg:p-4 leading-relaxed`;
+export const uiDescriptionBox = `${uiTextSizeSmall} ${uiTextBody} ${colourFillInset} ${uiCorner} p-3 lg:p-4 ${uiLineParagraph}`;
 
 /** Small supporting line, such as a date, a creator, a count or a helper sentence. */
-export const uiTextMeta = `text-xs lg:text-sm ${colourMetadataLabelText}`;
+export const uiTextMeta = `${uiTextSizeSmall} ${colourMetadataLabelText}`;
 
 /** The text block of a campaign row: its name above its supporting lines. */
 export const uiCampaignRowTitle = "block min-w-0 flex-1 break-words";
 
 /** The size, weight and line height of a campaign name on a row, with no colour. */
-export const uiCampaignRowNameText = "font-medium leading-tight lg:text-lg lg:leading-tight";
+export const uiCampaignRowNameText = `${uiWeightMedium} ${uiLineName} ${uiTextSizeLarge} lg:leading-tight`;
 
 /** The name on a campaign row. */
 export const uiCampaignRowName = `block ${uiCampaignRowNameText} ${colourTextPrimary}`;
 
 /** The Inquisitor and Created lines under a campaign row's name. */
-export const uiCampaignRowMeta = `mt-0.5 block ${uiTextMeta} leading-tight lg:leading-tight`;
+export const uiCampaignRowMeta = `mt-0.5 block ${uiTextMeta} ${uiLineName} lg:leading-tight`;
 /** Informational note on a page or in a form, in the amber of the app's other notices. */
-export const uiTextNotice = `text-xs lg:text-sm ${colourAmberPlain}`;
+export const uiTextNotice = `${uiTextSizeSmall} ${colourAmberPlain}`;
+
+/** The same amber note at the body size, for a note that stands as a paragraph on its own. */
+export const uiTextNoticeBody = `${uiTextSizeBody} ${colourAmberPlain}`;
+
+/** An error message under a field or beside a row: the error colour at the small size. */
+export const uiTextErrorLine = `${uiTextSizeSmall} ${uiTextError}`;
+
+/** An error message that stands as a paragraph on its own: the error colour at the body size. */
+export const uiTextErrorLineBody = `${uiTextSizeBody} ${uiTextError}`;
 
 /** Bold highlighted number inside a sentence, such as the points left before a test. */
-export const uiThresholdValue = `font-code text-sm lg:text-base font-bold ${colourAmberPlain}`;
+export const uiThresholdValue = `${uiTextSizeBody} ${uiWeightBold} ${colourAmberPlain}`;
 
 /**
  * Specialist visual styles stay with the component or token that owns them.
@@ -324,32 +366,32 @@ export const uiThresholdValue = `font-code text-sm lg:text-base font-bold ${colo
 // ─── Shared heading tokens ───────────────────────────────────────────────────
 
 /** Main title shown above a full page of content. */
-export const uiPageTitle = `text-center font-cinzel text-lg font-bold ${colourTextPrimary} lg:text-xl`;
+export const uiPageTitle = `text-center ${uiFontHeading} ${uiTextSizeHeading} ${uiWeightBold} ${colourTextPrimary}`;
 
 /** Compact red title used in the character-sheet toolbar. */
-export const uiToolbarTitle = `px-2 text-center font-cinzel text-sm font-bold leading-tight ${colourHeadingAccent} sm:text-base lg:text-lg`;
+export const uiToolbarTitle = `px-2 text-center ${uiFontHeading} ${uiTextSizeToolbarTitle} ${uiWeightBold} ${uiLineName} ${colourHeadingAccent}`;
 
 /** Centred Cinzel title used by modal headers. Size and colour are supplied by the header. */
-export const uiModalTitle = "text-center font-cinzel font-bold";
+export const uiModalTitle = `text-center ${uiFontHeading} ${uiWeightBold}`;
 export const uiModalTitleAccent = colourHeadingAccent;
 
 /** Plain title used in a side drawer header. */
-export const uiDrawerTitle = `font-semibold ${colourTextPrimary}`;
+export const uiDrawerTitle = `${uiWeightStrong} ${colourTextPrimary}`;
 
 /** Cinzel label used for an action row inside a settings-style panel. */
-export const uiActionRowLabel = `font-cinzel text-sm font-semibold uppercase tracking-wider ${colourTextPrimary} lg:text-base`;
+export const uiActionRowLabel = `${uiFontHeading} ${uiTextSizeBody} ${uiWeightStrong} uppercase tracking-wider ${colourTextPrimary}`;
 
 // ─── Form tokens ──────────────────────────────────────────────────────────────
 
-export const uiFormLabel = `text-xs lg:text-sm font-medium uppercase tracking-wide ${colourTextPrimary}`;
+export const uiFormLabel = `${uiTextSizeSmall} ${uiWeightMedium} ${uiCapsLabel} ${colourTextPrimary}`;
 /** The small hint beside a form label, such as "(optional)". */
 export const uiFormLabelHint = `ml-1 normal-case tracking-normal ${colourMetadataLabelText}`;
 export const uiInfoModalWrapper = "inline-flex items-center -translate-y-[1.4px]";
 
 /** Small circular loading spinner. Set its size with width and height classes where it is used. */
 export const uiSpinner = `rounded-full border-2 ${colourSplashRule} ${colourSpinnerAccent} animate-spin`;
-export const uiSubheading = `text-xs lg:text-sm font-semibold ${colourTextPrimary} uppercase tracking-wide`;
-export const uiItemNameTypography = "text-sm lg:text-base font-medium";
+export const uiSubheading = `${uiTextSizeSmall} ${uiWeightStrong} ${colourTextPrimary} ${uiCapsLabel}`;
+export const uiItemNameTypography = `${uiTextSizeBody} ${uiWeightMedium}`;
 /** Base and hover colour placed on content directly following a CardOverlayButton. */
 export const uiOverlayPeerHoverText = `${colourTextPrimary} ${colourPeerHoverTextStrong}`;
 export const uiItemName = `${uiItemNameTypography} ${colourTextPrimary}`;
@@ -357,6 +399,6 @@ export const uiOverlayItemNameHover = `${uiItemNameTypography} text-inherit`;
 /** The title of a card: the same style as an item name. */
 export const uiCardTitle = uiItemName;
 /** Rule name or section heading inside an info modal. */
-export const uiRuleName = `text-sm lg:text-base font-semibold uppercase tracking-wide ${colourMetadataLabelText}`;
+export const uiRuleName = `${uiTextSizeBody} ${uiWeightStrong} ${uiCapsLabel} ${colourMetadataLabelText}`;
 
 // ──────────────────────────────────────────────────────────────────────────────

@@ -176,7 +176,7 @@ describe("Stepper typing box", () => {
 
     await user.click(screen.getByText("5"));
 
-    expect(screen.getByRole("textbox")).toHaveClass("h-full", "bg-transparent", "font-code");
+    expect(screen.getByRole("textbox")).toHaveClass("h-full", "bg-transparent");
     expect(screen.getByRole("textbox").className).toBe(uiStepperField);
   });
 });

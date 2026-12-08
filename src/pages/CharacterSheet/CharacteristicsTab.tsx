@@ -45,6 +45,8 @@ import {
   uiStackPage,
   uiSplitRow,
   uiLinedCell,
+  uiUnderLabel,
+  uiAfterHeadingGap,
 } from "../../ui/styles/editableStyles";
 import {
   colourSuccessPlain,
@@ -60,6 +62,11 @@ import {
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { DESKTOP_LAYOUT_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { uiCorner } from "../../ui/styles/shapeStyles";
+import { uiTextSizeBody, uiTextSizeNumber, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../../ui/styles/typographyStyles";
+import { uiCompactCellPadding, uiInsetY } from "../../ui/styles/paddingStyles";
+import { uiSpaceAbove, uiSpaceBelow, uiSpaceBeside } from "../../ui/styles/marginStyles";
+import { uiGapPair } from "../../ui/styles/gapStyles";
 
 // ─── StatBlock ────────────────────────────────────────────────────────────────
 // Extracted to module level to avoid re-creating the component on every render.
@@ -103,8 +110,8 @@ function StatBlock({
     <div className={`${uiSection} ${uiStackList}`}>
       {/* Header */}
       <div className={uiSplitRow}>
-        <span className="flex items-center gap-1">
-          <span className={`text-sm lg:text-base ${colourTextPrimary}`}>{label}</span>
+        <span className={`flex items-center ${uiGapPair}`}>
+          <span className={`${uiTextSizeBody} ${colourTextPrimary}`}>{label}</span>
           {adjustment !== 0 && (
             <span className={uiInfoModalWrapper}>
               <InfoModal
@@ -123,11 +130,11 @@ function StatBlock({
             </span>
           )}
         </span>
-        <span className={`text-xl lg:text-2xl font-semibold font-code ${colourTextPrimary}`}>
+        <span className={`${uiTextSizeNumber} ${uiWeightStrong} ${colourTextPrimary}`}>
           {effectiveTotal}
           {adjustment !== 0 && (
             <span
-              className={`ml-1 text-xs lg:text-sm font-code ${adjustment > 0 ? colourSuccessPlain : colourErrorText}`}
+              className={`${uiSpaceBeside} ${uiTextSizeSmall} ${adjustment > 0 ? colourSuccessPlain : colourErrorText}`}
             >
               ({adjustment > 0 ? "+" : ""}
               {adjustment})
@@ -425,8 +432,8 @@ export function CharacteristicsTab({
     <div className={`${uiStackPage} ${colourTextPrimary}`}>
       {/* Stats */}
       <div>
-        <SectionHeader className="mb-2">Stats</SectionHeader>
-        <div className={`${uiStatGrid} grid-cols-9`}>
+        <SectionHeader>Stats</SectionHeader>
+        <div className={`${uiStatGrid} grid-cols-9 ${uiAfterHeadingGap}`}>
           {(
             [
               { label: "WS", key: "ws" },
@@ -440,7 +447,7 @@ export function CharacteristicsTab({
               { label: "Fel", key: "fel" },
             ] as { label: string; key: keyof Characteristics }[]
           ).map(({ label, key }) => (
-            <div key={key} className={`${uiLinedCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
+            <div key={key} className={`${uiLinedCell} text-center ${uiCompactCellPadding}`}>
               <div className={uiCellLabel}>{label}</div>
               <div className={uiCellValueSm}>{getEffectiveCharTotal(key)}</div>
             </div>
@@ -450,7 +457,7 @@ export function CharacteristicsTab({
 
       {/* Characteristic Bonuses */}
       <div>
-        <div className={`${uiInlineRow} mb-2`}>
+        <div className={`${uiInlineRow} ${uiSpaceBelow}`}>
           <SectionHeader>Characteristic Bonuses</SectionHeader>
           <span className={uiInfoModalWrapper}>
             <InfoModal
@@ -473,7 +480,7 @@ export function CharacteristicsTab({
             { label: "WPB", value: WPB },
             { label: "FB", value: FB },
           ].map(({ label, value }) => (
-            <div key={label} className={`${uiLinedCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
+            <div key={label} className={`${uiLinedCell} text-center ${uiCompactCellPadding}`}>
               <div className={uiCellLabel}>{label}</div>
               <div className={uiCellValueSm}>{value}</div>
             </div>
@@ -483,7 +490,7 @@ export function CharacteristicsTab({
 
       {/* Movement */}
       <div>
-        <div className={`${uiInlineRow} mb-2`}>
+        <div className={`${uiInlineRow} ${uiSpaceBelow}`}>
           <SectionHeader>Movement</SectionHeader>
           <span className={uiInfoModalWrapper}>
             <InfoModal
@@ -495,7 +502,7 @@ export function CharacteristicsTab({
                     Charge, or Run. The number of metres a character may move in his Turn is
                     determined by his Agility Bonus. Traits can modify some or all movement speeds.
                   </p>
-                  <div className={`mt-2 ${uiStackField}`}>
+                  <div className={`${uiSpaceAbove} ${uiStackField}`}>
                     <div>AB = Agility ÷ {CHARACTERISTIC_BONUS_DIVISOR}</div>
                     <div>Half: AB × {MOVEMENT_HALF_MULTIPLIER}</div>
                     <div>Full: AB × {MOVEMENT_FULL_MULTIPLIER}</div>
@@ -503,9 +510,11 @@ export function CharacteristicsTab({
                     <div>Run: AB × {MOVEMENT_RUN_MULTIPLIER}</div>
                   </div>
                   {movementEffects.sources.length > 0 && (
-                    <div className={`mt-2 ${uiDividerSection}`}>
-                      <div className={`font-semibold ${colourTextPrimary}`}>Movement effects</div>
-                      <ul className={`mt-1 ${uiStackField}`}>
+                    <div className={`${uiSpaceAbove} ${uiDividerSection}`}>
+                      <div className={`${uiWeightStrong} ${colourTextPrimary}`}>
+                        Movement effects
+                      </div>
+                      <ul className={`${uiUnderLabel} ${uiStackField}`}>
                         {movementEffects.sources.map((source, i) => (
                           <li key={i}>{source}</li>
                         ))}
@@ -525,19 +534,19 @@ export function CharacteristicsTab({
             { label: "Charge", value: movementAB * MOVEMENT_CHARGE_MULTIPLIER },
             { label: "Run", value: movementAB * MOVEMENT_RUN_MULTIPLIER },
           ].map(({ label, value }) => (
-            <div key={label} className={`${uiLinedCell} text-center py-1 lg:py-1.5 px-0.5 lg:px-1`}>
+            <div key={label} className={`${uiLinedCell} text-center ${uiCompactCellPadding}`}>
               <div className={uiCellLabel}>{label}</div>
               <div className={uiCellValueSm}>{value}</div>
             </div>
           ))}
         </div>
         {movementEffects.modes.length > 0 && (
-          <div className={`mt-2 ${uiStackList}`}>
+          <div className={`${uiSpaceAbove} ${uiStackList}`}>
             <div className={`${uiStatGrid} grid-cols-1 sm:grid-cols-3`}>
               {movementEffects.modes.map((mode) => (
                 <div
                   key={`${mode.name}:${mode.source}`}
-                  className={`${uiLinedCell} text-center py-1.5 px-2`}
+                  className={`${uiLinedCell} text-center ${uiCompactCellPadding}`}
                 >
                   <div className={uiCellLabel}>{mode.name}</div>
                   <div className={uiCellValueSm}>{mode.speed}</div>
@@ -550,7 +559,7 @@ export function CharacteristicsTab({
 
       {/* Main stats: mount only the active responsive layout. */}
       {!isDesktopLayout ? (
-        <div ref={containerRef} className="overflow-x-hidden py-3">
+        <div ref={containerRef} className={`overflow-x-hidden ${uiInsetY}`}>
           <div
             ref={trackRef}
             className="flex"

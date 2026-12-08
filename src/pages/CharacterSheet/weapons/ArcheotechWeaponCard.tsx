@@ -21,6 +21,7 @@ import { RemoveEntryButton } from "../../../ui/RemoveEntryButton";
 import { EntryLines } from "../../../ui/EntryLines";
 import { entryNotesLine } from "../../../ui/entryNotesLine";
 import { InfoParagraph } from "../../../ui/InfoSection";
+import { uiSpaceAbove } from "../../../ui/styles/marginStyles";
 
 export function ArcheotechWeaponCard({
   item,
@@ -221,7 +222,7 @@ export function ArcheotechWeaponCard({
             availability={availability}
             source={source}
             assignedLater={preview}
-            className={`${uiChipRow} ${uiDividerSection} mt-2`}
+            className={`${uiChipRow} ${uiDividerSection} ${uiSpaceAbove}`}
           />
           {previewNote}
         </>

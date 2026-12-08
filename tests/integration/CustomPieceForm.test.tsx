@@ -207,7 +207,8 @@ describe("CustomPieceForm number boxes", () => {
     renderForm({ forceField });
 
     const input = document.getElementById(id);
-    expect(input).toHaveClass("w-full", "font-code", uiUnderLabel);
+    expect(input).toHaveClass("w-full", uiUnderLabel);
+    expect(input).not.toHaveClass("font-code");
     expect(input).not.toHaveClass("w-24");
   });
 });

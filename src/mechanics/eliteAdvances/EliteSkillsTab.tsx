@@ -13,7 +13,7 @@ import {
   groupByCategory,
   nameWithinCategory,
 } from "../../pages/CharacterSheet/SkillsTab/skillCategoryGroups";
-import { uiSplitRow, uiStackList, uiTextPlaceholder } from "../../ui/styles/editableStyles";
+import { uiSplitRow, uiStackList, uiAfterHeadingGap } from "../../ui/styles/editableStyles";
 import { sanitizeNonNegativeIntegerInput } from "../../utils/formInput";
 import { buildSkillCatalogue } from "../../utils/skillUtils";
 import type {
@@ -42,6 +42,7 @@ import { buildEliteSkillTierRemoval } from "./eliteAdvanceRemoval";
 import { EliteSkillCard } from "./EliteSkillCard";
 import { SkillFamilyCard } from "../../pages/CharacterSheet/SkillsTab/SkillGroupRow";
 import { EliteUnlockedAllPicker, type EliteListTab } from "./EliteUnlockedAllPicker";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
 
 interface EliteSkillsTabProps {
   skills: SkillEntry[];
@@ -283,7 +284,7 @@ export function EliteSkillsTab({
 
   return (
     <div>
-      <div className={`${uiSplitRow} mb-3`}>
+      <div className={uiSplitRow}>
         <SectionHeader>Elite Skills</SectionHeader>
         <ScreenAddButton
           editable={editable}
@@ -292,9 +293,9 @@ export function EliteSkillsTab({
           onClick={() => setShowPicker(true)}
         />
       </div>
-      <section className={uiStackList}>
+      <section className={`${uiStackList} ${uiAfterHeadingGap}`}>
         {purchases.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No Elite skills purchased.</p>
+          <EmptyListMessage flush>No Elite skills purchased.</EmptyListMessage>
         )}
         <div className={uiStackList}>{groupedCards}</div>
       </section>

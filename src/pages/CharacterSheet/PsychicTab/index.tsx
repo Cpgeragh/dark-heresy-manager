@@ -14,13 +14,14 @@ import {
 import {
   uiChipRow,
   uiSectionColumns,
-  uiTextPlaceholder,
   uiTextDescription,
   uiStackPage,
   uiStackSection,
   uiStackBody,
   uiSplitRow,
   uiDesktopColumnDivider,
+  uiStackList,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import { colourGlowActive, colourPsychicText } from "../../../ui/styles/colourTokens";
 import { uiGlowPulse } from "../../../ui/styles/glowPulseStyles";
@@ -64,7 +65,13 @@ import { DESKTOP_LAYOUT_QUERY, useMediaQuery } from "../../../hooks/useMediaQuer
 import { uiCornerSmall } from "../../../ui/styles/shapeStyles";
 import { FormLabel } from "../../../ui/forms/FormLabel";
 import { uiWidthSmall } from "../../../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
+import { uiWeightBold } from "../../../ui/styles/typographyStyles";
+import { uiSpaceBelowTight, uiSpaceBeside } from "../../../ui/styles/marginStyles";
 
+import { uiIconSize } from "../../../ui/styles/iconStyles";
+import { uiBorderLine } from "../../../ui/styles/borderStyles";
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface PsychicTabProps {
@@ -106,7 +113,7 @@ function PowerSectionHeading({
   availableSelections: number;
 }) {
   return (
-    <div className="flex min-w-0 flex-col items-start gap-2">
+    <div className={`flex min-w-0 flex-col items-start ${uiStackList}`}>
       <SectionHeader>{title}</SectionHeader>
       {availableSelections > 0 && <Chip colour="amber">Available: {availableSelections}</Chip>}
     </div>
@@ -560,21 +567,21 @@ export function PsychicTab({
       {/* PSY RATING & DISCIPLINES ────────────────────────────────────────── */}
       <div className={`flex flex-col items-center ${uiStackSection}`}>
         {/* Psy Rating: derived from highest Psy Rating talent */}
-        <div className="inline-flex flex-col items-center gap-2">
+        <div className="inline-flex flex-col items-center">
           <FormLabel as="span">Psy Rating</FormLabel>
-          <div className="relative inline-flex">
+          <div className={`relative inline-flex ${uiUnderLabel}`}>
             <div
-              className={`w-[26px] h-[26px] flex items-center justify-center ${uiCornerSmall} border ${colourGlowActive.indigo} transition-shadow${
+              className={`${uiIconSize.px24} flex items-center justify-center ${uiCornerSmall} ${uiBorderLine} ${colourGlowActive.indigo} transition-shadow${
                 psyRating > 0 ? ` ${uiGlowPulse}` : ""
               }`}
               style={psyRatingPulseVars(psyRating)}
             >
-              <span className={`text-sm lg:text-base font-bold font-code ${colourPsychicText}`}>
+              <span className={`${uiTextSizeBody} ${uiWeightBold} ${colourPsychicText}`}>
                 {psyRating}
               </span>
             </div>
             {psyRating > 0 && (
-              <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2">
+              <div className={`absolute left-full ${uiSpaceBeside} top-1/2 -translate-y-1/2`}>
                 <InfoModal
                   title={`Psy Rating ${psyRating}`}
                   content={
@@ -590,7 +597,7 @@ export function PsychicTab({
 
         {/* Disciplines: read-only status chips activated through Psy Rating Talents */}
         <fieldset>
-          <FormLabel as="legend" className="block w-full mb-1.5 text-center">
+          <FormLabel as="legend" className={`block w-full ${uiSpaceBelowTight} text-center`}>
             Disciplines
           </FormLabel>
           <div className={`${uiChipRow} justify-center`}>
@@ -647,7 +654,7 @@ export function PsychicTab({
               />
             </div>
             {activePowers.length === 0 ? (
-              <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>{activeEmptyText}</p>
+              <EmptyListMessage flush>{activeEmptyText}</EmptyListMessage>
             ) : (
               <PowerGrid
                 powers={activePowers}
@@ -702,9 +709,7 @@ export function PsychicTab({
               />
             </div>
             {psychic.minorPowers.length === 0 ? (
-              <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-                No minor powers recorded.
-              </p>
+              <EmptyListMessage flush>No minor powers recorded.</EmptyListMessage>
             ) : (
               <PowerGrid
                 powers={psychic.minorPowers}
@@ -742,9 +747,7 @@ export function PsychicTab({
               />
             </div>
             {psychic.majorPowers.length === 0 ? (
-              <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>
-                No major powers recorded.
-              </p>
+              <EmptyListMessage flush>No major powers recorded.</EmptyListMessage>
             ) : (
               <PowerGrid
                 powers={psychic.majorPowers}

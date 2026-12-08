@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { colourControlRaised, colourTextMuted } from "../../ui/styles/colourTokens";
 import { getInitials } from "../../utils/chatInitials";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../../ui/styles/typographyStyles";
 
+import { uiAvatarSize } from "../../ui/styles/sizeStyles";
+import { uiCornerRound } from "../../ui/styles/shapeStyles";
+import { uiBorderLine } from "../../ui/styles/borderStyles";
 export type ChatAvatarPicture =
   | { status: "loading" }
   | { status: "none" }
@@ -24,10 +29,10 @@ export function ChatAvatar({ name, picture }: { name: string; picture: ChatAvata
   return (
     <div
       aria-hidden="true"
-      className={`shrink-0 w-12 h-12 lg:w-14 lg:h-14 rounded-full overflow-hidden border flex items-center justify-center ${colourControlRaised}`}
+      className={`shrink-0 ${uiAvatarSize} ${uiCornerRound} overflow-hidden ${uiBorderLine} flex items-center justify-center ${colourControlRaised}`}
     >
       {showInitials && (
-        <span className={`text-sm lg:text-base font-semibold ${colourTextMuted}`}>
+        <span className={`${uiTextSizeBody} ${uiWeightStrong} ${colourTextMuted}`}>
           {getInitials(name)}
         </span>
       )}

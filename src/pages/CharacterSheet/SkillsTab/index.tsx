@@ -46,6 +46,10 @@ import { SkillGroupRow } from "./SkillGroupRow";
 import { AddSkillModal } from "./AddSkillModal";
 import type { SkillWithComputed } from "./skillsConstants";
 import { colourTextPrimary } from "../../../ui/styles/colourTokens";
+import { uiTextSizeBody } from "../../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
+import { uiMessageBlock } from "../../../ui/styles/paddingStyles";
+import { uiGapPair } from "../../../ui/styles/gapStyles";
 
 interface SkillsTabProps {
   skills: SkillEntry[];
@@ -107,7 +111,7 @@ function SkillTypeHeading({ type }: { type: SkillsView }) {
   );
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className={`flex items-center ${uiGapPair}`}>
       <SectionHeader>{title}</SectionHeader>
       <span className={uiInfoModalWrapper}>
         <InfoModal title={title} content={content} as="span" />
@@ -368,7 +372,7 @@ export function SkillsTab({
             {activeView === "basic" ? (
               renderBasicSection()
             ) : activeItems.length === 0 ? (
-              <p className={`text-sm ${uiTextPlaceholder} text-center py-8`}>
+              <p className={`${uiTextSizeBody} ${uiTextPlaceholder} text-center ${uiMessageBlock}`}>
                 No advanced skills trained yet.
               </p>
             ) : (
@@ -401,7 +405,7 @@ export function SkillsTab({
               />
             </div>
             {advancedItems.length === 0 ? (
-              <p className={`text-sm ${uiTextPlaceholder}`}>No advanced skills trained yet.</p>
+              <EmptyListMessage flush>No advanced skills trained yet.</EmptyListMessage>
             ) : (
               <div className={uiStackList}>{renderItems(advancedItems)}</div>
             )}

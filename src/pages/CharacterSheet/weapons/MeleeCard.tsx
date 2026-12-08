@@ -18,7 +18,6 @@ import {
 import {
   uiChipRow,
   uiDividerSection,
-  uiTextPlaceholder,
   uiStackField,
   uiStackBody,
   uiStackList,
@@ -63,6 +62,10 @@ import { CONCEALED_WEAPON_BIONIC_RULES } from "./concealedWeaponBionicRules";
 import { AmmoEntryRow } from "./AmmoEntryRow";
 import { AmmoPicker } from "./AmmoPicker";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
+import { uiTextSizeBody } from "../../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
+import { uiLineParagraph } from "../../../ui/styles/typographyStyles";
+import { uiSpaceAbove } from "../../../ui/styles/marginStyles";
 
 function hasMultipleMeleeProfiles(damage?: string): boolean {
   return !!damage && /\bLow:\s|\bHigh:\s|;/.test(damage);
@@ -297,7 +300,7 @@ export function MeleeCard({
                   (profile === (weaponRef?.primaryMeleeProfileLabel ?? "Melee") ? "Melee" : profile)
                 }
                 selectedClassName={colourToggleSelected.red}
-                className="px-2 py-1 text-xs lg:text-sm"
+                size="sm"
                 onClick={() =>
                   setActiveProfile(
                     profile === (weaponRef?.primaryMeleeProfileLabel ?? "Melee") ? "Melee" : profile
@@ -360,7 +363,7 @@ export function MeleeCard({
                         <div className={uiStackBody}>
                           <div>
                             <p
-                              className={`text-sm lg:text-base ${colourTextPrimary} leading-relaxed`}
+                              className={`${uiTextSizeBody} ${colourTextPrimary} ${uiLineParagraph}`}
                             >
                               {concealedBionicEffect}
                             </p>
@@ -422,7 +425,7 @@ export function MeleeCard({
           value={weapon.value}
           availability={weapon.availability}
           source={weapon.source}
-          className={`${uiChipRow} ${uiDividerSection} mt-2`}
+          className={`${uiChipRow} ${uiDividerSection} ${uiSpaceAbove}`}
         />
 
         {isPistolProfile && pistolProfile && (
@@ -445,7 +448,9 @@ export function MeleeCard({
               <NestedChip colour={pistolAmmoFamily.colour}>{pistolAmmoFamily.label}</NestedChip>
             )}
             {pistolAmmoEntries.length === 0 ? (
-              <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>No ammo tracked</p>
+              <EmptyListMessage flush size="small">
+                No ammo tracked
+              </EmptyListMessage>
             ) : (
               <div className={uiStackList}>
                 {pistolAmmoEntries.map((entry) => (
@@ -511,7 +516,9 @@ export function MeleeCard({
             }
           >
             {upgradeRefs.length === 0 ? (
-              <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>None fitted</p>
+              <EmptyListMessage flush size="small">
+                None fitted
+              </EmptyListMessage>
             ) : (
               <div className={uiStackList}>
                 {upgradeRefs.map((upgrade) => (

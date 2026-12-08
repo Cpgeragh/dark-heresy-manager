@@ -17,6 +17,8 @@ import {
   uiStackField,
   uiItemNameTypography,
   uiButtonRow,
+  uiTextNotice,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import {
   colourAmberPlain,
@@ -39,7 +41,11 @@ import { InfoParagraph } from "../../../ui/InfoSection";
 import { ExplosiveMishapsContent } from "./ExplosiveMishapsContent";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 import { uiCorner } from "../../../ui/styles/shapeStyles";
+import { uiTextSizeBody, uiTextSizeTiny } from "../../../ui/styles/textSizeStyles";
+import { uiChipControlPadding } from "../../../ui/styles/paddingStyles";
+import { uiSpaceAbove } from "../../../ui/styles/marginStyles";
 
+import { uiValueBoxMinWidth } from "../../../ui/styles/sizeStyles";
 export function GrenadeCard({
   item,
   editable,
@@ -81,9 +87,7 @@ export function GrenadeCard({
         <div className={`${uiSplitRow}`}>
           <div className="min-w-0">
             <p className={`${uiItemNameTypography} ${colourTextMuted} truncate`}>{item.name}</p>
-            <p className={`text-xs lg:text-sm ${colourAmberPlain}`}>
-              Stowed · {item.quantity} remaining
-            </p>
+            <p className={uiTextNotice}>Stowed · {item.quantity} remaining</p>
           </div>
           <Chip colour="slate" className="shrink-0">
             Stowed
@@ -177,10 +181,10 @@ export function GrenadeCard({
             )}
             {item.damage === "Special" && (
               <div
-                className={`flex flex-col items-center ${colourFillInset} ${uiCorner} px-2 lg:px-3 py-1 lg:py-1.5 min-w-[52px] lg:min-w-[64px]`}
+                className={`flex flex-col items-center ${colourFillInset} ${uiCorner} ${uiChipControlPadding} ${uiValueBoxMinWidth}`}
               >
                 <span className={uiTextLabel}>Damage</span>
-                <span className={`text-sm lg:text-base font-code ${colourAmberPlain} mt-0.5`}>
+                <span className={`${uiTextSizeBody} ${colourAmberPlain} ${uiUnderLabel}`}>
                   Special
                 </span>
               </div>
@@ -239,7 +243,7 @@ export function GrenadeCard({
               onUpdate={onUpdateQty}
               note={
                 isEquipped && item.quantity > 3 ? (
-                  <span className={`text-[10px] lg:text-xs ${colourAmberPlain}`}>
+                  <span className={`${uiTextSizeTiny} ${colourAmberPlain}`}>
                     3 ready, rest stowed
                   </span>
                 ) : undefined
@@ -253,7 +257,7 @@ export function GrenadeCard({
             value={item.value}
             availability={item.availability}
             source={item.source}
-            className={`${uiChipRow} ${uiDividerSection} mt-2`}
+            className={`${uiChipRow} ${uiDividerSection} ${uiSpaceAbove}`}
           />
         </>
       )}

@@ -19,6 +19,8 @@ import { uiTextBody, uiDescriptionBox, uiButtonRow } from "../../../ui/styles/ed
 import { CRAFTSMANSHIP_OPTIONS, CRAFTSMANSHIP_STYLE } from "../../../ui/styles/craftsmanship";
 import { armourCraftsmanshipDescription } from "./armourHelpers";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
+import { uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
+import { uiSpaceBelow } from "../../../ui/styles/marginStyles";
 
 interface Props {
   editable?: boolean;
@@ -87,14 +89,17 @@ export function ArmourPicker({
       >
         <PickerBody>
           <div>
-            <p className={`text-xs lg:text-sm ${uiTextBody} mb-2`}>Select armour craftsmanship:</p>
+            <p className={`${uiTextSizeSmall} ${uiTextBody} ${uiSpaceBelow}`}>
+              Select armour craftsmanship:
+            </p>
             <div className={uiButtonRow}>
               {CRAFTSMANSHIP_OPTIONS.map((q) => (
                 <ToggleButton
                   key={q}
                   selected={craftsmanship === q}
                   selectedClassName={CRAFTSMANSHIP_STYLE[q]}
-                  className="flex-1 py-1.5 lg:py-2 text-sm lg:text-base font-medium"
+                  size="md"
+                  className="flex-1"
                   onClick={() => setCraftsmanship(q)}
                 >
                   {q}

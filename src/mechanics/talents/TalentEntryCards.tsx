@@ -17,6 +17,7 @@ import { hasRestorableTalentEffect } from "./talentRemovalRules";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { OwnedEntryRow } from "../../ui/OwnedEntryRow";
 import { entryNotesLine } from "../../ui/entryNotesLine";
+import { uiWeightStrong } from "../../ui/styles/typographyStyles";
 
 interface EntryCardProps extends CustomItemLibraryActionProps<"trait"> {
   entry: TalentEntry;
@@ -91,7 +92,7 @@ export function EntryCard({
                   const body = breakAt === -1 ? "" : group.slice(breakAt + 1);
                   return (
                     <p key={index} className={`${uiTextDescription} whitespace-pre-line`}>
-                      <span className="font-semibold">{heading}</span>
+                      <span className={uiWeightStrong}>{heading}</span>
                       {body && `\n${body}`}
                     </p>
                   );
@@ -127,7 +128,7 @@ export function EntryCard({
       chips={
         <>
           {refSources.map((source) => (
-            <Chip key={source} colour={sourceChipColour(source)} className="font-code">
+            <Chip key={source} colour={sourceChipColour(source)}>
               {source}
             </Chip>
           ))}

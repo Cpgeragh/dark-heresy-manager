@@ -89,7 +89,13 @@ import { TitleToolbar } from "../ui/TitleToolbar";
 import { PageShell } from "../ui/PageShell";
 import { ErrorPage } from "../ui/ErrorPage";
 import { ChevronUpIcon } from "../ui/icons/ChevronUpIcon";
-import { uiTextBody, uiTextError, uiStackBody } from "../ui/styles/editableStyles";
+import {
+  uiTextBody,
+  uiTextError,
+  uiStackBody,
+  uiTextErrorLineBody,
+  uiTextNoticeBody,
+} from "../ui/styles/editableStyles";
 import {
   CampaignCustomItemsScope,
   useCampaignCustomItemsRaw,
@@ -99,13 +105,14 @@ import { PersonalNotesContext, type SavePersonalNotes } from "../context/Persona
 import { useToast } from "../components/Toast";
 import { buildPersonalNotesChange } from "../utils/personalNotes";
 import { withVitalsWithinTotals } from "../mechanics/talents/vitalsTotals";
-import {
-  colourAmberPlain,
-  colourFillFloating,
-  colourShadowRaised,
-} from "../ui/styles/colourTokens";
+import { colourFillFloating, colourShadowRaised } from "../ui/styles/colourTokens";
 import { uiIconSize } from "../ui/styles/iconStyles";
+import { uiTextSizeBody, uiTextSizeHeading } from "../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../ui/styles/typographyStyles";
+import { uiMessageBlock } from "../ui/styles/paddingStyles";
+import { uiSpaceBelow } from "../ui/styles/marginStyles";
 
+import { uiSquareButtonSize, uiPlaceholderMinHeight } from "../ui/styles/sizeStyles";
 const TalentsTab = memo(
   lazy(() =>
     import("../mechanics/talents/TalentsTab").then(({ TalentsTab }) => ({ default: TalentsTab }))
@@ -170,7 +177,7 @@ const WeaponTrainingTab = lazy(() =>
 
 function ReleasingFrame() {
   return (
-    <div className="min-h-48">
+    <div className={uiPlaceholderMinHeight}>
       <PendingOverlay active cover="page" />
     </div>
   );
@@ -179,7 +186,7 @@ function ReleasingFrame() {
 function TabSuspenseFallback() {
   useRouteLoading(true);
   return (
-    <div className="min-h-48">
+    <div className={uiPlaceholderMinHeight}>
       <PendingOverlay active cover="page" />
     </div>
   );
@@ -805,9 +812,11 @@ export default function CharacterSheet({
 
   if (!character) {
     return (
-      <div className={`py-10 text-center ${uiStackBody}`}>
-        <p className={`text-lg font-semibold ${uiTextError}`}>Character not found.</p>
-        <p className={`text-sm lg:text-base ${uiTextBody}`}>
+      <div className={`${uiMessageBlock} text-center ${uiStackBody}`}>
+        <p className={`${uiTextSizeHeading} ${uiWeightStrong} ${uiTextError}`}>
+          Character not found.
+        </p>
+        <p className={`${uiTextSizeBody} ${uiTextBody}`}>
           This character may have been deleted or the link is invalid.
         </p>
       </div>
@@ -867,7 +876,7 @@ export default function CharacterSheet({
     >
       <PageShell>
         {ownerProfileError && (
-          <p className={`text-sm lg:text-base ${colourAmberPlain}`}>
+          <p className={uiTextNoticeBody}>
             Unable to refresh the owner&apos;s profile name; showing the stored name.
           </p>
         )}
@@ -891,10 +900,12 @@ export default function CharacterSheet({
           <FloatingSpot>
             <ErrorBoundary
               fallback={
-                <div className={`p-6 text-center ${uiStackBody}`}>
+                <div className={`${uiMessageBlock} text-center ${uiStackBody}`}>
                   <div>
-                    <p className="text-lg font-semibold mb-2">Failed to load this tab</p>
-                    <p className={`text-sm lg:text-base ${uiTextError}`}>
+                    <p className={`${uiTextSizeHeading} ${uiWeightStrong} ${uiSpaceBelow}`}>
+                      Failed to load this tab
+                    </p>
+                    <p className={uiTextErrorLineBody}>
                       An error occurred while displaying this content.
                     </p>
                   </div>
@@ -1265,7 +1276,7 @@ export default function CharacterSheet({
           <IconButton
             label="Scroll to top"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className={`fixed bottom-6 ${uiFloatingEdge} ${uiLayerLocal} h-9 w-9 ${colourFillFloating} ${colourShadowRaised}`}
+            className={`fixed bottom-6 ${uiFloatingEdge} ${uiLayerLocal} ${uiSquareButtonSize} ${colourFillFloating} ${colourShadowRaised}`}
             icon={<ChevronUpIcon className={uiIconSize.px18} />}
           />
         )}

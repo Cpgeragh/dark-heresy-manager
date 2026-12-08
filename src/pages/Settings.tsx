@@ -17,7 +17,7 @@ import { saveFirstName } from "../services/profileService";
 import { useToast } from "../components/Toast";
 import { PRODUCT_LIMITS } from "../constants/productLimits";
 import { DividedList, DividedListRow } from "../ui/DividedList";
-import { colourMetadataLabelText, colourTextPrimary } from "../ui/styles/colourTokens";
+import { colourTextPrimary } from "../ui/styles/colourTokens";
 import {
   uiTextBody,
   uiTextMeta,
@@ -25,6 +25,7 @@ import {
   uiSplitRow,
   uiButtonRow,
   uiAfterHeadingPadding,
+  uiUnderLabel,
 } from "../ui/styles/editableStyles";
 import { ManageDevicesButton } from "../ui/buttons/ManageDevicesButton";
 import { ViewButton } from "../ui/buttons/ViewButton";
@@ -41,6 +42,8 @@ import { ConfirmModal } from "../ui/modals/ConfirmModal";
 import { CustomFormShell } from "../ui/forms/CustomFormShell";
 import { FormField } from "../components/FormField";
 import { uiWidthSmall, uiWidthMedium } from "../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../ui/styles/textSizeStyles";
+import { uiWeightStrong, uiDefinitionTerm } from "../ui/styles/typographyStyles";
 
 interface Props {
   effectiveUserId: string;
@@ -392,18 +395,20 @@ export default function Settings({
                 <DividedListRow key={device.uid}>
                   <div className={uiSplitRow}>
                     <div className="min-w-0">
-                      <p className={`truncate font-semibold ${colourTextPrimary}`}>
+                      <p className={`truncate ${uiWeightStrong} ${colourTextPrimary}`}>
                         {device.name ?? "Unnamed device"}
                       </p>
-                      <p className={`mt-1 ${uiTextMeta}`}>
+                      <p className={`${uiUnderLabel} ${uiTextMeta}`}>
                         {device.linkedAt
                           ? `Linked ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(device.linkedAt)}`
                           : "Link date unavailable"}
                       </p>
                       {device.isCurrentDevice && (
-                        <p className={`mt-1 ${uiTextMeta}`}>Current device</p>
+                        <p className={`${uiUnderLabel} ${uiTextMeta}`}>Current device</p>
                       )}
-                      {device.isPrimary && <p className={`mt-1 ${uiTextMeta}`}>Primary device</p>}
+                      {device.isPrimary && (
+                        <p className={`${uiUnderLabel} ${uiTextMeta}`}>Primary device</p>
+                      )}
                     </div>
                     <div className={`${uiButtonRow} shrink-0`}>
                       <EditButton
@@ -445,7 +450,7 @@ export default function Settings({
           maxWidth={uiWidthSmall}
         >
           {!renameTarget.name && (
-            <p className={`text-sm ${uiTextBody} lg:text-base`}>
+            <p className={`${uiTextSizeBody} ${uiTextBody}`}>
               Give this device a name so you can recognise it in your connected devices list.
             </p>
           )}
@@ -471,25 +476,25 @@ export default function Settings({
           onConfirm={() => void handleDisconnectOtherDevice()}
           onCancel={() => setRemoteDisconnectTarget(null)}
         >
-          <dl className={`${uiStackList} text-sm lg:text-base`}>
+          <dl className={`${uiStackList} ${uiTextSizeBody}`}>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>Device</dt>
+              <dt className={uiDefinitionTerm}>Device</dt>
               <dd className={uiTextBody}>{remoteDisconnectTarget.name ?? "Unnamed device"}</dd>
             </div>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>What happens</dt>
+              <dt className={uiDefinitionTerm}>What happens</dt>
               <dd className={uiTextBody}>
                 This device will lose access to the account and return to Create Your Account.
               </dd>
             </div>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>Account data</dt>
+              <dt className={uiDefinitionTerm}>Account data</dt>
               <dd className={uiTextBody}>
                 Campaigns and characters remain available on the other connected devices.
               </dd>
             </div>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>Recovery code</dt>
+              <dt className={uiDefinitionTerm}>Recovery code</dt>
               <dd className={uiTextBody}>
                 The code will be replaced. The replacement remains available under View Account
                 Recovery Code in Settings.
@@ -511,25 +516,25 @@ export default function Settings({
           }}
           onCancel={() => setDisconnectConfirmOpen(false)}
         >
-          <dl className={`${uiStackList} text-sm lg:text-base`}>
+          <dl className={`${uiStackList} ${uiTextSizeBody}`}>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>Device</dt>
+              <dt className={uiDefinitionTerm}>Device</dt>
               <dd className={uiTextBody}>{currentDeviceName}</dd>
             </div>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>What happens</dt>
+              <dt className={uiDefinitionTerm}>What happens</dt>
               <dd className={uiTextBody}>
                 This device will lose access to the account and return to Create Your Account.
               </dd>
             </div>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>Account data</dt>
+              <dt className={uiDefinitionTerm}>Account data</dt>
               <dd className={uiTextBody}>
                 Campaigns and characters remain available on the other connected devices.
               </dd>
             </div>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>Reconnect</dt>
+              <dt className={uiDefinitionTerm}>Reconnect</dt>
               <dd className={uiTextBody}>
                 Use the account recovery code to connect this device again.
               </dd>
@@ -570,20 +575,20 @@ export default function Settings({
           onConfirm={() => void handleDisconnectDevice(true)}
           onCancel={() => setLastDeviceWarningOpen(false)}
         >
-          <dl className={`${uiStackList} text-sm lg:text-base`}>
+          <dl className={`${uiStackList} ${uiTextSizeBody}`}>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>Device</dt>
+              <dt className={uiDefinitionTerm}>Device</dt>
               <dd className={uiTextBody}>{currentDeviceName}</dd>
             </div>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>What happens</dt>
+              <dt className={uiDefinitionTerm}>What happens</dt>
               <dd className={uiTextBody}>
                 This device will lose access to the account and return to Create Your Account. No
                 devices will remain connected.
               </dd>
             </div>
             <div>
-              <dt className={`font-semibold ${colourMetadataLabelText}`}>Access</dt>
+              <dt className={uiDefinitionTerm}>Access</dt>
               <dd className={uiTextBody}>
                 You will need the account recovery code to connect a device again.
               </dd>

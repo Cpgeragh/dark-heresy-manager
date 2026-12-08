@@ -2,11 +2,12 @@ import { Button } from "../buttons/Button";
 import { colourRequiredText } from "../styles/colourTokens";
 import { RequiredMark } from "./RequiredMark";
 import { uiTwoColumnGrid, uiStackList } from "../styles/editableStyles";
+import { uiTextSizeSmall } from "../styles/textSizeStyles";
 
 /** Shared footer key for forms that mark mandatory controls with a red asterisk. */
 export function RequiredFieldsNote() {
   return (
-    <p className={`text-xs lg:text-sm ${colourRequiredText}`}>
+    <p className={`${uiTextSizeSmall} ${colourRequiredText}`}>
       <RequiredMark /> Required
     </p>
   );

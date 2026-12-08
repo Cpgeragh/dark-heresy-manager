@@ -13,9 +13,12 @@ import {
 } from "shared-rules";
 import { formatRecoveryCodeInputChange } from "../../utils/recoveryCode";
 import { validateRecoveryCode } from "../../utils/validation";
-import { editableInputClass, uiTextMeta } from "../styles/editableStyles";
+import { editableInputClass, uiTextMeta, uiUnderLabel } from "../styles/editableStyles";
 import { FormLabel } from "./FormLabel";
 import { colourSuccessPlain } from "../styles/colourTokens";
+import { uiSpaceBelowTight } from "../styles/marginStyles";
+import { uiGapPair } from "../styles/gapStyles";
+import { uiSlashedZero } from "../styles/typographyStyles";
 
 const RECOVERY_CODE_FORMATTED_LENGTH =
   RECOVERY_CODE_PREFIX.length + RECOVERY_CODE_SEGMENTS * (RECOVERY_CODE_SEGMENT_LENGTH + 1);
@@ -81,14 +84,14 @@ export function RecoveryCodeInput({
       disabled={disabled}
       required={required}
       aria-label={label ? undefined : ariaLabel}
-      className={`${editableInputClass(!disabled)} font-code [font-feature-settings:'zero']`}
+      className={`${editableInputClass(!disabled)} ${uiSlashedZero}`}
     />
   );
 
   return (
     <div>
       {label && (
-        <div className="mb-1 flex items-center gap-1.5">
+        <div className={`${uiSpaceBelowTight} flex items-center ${uiGapPair}`}>
           <FormLabel htmlFor={inputId} required={required}>
             {label}
           </FormLabel>
@@ -97,8 +100,8 @@ export function RecoveryCodeInput({
       )}
       {input}
       {showValidation && (
-        <span className={`mt-1 block ${uiTextMeta}`}>
-          Format: <span className="font-code [font-feature-settings:'zero']">DH-XXXX-XXXX</span>{" "}
+        <span className={`${uiUnderLabel} block ${uiTextMeta}`}>
+          Format: <span className={uiSlashedZero}>DH-XXXX-XXXX</span>{" "}
           <span className={isValid ? colourSuccessPlain : undefined}>
             {isValid ? "Valid" : "Not valid yet"}
           </span>

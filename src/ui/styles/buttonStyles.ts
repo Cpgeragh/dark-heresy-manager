@@ -27,6 +27,8 @@ import {
 } from "./colourTokens";
 import { uiCorner, uiCornerSmall } from "./shapeStyles";
 import { uiIconSize } from "./iconStyles";
+import { uiTinyBoxPadding } from "./paddingStyles";
+import { uiTextSizeBody, uiTextSizeLarge, uiTextSizeSmall } from "./textSizeStyles";
 
 const PRESS_FEEDBACK = "active:scale-press motion-reduce:active:scale-100";
 
@@ -62,6 +64,16 @@ export const uiRowLinkFeedback = `${colourRowHoverSurface} ${colourRowFocusSurfa
 export const uiRowOverlayLinkFeedback = `${uiCardOverlayLinkFeedback} ${colourRowFocusWithinSurface}`;
 
 export const uiDismissButton = `inline-flex items-center justify-center ${colourTextMuted} ${colourHoverTextPrimary} transition ${uiPressFeedback()} ${uiFocusRing}`;
+
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
+
+/** The padding and text size of a button. `Button` and `ToggleButton` both use these. */
+export const uiButtonSizes: Record<ButtonSize, string> = {
+  xs: `${uiTinyBoxPadding} ${uiTextSizeSmall}`,
+  sm: `px-3 py-1 lg:px-4 lg:py-1.5 ${uiTextSizeSmall}`,
+  md: `px-4 py-2 ${uiTextSizeBody}`,
+  lg: `px-4 py-3 ${uiTextSizeLarge}`,
+};
 
 /** The three responsive sizes of a button for an action on an owned entry, taller from 640 px and larger from 768 px. */
 export const uiEntryActionSize = "sm:h-7 sm:px-2.5 md:h-8 md:px-3 md:text-sm";

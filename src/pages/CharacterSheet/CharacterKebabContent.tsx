@@ -6,15 +6,16 @@ import { RecoveryCodeDisplay } from "../../ui/RecoveryCodeDisplay";
 import { Button } from "../../ui/buttons/Button";
 import {
   uiSubheading,
-  uiTextError,
   uiTextMeta,
   uiStackBody,
   uiStackList,
   uiButtonRow,
+  uiTextErrorLine,
 } from "../../ui/styles/editableStyles";
 import { QrModal } from "../../ui/modals/QrModal";
 import { useWakeServer } from "../../context/useServerWake";
 import { characterMenuJobs } from "../../context/wakeJobs";
+import {} from "../../ui/styles/textSizeStyles";
 
 interface Props {
   recoveryCode?: string;
@@ -110,9 +111,7 @@ export function CharacterKebabContent({
             >
               Generate Recovery Code
             </Button>
-            {generateError && (
-              <p className={`text-xs lg:text-sm ${uiTextError}`}>{generateError}</p>
-            )}
+            {generateError && <p className={uiTextErrorLine}>{generateError}</p>}
           </div>
         )
       )}

@@ -6,6 +6,8 @@ import { ExpandChevron } from "../icons/ExpandChevron";
 import { uiFocusRing, uiPressFeedback } from "../styles/buttonStyles";
 import { colourHoverTextBody } from "../styles/colourTokens";
 import { uiTextPlaceholder } from "../styles/editableStyles";
+import { uiTextSizeBody } from "../styles/textSizeStyles";
+import { uiGapPair } from "../styles/gapStyles";
 
 interface DisclosureButtonProps {
   expanded: boolean;
@@ -19,7 +21,7 @@ export function DisclosureButton({ expanded, onClick, children }: DisclosureButt
       type="button"
       onClick={onClick}
       aria-expanded={expanded}
-      className={`inline-flex items-center gap-1 text-sm lg:text-base ${uiTextPlaceholder} ${colourHoverTextBody} ${uiPressFeedback()} ${uiFocusRing} transition-colors`}
+      className={`inline-flex items-center ${uiGapPair} ${uiTextSizeBody} ${uiTextPlaceholder} ${colourHoverTextBody} ${uiPressFeedback()} ${uiFocusRing} transition-colors`}
     >
       <ExpandChevron expanded={expanded} />
       <span>{children}</span>

@@ -4,6 +4,7 @@ import { ErrorState } from "../ui/ErrorState";
 import { ModalShell } from "../ui/modals/ModalShell";
 import { uiStackBody } from "../ui/styles/editableStyles";
 import { uiWidthMedium } from "../ui/styles/widthStyles";
+import { uiPanelBodyPadding } from "../ui/styles/paddingStyles";
 
 export function StartupErrorModal() {
   return (
@@ -15,7 +16,7 @@ export function StartupErrorModal() {
       className={uiWidthMedium}
     >
       <CenteredTitleHeader title="Unable to Load" />
-      <div className={`${uiStackBody} px-4 py-5 text-center lg:px-5`}>
+      <div className={`${uiStackBody} ${uiPanelBodyPadding} text-center`}>
         <ErrorState>
           Your account could not be loaded. There may be a temporary connection problem.
         </ErrorState>

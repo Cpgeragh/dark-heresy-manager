@@ -172,7 +172,7 @@ describe("SkillsTab", () => {
     for (const value of characteristicValues) {
       expect(value).toHaveTextContent("Per 30");
       expect(value).toHaveClass("h-6", "text-xs");
-      expect(value).not.toHaveClass("font-code", "h-5", "text-[10px]");
+      expect(value).not.toHaveClass("h-5", "text-[10px]");
       expect(value.closest("div.rounded-lg")).toHaveClass("overflow-hidden");
       expect(value.parentElement?.parentElement).toHaveClass("px-3", "lg:px-4");
     }

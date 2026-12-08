@@ -13,6 +13,8 @@ import {
   uiLayerLocal,
 } from "./styles/layerStyles";
 import { uiCorner } from "./styles/shapeStyles";
+import { uiTextSizeDisplay } from "./styles/textSizeStyles";
+import { uiWeightBold } from "./styles/typographyStyles";
 
 /**
  * What the loading cover lies over. `card` is a rounded card, row or window, `flat` is a
@@ -83,7 +85,7 @@ export function PendingOverlay({
       aria-label="Loading"
       data-loading-cover=""
       // `!m-0` stops a parent's stack gap pushing the cover down and leaving a bright strip.
-      className={`${coverPlacement[cover]} !m-0 flex items-center justify-center text-4xl font-bold ${colourDimming} ${uiBackdropBlur.page} ${uiDimFadeIn} ${colourTextPrimary}`}
+      className={`${coverPlacement[cover]} !m-0 flex items-center justify-center ${uiTextSizeDisplay} ${uiWeightBold} ${colourDimming} ${uiBackdropBlur.page} ${uiDimFadeIn} ${colourTextPrimary}`}
       style={cover === "page" ? { top: topBarBottom } : undefined}
     >
       <LoadingDots />

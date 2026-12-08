@@ -23,6 +23,7 @@ import { RemoveEntryButton } from "../../../ui/RemoveEntryButton";
 import { EntryLines } from "../../../ui/EntryLines";
 import { entryNotesLine } from "../../../ui/entryNotesLine";
 import { InfoParagraph } from "../../../ui/InfoSection";
+import { uiSpaceAbove } from "../../../ui/styles/marginStyles";
 
 export function ShieldCard({
   item,
@@ -156,7 +157,7 @@ export function ShieldCard({
             value={item.value}
             availability={item.availability}
             source={item.source}
-            className={`${uiChipRow} ${uiDividerSection} mt-2`}
+            className={`${uiChipRow} ${uiDividerSection} ${uiSpaceAbove}`}
           />
         </>
       )}

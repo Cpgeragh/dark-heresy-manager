@@ -13,6 +13,8 @@ import {
   uiTextError,
   uiTextMeta,
   uiTextPlaceholder,
+  uiUnderLabel,
+  uiStackList,
 } from "../../ui/styles/editableStyles";
 import {
   colourAmberFill,
@@ -25,6 +27,8 @@ import {
 import { uiFocusRing, uiOpacityHover, uiPressFeedback } from "../../ui/styles/buttonStyles";
 import { uiCorner } from "../../ui/styles/shapeStyles";
 import { uiWidthChatBubble } from "../../ui/styles/widthStyles";
+import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiMessageBlock, uiFieldPaddingLarge, uiInsetY } from "../../ui/styles/paddingStyles";
 
 interface ChatMessageListProps {
   messages: ChatMessage[];
@@ -53,16 +57,18 @@ export function ChatMessageList({
 
   if (messages.length === 0) {
     return (
-      <p className={`text-xs lg:text-sm ${uiTextPlaceholder} py-2 text-center`}>No messages yet.</p>
+      <p className={`${uiTextSizeSmall} ${uiTextPlaceholder} ${uiMessageBlock} text-center`}>
+        No messages yet.
+      </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2 py-2 pr-1">
+    <div className={`flex flex-col ${uiStackList} ${uiInsetY} pr-1`}>
       {hasOlderMessages && (
         <button
           type="button"
-          className={`self-center text-xs lg:text-sm ${colourAmberPlain} transition ${
+          className={`self-center ${uiTextSizeSmall} ${colourAmberPlain} transition ${
             loadingOlder ? "cursor-wait" : uiOpacityHover
           } ${uiPressFeedback(!loadingOlder)} ${uiFocusRing}`}
           onClick={onLoadOlder}
@@ -79,14 +85,14 @@ export function ChatMessageList({
         </button>
       )}
       {olderError && (
-        <p className={`text-xs lg:text-sm ${uiTextError} text-center`}>
+        <p className={`${uiTextSizeSmall} ${uiTextError} text-center`}>
           Older messages could not be loaded. Try again.
         </p>
       )}
       {buildChatListItems(messages).map((item) => {
         if (item.kind === "divider") {
           return (
-            <div key={item.key} className={`${uiInlineRow} py-1`}>
+            <div key={item.key} className={`${uiInlineRow} ${uiInsetY}`}>
               <span aria-hidden="true" className={`flex-1 ${uiDividerTop}`} />
               <span className={uiTextMeta}>{item.label}</span>
               <span aria-hidden="true" className={`flex-1 ${uiDividerTop}`} />
@@ -104,14 +110,14 @@ export function ChatMessageList({
             className={`flex ${isOwn ? "justify-end" : "justify-start"} ${isPending ? uiInactiveItem : ""}`}
           >
             <div
-              className={`${uiWidthChatBubble} px-3 lg:px-4 py-2 lg:py-2.5 ${uiCorner} text-sm lg:text-base ${
+              className={`${uiWidthChatBubble} ${uiFieldPaddingLarge} ${uiCorner} ${uiTextSizeBody} ${
                 isOwn ? colourAmberFill : `${colourFillRaised} ${colourTextPrimary}`
               }`}
             >
               <p className="break-words">{message.text}</p>
               {message.timestamp && !isPending && (
                 <p
-                  className={`text-xs lg:text-sm mt-1 ${isOwn ? colourOnAmberDim : colourMetadataLabelText}`}
+                  className={`${uiTextSizeSmall} ${uiUnderLabel} ${isOwn ? colourOnAmberDim : colourMetadataLabelText}`}
                 >
                   {message.timestamp.toDate().toLocaleTimeString([], {
                     hour: "2-digit",

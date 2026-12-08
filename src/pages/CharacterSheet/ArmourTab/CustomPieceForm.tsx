@@ -34,6 +34,8 @@ import { STANDARD_AVAILABILITY_OPTIONS } from "../../../constants/availability";
 import { sanitizeNonNegativeIntegerInput } from "../../../utils/formInput";
 import { ARMOUR_LOCATION_LABELS } from "../../../constants/locations";
 import { colourToggleSelected } from "../../../ui/styles/colourTokens";
+import { uiSpaceBelowTight } from "../../../ui/styles/marginStyles";
+import { uiGapPair } from "../../../ui/styles/gapStyles";
 
 const WORN_ARMOUR_QUALITY_OPTIONS: ArmourQuality[] = [
   "Primitive",
@@ -210,7 +212,7 @@ export function CustomPieceForm({
                 key={option}
                 selected={craftsmanship === option}
                 selectedClassName={CRAFTSMANSHIP_STYLE[option]}
-                className="text-xs lg:text-sm px-2 lg:px-3 py-1 lg:py-1.5"
+                size="sm"
                 onClick={() => setCraftsmanship(option)}
               >
                 {option}
@@ -241,7 +243,7 @@ export function CustomPieceForm({
                   key={loc}
                   selected={selectedLocs.has(loc)}
                   selectedClassName={colourToggleSelected.red}
-                  className="text-xs lg:text-sm px-2 lg:px-3 py-1 lg:py-1.5"
+                  size="sm"
                   onClick={() => toggleLoc(loc)}
                 >
                   {ARMOUR_LOCATION_LABELS[loc]}
@@ -264,7 +266,7 @@ export function CustomPieceForm({
               value={protectionRating}
               onChange={(e) => setProtectionRating(sanitizeNonNegativeIntegerInput(e.target.value))}
               placeholder="0"
-              className={`${editableInputClass(true)} ${uiUnderLabel} font-code`}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -281,7 +283,7 @@ export function CustomPieceForm({
               value={ap}
               onChange={(e) => setAp(sanitizeNonNegativeIntegerInput(e.target.value))}
               placeholder="0"
-              className={`${editableInputClass(true)} ${uiUnderLabel} font-code`}
+              className={`${editableInputClass(true)} ${uiUnderLabel}`}
               autoComplete="off"
             />
           </div>
@@ -334,11 +336,11 @@ export function CustomPieceForm({
 
       <CustomFormSection title="Description, Rules, & Qualities">
         <fieldset className={uiStackField}>
-          <FormLabel as="legend" className="block mb-1.5">
+          <FormLabel as="legend" className={`block ${uiSpaceBelowTight}`}>
             Qualities
           </FormLabel>
           {forceField ? (
-            <div className="flex items-center gap-1.5">
+            <div className={`flex items-center ${uiGapPair}`}>
               <Chip colour="amber" className="w-fit">
                 Overload
               </Chip>
@@ -353,7 +355,7 @@ export function CustomPieceForm({
                   key={q}
                   selected={selectedQualities.has(q)}
                   selectedClassName={colourToggleSelected.amber}
-                  className="text-xs lg:text-sm px-2 lg:px-3 py-1 lg:py-1.5"
+                  size="sm"
                   onClick={() => toggleQuality(q)}
                 >
                   {q}

@@ -9,6 +9,7 @@ import { colourAmberPlain } from "../styles/colourTokens";
 import { uiTwoColumnGrid } from "../styles/editableStyles";
 import { ConfirmModal } from "./ConfirmModal";
 import { uiWidthSmall } from "../styles/widthStyles";
+import { uiTextSizeSmall } from "../styles/textSizeStyles";
 
 interface RevealCodeModalProps {
   code: string;
@@ -52,7 +53,7 @@ export function RevealCodeModal({
       >
         <PickerBody>
           <RecoveryCodeDisplay code={code} />
-          <p className={`text-xs lg:text-sm ${colourAmberPlain} text-center`}>
+          <p className={`${uiTextSizeSmall} ${colourAmberPlain} text-center`}>
             If anyone else may have seen this code, rotate it now to invalidate it.
           </p>
         </PickerBody>

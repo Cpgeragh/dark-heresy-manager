@@ -27,7 +27,7 @@ export function SkillCategoryCard({
       chips={
         <>
           {[...new Set(sources)].map((source) => (
-            <Chip key={source} colour={sourceChipColour(source)} className="font-code shrink-0">
+            <Chip key={source} colour={sourceChipColour(source)} className={`shrink-0`}>
               {source}
             </Chip>
           ))}
@@ -35,7 +35,7 @@ export function SkillCategoryCard({
             <Chip
               key={characteristic}
               colour={characteristicChipColour(characteristic)}
-              className="font-code shrink-0"
+              className={`shrink-0`}
             >
               {CHAR_LABEL[characteristic]}
             </Chip>

@@ -3,9 +3,11 @@
 import { colourTextPrimary } from "./colourTokens";
 import { uiDividedList } from "./editableStyles";
 import { uiDividerBottom, uiTextLabel } from "./editableStyles";
+import { uiTextSizeBody } from "./textSizeStyles";
+import { uiWeightMedium } from "./typographyStyles";
 
 /** Shared table foundation. Column widths, alignment and typefaces stay with each table. */
-export const uiTable = `w-full border-collapse text-left text-sm lg:text-base ${colourTextPrimary}`;
+export const uiTable = `w-full border-collapse text-left ${uiTextSizeBody} ${colourTextPrimary}`;
 
 /** Shared heading row with the standard compact label and divider. */
 export const uiTableHeaderRow = `${uiTextLabel} ${uiDividerBottom}`;
@@ -14,7 +16,7 @@ export const uiTableHeaderRow = `${uiTextLabel} ${uiDividerBottom}`;
 export const uiTableBody = uiDividedList;
 
 /** Shared vertical spacing and weight for a heading cell. */
-export const uiTableHeaderCell = "py-1.5 font-medium";
+export const uiTableHeaderCell = `py-1.5 ${uiWeightMedium}`;
 
 /** Shared vertical spacing for a body cell. */
 export const uiTableCell = "py-2";
@@ -29,4 +31,4 @@ export const uiTableFirstCell = "pr-4";
 export const uiTableNumberHeaderCell = `${uiTableHeaderCell} px-3 text-center`;
 
 /** A body cell holding a number in the code typeface. */
-export const uiTableNumberCell = `${uiTableCell} px-3 text-center font-code`;
+export const uiTableNumberCell = `${uiTableCell} px-3 text-center`;

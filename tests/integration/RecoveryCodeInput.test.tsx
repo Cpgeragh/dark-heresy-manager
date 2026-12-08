@@ -72,7 +72,8 @@ describe("RecoveryCodeInput box", () => {
     render(<RecoveryCodeInput value="" onValueChange={() => undefined} />);
 
     const input = screen.getByRole("textbox", { name: /Recovery Code/ });
-    expect(input).toHaveClass(...editableInputClass(true).split(" "), "font-code");
+    expect(input).toHaveClass(...editableInputClass(true).split(" "));
+    expect(input).not.toHaveClass("font-code");
     expect(input).not.toHaveClass("py-3", "lg:text-lg");
   });
 });

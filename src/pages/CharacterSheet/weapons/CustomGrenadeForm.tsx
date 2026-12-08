@@ -291,7 +291,8 @@ export function CustomGrenadeForm({
               key={option}
               selected={damageMode === option}
               selectedClassName={colourToggleSelected.slate}
-              className="px-2 py-1 text-xs lg:text-sm capitalize"
+              size="sm"
+              className="capitalize"
               onClick={() => setDamageMode(option)}
             >
               {option === "none" ? "No damage" : option}

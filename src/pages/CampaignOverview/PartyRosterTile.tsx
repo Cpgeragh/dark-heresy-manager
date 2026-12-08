@@ -4,10 +4,11 @@ import { PortraitUpload } from "../../components/PortraitUpload";
 import { uiCardTitle, uiTextMeta } from "../../ui/styles/editableStyles";
 import { DividedListRow } from "../../ui/DividedList";
 import type { CharacterSummaryWithId } from "../../types/Firestore";
+import { uiGapBeside } from "../../ui/styles/gapStyles";
 
 export function PartyRosterTile({ summary }: { summary: CharacterSummaryWithId }) {
   return (
-    <DividedListRow className="flex items-center gap-3">
+    <DividedListRow className={`flex items-center ${uiGapBeside}`}>
       <PortraitUpload
         campaignId={summary.campaignId}
         characterId={summary.id}

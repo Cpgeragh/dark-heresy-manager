@@ -77,7 +77,7 @@ describe("text box sizes and widths", () => {
 
   it("draws a total as a big centred number across its place", () => {
     expect(editableTotalClass().split(" ")).toEqual(
-      expect.arrayContaining(["w-full", "text-center", "text-xl", "lg:text-2xl", "font-code"])
+      expect.arrayContaining(["w-full", "text-center", "text-xl", "lg:text-2xl"])
     );
   });
 
@@ -88,13 +88,13 @@ describe("text box sizes and widths", () => {
   ] as const)("sizes the %s counter typing box to its buttons", (size, width) => {
     const classes = counterFieldClass(size).split(" ");
 
-    expect(classes).toEqual(expect.arrayContaining([width, "text-center", "font-code"]));
+    expect(classes).toEqual(expect.arrayContaining([width, "text-center"]));
     expect(classes).toEqual(expect.arrayContaining(colour(true)));
   });
 
   it("leaves the border and fill of a stepper typing box to its pill", () => {
     expect(uiStepperField.split(" ")).toEqual(
-      expect.arrayContaining(["h-full", "bg-transparent", "text-center", "font-code"])
+      expect.arrayContaining(["h-full", "bg-transparent", "text-center"])
     );
     expect(uiStepperField.split(" ")).not.toContain("border");
   });

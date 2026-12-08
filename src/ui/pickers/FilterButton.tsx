@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { uiSectionShell } from "../styles/editableStyles";
-import { uiFocusRing, uiHoverSurface, uiPressFeedback } from "../styles/buttonStyles";
+import {
+  uiFocusRing,
+  uiHoverSurface,
+  uiPressFeedback,
+  uiButtonSizes,
+} from "../styles/buttonStyles";
 import { colourTextPrimary } from "../styles/colourTokens";
 
 interface FilterButtonProps {
@@ -15,7 +20,7 @@ export function FilterButton({ children, onClick, className = "" }: FilterButton
     <button
       type="button"
       onClick={onClick}
-      className={`${uiSectionShell} px-2 py-1 text-center text-xs lg:text-sm ${colourTextPrimary} transition ${uiHoverSurface} ${uiPressFeedback()} ${uiFocusRing} ${className}`.trim()}
+      className={`${uiSectionShell} ${uiButtonSizes.xs} text-center ${colourTextPrimary} transition ${uiHoverSurface} ${uiPressFeedback()} ${uiFocusRing} ${className}`.trim()}
     >
       {children}
     </button>

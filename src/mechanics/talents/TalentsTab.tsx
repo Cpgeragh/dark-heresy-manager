@@ -18,11 +18,11 @@ import { TALENT_LIST, type TalentData } from "shared-rules";
 import { IndependentCardGrid } from "../../ui/layout/IndependentCardGrid";
 import {
   uiDesktopColumns,
-  uiTextPlaceholder,
   uiStackList,
   uiStackPage,
   uiSplitRow,
   uiDesktopColumnDivider,
+  uiAfterHeadingGap,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
@@ -41,6 +41,8 @@ import { recordComponentRender } from "../../performance/performanceMetrics";
 import { getFaithTalentGroupChip, type FaithTalentGroupChip } from "./faithTalentGroups";
 import { getTalentEliteLockWarning } from "../eliteAdvances/eliteAdvanceWarnings";
 import { useTalentAcquisitionFlow } from "./useTalentAcquisitionFlow";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
+import { uiSpaceBelow } from "../../ui/styles/marginStyles";
 
 interface TalentsTabProps {
   talents: TalentsAndTraitsBlock;
@@ -109,7 +111,7 @@ function FaithTalentSection({
   const [showPicker, setShowPicker] = useState(false);
   return (
     <div>
-      <div className={`${uiSplitRow} mb-3`}>
+      <div className={uiSplitRow}>
         <SectionHeader>Faith Talents</SectionHeader>
         <ScreenAddButton
           editable={editable}
@@ -118,10 +120,8 @@ function FaithTalentSection({
           onClick={() => setShowPicker(true)}
         />
       </div>
-      <section className={uiStackList}>
-        {entries.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>None added yet.</p>
-        )}
+      <section className={`${uiStackList} ${uiAfterHeadingGap}`}>
+        {entries.length === 0 && <EmptyListMessage flush>None added yet.</EmptyListMessage>}
         <TalentCards
           entries={entries}
           psychic={psychic}
@@ -306,7 +306,7 @@ function RegularTalentSection({
   const [showPicker, setShowPicker] = useState(false);
   return (
     <div>
-      <div className={`${uiSplitRow} mb-3`}>
+      <div className={uiSplitRow}>
         <SectionHeader>Talents</SectionHeader>
         <ScreenAddButton
           editable={editable}
@@ -315,10 +315,8 @@ function RegularTalentSection({
           onClick={() => setShowPicker(true)}
         />
       </div>
-      <section className={uiStackList}>
-        {entries.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>None added yet.</p>
-        )}
+      <section className={`${uiStackList} ${uiAfterHeadingGap}`}>
+        {entries.length === 0 && <EmptyListMessage flush>None added yet.</EmptyListMessage>}
         <TalentCards
           entries={entries}
           psychic={psychic}
@@ -443,7 +441,7 @@ export function TalentsTab({
               options={TALENT_TABS}
               value={activeView}
               onChange={switchTo}
-              className="mb-4"
+              className={uiSpaceBelow}
             />
             <section
               key={activeView}

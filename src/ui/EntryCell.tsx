@@ -21,9 +21,7 @@ export function EntryCell({ children, onSelect, label = "", disabled = false }: 
 
   return (
     <div
-      className={`${uiLinedRow} relative overflow-hidden px-1${
-        disabled ? ` ${uiInactiveItem}` : ""
-      }`}
+      className={`${uiLinedRow} relative overflow-hidden${disabled ? ` ${uiInactiveItem}` : ""}`}
     >
       {chooses && <CardOverlayButton label={`Select ${label}`} onClick={() => onSelect?.()} />}
       <div

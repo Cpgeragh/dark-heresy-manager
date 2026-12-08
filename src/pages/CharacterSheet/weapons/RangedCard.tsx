@@ -96,6 +96,10 @@ import { formatAmmoWeight } from "./formatAmmoWeight";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
 
 import { uiIconSize } from "../../../ui/styles/iconStyles";
+import { uiTextSizeTiny } from "../../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
+import { uiSpaceAbove } from "../../../ui/styles/marginStyles";
+import { uiGapPair } from "../../../ui/styles/gapStyles";
 
 // ─── Ranged Card ──────────────────────────────────────────────────────────────
 
@@ -436,7 +440,7 @@ export function RangedCard({
             <ToggleButton
               selected={!isMeleeProfile && activeProfileIndex === 0}
               selectedClassName={colourToggleSelected.red}
-              className="px-2 py-1 text-xs lg:text-sm"
+              size="sm"
               onClick={() => {
                 setActiveProfileIndex(0);
                 setActiveMeleeProfileIndex(null);
@@ -449,7 +453,7 @@ export function RangedCard({
                 key={profile.label}
                 selected={!isMeleeProfile && activeProfileIndex === index + 1}
                 selectedClassName={colourToggleSelected.red}
-                className="px-2 py-1 text-xs lg:text-sm"
+                size="sm"
                 onClick={() => {
                   setActiveProfileIndex(index + 1);
                   setActiveMeleeProfileIndex(null);
@@ -463,7 +467,7 @@ export function RangedCard({
                 key={profile.label}
                 selected={activeMeleeProfileIndex === index}
                 selectedClassName={colourToggleSelected.red}
-                className="px-2 py-1 text-xs lg:text-sm"
+                size="sm"
                 onClick={() => {
                   setActiveProfileIndex(0);
                   setActiveMeleeProfileIndex(index);
@@ -572,7 +576,7 @@ export function RangedCard({
         </div>
 
         {/* Weight / Value / Availability / Source */}
-        <div className={`${uiChipRow} ${uiDividerSection} mt-2`}>
+        <div className={`${uiChipRow} ${uiDividerSection} ${uiSpaceAbove}`}>
           <ItemMetaChips
             weight={effective.weight}
             value={effective.value}
@@ -597,9 +601,9 @@ export function RangedCard({
             <span className={uiTextLabel}>Grenades</span>
             {(grenades ?? []).filter((g) => g.type !== "Mine").length === 0 &&
             (archeotechGrenades ?? []).length === 0 ? (
-              <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>
+              <EmptyListMessage flush size="small">
                 No grenades — add via the Grenades & Mines section below.
-              </p>
+              </EmptyListMessage>
             ) : (
               <div className={uiStackList}>
                 {(grenades ?? [])
@@ -670,7 +674,7 @@ export function RangedCard({
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className={`flex items-center ${uiGapPair} shrink-0`}>
                         {isActive ? (
                           <Chip colour="green" className="shrink-0">
                             Loaded
@@ -701,7 +705,7 @@ export function RangedCard({
                       </div>
                     </div>
                     {(ammoRef || magazineCapacity > 0) && (
-                      <div className={`${uiChipRow} items-center text-[10px] lg:text-xs`}>
+                      <div className={`${uiChipRow} items-center ${uiTextSizeTiny}`}>
                         {ammoRef && (
                           <NestedItemMetaChips
                             value={ammoRef.cost}
@@ -768,7 +772,9 @@ export function RangedCard({
             )}
 
             {visibleAmmoEntries.length === 0 ? (
-              <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>No ammo tracked</p>
+              <EmptyListMessage flush size="small">
+                No ammo tracked
+              </EmptyListMessage>
             ) : (
               <div className={uiStackList}>
                 {visibleAmmoEntries.map((entry) => {
@@ -840,7 +846,9 @@ export function RangedCard({
             }
           >
             {upgradeRefs.length === 0 ? (
-              <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>None fitted</p>
+              <EmptyListMessage flush size="small">
+                None fitted
+              </EmptyListMessage>
             ) : (
               <div className={uiStackList}>
                 {upgradeRefs.map((upgrade) => (

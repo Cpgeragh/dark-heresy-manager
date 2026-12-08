@@ -1,7 +1,7 @@
 import { CardSection } from "../../../ui/CardSection";
 import { useState } from "react";
 import type { WornArmourPiece } from "../../../types/Character";
-import { uiTextPlaceholder, uiStackList } from "../../../ui/styles/editableStyles";
+import { uiStackList } from "../../../ui/styles/editableStyles";
 import { StateToggleButton } from "../../../ui/buttons/StateToggleButton";
 import { OwnedEntryRow } from "../../../ui/OwnedEntryRow";
 import { entryNotesLine } from "../../../ui/entryNotesLine";
@@ -24,6 +24,7 @@ import { ViewButton } from "../../../ui/buttons/ViewButton";
 import { ARMOUR_UPGRADE_REFERENCE } from "../../../data/reference/armourUpgradeReference";
 import { ArmourUpgradeCard, ArmourUpgradePicker } from "./ArmourUpgradePicker";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
 
 interface Props extends CustomItemLibraryActionProps<"armour"> {
   piece: WornArmourPiece;
@@ -171,7 +172,9 @@ export function PieceRow({
               }
             >
               {upgradeRefs.length === 0 ? (
-                <p className={`text-xs lg:text-sm ${uiTextPlaceholder}`}>None fitted</p>
+                <EmptyListMessage flush size="small">
+                  None fitted
+                </EmptyListMessage>
               ) : (
                 <div className={uiStackList}>
                   {upgradeRefs.map((upgrade) => (

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { uiRuleName, uiSplitRow, uiTextDescription } from "./styles/editableStyles";
+import { uiRuleName, uiSplitRow, uiTextDescription, uiUnderLabel } from "./styles/editableStyles";
 
 interface InfoSectionProps {
   heading: string;
@@ -20,7 +20,7 @@ export function InfoSection({ heading, action, children }: InfoSectionProps) {
       ) : (
         <p className={uiRuleName}>{heading}</p>
       )}
-      <div className="mt-1">{children}</div>
+      <div className={uiUnderLabel}>{children}</div>
     </div>
   );
 }

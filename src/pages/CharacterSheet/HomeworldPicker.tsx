@@ -18,6 +18,8 @@ import {
 import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { RollChip } from "../../ui/chips/RollChip";
 import { sourceChipColour } from "../../ui/styles/sourceStyles";
+import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiGapPair } from "../../ui/styles/gapStyles";
 
 export function HomeworldInfoContent({ homeworld }: { homeworld: HomeworldData }) {
   return (
@@ -29,8 +31,8 @@ export function HomeworldInfoContent({ homeworld }: { homeworld: HomeworldData }
           <div className={uiStackList}>
             {homeworld.skills.map((skill) => (
               <div key={skill.name} className={uiSplitRow}>
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <span className={`text-sm lg:text-base ${uiTextBody}`}>{skill.name}</span>
+                <div className={`flex min-w-0 items-center ${uiGapPair}`}>
+                  <span className={`${uiTextSizeBody} ${uiTextBody}`}>{skill.name}</span>
                   {SKILL_DESCRIPTIONS[skill.name] && (
                     <span className={uiInfoModalWrapper}>
                       <InfoModal
@@ -41,7 +43,7 @@ export function HomeworldInfoContent({ homeworld }: { homeworld: HomeworldData }
                     </span>
                   )}
                 </div>
-                <span className={`shrink-0 text-xs lg:text-sm ${uiTextBody}`}>{skill.rule}</span>
+                <span className={`shrink-0 ${uiTextSizeSmall} ${uiTextBody}`}>{skill.rule}</span>
               </div>
             ))}
           </div>
@@ -57,8 +59,8 @@ export function HomeworldInfoContent({ homeworld }: { homeworld: HomeworldData }
             const description = traitData && TRAIT_DESCRIPTIONS[traitData.id];
 
             return (
-              <div key={trait.name} className="flex min-w-0 items-center gap-1.5">
-                <span className={`text-sm lg:text-base ${uiTextBody}`}>{trait.name}</span>
+              <div key={trait.name} className={`flex min-w-0 items-center ${uiGapPair}`}>
+                <span className={`${uiTextSizeBody} ${uiTextBody}`}>{trait.name}</span>
                 {description && (
                   <span className={uiInfoModalWrapper}>
                     <InfoModal title={trait.name} content={description} as="span" />
@@ -115,9 +117,7 @@ export function HomeworldPicker({
             chips={
               <>
                 <RollChip>{homeworld.roll}</RollChip>
-                <Chip colour={sourceChipColour(homeworld.source)} className="font-code">
-                  {homeworld.source}
-                </Chip>
+                <Chip colour={sourceChipColour(homeworld.source)}>{homeworld.source}</Chip>
               </>
             }
           />

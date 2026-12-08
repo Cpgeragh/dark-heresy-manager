@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { uiTextError } from "./styles/editableStyles";
+import { uiTextSizeBody } from "./styles/textSizeStyles";
 
 interface ErrorStateProps {
   children: ReactNode;
@@ -8,7 +9,7 @@ interface ErrorStateProps {
 
 export function ErrorState({ children, className = "" }: ErrorStateProps) {
   return (
-    <p role="alert" className={`text-sm lg:text-base ${uiTextError} ${className}`.trim()}>
+    <p role="alert" className={`${uiTextSizeBody} ${uiTextError} ${className}`.trim()}>
       {children}
     </p>
   );

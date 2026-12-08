@@ -71,7 +71,8 @@ export function CareerStartingChoiceModal({
                     key={option.skillId}
                     selected={skillChoices[index] === optionIndex}
                     selectedClassName={colourToggleSelected.red}
-                    className="flex-1 px-3 py-2 text-sm"
+                    size="md"
+                    className="flex-1"
                     onClick={() => setSkillChoices((prev) => ({ ...prev, [index]: optionIndex }))}
                   >
                     {skillNameById.get(option.skillId) ?? option.skillId}
@@ -89,7 +90,8 @@ export function CareerStartingChoiceModal({
                     key={`${option.talentId}-${option.specialisation ?? ""}`}
                     selected={talentChoices[index] === optionIndex}
                     selectedClassName={colourToggleSelected.red}
-                    className="flex-1 px-3 py-2 text-sm"
+                    size="md"
+                    className="flex-1"
                     onClick={() => setTalentChoices((prev) => ({ ...prev, [index]: optionIndex }))}
                   >
                     {talentOptionLabel(option.talentId, option.specialisation)}

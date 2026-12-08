@@ -9,6 +9,7 @@ import { availabilityChipColour, sourceChipColour } from "../styles/sourceStyles
 import { formatWeightForDisplay } from "../format/weightFormat";
 import { WeightIcon } from "../icons/WeightIcon";
 import { uiIconSize } from "../styles/iconStyles";
+import { uiLineFit } from "../styles/typographyStyles";
 
 interface Props {
   weight?: string | null;
@@ -66,7 +67,7 @@ function ItemMetaChipsBase({
       {displayedWeight && (
         <Chip size={size} colour="slate">
           <WeightIcon className={`${uiIconSize.inline} shrink-0`} />
-          <span className="leading-none">{displayedWeight}</span>
+          <span className={uiLineFit}>{displayedWeight}</span>
         </Chip>
       )}
       {displayedValue && (
@@ -85,7 +86,7 @@ function ItemMetaChipsBase({
         </Chip>
       )}
       {source && (
-        <Chip size={size} colour={sourceChipColour(source)} className="font-code">
+        <Chip size={size} colour={sourceChipColour(source)}>
           {source}
         </Chip>
       )}

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import {
-  uiDividerBottom,
   uiThreePartRow,
   uiToolbarTitle,
   uiInlineRow,
   uiInlineRowEnd,
+  uiDividerSectionEnd,
 } from "./styles/editableStyles";
 
 interface TitleToolbarProps {
@@ -16,7 +16,7 @@ interface TitleToolbarProps {
 
 export function TitleToolbar({ title, left, right, className = "" }: TitleToolbarProps) {
   return (
-    <div className={`${uiThreePartRow} ${uiDividerBottom} pb-3 ${className}`.trim()}>
+    <div className={`${uiThreePartRow} ${uiDividerSectionEnd} ${className}`.trim()}>
       <div className={uiInlineRow}>{left}</div>
       <h2 className={uiToolbarTitle}>{title}</h2>
       <div className={uiInlineRowEnd}>{right}</div>

@@ -4,12 +4,14 @@ import { sanitizeWeightInput } from "../format/weightFormat";
 import {
   editableInputClass,
   uiTextBody,
-  uiTextError,
   uiStackField,
+  uiTextErrorLine,
 } from "../styles/editableStyles";
 import { FormLabel } from "../forms/FormLabel";
 import { PickerField } from "./PickerField";
 import { colourTextPrimary } from "../styles/colourTokens";
+import { uiTextSizeBody } from "../styles/textSizeStyles";
+import { uiWeightMedium } from "../styles/typographyStyles";
 
 export interface AssignedItemMetaFieldsProps {
   itemName: string;
@@ -52,8 +54,8 @@ export function AssignedItemMetaFields({
 
   return (
     <>
-      <p className={`text-sm lg:text-base ${uiTextBody}`}>
-        <span className={`font-medium ${colourTextPrimary}`}>{itemName}</span> {explanation}
+      <p className={`${uiTextSizeBody} ${uiTextBody}`}>
+        <span className={`${uiWeightMedium} ${colourTextPrimary}`}>{itemName}</span> {explanation}
       </p>
 
       {requiresCost && (
@@ -74,7 +76,7 @@ export function AssignedItemMetaFields({
             autoComplete="off"
           />
           {gmCost.trim() !== "" && !costValid && (
-            <p className={`text-xs lg:text-sm ${uiTextError}`}>
+            <p className={uiTextErrorLine}>
               Must be a whole number of {minimumCost.toLocaleString("en-US")} or more.
             </p>
           )}

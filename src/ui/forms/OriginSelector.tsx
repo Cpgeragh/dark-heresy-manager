@@ -43,11 +43,12 @@ export function OriginSelector({
                 selected,
                 colourToggleSelected[sourceChipColour(option)],
                 [
-                  "relative cursor-pointer text-center text-xs lg:text-sm px-2 lg:px-3 py-1 lg:py-1.5",
+                  "relative cursor-pointer text-center",
                   uiFocusWithinRing,
                   disabled ? uiDisabledLook : "",
                 ].join(" "),
-                !disabled
+                !disabled,
+                "sm"
               )}
             >
               <input

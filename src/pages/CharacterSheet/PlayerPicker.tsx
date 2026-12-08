@@ -67,7 +67,7 @@ export function PlayerPicker({ memberIds, onSelect, onClose }: Props) {
       <PickerList>
         {players.map((player) => (
           <PickerCard key={player.uid} name={player.label} onSelect={() => onSelect(player.uid)}>
-            <PickerRowText className="font-code break-all">{player.uid}</PickerRowText>
+            <PickerRowText className={`break-all`}>{player.uid}</PickerRowText>
           </PickerCard>
         ))}
       </PickerList>

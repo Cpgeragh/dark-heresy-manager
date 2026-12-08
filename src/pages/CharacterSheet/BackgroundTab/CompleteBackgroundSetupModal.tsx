@@ -13,11 +13,15 @@ import {
   uiPanelEdgePadding,
   uiTwoColumnGrid,
   uiStackBody,
+  uiTextNoticeBody,
 } from "../../../ui/styles/editableStyles";
-import { colourAmberPlain, colourTextPrimary } from "../../../ui/styles/colourTokens";
+import { colourTextPrimary } from "../../../ui/styles/colourTokens";
 import { BackgroundSetupFields } from "./BackgroundSetupFields";
 import { uiWidthLarge } from "../../../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../../../ui/styles/textSizeStyles";
+import { uiPanelBodyPadding } from "../../../ui/styles/paddingStyles";
 
+import { uiPopupMaxHeight } from "../../../ui/styles/sizeStyles";
 interface CompleteBackgroundSetupModalProps {
   header: CharacterHeader;
   talents: TalentsAndTraitsBlock;
@@ -50,12 +54,12 @@ export function CompleteBackgroundSetupModal({
       closeOnEscape={false}
       onClose={() => undefined}
       viewportAware
-      className={`max-h-[calc(100dvh-2rem)] ${uiWidthLarge} overflow-y-auto`}
+      className={`${uiPopupMaxHeight} ${uiWidthLarge} overflow-y-auto`}
     >
       <CenteredTitleHeader size="page" title="Complete Background" />
 
-      <div className={`${uiStackBody} px-4 py-4 lg:px-6 lg:py-5`}>
-        <p className={`text-sm ${colourTextPrimary} lg:text-base`}>
+      <div className={`${uiStackBody} ${uiPanelBodyPadding}`}>
+        <p className={`${uiTextSizeBody} ${colourTextPrimary}`}>
           Choose your Homeworld and Career before entering the character sheet. Your starting Rank
           is assigned automatically by your Career.
         </p>
@@ -70,7 +74,7 @@ export function CompleteBackgroundSetupModal({
         />
 
         {!editable && (
-          <p className={`text-sm ${colourAmberPlain} lg:text-base`}>
+          <p className={uiTextNoticeBody}>
             The DM must enable character editing before you can complete this setup.
           </p>
         )}

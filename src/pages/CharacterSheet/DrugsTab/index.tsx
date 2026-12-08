@@ -13,10 +13,11 @@ import { ErrorState } from "../../../ui/ErrorState";
 import {
   uiNoticeBox,
   uiTextBody,
-  uiTextPlaceholder,
   uiStackPage,
   uiStackSection,
   uiSplitRow,
+  uiCardHeaderPadding,
+  uiUnderLabel,
 } from "../../../ui/styles/editableStyles";
 import { colourNoticeViolet, colourDrugNoticeText } from "../../../ui/styles/colourTokens";
 import { useCampaignCustomItems } from "../../../hooks/useCampaignCustomItems";
@@ -32,6 +33,9 @@ import {
   buildFallbackDrugLibraryItem,
   drugFromReference,
 } from "./drugSnapshotHelpers";
+import { uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
+import { uiCapsLabel, uiLineParagraph, uiWeightStrong } from "../../../ui/styles/typographyStyles";
 
 interface DrugsTabProps {
   campaignId: string;
@@ -263,12 +267,12 @@ export function DrugsTab({
     <div className={uiStackPage}>
       {/* Excessive Drug Use rule */}
       <div
-        className={`${uiNoticeBox} ${colourNoticeViolet} p-3 lg:p-4 text-center text-xs lg:text-sm ${uiTextBody} leading-relaxed`}
+        className={`${uiNoticeBox} ${colourNoticeViolet} ${uiCardHeaderPadding} text-center ${uiTextSizeSmall} ${uiTextBody} ${uiLineParagraph}`}
       >
-        <p className={`font-semibold ${colourDrugNoticeText} uppercase tracking-wide`}>
+        <p className={`${uiWeightStrong} ${colourDrugNoticeText} ${uiCapsLabel}`}>
           Excessive Drug Use
         </p>
-        <p className="mt-1">
+        <p className={uiUnderLabel}>
           Using more than one dose of the same drug within a 24-hour period requires a Toughness
           Test for each use after the first, with a cumulative -20 penalty. On a failure, the drug
           has no effect and further doses do not affect the character for a full 24 hours.
@@ -287,9 +291,7 @@ export function DrugsTab({
           />
         </div>
 
-        {drugs.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No drugs carried.</p>
-        )}
+        {drugs.length === 0 && <EmptyListMessage flush>No drugs carried.</EmptyListMessage>}
 
         <IndependentCardGrid items={sortedDrugs.map(renderDrugRow)} />
       </section>

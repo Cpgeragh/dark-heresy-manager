@@ -21,14 +21,17 @@ import {
   uiOptionGrid,
   editableInputClass,
   editableTextareaClass,
-  uiTextError,
   uiTextMeta,
   uiStackField,
   uiButtonRow,
+  uiTextErrorLine,
 } from "../../../ui/styles/editableStyles";
 import { chipColours, colourToggleSelected } from "../../../ui/styles/colourTokens";
 import { disciplineColours } from "./psychicStyles";
 import { normalisePowerName } from "./psychicPowerHelpers";
+import {} from "../../../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../../../ui/styles/typographyStyles";
+import { uiRowBelowFields } from "../../../ui/styles/paddingStyles";
 
 type PowerGroup = "minor" | "major";
 type CustomRangeMode = "meters" | "km-radius" | "you" | "unlimited";
@@ -185,9 +188,7 @@ export function CustomPowerForm({
             autoComplete="off"
           />
           {nameExists && (
-            <p className={`text-xs lg:text-sm ${uiTextError}`}>
-              That power is already on this character.
-            </p>
+            <p className={uiTextErrorLine}>That power is already on this character.</p>
           )}
         </div>
 
@@ -211,8 +212,8 @@ export function CustomPowerForm({
                 <ToggleButton
                   key={d}
                   selected={discipline === d}
-                  selectedClassName={`${chipColours[disciplineColours[d] ?? disciplineColours.default]} font-semibold`}
-                  className="text-xs lg:text-sm px-2.5 lg:px-3 py-1 lg:py-1.5"
+                  selectedClassName={`${chipColours[disciplineColours[d] ?? disciplineColours.default]} ${uiWeightStrong}`}
+                  size="sm"
                   onClick={() => setDiscipline(d)}
                 >
                   {d}
@@ -235,7 +236,7 @@ export function CustomPowerForm({
               value={threshold}
               onChange={(e) => handlePositiveIntegerChange(e.target.value, setThreshold)}
               placeholder="e.g. 8"
-              className={editableInputClass(true) + " font-code"}
+              className={editableInputClass(true)}
               autoComplete="off"
             />
           </div>
@@ -250,7 +251,7 @@ export function CustomPowerForm({
                   key={action}
                   selected={focusTime === action}
                   selectedClassName={colourToggleSelected.red}
-                  className="text-xs lg:text-sm px-2 lg:px-3 py-1 lg:py-1.5"
+                  size="sm"
                   onClick={() => setFocusTime(action)}
                 >
                   {action.replace(" Action", "")}
@@ -275,7 +276,7 @@ export function CustomPowerForm({
                 key={mode}
                 selected={rangeMode === mode}
                 selectedClassName={colourToggleSelected.red}
-                className="text-xs lg:text-sm px-2 lg:px-3 py-1 lg:py-1.5"
+                size="sm"
                 onClick={() => setRangeMode(mode as CustomRangeMode)}
               >
                 {label}
@@ -283,7 +284,7 @@ export function CustomPowerForm({
             ))}
           </div>
           {(rangeMode === "meters" || rangeMode === "km-radius") && (
-            <div className={`${uiInlineRow} pt-1`}>
+            <div className={`${uiInlineRow} ${uiRowBelowFields}`}>
               <input
                 type="text"
                 inputMode={rangeMode === "km-radius" ? "decimal" : "numeric"}
@@ -294,7 +295,7 @@ export function CustomPowerForm({
                     : handlePositiveIntegerChange(e.target.value, setRangeValue)
                 }
                 placeholder={rangeMode === "km-radius" ? "e.g. 1.5" : "e.g. 10"}
-                className={editableInputClass(true) + " font-code"}
+                className={editableInputClass(true)}
                 autoComplete="off"
               />
               <span className={uiTextMeta}>
@@ -315,7 +316,7 @@ export function CustomPowerForm({
                   key={value}
                   selected={sustained === value}
                   selectedClassName={colourToggleSelected.red}
-                  className="text-xs lg:text-sm px-2 lg:px-3 py-1 lg:py-1.5"
+                  size="sm"
                   onClick={() => setSustained(value)}
                 >
                   {value}
@@ -349,7 +350,7 @@ export function CustomPowerForm({
           className={uiStackField}
         />
 
-        <div className={`${uiButtonRow} pt-1`}>
+        <div className={`${uiButtonRow} ${uiRowBelowFields}`}>
           <Button
             className="flex-1"
             onClick={handleAdd}

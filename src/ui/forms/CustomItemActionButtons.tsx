@@ -8,6 +8,8 @@ import type {
 import { Button } from "../buttons/Button";
 import { ArchiveCustomItemButton } from "./ArchiveCustomItemButton";
 import { ConfirmInline } from "./ConfirmInline";
+import { uiSpaceAbove } from "../styles/marginStyles";
+import { uiButtonRow } from "../styles/editableStyles";
 
 interface Props extends CustomItemLibraryActionCallbacks {
   libraryItem: CampaignCustomItem;
@@ -22,7 +24,7 @@ export function CustomItemActionButtons({
   isDM,
   canEditDefinition,
   busyAction = null,
-  className = "mt-2 flex flex-wrap gap-2",
+  className = `${uiSpaceAbove} ${uiButtonRow}`,
   onEditDefinition,
   onPublish,
   onArchive,

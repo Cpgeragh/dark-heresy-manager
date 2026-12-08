@@ -18,7 +18,13 @@ import { colourPageBackground, colourStateRed } from "../ui/styles/colourTokens"
 import { uiLayerBackdrop } from "../ui/styles/layerStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiWidthContent } from "../ui/styles/widthStyles";
+import { uiTextSizeSmall, uiTextSizeTiny } from "../ui/styles/textSizeStyles";
+import { uiFontMono, uiWeightStrong } from "../ui/styles/typographyStyles";
+import { uiSpaceAbove } from "../ui/styles/marginStyles";
 
+import { uiAvatarSize } from "../ui/styles/sizeStyles";
+import { uiCornerRound } from "../ui/styles/shapeStyles";
+import { uiBorderLine } from "../ui/styles/borderStyles";
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
@@ -34,12 +40,14 @@ interface State {
 function StackTrace({ stack }: { stack: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="mt-2">
+    <div className={uiSpaceAbove}>
       <DisclosureButton expanded={open} onClick={() => setOpen((current) => !current)}>
         Stack trace
       </DisclosureButton>
       {open && (
-        <pre className={`mt-2 text-[10px] ${uiTextPlaceholder} overflow-x-auto`}>{stack}</pre>
+        <pre className={`${uiSpaceAbove} ${uiTextSizeTiny} ${uiTextPlaceholder} overflow-x-auto`}>
+          {stack}
+        </pre>
       )}
     </div>
   );
@@ -113,7 +121,7 @@ function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
         {/* Error Icon */}
         <div className="flex justify-center">
           <div
-            className={`w-16 h-16 rounded-full ${colourStateRed} border-2 flex items-center justify-center`}
+            className={`${uiAvatarSize} ${uiCornerRound} ${colourStateRed} ${uiBorderLine} flex items-center justify-center`}
           >
             <WarningIcon className={`${uiIconSize.px32} ${uiTextError}`} />
           </div>
@@ -128,14 +136,16 @@ function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
         {/* Error Details (Dev Only) */}
         {isDev && error && (
           <div className={`${uiSection} ${uiStackList}`}>
-            <div className={`text-xs font-mono ${uiTextError} font-semibold`}>{error.name}</div>
-            <div className={`text-xs font-mono ${uiTextBody}`}>{error.message}</div>
+            <div className={`${uiTextSizeSmall} ${uiFontMono} ${uiTextError} ${uiWeightStrong}`}>
+              {error.name}
+            </div>
+            <div className={`${uiTextSizeSmall} ${uiFontMono} ${uiTextBody}`}>{error.message}</div>
             {error.stack && <StackTrace stack={error.stack} />}
           </div>
         )}
 
         {/* Actions */}
-        <div className="flex flex-col gap-2">
+        <div className={`flex flex-col ${uiStackList}`}>
           <Button fullWidth onClick={onReset}>
             Try Again
           </Button>
@@ -145,7 +155,7 @@ function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
         </div>
 
         {/* Help Text */}
-        <p className={`text-xs text-center ${uiTextPlaceholder}`}>
+        <p className={`${uiTextSizeSmall} text-center ${uiTextPlaceholder}`}>
           If this problem persists, please contact support or refresh the page.
         </p>
       </div>

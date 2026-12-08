@@ -12,12 +12,7 @@ import { ArcheotechWeaponCard } from "../weapons/ArcheotechWeaponCard";
 import { CustomArcheotechForm } from "./CustomArcheotechForm";
 import { SectionHeader } from "../../../ui/SectionHeader";
 import { ErrorState } from "../../../ui/ErrorState";
-import {
-  uiSplitRow,
-  uiTextPlaceholder,
-  uiStackPage,
-  uiStackSection,
-} from "../../../ui/styles/editableStyles";
+import { uiSplitRow, uiStackPage, uiStackSection } from "../../../ui/styles/editableStyles";
 import { useCampaignCustomItems } from "../../../hooks/useCampaignCustomItems";
 import { useCustomItemLibraryActions } from "../../../hooks/useCustomItemLibraryActions";
 import { createDraftCustomItem, saveDraftCustomItem } from "../../../services/customItemService";
@@ -31,6 +26,7 @@ import {
   buildArcheotechSnapshot,
   buildFallbackArcheotechLibraryItem,
 } from "./archeotechSnapshotHelpers";
+import { EmptyListMessage } from "../../../ui/EmptyListMessage";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -326,7 +322,7 @@ export function ArcheotechTab({
         </div>
 
         {archeotech.length === 0 && (
-          <p className={`text-sm lg:text-base ${uiTextPlaceholder}`}>No archeotech recorded.</p>
+          <EmptyListMessage flush>No archeotech recorded.</EmptyListMessage>
         )}
 
         <IndependentCardGrid items={sortedArcheotech.map(renderItemCard)} />

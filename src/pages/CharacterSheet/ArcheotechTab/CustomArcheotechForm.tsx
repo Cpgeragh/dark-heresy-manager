@@ -33,6 +33,7 @@ import { CustomFormShell } from "../../../ui/forms/CustomFormShell";
 import { PickerField } from "../../../ui/pickers/PickerField";
 import { FormLabel } from "../../../ui/forms/FormLabel";
 import { CheckboxRow } from "../../../ui/forms/CheckboxRow";
+import { uiSpaceBelowTight } from "../../../ui/styles/marginStyles";
 
 const TYPE_DESCRIPTIONS: Record<ItemType, string> = {
   Weapon: "Ranged or melee weapon",
@@ -207,7 +208,6 @@ export function CustomArcheotechForm({
         onClose={onBack ?? onCancel}
         isEmpty={false}
         hideSearch
-        maxHeight="max-h-[92vh]"
       >
         <PickerList>
           {ITEM_TYPES.map((t) => (
@@ -273,7 +273,6 @@ export function CustomArcheotechForm({
       submitLabel={submitLabel}
       onSubmit={handleAdd}
       saving={saving}
-      maxHeight="max-h-[92vh]"
     >
       <>
         <CustomFormSection title="Identity">
@@ -343,7 +342,8 @@ export function CustomArcheotechForm({
                       key={cls}
                       selected={weaponClass === cls}
                       selectedClassName={cls === "Ranged" ? chipColours.sky : chipColours.rose}
-                      className="flex-1 py-1.5 text-sm lg:text-base font-medium"
+                      size="md"
+                      className="flex-1"
                       onClick={() => setWeaponClass(weaponClass === cls ? "" : cls)}
                     >
                       {cls}
@@ -468,7 +468,7 @@ export function CustomArcheotechForm({
               />
             </div>
             <fieldset>
-              <FormLabel as="legend" className="block mb-1.5">
+              <FormLabel as="legend" className={`block ${uiSpaceBelowTight}`}>
                 Locations
               </FormLabel>
               <div className={uiButtonRow}>
@@ -477,7 +477,7 @@ export function CustomArcheotechForm({
                     key={loc}
                     selected={locations.includes(loc)}
                     selectedClassName={colourToggleSelected.red}
-                    className="px-2.5 py-1 text-xs lg:text-sm font-medium"
+                    size="sm"
                     onClick={() => toggleLocation(loc)}
                   >
                     {ARMOUR_LOCATION_LABELS[loc]}
@@ -565,7 +565,11 @@ export function CustomArcheotechForm({
               onClick={() => setShowCraftsmanshipPicker(true)}
             />
             <fieldset>
-              <FormLabel as="legend" className="block mb-1.5" supportingText="(optional)">
+              <FormLabel
+                as="legend"
+                className={`block ${uiSpaceBelowTight}`}
+                supportingText="(optional)"
+              >
                 Body Location
               </FormLabel>
               <div className={uiButtonRow}>
@@ -574,7 +578,7 @@ export function CustomArcheotechForm({
                     key={loc}
                     selected={bodyLocation.includes(loc)}
                     selectedClassName={colourToggleSelected.red}
-                    className="px-2.5 py-1 text-xs lg:text-sm font-medium"
+                    size="sm"
                     onClick={() => toggleBodyLocation(loc)}
                   >
                     {ARMOUR_LOCATION_LABELS[loc]}

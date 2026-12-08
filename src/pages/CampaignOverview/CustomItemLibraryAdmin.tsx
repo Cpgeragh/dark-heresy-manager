@@ -14,12 +14,8 @@ import {
   CUSTOM_ITEM_STATUS_ORDER,
 } from "../../constants/customItems";
 import { recordComponentRender } from "../../performance/performanceMetrics";
-import {
-  uiChipRow,
-  uiTextPlaceholder,
-  uiStackSection,
-  uiStackList,
-} from "../../ui/styles/editableStyles";
+import { uiChipRow, uiStackSection, uiStackList } from "../../ui/styles/editableStyles";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
 
 export function CustomItemLibraryAdmin({
   campaignId,
@@ -90,7 +86,7 @@ export function CustomItemLibraryAdmin({
         ))}
       </div>
       {filtered.length === 0 ? (
-        <p className={`text-sm ${uiTextPlaceholder}`}>No custom items match the current filter.</p>
+        <EmptyListMessage flush>No custom items match the current filter.</EmptyListMessage>
       ) : (
         <div className={uiStackList}>
           {filtered.map((item) => (

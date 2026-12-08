@@ -26,7 +26,6 @@ import {
   editableInputClass,
   uiTextBody,
   uiTextError,
-  uiTextPlaceholder,
   uiStackList,
   uiStackField,
   uiSplitRow,
@@ -53,6 +52,8 @@ import { FormLabel } from "../../ui/forms/FormLabel";
 import { CheckboxRow } from "../../ui/forms/CheckboxRow";
 import { CustomFormFooter } from "../../ui/forms/CustomFormFooter";
 import { uiWidthMedium } from "../../ui/styles/widthStyles";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import { EmptyListMessage } from "../../ui/EmptyListMessage";
 
 export type { TalentAcquisitionResult } from "./talentAcquisitionResult";
 
@@ -645,7 +646,7 @@ export function TalentAcquisitionModal({
               onClick={() => setActivePicker("heretek-talent")}
               required
             />
-            <p className={`text-sm lg:text-base ${uiTextBody}`}>
+            <p className={`${uiTextSizeBody} ${uiTextBody}`}>
               Tech-Use will also count as Trained.
             </p>
           </>
@@ -715,18 +716,16 @@ export function TalentAcquisitionModal({
 
         {entry.talentId === "purity-of-flesh" && purityStage === "purity" && (
           <>
-            <p className={`text-sm lg:text-base ${uiTextBody}`}>
+            <p className={`${uiTextSizeBody} ${uiTextBody}`}>
               All {purityInventory.length} installed cybernetics, bionics, and integrated weapons
               will be removed.
             </p>
             {purityInventory.length === 0 ? (
-              <p className={`text-sm ${uiTextPlaceholder}`}>
-                No removable items are currently installed.
-              </p>
+              <EmptyListMessage flush>No removable items are currently installed.</EmptyListMessage>
             ) : (
               <DividedList followsHeading={false}>
                 {purityInventory.map((item) => (
-                  <DividedListRow key={item.key} className={`${uiSplitRowTop} text-sm`}>
+                  <DividedListRow key={item.key} className={`${uiSplitRowTop} ${uiTextSizeBody}`}>
                     <div className="min-w-0">
                       <p className={uiTextBody}>{item.name}</p>
                       <p className={colourAmberPlain}>{item.kind}</p>
@@ -764,7 +763,7 @@ export function TalentAcquisitionModal({
 
         {entry.talentId === "purity-of-flesh" && purityStage === "reformed-skin" && (
           <>
-            <p className={`text-sm lg:text-base ${uiTextBody}`}>
+            <p className={`${uiTextSizeBody} ${uiTextBody}`}>
               Record one immediate Reformed Skin replacement for each life-critical removal.
             </p>
             {fatalRemovalItems.map((item) => (
@@ -808,7 +807,7 @@ export function TalentAcquisitionModal({
               required
             />
             {primaryChoice === "purity" && (
-              <p className={`text-sm lg:text-base ${uiTextBody}`}>
+              <p className={`${uiTextSizeBody} ${uiTextBody}`}>
                 All Fate Points gained from Purity of Flesh will be lost.
               </p>
             )}
@@ -817,14 +816,14 @@ export function TalentAcquisitionModal({
 
         {entry.talentId === "rite-of-pure-thought" && (
           <>
-            <p className={`text-sm lg:text-base ${uiTextBody}`}>
+            <p className={`${uiTextSizeBody} ${uiTextBody}`}>
               Select only disorders the GM says are no longer relevant. Each must be replaced at the
               same severity.
             </p>
             {disorders.length === 0 && (
-              <p className={`text-sm ${uiTextPlaceholder}`}>
+              <EmptyListMessage flush>
                 No structured disorders are currently recorded.
-              </p>
+              </EmptyListMessage>
             )}
             {disorders.map((disorder) => {
               const selected = removedDisorderIds.includes(disorder.id);

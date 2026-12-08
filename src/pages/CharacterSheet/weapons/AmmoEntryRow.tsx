@@ -34,6 +34,10 @@ import {
 } from "../../../ui/styles/colourTokens";
 import { uiDisabledControl, uiFocusRing, uiPressFeedback } from "../../../ui/styles/buttonStyles";
 import { uiIconSize } from "../../../ui/styles/iconStyles";
+import { uiTextSizeBody, uiTextSizeTiny } from "../../../ui/styles/textSizeStyles";
+import { uiCapsLabel, uiWeightStrong } from "../../../ui/styles/typographyStyles";
+import { uiGapPair, uiGapBeside } from "../../../ui/styles/gapStyles";
+import { uiCornerRound } from "../../../ui/styles/shapeStyles";
 
 /** The Rules line of an ammunition type: its description, and the Recharging Power Packs rule for a charge pack. */
 function AmmoRulesLine({
@@ -56,7 +60,7 @@ function AmmoRulesLine({
           {ammoRef?.description && <p className={uiTextDescription}>{ammoRef.description}</p>}
           {isChargePack && (
             <div className={uiStackField}>
-              <p className={`text-sm lg:text-base font-semibold ${colourTextPrimary}`}>
+              <p className={`${uiTextSizeBody} ${uiWeightStrong} ${colourTextPrimary}`}>
                 Recharging Power Packs
               </p>
               <p className={uiTextDescription}>{RECHARGING_POWER_PACKS_TEXT}</p>
@@ -91,7 +95,7 @@ export function AmmoPickerCard({
       <div className={uiSplitRow}>
         <span className={`${uiItemName} truncate`}>{displayName}</span>
       </div>
-      <div className={`${uiChipRow} items-center text-[10px] lg:text-xs`}>
+      <div className={`${uiChipRow} items-center ${uiTextSizeTiny}`}>
         <NestedItemMetaChips
           value={ammo.cost}
           purchaseAmount={ammo.purchaseAmount}
@@ -146,14 +150,14 @@ export function AmmoEntryRow({
     <EntryCell>
       {/* Name row */}
       <div className={`${uiSplitRow}`}>
-        <div className="flex items-center gap-1.5 min-w-0">
+        <div className={`flex items-center ${uiGapPair} min-w-0`}>
           <button
             type="button"
             onClick={editable ? onSetLoaded : undefined}
             disabled={!editable}
             aria-label={isLoaded ? `${displayName} loaded` : `Mark ${displayName} as loaded`}
             title={isLoaded ? "Loaded" : "Mark as loaded"}
-            className={`w-2 h-2 rounded-full shrink-0 transition ${
+            className={`${uiIconSize.px10} ${uiCornerRound} shrink-0 transition ${
               isLoaded
                 ? colourDotLoaded
                 : editable
@@ -163,7 +167,7 @@ export function AmmoEntryRow({
           />
           <span className={`${uiItemName} truncate`}>{displayName}</span>
           {isLoaded && (
-            <NestedChip colour="green" className="uppercase tracking-wide shrink-0">
+            <NestedChip colour="green" className={`${uiCapsLabel} shrink-0`}>
               Loaded
             </NestedChip>
           )}
@@ -179,7 +183,7 @@ export function AmmoEntryRow({
       </div>
 
       {(ammoRef || visibleClipSizeLabel || weightKg !== undefined) && (
-        <div className={`${uiChipRow} items-center text-[10px] lg:text-xs`}>
+        <div className={`${uiChipRow} items-center ${uiTextSizeTiny}`}>
           {visibleClipSizeLabel && <NestedChip colour="slate">{visibleClipSizeLabel}</NestedChip>}
           {ammoRef && (
             <NestedItemMetaChips
@@ -199,7 +203,7 @@ export function AmmoEntryRow({
       <AmmoRulesLine ammoRef={ammoRef} displayName={displayName} />
 
       {/* Count */}
-      <div className="flex items-center gap-4">
+      <div className={`flex items-center ${uiGapBeside}`}>
         {ammoTracking === "loose" ? (
           <EntryDetailLine
             label="Rounds"
@@ -213,7 +217,7 @@ export function AmmoEntryRow({
             }
           />
         ) : (
-          <div className="flex flex-col items-start gap-1.5">
+          <div className={`flex flex-col items-start ${uiStackField}`}>
             <EntryDetailLine
               label="Clips"
               value={

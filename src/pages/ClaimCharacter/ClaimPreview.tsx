@@ -4,12 +4,16 @@ import { useCallback } from "react";
 import type { OwnershipState } from "../../types/Recovery";
 import { Button } from "../../ui/buttons/Button";
 import { SectionHeader } from "../../ui/SectionHeader";
-import { uiTextBody, uiTextError, uiStackBody, uiStackField } from "../../ui/styles/editableStyles";
 import {
-  colourAmberPlain,
-  colourSuccessPlain,
-  colourMetadataLabelText,
-} from "../../ui/styles/colourTokens";
+  uiTextBody,
+  uiTextError,
+  uiStackBody,
+  uiStackField,
+  uiTextNoticeBody,
+} from "../../ui/styles/editableStyles";
+import { colourSuccessPlain, colourMetadataLabelText } from "../../ui/styles/colourTokens";
+import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../../ui/styles/typographyStyles";
 
 interface ClaimPreviewProps {
   characterName: string;
@@ -28,17 +32,13 @@ export function ClaimPreview({
     switch (ownership) {
       case "unclaimed":
         return (
-          <p className={`text-sm lg:text-base ${colourSuccessPlain}`}>
+          <p className={`${uiTextSizeBody} ${colourSuccessPlain}`}>
             This character is unclaimed and available.
           </p>
         );
 
       case "claimed-by-you":
-        return (
-          <p className={`${colourAmberPlain} text-sm lg:text-base`}>
-            You already own this character.
-          </p>
-        );
+        return <p className={uiTextNoticeBody}>You already own this character.</p>;
 
       case "claimed-by-other":
         return <p className={uiTextError}>This character is already claimed by another player.</p>;
@@ -57,15 +57,15 @@ export function ClaimPreview({
     <div className={uiStackBody}>
       <SectionHeader as="h3">Character Found</SectionHeader>
 
-      <div className={`${uiTextBody} text-sm lg:text-base ${uiStackField}`}>
+      <div className={`${uiTextBody} ${uiTextSizeBody} ${uiStackField}`}>
         <p>
           <span className={colourMetadataLabelText}>Character:</span>{" "}
-          <span className="font-semibold">{characterName}</span>
+          <span className={uiWeightStrong}>{characterName}</span>
         </p>
 
         <p>
           <span className={colourMetadataLabelText}>Campaign:</span>{" "}
-          <span className="font-semibold">{campaignName}</span>
+          <span className={uiWeightStrong}>{campaignName}</span>
         </p>
       </div>
 
