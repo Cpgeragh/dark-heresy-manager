@@ -61,6 +61,7 @@ describe("named margins", () => {
     expect(margin.uiSpaceBelow).toBe("mb-2");
     expect(margin.uiSpaceBelowTight).toBe("mb-0.5");
     expect(margin.uiSpaceBeside).toBe("ml-2");
+    expect(margin.uiFieldLabelGap).toBe("mb-2.5");
     expect(uiInsetY).toBe("py-2");
   });
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Character } from "../../types/Character";
 import { useClaimLogs } from "../../hooks/useClaimLogs";
+import { formatDateTime } from "../../utils/formatDateTime";
 import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
 import { DividedList, DividedListRow } from "../../ui/DividedList";
@@ -185,7 +186,7 @@ export function AdminTab({
                     <div className={`${colourTextPrimary}`}>
                       {entry.action} @
                       {entry.timestamp && "toDate" in entry.timestamp
-                        ? ` ${entry.timestamp.toDate().toLocaleString()}`
+                        ? ` ${formatDateTime(entry.timestamp.toDate())}`
                         : " Unknown time"}
                     </div>
 

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { ChatInboxList } from "../../src/components/chat/ChatInboxList";
 import type { ChatSummaryWithId } from "../../src/types/Firestore";
+import { uiAfterHeadingGap, uiDividedRowList } from "../../src/ui/styles/editableStyles";
 
 const { useHasBeenVisibleMock } = vi.hoisted(() => ({
   useHasBeenVisibleMock: vi.fn<(...args: unknown[]) => unknown>(() => ({
@@ -68,6 +69,17 @@ describe("ChatInboxList", () => {
 
     const names = screen.getAllByText(/Brother Kael|Sister Vex/).map((node) => node.textContent);
     expect(names).toEqual(["Brother Kael", "Sister Vex"]);
+  });
+
+  it("lists the chats as filled rows with no gap added for a heading", () => {
+    const { container } = renderList({
+      chats: [chat("a", "Brother Kael"), chat("b", "Sister Vex")],
+    });
+
+    const list = container.firstElementChild as HTMLElement;
+    expect(list).toHaveClass(...uiDividedRowList.split(" "));
+    expect(list).not.toHaveClass(...uiAfterHeadingGap.split(" "));
+    expect(list.children).toHaveLength(2);
   });
 
   it("opens the chat that was pressed", async () => {

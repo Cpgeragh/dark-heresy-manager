@@ -84,6 +84,7 @@ import {
 import { MELEE_WEAPON_REFERENCE } from "../../data/reference/weaponReference";
 import { useXpHistory } from "../../hooks/useXpHistory";
 import { xpHistoryDate } from "../../utils/xpHistory";
+import { formatDateTime } from "../../utils/formatDateTime";
 import { uiCorner } from "../../ui/styles/shapeStyles";
 import { uiWidthSmall, uiWidthMedium } from "../../ui/styles/widthStyles";
 import {
@@ -1031,7 +1032,7 @@ export function ExperienceTab({
                     <div className={`${uiTextSizeBody} ${colourTextPrimary}`}>{entry.reason}</div>
                     <div className={uiTextMeta}>
                       {actor}
-                      {date ? ` · ${date.toLocaleString("en-IE")}` : ""}
+                      {date ? ` · ${formatDateTime(date, "en-IE")}` : ""}
                     </div>
                   </div>
                   <div className={`${uiTextMeta} shrink-0 text-right`}>

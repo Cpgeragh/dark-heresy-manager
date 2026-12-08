@@ -6,6 +6,11 @@ import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
 import { ChatBinList } from "../../src/components/chat/ChatBinList";
 import type { ChatSummaryWithId } from "../../src/types/Firestore";
+import {
+  uiAfterHeadingGap,
+  uiDividedRowList,
+  uiTextNotice,
+} from "../../src/ui/styles/editableStyles";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -33,6 +38,26 @@ describe("ChatBinList", () => {
     render(<ChatBinList chats={[]} onRestore={vi.fn()} />);
 
     expect(screen.getByText(/stay here for 7 days/)).toBeInTheDocument();
+  });
+
+  it("centres the retention note in the shared note style", () => {
+    render(<ChatBinList chats={[]} onRestore={vi.fn()} />);
+
+    expect(screen.getByText(/stay here for 7 days/)).toHaveClass(
+      "text-center",
+      ...uiTextNotice.split(" ")
+    );
+  });
+
+  it("lists the deleted chats as filled rows with no gap added for a heading", () => {
+    const { container } = render(
+      <ChatBinList chats={[chat("a", "Brother Kael", 5)]} onRestore={vi.fn()} />
+    );
+
+    const list = container.firstElementChild?.lastElementChild as HTMLElement;
+    expect(list).toContainElement(screen.getByText("Brother Kael"));
+    expect(list).toHaveClass(...uiDividedRowList.split(" "));
+    expect(list).not.toHaveClass(...uiAfterHeadingGap.split(" "));
   });
 
   it("shows an empty state", () => {

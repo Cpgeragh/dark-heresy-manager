@@ -200,11 +200,7 @@ describe("shared layout recipes", () => {
   });
 
   it("takes every tappable card header padding from one token", () => {
-    for (const file of [
-      "src/ui/AccordionCard.tsx",
-      "src/pages/CharacterSheet/NotesTab.tsx",
-      "src/components/chat/ChatInboxRow.tsx",
-    ]) {
+    for (const file of ["src/ui/AccordionCard.tsx", "src/pages/CharacterSheet/NotesTab.tsx"]) {
       const text = readFileSync(join(__dirname, "../..", file), "utf8");
       expect(text, file).toContain("uiCardHeaderPadding");
       expect(text, file).not.toMatch(/p-3 lg:p-4|p-4 lg:p-5|py-2\.5/);

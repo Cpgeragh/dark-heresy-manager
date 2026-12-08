@@ -60,6 +60,9 @@ export const colourControlSurfaceDisabled = `${colourBorderMuted} bg-slate-800/5
 export const colourControlDividerDisabled = colourFillRaised;
 /** Shadow under menus, drawers and pop-ups. */
 export const colourShadowStrong = "shadow-2xl";
+/** Dark shadow and a soft red glow around centred dialogs. */
+export const colourShadowModal =
+  "shadow-[0_0_6px_2px_rgba(239,68,68,0.32),0_25px_50px_-12px_rgba(0,0,0,0.25)]";
 /** Shadow under toasts and floating buttons. */
 export const colourShadowRaised = "shadow-lg";
 export const colourControlShadow = `${colourShadowRaised} shadow-black/40`;
@@ -86,8 +89,10 @@ export const colourFillSelected = "bg-slate-800/70";
 export const colourFillHeader = "bg-slate-900/80";
 /** The fill of one row in a list of rows. */
 export const colourFillRow = colourFillHeader;
+/** A lighter navy for shared rows inside popups. */
+export const colourFillModalRow = "[:where([data-modal-shell])_&]:bg-[#131d34]";
 export const colourFillFloating = "bg-slate-900/90";
-export const colourModalSurface = `${colourFillPanel} ${colourBorderSurface}`;
+export const colourModalSurface = colourFillHeader;
 export const colourTimelineMarker = "bg-slate-100";
 export const colourQrBackground = "bg-white";
 export const colourDotLoaded = "bg-green-400";
@@ -122,7 +127,7 @@ export const colourNavigationActiveText = colourHeadingAccent;
 export const colourNoticeAmberTitle = "text-amber-200";
 export const colourNoticeAmberText = "text-amber-100/80";
 export const colourAmberFill = "bg-amber-500 text-slate-900";
-export const colourOnAmberDim = "text-amber-900/70";
+export const colourFillSky = "bg-sky-600/80";
 export const colourSplashTitle = colourHeadingAccent;
 export const colourTerminalText = chipTextColours.rose;
 export const colourPsychicText = chipTextColours.indigo;
@@ -133,7 +138,7 @@ export const colourAdvanceHover = "hover:border-red-600 hover:bg-red-900/60";
 export const colourPickerCustomAction = `border-red-500/70 bg-red-950/20 ${colourErrorText} enabled:hover:border-red-400 enabled:hover:bg-red-950/35 enabled:hover:text-red-300`;
 export const colourPickerSelected = "!bg-slate-800";
 export const colourSegmentedTab = {
-  sky: { active: "bg-sky-600/80", hover: "hover:bg-sky-600/80" },
+  sky: { active: colourFillSky, hover: "hover:bg-sky-600/80" },
   rose: { active: "bg-rose-600/80", hover: "hover:bg-rose-600/80" },
   orange: { active: "bg-orange-600/80", hover: "hover:bg-orange-600/80" },
   emerald: { active: "bg-emerald-600/80", hover: "hover:bg-emerald-600/80" },

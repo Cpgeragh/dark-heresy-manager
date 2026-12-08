@@ -8,7 +8,11 @@ import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
 import type { ChatMessage, ChatSummaryWithId } from "../../src/types/Firestore";
 import { uiButtonRowEnd } from "../../src/ui/styles/editableStyles";
-import { uiPageGutter } from "../../src/ui/styles/paddingStyles";
+import {
+  uiChatColumnPadding,
+  uiChatScrollbarGutter,
+  uiPageGutter,
+} from "../../src/ui/styles/paddingStyles";
 
 const useChatMessagesMock = vi.fn();
 vi.mock("../../src/hooks/useChatMessages", () => ({
@@ -145,6 +149,15 @@ describe("ChatConversation", () => {
 
     expect(screen.getByText("Watch the eastern gate")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Message Marcus…")).toBeInTheDocument();
+  });
+
+  it("keeps the message column centred when the browser reserves room for a scrollbar", () => {
+    useChatMessagesMock.mockReturnValue(messagesState({ messages: [message({ text: "Hi" })] }));
+    renderConversation();
+
+    const column = screen.getByText("Hi").closest(".overflow-y-auto") as HTMLElement;
+    expect(column).toHaveClass(uiChatColumnPadding, uiChatScrollbarGutter);
+    expect(screen.getByText("Hi").closest(".pr-1")).toBeNull();
   });
 
   it("gives the reply box its space above through the wrapper, not the box", () => {

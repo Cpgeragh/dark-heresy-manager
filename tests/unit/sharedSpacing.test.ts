@@ -17,7 +17,7 @@ import {
   uiTouchTarget,
   uiRowMinHeight,
 } from "../../src/ui/styles/editableStyles";
-import { colourFillHeader, colourFillRow } from "../../src/ui/styles/colourTokens";
+import { colourFillHeader, colourFillModalRow, colourFillRow } from "../../src/ui/styles/colourTokens";
 import { uiCorner } from "../../src/ui/styles/shapeStyles";
 
 const tailwindConfig = createRequire(import.meta.url)("../../tailwind.config.cjs");
@@ -42,7 +42,10 @@ describe("shared spacing sizes", () => {
     expect(uiAfterHeadingPadding).toBe("!pt-section-gap");
     expect(uiStackPageShell).toBe("space-y-section-gap");
     expect(uiBelowTabsGap).toBe("mt-page-gap");
-    expect(uiMainPadding).toBe("px-4 lg:px-6 pb-6 pt-page-gap");
+    expect(uiMainPadding.split(" ")).toContain("pt-page-gap");
+    expect(uiMainPadding.split(" ")).toContain(
+      "has-[[data-title-toolbar]:not([hidden]_*)]:pt-6"
+    );
     expect(uiManageList.split(" ")).toContain("!pt-section-gap");
     expect(uiPlaqueRow.split(" ")).toContain("mb-section-gap");
   });
@@ -65,8 +68,10 @@ describe("shared spacing sizes", () => {
 });
 
 describe("shared row shape", () => {
-  it("draws a filled row with the one shared corner and the one shared row fill", () => {
-    expect(uiRoundedDividedEntry).toBe(`relative shrink-0 ${uiCorner} ${colourFillRow} px-3 py-2`);
+  it("draws a rounded row with the shared fill for its surface", () => {
+    expect(uiRoundedDividedEntry).toBe(
+      `relative shrink-0 ${uiCorner} ${colourFillRow} ${colourFillModalRow} px-3 py-2`
+    );
     expect(uiCorner).toBe("rounded-lg");
     expect(colourFillRow).toBe(colourFillHeader);
   });

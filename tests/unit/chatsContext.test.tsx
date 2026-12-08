@@ -1,7 +1,7 @@
 // tests/unit/chatsContext.test.tsx
 //
 // Tests for ChatsProvider, which runs one Firestore listener on the signed-in
-// account's own chats and exposes the list with an unread total.
+// account's own chats and counts the chats with unread messages.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
@@ -34,8 +34,8 @@ type ErrorCallback = (err: Error) => void;
 let onNext: SnapshotCallback | null = null;
 let onError: ErrorCallback | null = null;
 
-function makeChat(id: string, unreadCount: number, closed = false) {
-  return { data: () => ({ id, unreadCount, closed }) };
+function makeChat(id: string, unreadCount: number, closed = false, otherAccountId = id) {
+  return { data: () => ({ id, unreadCount, closed, otherAccountId }) };
 }
 
 const at = (millis: number) => ({ toMillis: () => millis });
@@ -44,6 +44,7 @@ function makeBinnedChat(id: string, unreadCount: number, clearedAt: number, last
   return {
     data: () => ({
       id,
+      otherAccountId: id,
       unreadCount,
       closed: false,
       clearedAt: at(clearedAt),
@@ -85,23 +86,30 @@ describe("ChatsProvider", () => {
     expect(mockOnSnapshot).toHaveBeenCalledTimes(1);
   });
 
-  it("is loading until the first snapshot, then returns the chats and the unread total", () => {
+  it("counts each unread character chat, including two chats with the same player", () => {
     const { result } = renderHook(() => useChatsContext(), { wrapper: makeWrapper("acc-1") });
     expect(result.current.loading).toBe(true);
     expect(result.current.chats).toEqual([]);
-    expect(result.current.unreadTotal).toBe(0);
+    expect(result.current.unreadChatCount).toBe(0);
 
     act(() => {
-      onNext?.({ docs: [makeChat("a", 2), makeChat("b", 0), makeChat("c", 3, true)] });
+      onNext?.({
+        docs: [
+          makeChat("a", 2),
+          makeChat("b", 0),
+          makeChat("c", 3, true),
+          makeChat("d", 1, false, "a"),
+        ],
+      });
     });
 
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeNull();
-    expect(result.current.chats.map((chat) => chat.id)).toEqual(["a", "b", "c"]);
-    expect(result.current.unreadTotal).toBe(5);
+    expect(result.current.chats.map((chat) => chat.id)).toEqual(["a", "b", "c", "d"]);
+    expect(result.current.unreadChatCount).toBe(3);
   });
 
-  it("keeps binned chats out of the active list and the unread total", () => {
+  it("keeps binned chats out of the active list and unread chat count", () => {
     const { result } = renderHook(() => useChatsContext(), { wrapper: makeWrapper("acc-1") });
 
     act(() => {
@@ -113,7 +121,7 @@ describe("ChatsProvider", () => {
     expect(result.current.chats.map((chat) => chat.id)).toEqual(["a", "b", "c"]);
     expect(result.current.activeChats.map((chat) => chat.id)).toEqual(["a", "c"]);
     expect(result.current.clearedChats.map((chat) => chat.id)).toEqual(["b"]);
-    expect(result.current.unreadTotal).toBe(3);
+    expect(result.current.unreadChatCount).toBe(2);
   });
 
   it("treats a binned chat with a newer message as active again", () => {
@@ -125,7 +133,7 @@ describe("ChatsProvider", () => {
 
     expect(result.current.activeChats.map((chat) => chat.id)).toEqual(["a"]);
     expect(result.current.clearedChats.map((chat) => chat.id)).toEqual(["a"]);
-    expect(result.current.unreadTotal).toBe(1);
+    expect(result.current.unreadChatCount).toBe(1);
   });
 
   it("returns an empty list and the error when the listener fails", () => {
@@ -137,7 +145,7 @@ describe("ChatsProvider", () => {
 
     expect(result.current.loading).toBe(false);
     expect(result.current.chats).toEqual([]);
-    expect(result.current.unreadTotal).toBe(0);
+    expect(result.current.unreadChatCount).toBe(0);
     expect(result.current.error?.message).toBe("denied");
   });
 

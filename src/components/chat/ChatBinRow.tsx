@@ -1,8 +1,9 @@
 // src/components/chat/ChatBinRow.tsx
 
 import type { ChatSummaryWithId } from "../../types/Firestore";
+import { DividedListRow } from "../../ui/DividedList";
 import { Button } from "../../ui/buttons/Button";
-import { uiItemName, uiSplitRow, uiTextMeta, uiLinedRow } from "../../ui/styles/editableStyles";
+import { uiItemName, uiSplitRow, uiTextMeta } from "../../ui/styles/editableStyles";
 import { daysLeftInBin, isChatBinned } from "../../utils/chatBin";
 import { ChatAvatar } from "./ChatAvatar";
 
@@ -22,7 +23,7 @@ export function ChatBinRow({ chat, onRestore }: ChatBinRowProps) {
   const status = isChatBinned(chat) ? "Deleted" : "Earlier messages deleted";
 
   return (
-    <div className={`${uiLinedRow} ${uiSplitRow}`}>
+    <DividedListRow className={uiSplitRow}>
       <ChatAvatar name={avatarName} picture={{ status: "none" }} />
       <div className="min-w-0 flex-1">
         <span className={`${uiItemName} block truncate`}>{chat.characterName}</span>
@@ -41,6 +42,6 @@ export function ChatBinRow({ chat, onRestore }: ChatBinRowProps) {
       >
         Restore
       </Button>
-    </div>
+    </DividedListRow>
   );
 }

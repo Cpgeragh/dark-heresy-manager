@@ -25,8 +25,8 @@ function ViewProbe() {
   return <p data-testid="view">{JSON.stringify(view)}</p>;
 }
 
-function chatsState(unreadTotal: number) {
-  return { chats: [], loading: false, error: null, unreadTotal };
+function chatsState(unreadChatCount: number) {
+  return { chats: [], loading: false, error: null, unreadChatCount };
 }
 
 function renderButton() {
@@ -52,12 +52,36 @@ describe("HeaderMessagesButton", () => {
     expect(screen.queryByText("0")).not.toBeInTheDocument();
   });
 
-  it("shows the unread total on the button and in its accessible name", () => {
+  it("shows the number of unread chats on the badge and in its accessible name", () => {
     useChatsContextMock.mockReturnValue(chatsState(3));
     renderButton();
 
-    expect(screen.getByRole("button", { name: "Inbox, 3 unread" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Inbox, 3 unread chats" })).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
+  });
+
+  it("says chat in the singular for one unread chat", () => {
+    useChatsContextMock.mockReturnValue(chatsState(1));
+    renderButton();
+
+    expect(screen.getByRole("button", { name: "Inbox, 1 unread chat" })).toBeInTheDocument();
+  });
+
+  it("names the Message button the same way on a character sheet", () => {
+    useChatsContextMock.mockReturnValue(chatsState(2));
+    useHeaderExtensionMock.mockReturnValue({
+      backHref: null,
+      kebabContent: null,
+      chatTarget: {
+        campaignId: "c1",
+        characterId: "char-1",
+        playerAccountId: "player-1",
+        characterName: "Vex",
+      },
+    });
+    renderButton();
+
+    expect(screen.getByRole("button", { name: "Message, 2 unread chats" })).toBeInTheDocument();
   });
 
   it("caps a large total at 99+", () => {

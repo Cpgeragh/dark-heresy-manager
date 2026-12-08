@@ -7,7 +7,7 @@ import { ExperienceTab } from "../../src/pages/CharacterSheet/ExperienceTab";
 import { createEmptyCharacterData } from "../../src/utils/characterFactory";
 import { swipeLeft } from "../utils/swipe";
 import type { Character } from "../../src/types/Character";
-import { colourGlowPulseRgb } from "../../src/ui/styles/colourTokens";
+import { colourGlowPulseRgb, colourMetadataLabelText } from "../../src/ui/styles/colourTokens";
 import {
   uiCardTitle,
   uiDividerSection,
@@ -156,6 +156,32 @@ describe("ExperienceTab named Career Rank ledger", () => {
     expect(within(history).getByText("Recovered the relic")).toBeInTheDocument();
     expect(within(history).getByText(/Morgan/)).toBeInTheDocument();
     expect(within(history).getByText("1200 XP")).toBeInTheDocument();
+  });
+
+  it("shows when an XP history entry was made on a 24-hour clock", () => {
+    mockUseXpHistory.mockReturnValueOnce({
+      entries: [
+        {
+          id: "entry-1",
+          amountXp: 200,
+          balanceXp: 1_200,
+          reason: "Recovered the relic",
+          source: "session-award",
+          actorUid: "dm-1",
+          actorName: "Morgan",
+          actorRole: "dm",
+          createdAt: new Date(2026, 9, 1, 20, 20),
+        },
+      ],
+      error: null,
+    } as never);
+
+    renderTab();
+
+    const history = screen.getByText("XP History").closest("section")!;
+    const when = within(history).getByText(/Morgan/);
+    expect(when).toHaveTextContent("20:20");
+    expect(when.textContent).not.toMatch(/\b[ap]m\b/i);
   });
 
   it("lays an XP history row out as two sides at every width", () => {
@@ -827,8 +853,8 @@ describe("ExperienceTab named Career Rank ledger", () => {
     await user.click(costInfo.getByRole("button", { name: "Close" }));
     expect(spendAmount).toBeRequired();
     expect(spendReason).toBeRequired();
-    expect(spendDialog.getByText("Amount").closest("label")).toHaveClass("text-slate-200");
-    expect(spendDialog.getByText("Reason").closest("label")).toHaveClass("text-slate-200");
+    expect(spendDialog.getByText("Amount").closest("label")).toHaveClass(colourMetadataLabelText);
+    expect(spendDialog.getByText("Reason").closest("label")).toHaveClass(colourMetadataLabelText);
     expect(spendDialog.getByText("Required").closest("p")).toHaveClass("text-red-500");
     await user.type(spendAmount, "100");
     expect(spendDialog.getByRole("button", { name: "Confirm Spend" })).toBeDisabled();

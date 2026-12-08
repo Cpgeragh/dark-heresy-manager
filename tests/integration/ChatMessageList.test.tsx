@@ -6,6 +6,8 @@ import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
 import { ChatMessageList } from "../../src/components/chat/ChatMessageList";
 import type { ChatMessage } from "../../src/types/Firestore";
+import { colourFillSky } from "../../src/ui/styles/colourTokens";
+import { uiTextNotice } from "../../src/ui/styles/editableStyles";
 import { pendingToMessage } from "../../src/utils/chatPending";
 
 const scrollIntoView = vi.fn();
@@ -67,7 +69,7 @@ describe("ChatMessageList", () => {
     expect(screen.getByText("Hello there")).toBeInTheDocument();
   });
 
-  it("aligns the viewer's own messages to the right and the other person's to the left", () => {
+  it("aligns message bubbles by sender and centres each timestamp below its bubble", () => {
     renderList({
       messages: [
         message({ id: "m1", fromAccountId: "player-1", text: "Mine" }),
@@ -75,8 +77,17 @@ describe("ChatMessageList", () => {
       ],
     });
 
-    expect(screen.getByText("Mine").parentElement?.parentElement).toHaveClass("justify-end");
-    expect(screen.getByText("Theirs").parentElement?.parentElement).toHaveClass("justify-start");
+    const ownBubble = screen.getByText("Mine").parentElement;
+    const receivedBubble = screen.getByText("Theirs").parentElement;
+    expect(ownBubble).toHaveClass(colourFillSky);
+    expect(ownBubble?.parentElement).toHaveClass("justify-end");
+    expect(receivedBubble?.parentElement).toHaveClass("justify-start");
+
+    for (const bubble of [ownBubble, receivedBubble]) {
+      const timestamp = bubble?.parentElement?.nextElementSibling;
+      expect(timestamp).toHaveAttribute("datetime");
+      expect(timestamp).toHaveClass("text-center", ...uiTextNotice.split(" "));
+    }
   });
 
   it("puts a date label above the first message of each day", () => {

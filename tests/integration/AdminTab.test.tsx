@@ -188,4 +188,29 @@ describe("AdminTab claim-history entries", () => {
 
     mockUseClaimLogs.mockImplementation(() => idle);
   });
+
+  it("shows when each entry happened on a 24-hour clock", async () => {
+    const user = userEvent.setup();
+    const idle = { logs: [], loading: false, error: null };
+    const logs = [
+      {
+        id: "one",
+        action: "claim",
+        actorUid: "uid-1",
+        timestamp: { toDate: () => new Date(2026, 11, 8, 20, 20) },
+      },
+    ];
+    mockUseClaimLogs.mockImplementation((...args: unknown[]) =>
+      args[2] ? ({ ...idle, logs } as never) : idle
+    );
+    renderAdminTab();
+
+    await user.click(screen.getByRole("button", { name: "Open History" }));
+
+    const entry = screen.getByRole("listitem");
+    expect(entry).toHaveTextContent("20:20");
+    expect(entry.textContent).not.toMatch(/\b[ap]m\b/i);
+
+    mockUseClaimLogs.mockImplementation(() => idle);
+  });
 });

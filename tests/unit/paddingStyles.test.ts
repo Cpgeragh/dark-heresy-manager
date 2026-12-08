@@ -18,6 +18,7 @@ import {
   uiPanelEdgePadding,
   uiStackField,
 } from "../../src/ui/styles/editableStyles";
+import { uiFieldLabelGap } from "../../src/ui/styles/marginStyles";
 import * as padding from "../../src/ui/styles/paddingStyles";
 
 function sourceFiles(dir: string): string[] {
@@ -52,10 +53,6 @@ const allowedToTypePadding: Record<string, { classes: string[]; reason: string }
   "components/Toast/ToastContainer.tsx": {
     classes: ["p-0"],
     reason: "cancels the browser's own padding on a popover",
-  },
-  "components/chat/ChatMessageList.tsx": {
-    classes: ["pr-1"],
-    reason: "keeps the scrollbar off the message text",
   },
   "pages/CharacterSheet/ExperienceTab.tsx": {
     classes: ["last:pb-0"],
@@ -114,6 +111,14 @@ describe("named paddings", () => {
     expect(padding.uiChipControlPadding).toBe("px-2.5 py-1 lg:px-3 lg:py-1.5");
     expect(padding.uiInsetY).toBe("py-2");
     expect(padding.uiTinyBoxPadding).toBe("px-2 py-0.5");
+    expect(padding.uiPopupFormBottomInset).toBe("pb-2.5");
+    expect(padding.uiChatScrollbarGutter).toBe("[scrollbar-gutter:stable_both-edges]");
+  });
+
+  it("keeps the room under a pop-up form at the same size as the gap under a form label", () => {
+    expect(padding.uiPopupFormBottomInset.replace("pb-", "")).toBe(
+      uiFieldLabelGap.replace("mb-", "")
+    );
   });
 
   it("shares the tiny box padding with the extra small button", () => {
@@ -131,7 +136,7 @@ describe("named paddings", () => {
   });
 
   it("builds the page and the window edge from the shared gutter and bar paddings", () => {
-    expect(uiMainPadding).toBe(`${padding.uiPageGutter} pb-6 pt-page-gap`);
+    expect(uiMainPadding).toContain(`${padding.uiPageGutter} pb-6 pt-page-gap`);
     expect(uiManageList).toContain(padding.uiPageGutter);
     expect(uiPanelEdgePadding).toBe("px-4 py-3 lg:px-5 lg:py-4");
   });

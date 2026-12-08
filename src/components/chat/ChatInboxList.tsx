@@ -1,8 +1,9 @@
 // src/components/chat/ChatInboxList.tsx
 
 import type { ChatSummaryWithId } from "../../types/Firestore";
+import { DividedList } from "../../ui/DividedList";
 import { ErrorState } from "../../ui/ErrorState";
-import { uiStackList, uiTextPlaceholder } from "../../ui/styles/editableStyles";
+import { uiTextPlaceholder } from "../../ui/styles/editableStyles";
 import { ChatInboxItem } from "./ChatInboxItem";
 import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
 import { uiMessageBlock } from "../../ui/styles/paddingStyles";
@@ -41,7 +42,7 @@ export function ChatInboxList({
   }
 
   return (
-    <div className={uiStackList}>
+    <DividedList followsHeading={false}>
       {chats.map((chat) => (
         <ChatInboxItem
           key={chat.id}
@@ -50,6 +51,6 @@ export function ChatInboxList({
           onOpen={() => onOpenChat(chat)}
         />
       ))}
-    </div>
+    </DividedList>
   );
 }

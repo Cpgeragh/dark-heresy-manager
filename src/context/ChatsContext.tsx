@@ -1,7 +1,7 @@
 // src/context/ChatsContext.tsx
 //
 // One real-time listener on the signed-in account's own chats, most recent first.
-// It feeds the inbox list and the unread total on the header Messages button.
+// It feeds the inbox list and the count of unread character chats in the header.
 
 import { useMemo } from "react";
 import { limit, orderBy, query } from "firebase/firestore";
@@ -35,24 +35,23 @@ export function ChatsProvider({
     (snapshot) => snapshot.docs.map((chatDocument) => chatDocument.data())
   );
 
-  const { activeChats, clearedChats } = useMemo(() => {
+  const { activeChats, clearedChats, unreadChatCount } = useMemo(() => {
     const active: ChatSummaryWithId[] = [];
     const cleared: ChatSummaryWithId[] = [];
+    let unreadChatCount = 0;
     for (const chat of chats) {
-      if (!isChatBinned(chat)) active.push(chat);
+      if (!isChatBinned(chat)) {
+        active.push(chat);
+        if (chat.unreadCount > 0) unreadChatCount += 1;
+      }
       if (chat.clearedAt) cleared.push(chat);
     }
-    return { activeChats: active, clearedChats: cleared };
+    return { activeChats: active, clearedChats: cleared, unreadChatCount };
   }, [chats]);
-
-  const unreadTotal = useMemo(
-    () => activeChats.reduce((total, chat) => total + chat.unreadCount, 0),
-    [activeChats]
-  );
 
   return (
     <ChatsContext.Provider
-      value={{ chats, activeChats, clearedChats, loading, error, unreadTotal }}
+      value={{ chats, activeChats, clearedChats, loading, error, unreadChatCount }}
     >
       {children}
     </ChatsContext.Provider>

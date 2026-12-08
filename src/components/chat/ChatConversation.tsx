@@ -23,6 +23,7 @@ import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
 import {
   uiMessageBlock,
   uiChatColumnPadding,
+  uiChatScrollbarGutter,
   uiInsetY,
   uiPageGutter,
 } from "../../ui/styles/paddingStyles";
@@ -142,7 +143,7 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <PendingOverlay active={loading} cover="flat" />
-      <div className={`min-h-0 flex-1 overflow-y-auto ${uiChatColumnPadding}`}>
+      <div className={`min-h-0 flex-1 overflow-y-auto ${uiChatColumnPadding} ${uiChatScrollbarGutter}`}>
         {error ? (
           <ErrorState className={`${uiMessageBlock} text-center`}>
             Unable to load this conversation.

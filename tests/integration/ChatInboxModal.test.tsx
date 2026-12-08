@@ -127,7 +127,7 @@ function chatsState(
     clearedChats: [] as ChatSummaryWithId[],
     loading: false,
     error: null,
-    unreadTotal: 0,
+    unreadChatCount: 0,
     ...over,
   };
 }

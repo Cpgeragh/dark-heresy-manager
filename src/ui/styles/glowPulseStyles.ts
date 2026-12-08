@@ -14,6 +14,9 @@ export type GlowPulseColour = keyof typeof colourGlowPulseRgb;
 export const uiGlowPulse =
   "animate-psy-pulse motion-reduce:animate-none motion-reduce:[box-shadow:var(--glow-hi)]";
 
+/** A softer amber pulse for a whole list row. */
+export const uiSoftAmberGlowPulse = `${uiGlowPulse} [--glow-lo:0_0_3px_0_theme(colors.amber.400/18%)] [--glow-hi:0_0_8px_1px_theme(colors.amber.400/40%)]`;
+
 /** CSS custom properties driving the `animate-psy-pulse` keyframe (see tailwind.config.cjs). */
 export function glowPulseVars(colour: GlowPulseColour): CSSProperties {
   const rgb = colourGlowPulseRgb[colour];

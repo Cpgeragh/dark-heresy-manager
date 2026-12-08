@@ -8,6 +8,7 @@ import {
   colourDivideList,
   colourFillCard,
   colourFillInset,
+  colourFillModalRow,
   colourFillRow,
   colourSpinnerAccent,
   colourSplashRule,
@@ -20,7 +21,7 @@ import {
   colourTextPrimary,
   colourHeadingRule,
 } from "./colourTokens";
-import { uiAccentBar } from "./borderStyles";
+import { uiAccentBar, uiAccentBarWidth } from "./borderStyles";
 import { fieldControlClass, type FieldWidth } from "./fieldStyles";
 import { uiCorner } from "./shapeStyles";
 import { uiTouchHeight } from "./sizeStyles";
@@ -79,8 +80,13 @@ export function editableTextareaClass(isEditable: boolean) {
 // ─── Shared UI tokens ─────────────────────────────────────────────────────────
 // Use these instead of hardcoding the same Tailwind strings across components.
 
-/** Section header label: amber left-border accent, sits outside or at the top of its box. */
-export const uiSectionHeader = `${uiAccentBar} pl-2${uiTextSizeSmall} ${uiFontHeading} ${uiWeightStrong} uppercase tracking-widest ${colourHeadingAccent}`;
+const uiSectionHeaderPadding = "pl-2";
+
+/** Red-accented label at the start of a section. */
+export const uiSectionHeader = `${uiAccentBar} ${uiSectionHeaderPadding} ${uiTextSizeSmall} ${uiFontHeading} ${uiWeightStrong} uppercase tracking-widest ${colourHeadingAccent}`;
+
+/** Aligns content with the section heading text, including the space taken by the accent bar. */
+export const uiSectionHeaderContentInset = `${uiAccentBarWidth} border-transparent ${uiSectionHeaderPadding}`;
 
 /** Standard card shell: bright border and semi-transparent background, without padding. */
 export const uiSectionShell = `${uiCorner} border ${colourBorderSurface} ${colourFillCard}`;
@@ -131,7 +137,7 @@ export const uiSectionBreak = `border-t ${colourBorderSurface} pt-3`;
 export const uiDividedList = `divide-y ${colourDivideList}`;
 
 /** A filled row with rounded edges and consistent padding. */
-export const uiRoundedDividedEntry = `relative shrink-0 ${uiCorner} ${colourFillRow} px-3 py-2`;
+export const uiRoundedDividedEntry = `relative shrink-0 ${uiCorner} ${colourFillRow} ${colourFillModalRow} px-3 py-2`;
 
 /** A list of filled rows, kept apart by a small gap. */
 export const uiDividedRowList = "flex flex-col gap-1.5 lg:gap-2";
@@ -145,8 +151,8 @@ export const uiAfterHeadingPadding = "!pt-section-gap";
 /** The gap between the sections of a page that shows its name in the top bar. */
 export const uiStackPageShell = "space-y-section-gap";
 
-/** The padding round the main area of every page, with the larger gap under the top bar. */
-export const uiMainPadding = `${uiPageGutter} pb-6 pt-page-gap`;
+/** Use a smaller top inset when the visible page has a secondary toolbar. */
+export const uiMainPadding = `${uiPageGutter} pb-6 pt-page-gap has-[[data-title-toolbar]:not([hidden]_*)]:pt-6`;
 
 /** The gap between a row of tabs and the page content under it. */
 export const uiBelowTabsGap = "mt-page-gap";
@@ -383,7 +389,7 @@ export const uiActionRowLabel = `${uiFontHeading} ${uiTextSizeBody} ${uiWeightSt
 
 // ─── Form tokens ──────────────────────────────────────────────────────────────
 
-export const uiFormLabel = `${uiTextSizeSmall} ${uiWeightMedium} ${uiCapsLabel} ${colourTextPrimary}`;
+export const uiFormLabel = `${uiTextSizeSmall} ${uiWeightMedium} ${uiCapsLabel} ${colourMetadataLabelText}`;
 /** The small hint beside a form label, such as "(optional)". */
 export const uiFormLabelHint = `ml-1 normal-case tracking-normal ${colourMetadataLabelText}`;
 export const uiInfoModalWrapper = "inline-flex items-center -translate-y-[1.4px]";

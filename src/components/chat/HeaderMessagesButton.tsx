@@ -12,7 +12,7 @@ import { UnreadBadge } from "./UnreadBadge";
 export function HeaderMessagesButton() {
   const { openInbox, openChat } = useChatInbox();
   const { chatTarget } = useHeaderExtension();
-  const { unreadTotal } = useChatsContext();
+  const { unreadChatCount } = useChatsContext();
 
   // A character sheet publishes its chat target. With a player the button opens that chat.
   // With no player there is nobody to message, so it is hidden.
@@ -20,6 +20,9 @@ export function HeaderMessagesButton() {
 
   const opensChat = Boolean(chatTarget);
   const name = opensChat ? "Message" : "Inbox";
+  const chatNoun = unreadChatCount === 1 ? "chat" : "chats";
+  const label =
+    unreadChatCount > 0 ? `${name}, ${unreadChatCount} unread ${chatNoun}` : name;
 
   const handleClick = () => {
     if (chatTarget) openChat(chatTarget);
@@ -29,8 +32,7 @@ export function HeaderMessagesButton() {
   return (
     <div className="relative flex">
       <IconButton
-        label={unreadTotal > 0 ? `${name}, ${unreadTotal} unread` : name}
-        borderless
+        label={label}
         onClick={handleClick}
         icon={
           opensChat ? (
@@ -40,9 +42,9 @@ export function HeaderMessagesButton() {
           )
         }
       />
-      {unreadTotal > 0 && (
+      {unreadChatCount > 0 && (
         <span className="pointer-events-none absolute -right-1.5 -top-1.5">
-          <UnreadBadge count={unreadTotal} />
+          <UnreadBadge count={unreadChatCount} />
         </span>
       )}
     </div>

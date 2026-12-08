@@ -6,6 +6,9 @@
 /** The padding inside the body of a pop-up, and inside a card body on the welcome screen. */
 export const uiPanelBodyPadding = "p-4 lg:p-5";
 
+/** Extra space below a popup form to balance the inset under its header divider. */
+export const uiPopupFormBottomInset = "pb-2.5";
+
 /** The room above and below a message that stands in the middle of an area: an error or an empty list. */
 export const uiMessageBlock = "py-10";
 
@@ -23,6 +26,9 @@ export const uiRowBelowFields = "pt-1";
 
 /** The side inset of each column in the chat window: the messages, the buttons and the input. */
 export const uiChatColumnPadding = "px-4";
+
+/** Keeps the conversation centred even when the browser reserves room for a scrollbar. */
+export const uiChatScrollbarGutter = "[scrollbar-gutter:stable_both-edges]";
 
 /** The padding of a large text box, and of a chat bubble, which sits beside one. */
 export const uiFieldPaddingLarge = "px-3 lg:px-4 py-2 lg:py-2.5";

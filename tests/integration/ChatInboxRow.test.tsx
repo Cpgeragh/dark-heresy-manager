@@ -6,6 +6,8 @@ import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
 import { ChatInboxRow } from "../../src/components/chat/ChatInboxRow";
 import type { ChatSummaryWithId } from "../../src/types/Firestore";
+import { uiRoundedDividedEntry } from "../../src/ui/styles/editableStyles";
+import { uiSoftAmberGlowPulse } from "../../src/ui/styles/glowPulseStyles";
 
 function chat(over: Partial<ChatSummaryWithId> = {}): ChatSummaryWithId {
   return {
@@ -36,15 +38,18 @@ function renderRow(
 }
 
 describe("ChatInboxRow", () => {
-  it("shows the character, the other person, the campaign and the preview", () => {
-    renderRow();
+  it("shows only the campaign name directly below the character name", () => {
+    const { container } = renderRow();
 
+    expect(container.firstElementChild).toHaveClass(...uiRoundedDividedEntry.split(" "));
+    expect(container.firstElementChild).not.toHaveClass("animate-psy-pulse");
     expect(screen.getByText("Brother Kael")).toBeInTheDocument();
-    expect(screen.getByText(/Anna · Calixis/)).toBeInTheDocument();
-    expect(screen.getByText("Need backup")).toBeInTheDocument();
+    expect(screen.getByText("Calixis")).toBeInTheDocument();
+    expect(screen.queryByText("Anna", { exact: false })).not.toBeInTheDocument();
+    expect(screen.queryByText("Need backup")).not.toBeInTheDocument();
   });
 
-  it("shows when the last message was sent", () => {
+  it("shows the date of an older last message", () => {
     renderRow();
 
     const expected = new Date(2020, 0, 3, 12, 0).toLocaleDateString(undefined, {
@@ -55,16 +60,11 @@ describe("ChatInboxRow", () => {
     expect(screen.getByText(expected)).toBeInTheDocument();
   });
 
-  it("shows no preview or time for a chat with no messages recorded", () => {
-    renderRow({ lastMessage: "", lastTimestamp: null });
+  it("glows when unread and includes the count only in the accessible name", () => {
+    const { container } = renderRow({ unreadCount: 3 });
 
-    expect(screen.queryByText("Need backup")).not.toBeInTheDocument();
-  });
-
-  it("shows an unread badge and puts the count in the accessible name", () => {
-    renderRow({ unreadCount: 3 });
-
-    expect(screen.getByText("3")).toBeInTheDocument();
+    expect(container.firstElementChild).toHaveClass(...uiSoftAmberGlowPulse.split(" "));
+    expect(screen.queryByText("3")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Brother Kael, Anna, 3 unread" })
     ).toBeInTheDocument();

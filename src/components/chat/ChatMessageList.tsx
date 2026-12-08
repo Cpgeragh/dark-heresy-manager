@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { ChatMessage } from "../../types/Firestore";
 import { buildChatListItems } from "../../utils/chatDayGroups";
 import { isPendingMessage } from "../../utils/chatPending";
+import { formatChatMessageTime } from "../../utils/formatChatListTime";
 import { recordComponentRender } from "../../performance/performanceMetrics";
 import { LoadingDots } from "../../ui/LoadingDots";
 import {
@@ -12,16 +13,16 @@ import {
   uiInlineRow,
   uiTextError,
   uiTextMeta,
+  uiTextNotice,
   uiTextPlaceholder,
   uiUnderLabel,
   uiStackList,
 } from "../../ui/styles/editableStyles";
 import {
-  colourAmberFill,
   colourAmberPlain,
   colourFillRaised,
-  colourMetadataLabelText,
-  colourOnAmberDim,
+  colourFillSky,
+  colourTextOnFill,
   colourTextPrimary,
 } from "../../ui/styles/colourTokens";
 import { uiFocusRing, uiOpacityHover, uiPressFeedback } from "../../ui/styles/buttonStyles";
@@ -63,8 +64,9 @@ export function ChatMessageList({
     );
   }
 
+  const now = new Date();
   return (
-    <div className={`flex flex-col ${uiStackList} ${uiInsetY} pr-1`}>
+    <div className={`flex flex-col ${uiStackList} ${uiInsetY}`}>
       {hasOlderMessages && (
         <button
           type="button"
@@ -89,7 +91,7 @@ export function ChatMessageList({
           Older messages could not be loaded. Try again.
         </p>
       )}
-      {buildChatListItems(messages).map((item) => {
+      {buildChatListItems(messages, now).map((item) => {
         if (item.kind === "divider") {
           return (
             <div key={item.key} className={`${uiInlineRow} ${uiInsetY}`}>
@@ -103,29 +105,30 @@ export function ChatMessageList({
         const { message } = item;
         const isOwn = message.fromAccountId === currentAccountId;
         const isPending = isPendingMessage(message);
+        const timestamp = isPending ? null : message.timestamp?.toDate();
         return (
           <div
             key={item.key}
             aria-busy={isPending || undefined}
-            className={`flex ${isOwn ? "justify-end" : "justify-start"} ${isPending ? uiInactiveItem : ""}`}
+            className={isPending ? uiInactiveItem : undefined}
           >
-            <div
-              className={`${uiWidthChatBubble} ${uiFieldPaddingLarge} ${uiCorner} ${uiTextSizeBody} ${
-                isOwn ? colourAmberFill : `${colourFillRaised} ${colourTextPrimary}`
-              }`}
-            >
-              <p className="break-words">{message.text}</p>
-              {message.timestamp && !isPending && (
-                <p
-                  className={`${uiTextSizeSmall} ${uiUnderLabel} ${isOwn ? colourOnAmberDim : colourMetadataLabelText}`}
-                >
-                  {message.timestamp.toDate().toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </p>
-              )}
+            <div className={`flex ${isOwn ? "justify-end" : "justify-start"}`}>
+              <div
+                className={`${uiWidthChatBubble} ${uiFieldPaddingLarge} ${uiCorner} ${uiTextSizeBody} ${
+                  isOwn ? `${colourFillSky} ${colourTextOnFill}` : `${colourFillRaised} ${colourTextPrimary}`
+                }`}
+              >
+                <p className="break-words">{message.text}</p>
+              </div>
             </div>
+            {timestamp && (
+              <time
+                dateTime={timestamp.toISOString()}
+                className={`block text-center ${uiTextNotice} ${uiUnderLabel}`}
+              >
+                {formatChatMessageTime(timestamp, now)}
+              </time>
+            )}
           </div>
         );
       })}

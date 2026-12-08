@@ -54,7 +54,7 @@ function chatsState(chats: ChatSummaryWithId[]) {
     clearedChats: [],
     loading: false,
     error: null,
-    unreadTotal: 0,
+    unreadChatCount: 0,
   };
 }
 

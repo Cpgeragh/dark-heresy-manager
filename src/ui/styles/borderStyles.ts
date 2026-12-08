@@ -8,8 +8,12 @@ import { colourAccentBar } from "./colourTokens";
 /** The one thin line round a box. Its colour is added beside it. */
 export const uiBorderLine = "border";
 
+/** Removes the default outline of a panel. */
+export const uiBorderNone = "border-0";
+
 /** The thin line along the right edge of a panel, such as the side menu. */
 export const uiBorderRight = "border-r";
 
 /** The red bar along the left edge of a heading or a quotation. */
-export const uiAccentBar = `border-l-2 ${colourAccentBar}`;
+export const uiAccentBarWidth = "border-l-2";
+export const uiAccentBar = `${uiAccentBarWidth} ${colourAccentBar}`;

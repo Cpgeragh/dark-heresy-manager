@@ -7,7 +7,7 @@ export interface ChatsContextValue {
   clearedChats: ChatSummaryWithId[];
   loading: boolean;
   error: Error | null;
-  unreadTotal: number;
+  unreadChatCount: number;
 }
 
 export const ChatsContext = createContext<ChatsContextValue>({
@@ -16,7 +16,7 @@ export const ChatsContext = createContext<ChatsContextValue>({
   clearedChats: [],
   loading: true,
   error: null,
-  unreadTotal: 0,
+  unreadChatCount: 0,
 });
 
 export function useChatsContext() {

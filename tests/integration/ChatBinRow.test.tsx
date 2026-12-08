@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
 import { ChatBinRow } from "../../src/components/chat/ChatBinRow";
 import type { ChatSummaryWithId } from "../../src/types/Firestore";
+import { uiRoundedDividedEntry } from "../../src/ui/styles/editableStyles";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -34,14 +35,15 @@ function chat(over: Partial<ChatSummaryWithId> = {}): ChatSummaryWithId {
 }
 
 function renderRow(over: Partial<ChatSummaryWithId> = {}, onRestore = vi.fn()) {
-  render(<ChatBinRow chat={chat(over)} onRestore={onRestore} />);
-  return { onRestore };
+  const { container } = render(<ChatBinRow chat={chat(over)} onRestore={onRestore} />);
+  return { container, onRestore };
 }
 
 describe("ChatBinRow", () => {
   it("shows the character, the person, the campaign and the days left", () => {
-    renderRow();
+    const { container } = renderRow();
 
+    expect(container.firstElementChild).toHaveClass(...uiRoundedDividedEntry.split(" "));
     expect(screen.getByText("Brother Kael")).toBeInTheDocument();
     expect(screen.getByText(/Anna · Calixis/)).toBeInTheDocument();
     expect(screen.getByText("Deleted · 4 days left")).toBeInTheDocument();

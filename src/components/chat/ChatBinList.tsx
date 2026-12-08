@@ -2,7 +2,8 @@
 
 import { CHAT_LIMITS } from "shared-rules";
 import type { ChatSummaryWithId } from "../../types/Firestore";
-import { uiStackList, uiTextMeta, uiTextPlaceholder } from "../../ui/styles/editableStyles";
+import { DividedList } from "../../ui/DividedList";
+import { uiStackList, uiTextNotice, uiTextPlaceholder } from "../../ui/styles/editableStyles";
 import { ChatBinRow } from "./ChatBinRow";
 import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
 import { uiMessageBlock } from "../../ui/styles/paddingStyles";
@@ -19,7 +20,7 @@ export function ChatBinList({ chats, onRestore }: ChatBinListProps) {
 
   return (
     <div className={uiStackList}>
-      <p className={uiTextMeta}>
+      <p className={`${uiTextNotice} text-center`}>
         Deleted chats stay here for {CHAT_LIMITS.binRetentionDays} days, then they are removed for
         good.
       </p>
@@ -28,9 +29,11 @@ export function ChatBinList({ chats, onRestore }: ChatBinListProps) {
           Nothing has been deleted.
         </p>
       ) : (
-        newestFirst.map((chat) => (
-          <ChatBinRow key={chat.id} chat={chat} onRestore={() => onRestore(chat)} />
-        ))
+        <DividedList followsHeading={false}>
+          {newestFirst.map((chat) => (
+            <ChatBinRow key={chat.id} chat={chat} onRestore={() => onRestore(chat)} />
+          ))}
+        </DividedList>
       )}
     </div>
   );

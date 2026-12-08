@@ -8,6 +8,7 @@ import {
 import {
   glowPulseVars,
   uiGlowPulse,
+  uiSoftAmberGlowPulse,
   type GlowPulseColour,
 } from "../../src/ui/styles/glowPulseStyles";
 
@@ -21,6 +22,14 @@ describe("glow pulse styles", () => {
 
     expect(classes).toContain("motion-reduce:animate-none");
     expect(classes).toContain("motion-reduce:[box-shadow:var(--glow-hi)]");
+  });
+
+  it("builds the soft amber row pulse on the shared pulse with its own low and high glow", () => {
+    const classes = uiSoftAmberGlowPulse.split(" ");
+
+    expect(classes).toEqual(expect.arrayContaining(uiGlowPulse.split(" ")));
+    expect(classes).toContain("[--glow-lo:0_0_3px_0_theme(colors.amber.400/18%)]");
+    expect(classes).toContain("[--glow-hi:0_0_8px_1px_theme(colors.amber.400/40%)]");
   });
 
   it("has a pulse colour for every glow pill colour, and red for buttons", () => {
