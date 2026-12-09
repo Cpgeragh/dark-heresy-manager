@@ -8,6 +8,7 @@ import {
   uiTextError,
   uiTextNotice,
   uiTextNoticeBody,
+  uiTextNoticeLarge,
 } from "../../src/ui/styles/editableStyles";
 import { colourAmberPlain } from "../../src/ui/styles/colourTokens";
 import { uiButtonSizes } from "../../src/ui/styles/buttonStyles";
@@ -60,7 +61,7 @@ describe("named text sizes", () => {
   it("builds every button size from the Small, Body and Large steps", () => {
     expect(uiButtonSizes.xs).toBe(`px-2 py-0.5 ${textSizes.uiTextSizeSmall}`);
     expect(uiButtonSizes.sm).toBe(`px-3 py-1 lg:px-4 lg:py-1.5 ${textSizes.uiTextSizeSmall}`);
-    expect(uiButtonSizes.md).toBe(`px-4 py-2 ${textSizes.uiTextSizeBody}`);
+    expect(uiButtonSizes.md).toBe(`px-4 py-2 ${textSizes.uiTextSizeLarge}`);
     expect(uiButtonSizes.lg).toBe(`px-4 py-3 ${textSizes.uiTextSizeLarge}`);
   });
 
@@ -69,6 +70,7 @@ describe("named text sizes", () => {
     expect(uiTextErrorLineBody).toBe(`${textSizes.uiTextSizeBody} ${uiTextError}`);
     expect(uiTextNotice).toBe(`${textSizes.uiTextSizeSmall} ${colourAmberPlain}`);
     expect(uiTextNoticeBody).toBe(`${textSizes.uiTextSizeBody} ${colourAmberPlain}`);
+    expect(uiTextNoticeLarge).toBe(`${textSizes.uiTextSizeLarge} ${colourAmberPlain}`);
   });
 
   it("leaves no text size typed outside the style files", () => {

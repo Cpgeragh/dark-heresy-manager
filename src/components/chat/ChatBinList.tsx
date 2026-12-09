@@ -3,7 +3,7 @@
 import { CHAT_LIMITS } from "shared-rules";
 import type { ChatSummaryWithId } from "../../types/Firestore";
 import { DividedList } from "../../ui/DividedList";
-import { uiStackList, uiTextNotice, uiTextPlaceholder } from "../../ui/styles/editableStyles";
+import { uiStackBody, uiTextNotice, uiTextPlaceholder } from "../../ui/styles/editableStyles";
 import { ChatBinRow } from "./ChatBinRow";
 import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
 import { uiMessageBlock } from "../../ui/styles/paddingStyles";
@@ -19,7 +19,7 @@ export function ChatBinList({ chats, onRestore }: ChatBinListProps) {
   );
 
   return (
-    <div className={uiStackList}>
+    <div className={uiStackBody}>
       <p className={`${uiTextNotice} text-center`}>
         Deleted chats stay here for {CHAT_LIMITS.binRetentionDays} days, then they are removed for
         good.

@@ -9,6 +9,7 @@ import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
 import { uiMessageBlock } from "../../ui/styles/paddingStyles";
 
 interface ChatInboxListProps {
+  accountId: string;
   chats: ChatSummaryWithId[];
   loading: boolean;
   error: Error | null;
@@ -17,6 +18,7 @@ interface ChatInboxListProps {
 }
 
 export function ChatInboxList({
+  accountId,
   chats,
   loading,
   error,
@@ -46,6 +48,7 @@ export function ChatInboxList({
       {chats.map((chat) => (
         <ChatInboxItem
           key={chat.id}
+          accountId={accountId}
           chat={chat}
           scrollRoot={scrollRoot}
           onOpen={() => onOpenChat(chat)}

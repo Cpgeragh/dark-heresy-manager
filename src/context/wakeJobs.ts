@@ -36,7 +36,10 @@ export const MANAGE_CHARACTER_JOBS = [
 ] as const;
 export const DELETE_CHARACTER_JOBS = ["processCharacterDeletionChunk"] as const;
 
-export const CHAT_CONVERSATION_JOBS = ["sendChatMessage", "exportChat"] as const;
+export const CHAT_CONVERSATION_JOBS = ["sendChatMessage"] as const;
+
+/** The jobs the Manage Chat window offers: a chat can be exported as a text file. */
+export const MANAGE_CHAT_JOBS = ["exportChat"] as const;
 
 export const CREATE_CAMPAIGN_JOBS = ["createCampaign"] as const;
 export const CLAIM_CHARACTER_JOBS = ["lookupRecoveryCode", "claimCharacter"] as const;

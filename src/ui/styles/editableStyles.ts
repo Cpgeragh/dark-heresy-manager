@@ -212,9 +212,6 @@ export const uiInlineRowEnd = `${uiInlineRow} justify-end`;
 /** The small gap between a form label and the control under it. */
 export const uiUnderLabel = "mt-0.5";
 
-/** Row of buttons pushed to the right edge, with their top edges level. */
-export const uiButtonRowEnd = "flex items-start justify-end gap-2";
-
 /**
  * Three-part row: something on the left, a title or message in the middle, something on the right.
  * The two sides share the leftover room equally, so the middle stays centred whatever they hold,
@@ -351,6 +348,9 @@ export const uiTextNotice = `${uiTextSizeSmall} ${colourAmberPlain}`;
 
 /** The same amber note at the body size, for a note that stands as a paragraph on its own. */
 export const uiTextNoticeBody = `${uiTextSizeBody} ${colourAmberPlain}`;
+
+/** The same amber note at the large size, for the time shown with a chat or a chat message. */
+export const uiTextNoticeLarge = `${uiTextSizeLarge} ${colourAmberPlain}`;
 
 /** An error message under a field or beside a row: the error colour at the small size. */
 export const uiTextErrorLine = `${uiTextSizeSmall} ${uiTextError}`;

@@ -41,7 +41,14 @@ function chat(id: string, characterName: string): ChatSummaryWithId {
 
 function renderList(props: Partial<React.ComponentProps<typeof ChatInboxList>> = {}) {
   return render(
-    <ChatInboxList chats={[]} loading={false} error={null} onOpenChat={vi.fn()} {...props} />
+    <ChatInboxList
+      accountId="dm-1"
+      chats={[]}
+      loading={false}
+      error={null}
+      onOpenChat={vi.fn()}
+      {...props}
+    />
   );
 }
 
@@ -80,6 +87,13 @@ describe("ChatInboxList", () => {
     expect(list).toHaveClass(...uiDividedRowList.split(" "));
     expect(list).not.toHaveClass(...uiAfterHeadingGap.split(" "));
     expect(list.children).toHaveLength(2);
+  });
+
+  it("gives every row its own gear for the Manage Chat window", () => {
+    renderList({ chats: [chat("a", "Brother Kael"), chat("b", "Sister Vex")] });
+
+    expect(screen.getByRole("button", { name: "Manage Brother Kael" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Manage Sister Vex" })).toBeInTheDocument();
   });
 
   it("opens the chat that was pressed", async () => {

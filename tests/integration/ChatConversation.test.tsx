@@ -7,7 +7,6 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
 import type { ChatMessage, ChatSummaryWithId } from "../../src/types/Firestore";
-import { uiButtonRowEnd } from "../../src/ui/styles/editableStyles";
 import {
   uiChatColumnPadding,
   uiChatScrollbarGutter,
@@ -21,18 +20,9 @@ vi.mock("../../src/hooks/useChatMessages", () => ({
 
 const sendChatMessageMock = vi.fn();
 const markChatReadMock = vi.fn();
-const clearChatMock = vi.fn();
-const exportChatMock = vi.fn();
 vi.mock("../../src/services/chatService", () => ({
   sendChatMessage: (...args: unknown[]) => sendChatMessageMock(...args),
   markChatRead: (...args: unknown[]) => markChatReadMock(...args),
-  clearChat: (...args: unknown[]) => clearChatMock(...args),
-  exportChat: (...args: unknown[]) => exportChatMock(...args),
-}));
-
-const downloadTextFileMock = vi.fn();
-vi.mock("../../src/utils/downloadTextFile", () => ({
-  downloadTextFile: (...args: unknown[]) => downloadTextFileMock(...args),
 }));
 
 const mockToastError = vi.fn();
@@ -55,14 +45,6 @@ beforeEach(() => {
   useChatMessagesMock.mockReturnValue(messagesState());
   sendChatMessageMock.mockResolvedValue({ chatId: CHAT_ID, messageId: "m9" });
   markChatReadMock.mockResolvedValue(undefined);
-  clearChatMock.mockResolvedValue(undefined);
-  exportChatMock.mockResolvedValue({
-    exportId: "e1",
-    fileName: "kael-chat.txt",
-    text: "export text",
-    fingerprint: "abc",
-    messageCount: 3,
-  });
 });
 
 function messagesState(over: Record<string, unknown> = {}) {
@@ -165,14 +147,6 @@ describe("ChatConversation", () => {
 
     const wrapper = screen.getByPlaceholderText("Message Marcus…").parentElement?.parentElement;
     expect(wrapper).toHaveClass("px-4", "mt-2", "mb-2");
-  });
-
-  it("lays the Export chat and Move to Recently Deleted buttons out in the shared end row", () => {
-    renderConversation();
-
-    const row = screen.getByRole("button", { name: "Export chat" }).parentElement;
-    expect(row).toHaveClass(...uiButtonRowEnd.split(" "), "px-4", "mt-2");
-    expect(row).toContainElement(screen.getByRole("button", { name: "Move to Recently Deleted" }));
   });
 
   it("works before the first message exists, with no chat entry yet", () => {
@@ -379,110 +353,20 @@ describe("ChatConversation", () => {
     expect(loadOlder).toHaveBeenCalled();
   });
 
-  it("offers Move to Recently Deleted for a chat that has an entry", () => {
-    renderConversation();
-
-    expect(screen.getByRole("button", { name: "Move to Recently Deleted" })).toBeInTheDocument();
-  });
-
-  it("does not offer Move to Recently Deleted before the chat has started", () => {
-    renderConversation({ chat: null });
-
-    expect(
-      screen.queryByRole("button", { name: "Move to Recently Deleted" })
-    ).not.toBeInTheDocument();
-  });
-
-  it("still offers Move to Recently Deleted for a closed chat", () => {
-    renderConversation({ chat: chat({ closed: true }) });
-
-    expect(screen.getByRole("button", { name: "Move to Recently Deleted" })).toBeInTheDocument();
-  });
-
-  it("moves the chat after action-specific confirmation, then reports success", async () => {
-    const user = userEvent.setup();
-    const onCleared = vi.fn();
-    renderConversation({ onCleared });
-
-    await user.click(screen.getByRole("button", { name: "Move to Recently Deleted" }));
-    await user.click(screen.getByRole("button", { name: "Move to Recently Deleted" }));
-
-    expect(clearChatMock).toHaveBeenCalledWith("player-1", CHAT_ID);
-    expect(mockToastSuccess).toHaveBeenCalledWith(expect.stringContaining("Recently deleted"));
-    expect(onCleared).toHaveBeenCalledOnce();
-  });
-
-  it("does nothing when the user cancels moving the chat", async () => {
-    const user = userEvent.setup();
-    const onCleared = vi.fn();
-    renderConversation({ onCleared });
-
-    await user.click(screen.getByRole("button", { name: "Move to Recently Deleted" }));
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-
-    expect(clearChatMock).not.toHaveBeenCalled();
-    expect(onCleared).not.toHaveBeenCalled();
-  });
-
-  it("shows an error and keeps the question open when deleting fails", async () => {
-    const user = userEvent.setup();
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    clearChatMock.mockRejectedValue(new Error("offline"));
-    const onCleared = vi.fn();
-    renderConversation({ onCleared });
-
-    await user.click(screen.getByRole("button", { name: "Move to Recently Deleted" }));
-    await user.click(screen.getByRole("button", { name: "Move to Recently Deleted" }));
-
-    expect(mockToastError).toHaveBeenCalledWith("Failed to delete the chat. Please try again.");
-    expect(onCleared).not.toHaveBeenCalled();
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Move to Recently Deleted" })).toBeEnabled()
-    );
-    expect(screen.getByText("Move this chat to Recently Deleted?")).toBeInTheDocument();
-  });
-
-  it("offers Export chat for a chat that has an entry, including a closed one", () => {
+  it("holds no Export chat or Delete Chat button, which live in the Manage Chat window", () => {
     const { unmount } = renderConversation();
-    expect(screen.getByRole("button", { name: "Export chat" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Export chat/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Delete Chat/ })).not.toBeInTheDocument();
     unmount();
 
     renderConversation({ chat: chat({ closed: true }) });
-    expect(screen.getByRole("button", { name: "Export chat" })).toBeInTheDocument();
-  });
-
-  it("does not offer Export chat before the chat has started", () => {
-    renderConversation({ chat: null });
-
-    expect(screen.queryByRole("button", { name: "Export chat" })).not.toBeInTheDocument();
-  });
-
-  it("downloads the exported file and says how many messages it holds", async () => {
-    const user = userEvent.setup();
-    renderConversation();
-
-    await user.click(screen.getByRole("button", { name: "Export chat" }));
-
-    expect(exportChatMock).toHaveBeenCalledWith(CHAT_ID);
-    expect(downloadTextFileMock).toHaveBeenCalledWith("kael-chat.txt", "export text");
-    expect(mockToastSuccess).toHaveBeenCalledWith("Chat exported with 3 messages.");
-  });
-
-  it("shows the server's message and downloads nothing when the export fails", async () => {
-    const user = userEvent.setup();
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    exportChatMock.mockRejectedValue(new Error("This chat is too large to export in one file."));
-    renderConversation();
-
-    await user.click(screen.getByRole("button", { name: "Export chat" }));
-
-    expect(mockToastError).toHaveBeenCalledWith("This chat is too large to export in one file.");
-    expect(downloadTextFileMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Export chat/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Delete Chat/ })).not.toBeInTheDocument();
   });
 });
 
 describe("ChatConversation server wake-ups", () => {
-  it("wakes the send and export jobs when a conversation opens", () => {
+  it("wakes the send job when a conversation opens", () => {
     wakeServer.mockClear();
     renderConversation();
 

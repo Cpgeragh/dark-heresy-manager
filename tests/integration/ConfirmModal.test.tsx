@@ -4,8 +4,9 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { ConfirmModal } from "../../src/ui/modals/ConfirmModal";
-import { uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
+import { uiButtonSizes, uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
 import { colourModalSurface, colourShadowModal } from "../../src/ui/styles/colourTokens";
+import { uiTextSizeBody, uiTextSizeLarge } from "../../src/ui/styles/textSizeStyles";
 
 function renderModal(props: Partial<Parameters<typeof ConfirmModal>[0]> = {}) {
   const onConfirm = vi.fn();
@@ -31,6 +32,22 @@ describe("ConfirmModal", () => {
     expect(screen.getByText("Rotate code?")).toHaveClass("text-center");
     expect(screen.getByRole("button", { name: "Rotate" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+  });
+
+  it("writes the sentence at the Large text size", () => {
+    renderModal();
+
+    expect(screen.getByText("Rotate code?")).toHaveClass(...uiTextSizeLarge.split(" "));
+    expect(screen.getByText("Rotate code?")).not.toHaveClass(...uiTextSizeBody.split(" "));
+  });
+
+  it("draws the confirm and cancel buttons at the medium size, which has Large text", () => {
+    renderModal();
+
+    for (const name of ["Rotate", "Cancel"]) {
+      expect(screen.getByRole("button", { name })).toHaveClass(...uiButtonSizes.md.split(" "));
+    }
+    expect(uiButtonSizes.md.split(" ")).toEqual(expect.arrayContaining(uiTextSizeLarge.split(" ")));
   });
 
   it("uses the shared popup surface and borderless close button", () => {
@@ -161,7 +178,7 @@ describe("ConfirmModal", () => {
       actions: (
         <div>
           <button type="button">Keep My Chat</button>
-          <button type="button">Move My Chat to Recently Deleted</button>
+          <button type="button">Delete My Chat</button>
         </div>
       ),
     });

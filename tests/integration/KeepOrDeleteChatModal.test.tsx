@@ -4,6 +4,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { KeepOrDeleteChatModal } from "../../src/components/chat/KeepOrDeleteChatModal";
+import {
+  colourButtonDanger,
+  colourButtonPrimary,
+  colourButtonWarningOutline,
+} from "../../src/ui/styles/colourTokens";
 
 function renderModal(busy = false) {
   const onKeep = vi.fn();
@@ -17,17 +22,18 @@ describe("KeepOrDeleteChatModal", () => {
     renderModal();
 
     expect(screen.getByRole("dialog", { name: "Keep Your Chat?" })).toBeInTheDocument();
-    expect(screen.getByText(/restore it for 7 days/)).toBeInTheDocument();
+    expect(screen.getByText(/where you can restore it/)).toBeInTheDocument();
   });
 
   it("offers Keep and Delete and no Cancel", () => {
     renderModal();
 
     expect(screen.getByRole("button", { name: "Keep My Chat" })).toBeInTheDocument();
-    const move = screen.getByRole("button", { name: "Move My Chat to Recently Deleted" });
+    const move = screen.getByRole("button", { name: "Delete My Chat" });
     expect(move).toBeInTheDocument();
-    expect(move).toHaveClass("border-amber-500", "text-amber-500");
-    expect(move).not.toHaveClass("bg-red-900/40");
+    expect(move).toHaveClass(...colourButtonPrimary.split(" "));
+    expect(move).not.toHaveClass(...colourButtonDanger.split(" "));
+    expect(move).not.toHaveClass(...colourButtonWarningOutline.split(" "));
     expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
   });
@@ -42,11 +48,11 @@ describe("KeepOrDeleteChatModal", () => {
     expect(onDelete).not.toHaveBeenCalled();
   });
 
-  it("deletes the chat when Move My Chat to Recently Deleted is pressed", async () => {
+  it("deletes the chat when Delete My Chat is pressed", async () => {
     const user = userEvent.setup();
     const { onKeep, onDelete } = renderModal();
 
-    await user.click(screen.getByRole("button", { name: "Move My Chat to Recently Deleted" }));
+    await user.click(screen.getByRole("button", { name: "Delete My Chat" }));
 
     expect(onDelete).toHaveBeenCalledOnce();
     expect(onKeep).not.toHaveBeenCalled();
@@ -67,11 +73,9 @@ describe("KeepOrDeleteChatModal", () => {
 
     expect(screen.getByRole("dialog", { name: "Keep Your Chats?" })).toBeInTheDocument();
     expect(screen.getByText(/You have 3 chats about this character/)).toBeInTheDocument();
-    expect(screen.getByText(/restore them for 7 days/)).toBeInTheDocument();
+    expect(screen.getByText(/where you can restore them/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Keep My Chats" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Move My Chats to Recently Deleted" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete My Chats" })).toBeInTheDocument();
   });
 
   it("names the campaign when the chats are about a campaign", () => {
@@ -100,6 +104,6 @@ describe("KeepOrDeleteChatModal", () => {
     renderModal(true);
 
     expect(screen.getByRole("button", { name: "Keep My Chat" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /Moving/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Deleting/ })).toBeDisabled();
   });
 });

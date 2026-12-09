@@ -82,7 +82,6 @@ export function ChatInboxModal({ accountId }: { accountId: string }) {
           accountId={accountId}
           target={target}
           chat={chat}
-          onCleared={openInbox}
         />
       ) : (
         <div
@@ -103,6 +102,7 @@ export function ChatInboxModal({ accountId }: { accountId: string }) {
           >
             {listTab === "chats" ? (
               <ChatInboxList
+                accountId={accountId}
                 chats={activeChats}
                 loading={loading}
                 error={error}

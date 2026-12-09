@@ -4,7 +4,6 @@ import * as ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import {
-  uiButtonRowEnd,
   uiChipRow,
   uiDesktopColumns,
   uiButtonRow,
@@ -469,7 +468,6 @@ describe("shared layout recipes", () => {
     expect(uiButtonRow).toBe("flex flex-wrap gap-2");
     expect(uiInlineRowEnd).toBe("flex items-center gap-2 justify-end");
     expect(uiUnderLabel).toBe("mt-0.5");
-    expect(uiButtonRowEnd).toBe("flex items-start justify-end gap-2");
     expect(uiSummaryGrid).toBe("grid gap-3");
     expect(uiOptionGrid).toBe("grid gap-1.5");
     expect(uiInputRowGrid).toBe("grid grid-cols-3 gap-2");

@@ -3,18 +3,14 @@
 import { useWakeServer } from "../../context/useServerWake";
 import { CHAT_CONVERSATION_JOBS } from "../../context/wakeJobs";
 import { useCallback, useEffect, useState } from "react";
-import { CHAT_LIMITS } from "shared-rules";
 import { useChatMessages } from "../../hooks/useChatMessages";
-import { clearChat, exportChat, markChatRead, sendChatMessage } from "../../services/chatService";
+import { markChatRead, sendChatMessage } from "../../services/chatService";
 import type { ChatSummaryWithId } from "../../types/Firestore";
-import { Button } from "../../ui/buttons/Button";
-import { ConfirmInline } from "../../ui/forms/ConfirmInline";
 import { ErrorState } from "../../ui/ErrorState";
 import { PendingOverlay } from "../../ui/PendingOverlay";
-import { uiButtonRowEnd, uiTextMeta, uiTextPlaceholder } from "../../ui/styles/editableStyles";
+import { uiTextMeta, uiTextPlaceholder } from "../../ui/styles/editableStyles";
 import { pendingToMessage, type PendingChatMessage } from "../../utils/chatPending";
 import { createLocalId } from "../../utils/createLocalId";
-import { downloadTextFile } from "../../utils/downloadTextFile";
 import { MessageInput } from "../MessageInput";
 import { useToast } from "../Toast";
 import { ChatMessageList } from "./ChatMessageList";
@@ -44,10 +40,9 @@ interface ChatConversationProps {
   accountId: string;
   target: ChatTarget;
   chat: ChatSummaryWithId | null;
-  onCleared?: () => void;
 }
 
-export function ChatConversation({ accountId, target, chat, onCleared }: ChatConversationProps) {
+export function ChatConversation({ accountId, target, chat }: ChatConversationProps) {
   useWakeServer(CHAT_CONVERSATION_JOBS);
   const chatId = getChatId(target);
   const { messages, loading, error, loadOlder, loadingOlder, olderError, hasOlderMessages } =
@@ -112,38 +107,12 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
       ? [...messages, ...stillPending.map((item) => pendingToMessage(item, accountId))]
       : messages;
 
-  const handleDelete = async (): Promise<boolean> => {
-    try {
-      await clearChat(accountId, chatId);
-      toast.success(
-        `Chat moved to Recently deleted. You can restore it for ${CHAT_LIMITS.binRetentionDays} days.`
-      );
-      onCleared?.();
-      return true;
-    } catch (deleteError) {
-      console.error("Failed to delete chat:", deleteError);
-      toast.error("Failed to delete the chat. Please try again.");
-      return false;
-    }
-  };
-
-  const handleExport = async () => {
-    try {
-      const file = await exportChat(chatId);
-      downloadTextFile(file.fileName, file.text);
-      toast.success(`Chat exported with ${file.messageCount} messages.`);
-    } catch (exportError) {
-      console.error("Failed to export chat:", exportError);
-      toast.error(
-        exportError instanceof Error ? exportError.message : "Failed to export the chat."
-      );
-    }
-  };
-
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <PendingOverlay active={loading} cover="flat" />
-      <div className={`min-h-0 flex-1 overflow-y-auto ${uiChatColumnPadding} ${uiChatScrollbarGutter}`}>
+      <div
+        className={`min-h-0 flex-1 overflow-y-auto ${uiChatColumnPadding} ${uiChatScrollbarGutter}`}
+      >
         {error ? (
           <ErrorState className={`${uiMessageBlock} text-center`}>
             Unable to load this conversation.
@@ -159,23 +128,6 @@ export function ChatConversation({ accountId, target, chat, onCleared }: ChatCon
           />
         )}
       </div>
-      {chat && (
-        <div className={`${uiButtonRowEnd} ${uiChatColumnPadding} ${uiSpaceAbove}`}>
-          <Button variant="secondary" size="sm" onClick={handleExport}>
-            Export chat
-          </Button>
-          <ConfirmInline
-            triggerLabel="Move to Recently Deleted"
-            question="Move this chat to Recently Deleted?"
-            confirmLabel="Move to Recently Deleted"
-            cancelLabel="Cancel"
-            variant="warning"
-            size="sm"
-            busyLabel="Deleting"
-            onConfirm={handleDelete}
-          />
-        </div>
-      )}
       {closed ? (
         <p className={`${uiTextMeta} ${uiChatColumnPadding} ${uiInsetY} text-center`}>
           This chat is closed because the character was released or deleted. You can still read it.

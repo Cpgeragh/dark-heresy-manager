@@ -191,9 +191,7 @@ describe("useReleaseFlow", () => {
     const { onFinished } = setup();
 
     await startAndConfirm(user);
-    await user.click(
-      await screen.findByRole("button", { name: "Move My Chat to Recently Deleted" })
-    );
+    await user.click(await screen.findByRole("button", { name: "Delete My Chat" }));
 
     await waitFor(() => expect(onFinished).toHaveBeenCalledOnce());
     expect(clearChatMock).toHaveBeenCalledWith("player-1", CHAT_ID);
@@ -207,9 +205,7 @@ describe("useReleaseFlow", () => {
     const { onFinished } = setup();
 
     await startAndConfirm(user);
-    await user.click(
-      await screen.findByRole("button", { name: "Move My Chat to Recently Deleted" })
-    );
+    await user.click(await screen.findByRole("button", { name: "Delete My Chat" }));
 
     await waitFor(() =>
       expect(toastErrorMock).toHaveBeenCalledWith("Failed to delete the chat. Please try again.")

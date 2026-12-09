@@ -6,7 +6,7 @@ import { colourAmberPlain } from "../styles/colourTokens";
 import { editableInputClass, uiTextErrorLine } from "../styles/editableStyles";
 import { uiFieldLabelGap } from "../styles/marginStyles";
 import { ConfirmModal } from "./ConfirmModal";
-import { uiTextSizeLarge, uiTextSizeSmall } from "../styles/textSizeStyles";
+import { uiTextSizeSmall } from "../styles/textSizeStyles";
 
 interface DeleteConfirmModalProps {
   title: string;
@@ -40,7 +40,7 @@ export function DeleteConfirmModal({
   return (
     <ConfirmModal
       title={title}
-      message={message && <span className={uiTextSizeLarge}>{message}</span>}
+      message={message}
       confirmLabel="Delete Permanently"
       confirmVariant="danger"
       confirmDisabled={typed !== "DELETE" || !ready}

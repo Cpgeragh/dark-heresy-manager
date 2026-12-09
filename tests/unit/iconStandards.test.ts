@@ -36,6 +36,19 @@ describe("shared icons", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("draws the Lucide download and archive-restore icons as 24 grid line pictures", () => {
+    for (const file of ["DownloadIcon.tsx", "ArchiveRestoreIcon.tsx"]) {
+      const text = readFileSync(join(__dirname, "../../src/ui/icons", file), "utf8");
+      expect(text, file).toContain('viewBox="0 0 24 24"');
+      expect(text, file).toContain('fill="none"');
+      expect(text, file).toContain('stroke="currentColor"');
+      expect(text, file).toContain('strokeWidth="2"');
+      expect(text, file).toContain('strokeLinecap="round"');
+      expect(text, file).toContain('strokeLinejoin="round"');
+      expect(text, file).toContain("Lucide");
+    }
+  });
+
   it("uses the muted icon colour token for directional icons", () => {
     expect(colourIconMuted).toBe("text-slate-400");
 

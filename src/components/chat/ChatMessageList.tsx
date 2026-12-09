@@ -13,7 +13,7 @@ import {
   uiInlineRow,
   uiTextError,
   uiTextMeta,
-  uiTextNotice,
+  uiTextNoticeLarge,
   uiTextPlaceholder,
   uiUnderLabel,
   uiStackList,
@@ -124,7 +124,7 @@ export function ChatMessageList({
             {timestamp && (
               <time
                 dateTime={timestamp.toISOString()}
-                className={`block text-center ${uiTextNotice} ${uiUnderLabel}`}
+                className={`block text-center ${uiTextNoticeLarge} ${uiUnderLabel}`}
               >
                 {formatChatMessageTime(timestamp, now)}
               </time>

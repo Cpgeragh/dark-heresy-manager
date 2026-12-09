@@ -14,12 +14,14 @@ vi.mock("../../src/context/useChatsContext", () => ({
 
 vi.mock("../../src/components/chat/ChatInboxList", () => ({
   ChatInboxList: ({
+    accountId,
     chats,
     loading,
     error,
     scrollRoot,
     onOpenChat,
   }: {
+    accountId: string;
     chats: ChatSummaryWithId[];
     loading: boolean;
     error: Error | null;
@@ -28,6 +30,7 @@ vi.mock("../../src/components/chat/ChatInboxList", () => ({
   }) => (
     <div
       data-testid="list"
+      data-account-id={accountId}
       data-loading={String(loading)}
       data-error={String(error !== null)}
       data-has-scroll-root={String(scrollRoot instanceof HTMLElement)}
@@ -78,18 +81,15 @@ vi.mock("../../src/components/chat/ChatConversation", () => ({
     accountId,
     target,
     chat,
-    onCleared,
   }: {
     accountId: string;
     target: ChatTarget;
     chat: ChatSummaryWithId | null;
-    onCleared?: () => void;
   }) => (
     <div data-testid="conversation">
       <span data-testid="conversation-data">
         {JSON.stringify({ accountId, target, chatId: chat?.id ?? null })}
       </span>
-      <button onClick={onCleared}>finish delete</button>
     </div>
   ),
 }));
@@ -344,15 +344,13 @@ describe("ChatInboxModal", () => {
     expect(toastErrorMock).toHaveBeenCalledWith("Failed to restore the chat. Please try again.");
   });
 
-  it("returns to the chat list after a conversation is deleted", async () => {
+  it("gives the chat list the account id that its rows use for their Manage Chat windows", async () => {
     const user = userEvent.setup();
     renderModal();
 
-    await user.click(screen.getByRole("button", { name: "open chat" }));
-    await user.click(screen.getByRole("button", { name: "finish delete" }));
+    await user.click(screen.getByRole("button", { name: "open inbox" }));
 
-    expect(screen.getByRole("dialog", { name: "Inbox" })).toBeInTheDocument();
-    expect(screen.getByTestId("list")).toBeInTheDocument();
+    expect(screen.getByTestId("list")).toHaveAttribute("data-account-id", "dm-1");
   });
 
   it("closes from the close button", async () => {

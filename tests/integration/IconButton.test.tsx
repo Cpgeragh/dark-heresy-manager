@@ -2,9 +2,11 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AddButton } from "../../src/ui/buttons/AddButton";
+import { ExportButton } from "../../src/ui/buttons/ExportButton";
+import { RemoveButton } from "../../src/ui/buttons/RemoveButton";
+import { RestoreButton } from "../../src/ui/buttons/RestoreButton";
 import { EditButton } from "../../src/ui/buttons/EditButton";
 import { ManageDevicesButton } from "../../src/ui/buttons/ManageDevicesButton";
-import { RemoveButton } from "../../src/ui/buttons/RemoveButton";
 import { ViewButton } from "../../src/ui/buttons/ViewButton";
 import {
   uiIconButtonBorderless,
@@ -24,6 +26,22 @@ describe("icon buttons", () => {
     await user.click(button);
 
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws Export, Restore and Delete Chat as icon buttons at the normal icon size", () => {
+    render(
+      <>
+        <ExportButton label="Export Chat" />
+        <RestoreButton label="Restore Chat" />
+        <RemoveButton label="Delete Chat" />
+      </>
+    );
+
+    for (const name of ["Export Chat", "Restore Chat", "Delete Chat"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button.querySelector("svg")).toHaveClass(...uiIconButtonIconSize.md.split(" "));
+      expect(button).toHaveClass(...uiIconButtonBorderless.split(" "));
+    }
   });
 
   it("has no red outline of its own, only the transparent one that keeps its size", () => {

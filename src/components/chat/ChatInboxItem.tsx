@@ -8,12 +8,13 @@ import { ChatInboxRow } from "./ChatInboxRow";
 const LOOK_AHEAD_MARGIN = "0px 0px 150px 0px";
 
 interface ChatInboxItemProps {
+  accountId: string;
   chat: ChatSummaryWithId;
   scrollRoot?: Element | null;
   onOpen: () => void;
 }
 
-export function ChatInboxItem({ chat, scrollRoot, onOpen }: ChatInboxItemProps) {
+export function ChatInboxItem({ accountId, chat, scrollRoot, onOpen }: ChatInboxItemProps) {
   const { ref, visible } = useHasBeenVisible<HTMLDivElement>({
     root: scrollRoot,
     rootMargin: LOOK_AHEAD_MARGIN,
@@ -22,7 +23,7 @@ export function ChatInboxItem({ chat, scrollRoot, onOpen }: ChatInboxItemProps) 
 
   return (
     <div ref={ref}>
-      <ChatInboxRow chat={chat} picture={picture} onOpen={onOpen} />
+      <ChatInboxRow accountId={accountId} chat={chat} picture={picture} onOpen={onOpen} />
     </div>
   );
 }

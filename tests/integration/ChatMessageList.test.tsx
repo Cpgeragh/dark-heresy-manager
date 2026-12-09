@@ -7,7 +7,7 @@ import { Timestamp } from "firebase/firestore";
 import { ChatMessageList } from "../../src/components/chat/ChatMessageList";
 import type { ChatMessage } from "../../src/types/Firestore";
 import { colourFillSky } from "../../src/ui/styles/colourTokens";
-import { uiTextNotice } from "../../src/ui/styles/editableStyles";
+import { uiTextNoticeLarge } from "../../src/ui/styles/editableStyles";
 import { pendingToMessage } from "../../src/utils/chatPending";
 
 const scrollIntoView = vi.fn();
@@ -86,7 +86,7 @@ describe("ChatMessageList", () => {
     for (const bubble of [ownBubble, receivedBubble]) {
       const timestamp = bubble?.parentElement?.nextElementSibling;
       expect(timestamp).toHaveAttribute("datetime");
-      expect(timestamp).toHaveClass("text-center", ...uiTextNotice.split(" "));
+      expect(timestamp).toHaveClass("text-center", ...uiTextNoticeLarge.split(" "));
     }
   });
 

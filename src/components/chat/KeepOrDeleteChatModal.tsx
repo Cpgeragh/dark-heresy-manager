@@ -24,8 +24,8 @@ export function KeepOrDeleteChatModal({
   const title = many ? "Keep Your Chats?" : "Keep Your Chat?";
   const days = CHAT_LIMITS.binRetentionDays;
   const message = many
-    ? `You have ${count} chats about this ${about}. You can keep them, or move them to Recently deleted, where you can restore them for ${days} days.`
-    : `You have a chat about this ${about}. You can keep it, or move it to Recently deleted, where you can restore it for ${days} days.`;
+    ? `You have ${count} chats about this ${about}. You can keep them, or delete them. Deleted chats stay in Recently deleted for ${days} days, where you can restore them.`
+    : `You have a chat about this ${about}. You can keep it, or delete it. A deleted chat stays in Recently deleted for ${days} days, where you can restore it.`;
 
   return (
     <ConfirmModal
@@ -38,8 +38,8 @@ export function KeepOrDeleteChatModal({
           <Button variant="neutral" onClick={onKeep} disabled={busy}>
             {many ? "Keep My Chats" : "Keep My Chat"}
           </Button>
-          <Button variant="warning" onClick={onDelete} loading={busy} loadingLabel="Moving">
-            {many ? "Move My Chats to Recently Deleted" : "Move My Chat to Recently Deleted"}
+          <Button variant="primary" onClick={onDelete} loading={busy} loadingLabel="Deleting">
+            {many ? "Delete My Chats" : "Delete My Chat"}
           </Button>
         </div>
       }

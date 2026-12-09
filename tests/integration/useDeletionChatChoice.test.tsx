@@ -145,9 +145,7 @@ describe("useDeletionChatChoice", () => {
     setup();
 
     await user.click(screen.getByRole("button", { name: "go" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Move My Chat to Recently Deleted" })
-    );
+    await user.click(await screen.findByRole("button", { name: "Delete My Chat" }));
 
     await waitFor(() => expect(screen.getByText("finished")).toBeInTheDocument());
     expect(clearChatMock).toHaveBeenCalledOnce();
@@ -172,9 +170,7 @@ describe("useDeletionChatChoice", () => {
     setup({ campaignId: "c1" }, "campaign");
 
     await user.click(screen.getByRole("button", { name: "go" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Move My Chats to Recently Deleted" })
-    );
+    await user.click(await screen.findByRole("button", { name: "Delete My Chats" }));
 
     expect(await screen.findByText("finished")).toBeInTheDocument();
     expect(clearChatMock).toHaveBeenCalledTimes(2);
@@ -194,9 +190,7 @@ describe("useDeletionChatChoice", () => {
     setup({ campaignId: "c1" }, "campaign");
 
     await user.click(screen.getByRole("button", { name: "go" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Move My Chats to Recently Deleted" })
-    );
+    await user.click(await screen.findByRole("button", { name: "Delete My Chats" }));
 
     await waitFor(() =>
       expect(toastErrorMock).toHaveBeenCalledWith("Failed to delete the chat. Please try again.")
@@ -206,7 +200,7 @@ describe("useDeletionChatChoice", () => {
 
     offline = false;
     clearChatMock.mockClear();
-    await user.click(screen.getByRole("button", { name: "Move My Chat to Recently Deleted" }));
+    await user.click(screen.getByRole("button", { name: "Delete My Chat" }));
 
     expect(await screen.findByText("finished")).toBeInTheDocument();
     expect(clearChatMock).toHaveBeenCalledOnce();

@@ -1,6 +1,6 @@
 // tests/integration/ChatBinList.test.tsx
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { Timestamp } from "firebase/firestore";
@@ -9,6 +9,8 @@ import type { ChatSummaryWithId } from "../../src/types/Firestore";
 import {
   uiAfterHeadingGap,
   uiDividedRowList,
+  uiStackBody,
+  uiStackList,
   uiTextNotice,
 } from "../../src/ui/styles/editableStyles";
 
@@ -49,6 +51,15 @@ describe("ChatBinList", () => {
     );
   });
 
+  it("leaves the same space above and below the retention note", () => {
+    const { container } = render(
+      <ChatBinList chats={[chat("a", "Brother Kael", 5)]} onRestore={vi.fn()} />
+    );
+
+    expect(container.firstElementChild).toHaveClass(...uiStackBody.split(" "));
+    expect(container.firstElementChild).not.toHaveClass(...uiStackList.split(" "));
+  });
+
   it("lists the deleted chats as filled rows with no gap added for a heading", () => {
     const { container } = render(
       <ChatBinList chats={[chat("a", "Brother Kael", 5)]} onRestore={vi.fn()} />
@@ -85,6 +96,9 @@ describe("ChatBinList", () => {
     render(<ChatBinList chats={chats} onRestore={onRestore} />);
 
     await user.click(screen.getByRole("button", { name: "Restore Brother Kael" }));
+    const confirm = screen.getByRole("dialog", { name: "Restore Chat" });
+    expect(onRestore).not.toHaveBeenCalled();
+    await user.click(within(confirm).getByRole("button", { name: "Restore" }));
 
     expect(onRestore).toHaveBeenCalledWith(chats[0]);
   });

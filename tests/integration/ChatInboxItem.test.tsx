@@ -44,14 +44,14 @@ beforeEach(() => {
 describe("ChatInboxItem", () => {
   it("tells the picture hook whether the row has been seen", () => {
     useHasBeenVisibleMock.mockReturnValue({ ref: { current: null }, visible: true });
-    render(<ChatInboxItem chat={chat} onOpen={vi.fn()} />);
+    render(<ChatInboxItem accountId="dm-1" chat={chat} onOpen={vi.fn()} />);
 
     expect(useChatPictureMock).toHaveBeenCalledWith(chat, true);
   });
 
   it("starts loading about two rows before the row appears, inside the given scroll area", () => {
     const scrollArea = document.createElement("div");
-    render(<ChatInboxItem chat={chat} scrollRoot={scrollArea} onOpen={vi.fn()} />);
+    render(<ChatInboxItem accountId="dm-1" chat={chat} scrollRoot={scrollArea} onOpen={vi.fn()} />);
 
     expect(useHasBeenVisibleMock).toHaveBeenCalledWith({
       root: scrollArea,
@@ -61,7 +61,7 @@ describe("ChatInboxItem", () => {
 
   it("shows the picture the hook reports", () => {
     useChatPictureMock.mockReturnValue({ status: "ready", url: "data:image/png;base64,AA" });
-    const { container } = render(<ChatInboxItem chat={chat} onOpen={vi.fn()} />);
+    const { container } = render(<ChatInboxItem accountId="dm-1" chat={chat} onOpen={vi.fn()} />);
 
     expect(container.querySelector("img")).toHaveAttribute("src", "data:image/png;base64,AA");
   });
@@ -69,7 +69,7 @@ describe("ChatInboxItem", () => {
   it("opens the chat when the row is pressed", async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
-    render(<ChatInboxItem chat={chat} onOpen={onOpen} />);
+    render(<ChatInboxItem accountId="dm-1" chat={chat} onOpen={onOpen} />);
 
     await user.click(screen.getByRole("button", { name: "Brother Kael, Anna" }));
 

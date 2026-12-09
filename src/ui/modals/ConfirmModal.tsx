@@ -4,7 +4,7 @@ import { uiTwoColumnGrid, uiStackBody, uiTextBody } from "../styles/editableStyl
 import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
 import { uiWidthSmall } from "../styles/widthStyles";
-import { uiTextSizeBody } from "../styles/textSizeStyles";
+import { uiTextSizeLarge } from "../styles/textSizeStyles";
 import { uiPanelBodyPadding } from "../styles/paddingStyles";
 
 interface ConfirmModalProps {
@@ -72,7 +72,7 @@ export function ConfirmModal({
     >
       <ModalHeader title={title} onClose={dismissible ? close : undefined} />
       <div className={`${uiPanelBodyPadding} ${uiStackBody}`}>
-        {message && <p className={`${uiTextSizeBody} ${uiTextBody} text-center`}>{message}</p>}
+        {message && <p className={`${uiTextSizeLarge} ${uiTextBody} text-center`}>{message}</p>}
         {children}
         {extraAction && (
           <Button

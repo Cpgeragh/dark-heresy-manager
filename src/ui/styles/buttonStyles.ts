@@ -27,7 +27,7 @@ import {
 import { uiCorner, uiCornerSmall } from "./shapeStyles";
 import { uiIconSize } from "./iconStyles";
 import { uiTinyBoxPadding } from "./paddingStyles";
-import { uiTextSizeBody, uiTextSizeLarge, uiTextSizeSmall } from "./textSizeStyles";
+import { uiTextSizeLarge, uiTextSizeSmall } from "./textSizeStyles";
 
 const PRESS_FEEDBACK = "active:scale-press motion-reduce:active:scale-100";
 
@@ -70,7 +70,7 @@ export type ButtonSize = "xs" | "sm" | "md" | "lg";
 export const uiButtonSizes: Record<ButtonSize, string> = {
   xs: `${uiTinyBoxPadding} ${uiTextSizeSmall}`,
   sm: `px-3 py-1 lg:px-4 lg:py-1.5 ${uiTextSizeSmall}`,
-  md: `px-4 py-2 ${uiTextSizeBody}`,
+  md: `px-4 py-2 ${uiTextSizeLarge}`,
   lg: `px-4 py-3 ${uiTextSizeLarge}`,
 };
 
