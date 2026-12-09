@@ -18,6 +18,7 @@ import {
   uiRowMinHeight,
 } from "../../src/ui/styles/editableStyles";
 import { colourFillHeader, colourFillModalRow, colourFillRow } from "../../src/ui/styles/colourTokens";
+import { uiPanelBodyPaddingTop, uiTitleBarTopPadding } from "../../src/ui/styles/paddingStyles";
 import { uiCorner } from "../../src/ui/styles/shapeStyles";
 
 const tailwindConfig = createRequire(import.meta.url)("../../tailwind.config.cjs");
@@ -44,10 +45,15 @@ describe("shared spacing sizes", () => {
     expect(uiBelowTabsGap).toBe("mt-page-gap");
     expect(uiMainPadding.split(" ")).toContain("pt-page-gap");
     expect(uiMainPadding.split(" ")).toContain(
-      "has-[[data-title-toolbar]:not([hidden]_*)]:pt-6"
+      `has-[[data-title-toolbar]:not([hidden]_*)]:${uiTitleBarTopPadding}`
     );
-    expect(uiManageList.split(" ")).toContain("!pt-section-gap");
-    expect(uiPlaqueRow.split(" ")).toContain("mb-section-gap");
+    expect(uiManageList.split(" ")).toEqual(
+      expect.arrayContaining(uiPanelBodyPaddingTop.split(" "))
+    );
+  });
+
+  it("sets the room under the plaques on the Party page", () => {
+    expect(uiPlaqueRow.split(" ")).toEqual(expect.arrayContaining(["mb-[22px]", "lg:mb-[9px]"]));
   });
 
   it("names the row height, the touch size and the scrolling list height", () => {

@@ -474,6 +474,24 @@ describe("Dashboard DM campaign list", () => {
     );
   });
 
+  it("shows no Inquisitor name on a campaign row, for a Game Master or a player", () => {
+    useCampaignsContextMock.mockReturnValue({
+      dmCampaigns: [dmCampaign({ inquisitorName: "Inquisitor Vail" })],
+      playerCampaigns: [
+        dmCampaign({ id: "campaign-2", name: "Gilded Ash", inquisitorName: "Inquisitor Rey" }),
+      ],
+      dmLoading: false,
+      playerLoading: false,
+      dmError: null,
+      playerError: null,
+    });
+    renderDashboard();
+
+    expect(screen.getByText("The Lathe Run")).toBeInTheDocument();
+    expect(screen.queryByText(/Inquisitor Vail/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Inquisitor Rey/)).not.toBeInTheDocument();
+  });
+
   it("seeds and edits the Inquisitor Name alongside the campaign name", async () => {
     const user = userEvent.setup();
     useCampaignsContextMock.mockReturnValue({

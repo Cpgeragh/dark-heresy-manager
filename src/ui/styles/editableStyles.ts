@@ -45,7 +45,7 @@ import {
   uiWeightMedium,
   uiWeightStrong,
 } from "./typographyStyles";
-import { uiPageGutter } from "./paddingStyles";
+import { uiPageGutter, uiPanelBodyPaddingTop } from "./paddingStyles";
 
 /**
  * Shared UI styles and tokens.
@@ -152,13 +152,13 @@ export const uiAfterHeadingPadding = "!pt-section-gap";
 export const uiStackPageShell = "space-y-section-gap";
 
 /** Use a smaller top inset when the visible page has a secondary toolbar. */
-export const uiMainPadding = `${uiPageGutter} pb-6 pt-page-gap has-[[data-title-toolbar]:not([hidden]_*)]:pt-6`;
+export const uiMainPadding = `${uiPageGutter} pb-6 pt-page-gap has-[[data-title-toolbar]:not([hidden]_*)]:pt-3.5`;
 
 /** The gap between a row of tabs and the page content under it. */
 export const uiBelowTabsGap = "mt-page-gap";
 
 /** The list inside a Manage window: it scrolls and keeps the gap under the window title. */
-export const uiManageList = `min-h-0 flex-1 overflow-y-auto ${uiPageGutter} pb-4 ${uiAfterHeadingPadding}`;
+export const uiManageList = `min-h-0 flex-1 overflow-y-auto ${uiPageGutter} pb-4 ${uiPanelBodyPaddingTop}`;
 
 /** A list that scrolls inside its section once it grows taller than 16rem. */
 export const uiScrollingList = "max-h-64 overflow-y-auto pr-1";
@@ -311,7 +311,7 @@ export const uiRoleName = `${uiTextSizeHeading} ${colourTextPrimary} break-words
 export const uiRolePlaque = "min-w-0 text-center";
 
 /** The row of plaques at the top of the Party page, centred and kept to the content width. */
-export const uiPlaqueRow = `mx-auto mb-section-gap grid ${uiWidthContent}`;
+export const uiPlaqueRow = `mx-auto mb-[22px] lg:mb-[9px] grid ${uiWidthContent}`;
 
 /** Two plaques side by side. */
 export const uiPlaqueRowPair = "grid-cols-2 gap-x-5";

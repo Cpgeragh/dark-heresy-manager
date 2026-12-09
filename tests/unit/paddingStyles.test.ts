@@ -58,10 +58,6 @@ const allowedToTypePadding: Record<string, { classes: string[]; reason: string }
     classes: ["last:pb-0"],
     reason: "takes the room under the line away from the last ledger entry, which has no line",
   },
-  "ui/SegmentedTabs.tsx": {
-    classes: ["px-1", "py-1.5"],
-    reason: "the tabs of a bar of three or more must fit the width of a phone",
-  },
   "ui/buttons/ExpandButton.tsx": {
     classes: ["p-1"],
     reason: "enlarges the tap area without moving the layout",
@@ -110,6 +106,13 @@ describe("named paddings", () => {
     expect(padding.uiPageGutter).toBe("px-4 lg:px-6");
     expect(padding.uiChipControlPadding).toBe("px-2.5 py-1 lg:px-3 lg:py-1.5");
     expect(padding.uiInsetY).toBe("py-2");
+    expect(padding.uiTitleBarTopPadding).toBe("pt-3.5");
+    expect(padding.uiTitleBarBottomPadding).toBe("pb-3.5");
+    expect(padding.uiPopupHeaderLineGap).toBe("pb-[18px]");
+    expect(padding.uiPanelBodyPaddingTop).toBe("pt-4 lg:pt-5");
+    expect(padding.uiTabButtonInsetY).toBe("py-2 sm:py-3");
+    expect(padding.uiTabButtonPadding).toBe(`px-3 lg:px-4 ${padding.uiTabButtonInsetY}`);
+    expect(padding.uiTabButtonPaddingCompact).toBe(`px-1 ${padding.uiTabButtonInsetY}`);
     expect(padding.uiTinyBoxPadding).toBe("px-2 py-0.5");
     expect(padding.uiPopupFormBottomInset).toBe("pb-2.5");
     expect(padding.uiChatScrollbarGutter).toBe("[scrollbar-gutter:stable_both-edges]");

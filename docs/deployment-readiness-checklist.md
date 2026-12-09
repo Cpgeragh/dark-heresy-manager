@@ -30,7 +30,7 @@ A reusable checklist to run through before deploying anything (rules, Functions,
 ## Observability
 
 - [ ] An enabled, verified notification channel exists in the target project and is attached to every alert policy
-- [ ] Function traffic above 30 requests in 10 minutes, any Function 5xx response in 10 minutes, and Firestore reads above 200 in 10 minutes each have an enabled alert policy
+- [ ] Function traffic above 300 requests in 10 minutes, any Function 5xx response in 10 minutes, and Firestore reads above 1,000 in 10 minutes each have an enabled alert policy
 - [ ] App Check verification log-based metrics (`appcheck-successes`, `appcheck-failures`), the failure alert policy, and the dashboard chart exist in the target project
 - [ ] The `rate-limit-rejections` log-based metric filters Cloud Function warning logs whose structured message is exactly `rate-limit-rejected`, with an enabled alert for any rejection in 10 minutes
 - [ ] Log-based metrics, alert policies, channels and dashboards are verified separately for each project because Cloud Monitoring configuration does not carry over between projects

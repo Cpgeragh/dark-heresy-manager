@@ -13,9 +13,11 @@ import {
   uiInsetY,
   uiMessageBlock,
   uiPageGutter,
+  uiTabButtonPadding,
+  uiTabButtonPaddingCompact,
   uiTinyBoxPadding,
 } from "../../src/ui/styles/paddingStyles";
-import { uiTextSizeTiny } from "../../src/ui/styles/textSizeStyles";
+import { uiTextSizeSmall } from "../../src/ui/styles/textSizeStyles";
 
 const has = (value: string) => value.split(" ");
 
@@ -52,17 +54,28 @@ describe("shared paddings on the screens that use them", () => {
     expect(uiButtonSizes.xs).toContain(uiTinyBoxPadding);
   });
 
-  it("draws a bar of three tabs with the compact padding and text, like a bar of four", () => {
+  it("draws a bar of three tabs with the compact padding and the small text, like a bar of four", () => {
     bar(["One", "Two", "Three"]);
     const three = screen.getByRole("tab", { name: "One" });
-    expect(three).toHaveClass("px-1", "py-1.5", uiTextSizeTiny);
+    expect(three).toHaveClass(...has(uiTabButtonPaddingCompact), uiTextSizeSmall);
     expect(three.className).not.toMatch(/(?:^|\s)lg:p[xy]-/);
   });
 
-  it("keeps the larger button size for a bar of two tabs", () => {
+  it("gives a bar of two tabs the wider tab padding with the small text", () => {
     bar(["One", "Two"]);
 
-    expect(screen.getByRole("tab", { name: "One" })).toHaveClass(...has(uiButtonSizes.sm));
+    expect(screen.getByRole("tab", { name: "One" })).toHaveClass(
+      ...has(uiTabButtonPadding),
+      uiTextSizeSmall
+    );
+  });
+
+  it("gives every bar the same height above and below the label", () => {
+    bar(["One", "Two"]);
+    bar(["Three", "Four", "Five"]);
+
+    expect(screen.getByRole("tab", { name: "One" })).toHaveClass("py-2", "sm:py-3");
+    expect(screen.getByRole("tab", { name: "Three" })).toHaveClass("py-2", "sm:py-3");
   });
 
   it("leaves no side padding of its own on an entry cell", () => {

@@ -6,7 +6,11 @@ import "@testing-library/jest-dom";
 
 import { ModalHeader } from "../../src/ui/modals/ModalHeader";
 import { uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
-import { uiInsetY, uiPageGutter } from "../../src/ui/styles/paddingStyles";
+import {
+  uiPageGutter,
+  uiPopupHeaderLineGap,
+  uiTitleBarTopPadding,
+} from "../../src/ui/styles/paddingStyles";
 
 /** The three parts of the header in order: left side, title, right side. */
 function parts() {
@@ -21,7 +25,7 @@ describe("ModalHeader", () => {
 
     const { bar } = parts();
     expect(bar).toHaveAttribute("data-title-toolbar");
-    expect(bar.parentElement).toHaveClass(uiPageGutter, uiInsetY);
+    expect(bar.parentElement).toHaveClass(uiPageGutter, uiTitleBarTopPadding, uiPopupHeaderLineGap);
     expect(screen.getByRole("heading", { level: 2, name: "Add Item" })).toBeInTheDocument();
   });
 

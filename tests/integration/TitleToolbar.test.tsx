@@ -4,11 +4,8 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import { TitleToolbar } from "../../src/ui/TitleToolbar";
-import {
-  uiDividerBottom,
-  uiDividerSectionEnd,
-  uiThreePartRow,
-} from "../../src/ui/styles/editableStyles";
+import { uiDividerBottom, uiThreePartRow } from "../../src/ui/styles/editableStyles";
+import { uiTitleBarBottomPadding } from "../../src/ui/styles/paddingStyles";
 
 describe("TitleToolbar", () => {
   it("draws the title between its left and right buttons", () => {
@@ -29,7 +26,7 @@ describe("TitleToolbar", () => {
     const bar = screen.getByRole("heading", { name: "Skills" }).parentElement as HTMLElement;
     expect(bar).toHaveClass(...uiThreePartRow.split(" "));
     expect(bar).toHaveClass(...uiDividedBottomClasses());
-    expect(bar).toHaveClass(...uiDividerSectionEnd.split(" "));
+    expect(bar).toHaveClass(uiTitleBarBottomPadding);
     expect(bar.className).not.toContain("rounded");
     expect(bar.className).not.toContain("p-2");
     expect(bar.className.split(" ")).not.toContain("border");

@@ -44,3 +44,24 @@ export const uiTinyBoxPadding = "px-2 py-0.5";
 
 /** The vertical inset of a list, a container or a short row that has no padding of its own. */
 export const uiInsetY = "py-2";
+
+/** The room above and below the label of a tab button: 8px on a phone, 12px from the small screen step up. */
+export const uiTabButtonInsetY = "py-2 sm:py-3";
+
+/** The room above the heading of a title bar, on a page and in a pop-up header: 14px. */
+export const uiTitleBarTopPadding = "pt-3.5";
+
+/** The room under the heading of a title bar, before its line: 14px. */
+export const uiTitleBarBottomPadding = "pb-3.5";
+
+/** The room between a pop-up header's line and the content under it, before the body's own top padding: 18px. */
+export const uiPopupHeaderLineGap = "pb-[18px]";
+
+/** The top padding of a pop-up body: the top part of `uiPanelBodyPadding`, for a body that sets its own sides. */
+export const uiPanelBodyPaddingTop = "pt-4 lg:pt-5";
+
+/** The padding of a tab button in a bar of one or two tabs. */
+export const uiTabButtonPadding = `px-3 lg:px-4 ${uiTabButtonInsetY}`;
+
+/** The padding of a tab button in a bar of three or more tabs, which have less room side to side. */
+export const uiTabButtonPaddingCompact = `px-1 ${uiTabButtonInsetY}`;

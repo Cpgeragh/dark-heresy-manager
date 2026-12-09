@@ -166,7 +166,6 @@ function CampaignRowTitle({
   campaign: CampaignWithId;
   className?: string;
 }) {
-  const inquisitorName = campaign.inquisitorName?.trim();
   const { createdAt } = campaign;
   const createdDate =
     createdAt instanceof Date
@@ -178,15 +177,12 @@ function CampaignRowTitle({
   return (
     <span className={`${uiCampaignRowTitle} ${className}`.trim()}>
       <span className={uiCampaignRowName}>{campaign.name}</span>
-      {(inquisitorName || createdOn) && (
+      {createdOn && (
         <span className={uiCampaignRowMeta}>
-          {inquisitorName && <span className="block">Inquisitor {inquisitorName}</span>}
-          {createdOn && (
-            <span className="block">
-              Created{" "}
-              <time dateTime={createdOn.toISOString()}>{campaignDateFormat.format(createdOn)}</time>
-            </span>
-          )}
+          <span className="block">
+            Created{" "}
+            <time dateTime={createdOn.toISOString()}>{campaignDateFormat.format(createdOn)}</time>
+          </span>
         </span>
       )}
     </span>

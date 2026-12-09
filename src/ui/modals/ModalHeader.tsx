@@ -6,7 +6,7 @@ import { IconButton } from "../buttons/IconButton";
 import { CloseIcon } from "../icons/CloseIcon";
 import { ArrowLeft } from "../icons/PickerArrows";
 import { uiIconButtonIconSize } from "../styles/buttonStyles";
-import { uiInsetY, uiPageGutter } from "../styles/paddingStyles";
+import { uiPageGutter, uiPopupHeaderLineGap, uiTitleBarTopPadding } from "../styles/paddingStyles";
 
 interface ModalHeaderProps {
   backLabel?: string;
@@ -41,7 +41,9 @@ export function ModalHeader({
   );
 
   return (
-    <div className={`${uiPageGutter} ${uiInsetY} ${className}`.trim()}>
+    <div
+      className={`${uiPageGutter} ${uiTitleBarTopPadding} ${uiPopupHeaderLineGap} ${className}`.trim()}
+    >
       <TitleToolbar
         title={title}
         left={closeButton ? backButton : undefined}

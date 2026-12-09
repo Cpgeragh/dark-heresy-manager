@@ -24,7 +24,6 @@ import {
   uiStackList,
   uiSplitRow,
   uiButtonRow,
-  uiAfterHeadingPadding,
   uiUnderLabel,
 } from "../ui/styles/editableStyles";
 import { ManageDevicesButton } from "../ui/buttons/ManageDevicesButton";
@@ -388,7 +387,7 @@ export default function Settings({
             lastDeviceWarningOpen
           }
         >
-          <PickerBody className={uiAfterHeadingPadding}>
+          <PickerBody>
             <DividedList followsHeading={false}>
               {devices.map((device) => (
                 <DividedListRow key={device.uid}>
