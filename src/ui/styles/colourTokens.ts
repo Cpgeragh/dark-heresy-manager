@@ -60,14 +60,14 @@ export const colourControlSurfaceDisabled = `${colourBorderMuted} bg-slate-800/5
 export const colourControlDividerDisabled = colourFillRaised;
 /** Shadow under menus, drawers and pop-ups. */
 export const colourShadowStrong = "shadow-2xl";
-/** Dark shadow and a soft red glow around centred dialogs. */
+/** Dark shadow and a bright red glow around centred dialogs. */
 export const colourShadowModal =
-  "shadow-[0_0_6px_2px_rgba(239,68,68,0.32),0_25px_50px_-12px_rgba(0,0,0,0.25)]";
+  "shadow-[0_0_12px_2px_rgba(239,68,68,0.6),0_25px_50px_-12px_rgba(0,0,0,0.25)]";
 /** Shadow under toasts and floating buttons. */
 export const colourShadowRaised = "shadow-lg";
 export const colourControlShadow = `${colourShadowRaised} shadow-black/40`;
-/** Silver glow around the active Characteristics block. */
-export const colourGlowSilver = "shadow-[0_0_10px_1px_rgba(203,213,225,0.25)]";
+/** Bright red glow around the active Characteristics card. */
+export const colourGlowCardRed = "shadow-[0_0_12px_2px_rgba(239,68,68,0.6)]";
 /** Small red glow around the plus or eye of a screen's main action button. */
 export const colourPrimaryActionIconGlow =
   "enabled:[&>svg]:drop-shadow-[0_0_3px_rgba(239,68,68,0.5)]";
@@ -82,7 +82,7 @@ export const colourDivideList = "divide-slate-600";
 export const colourAccentBar = "border-red-700";
 export const colourControlRaised = `${colourBorderControl} ${colourFillRaised}`;
 export const colourStateRed = `${colourBorderRed} bg-red-500/20`;
-export const colourAdvanceFilled = `bg-red-700 ${colourBorderRed}`;
+export const colourAdvanceFilled = `bg-[#a91b1b] ${colourAccentBar}`;
 export const colourAdvanceEmpty = `${colourFillPanel} ${colourBorderControl}`;
 export const colourFillInset = "bg-slate-800/60";
 export const colourFillSelected = "bg-slate-800/70";

@@ -4,7 +4,16 @@ import { act, render, screen, fireEvent, waitFor } from "@testing-library/react"
 import "@testing-library/jest-dom";
 
 import { CharacteristicField } from "../../src/components/CharacteristicField";
-import { editableInputClass } from "../../src/ui/styles/editableStyles";
+import {
+  editableInputClass,
+  uiCardPartDivider,
+  uiDividerLeft,
+} from "../../src/ui/styles/editableStyles";
+import {
+  uiColumnPaddingAfterLine,
+  uiColumnPaddingBeforeLine,
+} from "../../src/ui/styles/paddingStyles";
+import { uiWidthBaseValue } from "../../src/ui/styles/widthStyles";
 
 describe("CharacteristicField", () => {
   it("renders with correct initial value", () => {
@@ -30,8 +39,9 @@ describe("CharacteristicField", () => {
       .filter((btn) => btn.getAttribute("aria-pressed") === "true");
     expect(pressed).toHaveLength(3);
 
-    // total = 30 + 3 * 5 = 45
-    expect(screen.getByText("45")).toBeInTheDocument();
+    // The card shows the total in its own header, so the field repeats none.
+    expect(screen.queryByText("45")).not.toBeInTheDocument();
+    expect(screen.queryByText(/total/i)).not.toBeInTheDocument();
   });
 
   it("uses the standard disabled appearance in read-only mode", () => {
@@ -92,7 +102,7 @@ describe("CharacteristicField", () => {
       />
     );
 
-    for (const cost of ["100", "250", "500", "750"]) {
+    for (const cost of ["100 XP", "250 XP", "500 XP", "750 XP"]) {
       expect(screen.getByText(cost)).toBeInTheDocument();
     }
   });
@@ -267,7 +277,7 @@ describe("CharacteristicField", () => {
       />
     );
 
-    expect(screen.queryByText("100")).not.toBeInTheDocument();
+    expect(screen.queryByText("100 XP")).not.toBeInTheDocument();
   });
 
   it("disables a null-cost tier even when editable, and blocks the click", () => {
@@ -288,7 +298,7 @@ describe("CharacteristicField", () => {
 
     fireEvent.click(firstAdvance);
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByText("100")).not.toBeInTheDocument();
+    expect(screen.queryByText("100 XP")).not.toBeInTheDocument();
   });
 
   it("distinguishes a locked (null) tier from an uncosted (undefined) tier in the accessible name", () => {
@@ -317,7 +327,7 @@ describe("CharacteristicField", () => {
 });
 
 describe("CharacteristicField base box", () => {
-  it("is the compact box at the narrow width", () => {
+  it("is a centred box under its heading, no wider than the shared Base width", () => {
     render(
       <CharacteristicField
         label="Weapon Skill"
@@ -328,7 +338,33 @@ describe("CharacteristicField base box", () => {
     );
 
     const input = screen.getByRole("textbox", { name: /weapon skill base value/i });
-    expect(input).toHaveClass(...editableInputClass(true, "narrow").split(" "));
-    expect(input).not.toHaveClass("w-full", "w-20", "lg:px-3");
+    expect(input).toHaveClass(
+      ...editableInputClass(true).split(" "),
+      uiWidthBaseValue,
+      "text-center"
+    );
+    expect(screen.getByText("Base")).toHaveAttribute("for", input.id);
+  });
+
+  it("stands beside the advances, parted by an upright line with the card padding each side", () => {
+    render(
+      <CharacteristicField
+        label="Weapon Skill"
+        value={{ base: 30, advances: 0 }}
+        editable
+        onChange={() => {}}
+      />
+    );
+
+    const base = screen.getByText("Base").parentElement as HTMLElement;
+    const advances = screen.getByText("Advances").parentElement as HTMLElement;
+
+    expect(base.nextElementSibling).toBe(advances);
+    expect(base).toHaveClass(...uiColumnPaddingBeforeLine.split(" "));
+    expect(advances).toHaveClass(
+      ...uiDividerLeft.split(" "),
+      ...uiColumnPaddingAfterLine.split(" ")
+    );
+    expect(base.parentElement!.parentElement).toHaveClass(...uiCardPartDivider.split(" "));
   });
 });

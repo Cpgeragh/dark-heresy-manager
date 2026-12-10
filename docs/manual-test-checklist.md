@@ -110,6 +110,9 @@ Record all nine starting values. For each characteristic, set a simple Base valu
 - [ ] Movement row (Half/Full/Charge/Run) recalculates from Agility Bonus correctly
 - [ ] On phone: swipe carousel moves between all nine stats in order and wraps around at both ends; only the centred card is editable
 - [ ] On desktop: all nine shown as a grid, all editable at once
+- [ ] Each card has its name centred in the red heading capitals, the total under it, then a line, with **Base** and **Advances** side by side under their own headings; each cost reads as a number with **XP**, and no separate Total line shows
+- [ ] Stats, Characteristic Bonuses and Movement each have the same gap under their heading
+- [ ] With a mouse in a window narrower than 1024px, a red arrow stands at each side clear of the middle card, and each click slides one characteristic along, wrapping at both ends; a phone shows no arrows
 - [ ] Advances are 4 click-to-fill pips, not 4 independent toggles: clicking pip 3 when only 1 is currently filled first opens **Upgrade Characteristic** with the combined XP cost for tiers 2-3, and only Confirm fills pips 1-3; clicking an already-filled pip opens **Downgrade Characteristic** with the combined refund for every removed tier, and only Confirm retracts to the selected level: Cancel/close changes nothing in both directions
 - [ ] Typing a Base value, then pressing Escape before it's committed, reverts the field to its last saved value and clears any error state; pressing Enter commits immediately without needing to blur the field
 - [ ] Movement's info icon holds the rules paragraph, the AB formula, and (only when a movement-affecting trait is active) a "Modifiers" list of what's contributing: none of this shows as plain text on the page itself, only inside the modal
@@ -1600,7 +1603,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The Delete button in the Delete Chat pop-up and the Delete My Chat button in the Keep Your Chat pop-up use the normal red outline button, the same as an ordinary Remove, and not the dark red permanent Delete button (`ManageChatModal`, `KeepOrDeleteChatModal`)
 - [ ] The loading spinner and the Position Portrait zoom slider use the same red as the page titles (`colourSpinnerAccent`, `colourInputAccent`)
 - [ ] The header menus, the section drawer and every pop-up share one strong shadow, and toasts and the Scroll to top button share one lighter shadow (`colourShadowStrong`, `colourShadowRaised`)
-- [ ] The middle Characteristics block on a phone keeps its soft silver glow, and the counters keep their darker shadow (`colourGlowSilver`, `colourControlShadow`)
+- [ ] The middle Characteristics card of the slider has a bright red glow, and the counters keep their darker shadow (`colourGlowCardRed`, `colourControlShadow`)
 - [ ] A pulsing Weapon Training pill glows in the colour of its group, a pulsing exotic pill glows fuchsia, and the Psy Rating square pulses harder at a higher rating, in the same indigo at every rating (`GlowChip`, `colourGlowPulseRgb`)
 - [ ] A button given a pulse, such as Rank Up, glows red and fades about every 2.4 seconds, the same way as a pulsing pill (`Button` `pulse`, `glowPulseStyles.ts`)
 - [ ] With the device set to reduce motion, a pulsing button or pill stops fading and keeps a steady bright glow (`uiGlowPulse`)
@@ -1626,7 +1629,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The recovery code confirmation in Onboarding stays centred and shows its red star after the sentence, and the Also remove XP box cannot be clicked while the delete is saving (`CheckboxRow`)
 - [ ] The Concealed Weapon Bionic pop-up has the same header, divider lines and Back and Cancel footer as the other pickers, and its title and buttons stay in place while a long weapon list scrolls (`PickerModal`)
 - [ ] Every pop-up title bar has its title centred with its button on the right: a Close cross, or a Back arrow where the pop-up returns to an earlier step; inside a chat the Messages window shows Back on the left and Close on the right, and the startup error and Complete Background pop-ups show no button (`ModalHeader`)
-- [ ] A pop-up has no outline, a dark fill and a soft red glow round its edge, its text is the normal light grey, and filled rows inside it are the lighter navy (`ModalShell`, `colourShadowModal`, `colourFillModalRow`)
+- [ ] A pop-up has no outline, a dark fill and a bright red glow round its edge, its text is the normal light grey, and filled rows inside it are the lighter navy (`ModalShell`, `colourShadowModal`, `colourFillModalRow`)
 - [ ] The label above a text box in a form is in the label blue with about 10px between it and the box, in the Display Name, campaign and character pop-ups and above the typed DELETE box, and a pop-up form has a little extra room under its last box (`uiFieldLabelGap`, `uiCompactPopupBottomInset`)
 - [ ] The question in a Delete confirmation is in the larger text size (`DeleteConfirmModal`)
 - [ ] The QR code in the Share App pop-up has space below it, and a recovery code under its red title lines up with the title's text and not with its red bar (`QrModal`, `uiSectionHeaderContentInset`)

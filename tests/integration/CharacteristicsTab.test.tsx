@@ -1,13 +1,19 @@
 // tests/integration/CharacteristicsTab.test.tsx
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { CharacteristicsTab } from "../../src/pages/CharacterSheet/CharacteristicsTab";
 import { getCharacteristicModifierTotals } from "../../src/mechanics/corruption/characteristicModifierTotals";
 import { CHARACTERISTIC_BONUS_DIVISOR } from "../../src/constants/gameRules";
-import { colourGlowSilver } from "../../src/ui/styles/colourTokens";
+import { colourGlowCardRed } from "../../src/ui/styles/colourTokens";
+import {
+  uiSectionHeaderText,
+  uiStackCardParts,
+  uiStackSection,
+} from "../../src/ui/styles/editableStyles";
+import { MOUSE_POINTER_QUERY } from "../../src/hooks/useMediaQuery";
 import { uiCompactCellPadding } from "../../src/ui/styles/paddingStyles";
 import type { CharField } from "../../src/types/Character";
 import type { Characteristics, CorruptionBlock } from "../../src/types/Character";
@@ -403,10 +409,52 @@ describe("CharacteristicsTab mobile peek carousel", () => {
     expect(bsPeek).toBeInTheDocument();
   });
 
-  it("gives the active characteristic the shared silver glow", () => {
+  it("gives the active characteristic the red card glow", () => {
     renderTab();
 
-    expect(document.getElementsByClassName(colourGlowSilver)).toHaveLength(1);
+    expect(document.getElementsByClassName(colourGlowCardRed)).toHaveLength(1);
+  });
+
+  it("shows no slide arrows to a finger", () => {
+    renderTab();
+
+    expect(
+      screen.queryByRole("button", { name: /(Previous|Next) characteristic/ })
+    ).not.toBeInTheDocument();
+  });
+
+  describe("with a mouse", () => {
+    beforeEach(() => {
+      const finger = window.matchMedia;
+      window.matchMedia = (query: string) =>
+        ({ ...finger(query), matches: query === MOUSE_POINTER_QUERY }) as MediaQueryList;
+      // Finishes the slide on the next tick instead of waiting out the animation.
+      vi.stubGlobal("requestAnimationFrame", (step: FrameRequestCallback) =>
+        window.setTimeout(() => step(performance.now() + 1000), 0)
+      );
+      vi.stubGlobal("cancelAnimationFrame", (id: number) => window.clearTimeout(id));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    /** The name on the card that is in the middle of the slider. */
+    const activeName = () =>
+      document.getElementsByClassName(colourGlowCardRed)[0].querySelector("span span")!.textContent;
+
+    it.each([
+      ["Next characteristic", "Ballistic Skill (BS)"],
+      ["Previous characteristic", "Fellowship (Fel)"],
+    ])("slides one card along with the %s arrow", async (arrow, shown) => {
+      const user = userEvent.setup();
+      renderTab();
+      expect(activeName()).toBe("Weapon Skill (WS)");
+
+      await user.click(screen.getByRole("button", { name: arrow }));
+
+      await waitFor(() => expect(activeName()).toBe(shown));
+    });
   });
 
   describe("under a finger", () => {
@@ -458,7 +506,33 @@ describe("CharacteristicsTab mobile peek carousel", () => {
   });
 });
 
+describe("CharacteristicsTab characteristic card", () => {
+  it("centres the name in the section heading style, with the total under it", () => {
+    renderTab();
+
+    const name = screen.getByText("Weapon Skill (WS)");
+    const header = name.parentElement!.parentElement as HTMLElement;
+
+    expect(name).toHaveClass(...uiSectionHeaderText.split(" "));
+    expect(header).toHaveClass("flex", "flex-col", "items-center");
+    // getCharField gives a blank field, and a total never shows below 1.
+    expect(header.lastElementChild).toHaveTextContent(/^1$/);
+    expect(header.parentElement).toHaveClass(...uiStackCardParts.split(" "));
+  });
+});
+
 describe("CharacteristicsTab headings", () => {
+  it.each(["Stats", "Characteristic Bonuses", "Movement"])(
+    "keeps the shared section gap under the %s heading",
+    (heading) => {
+      renderTab();
+
+      const title = screen.getByRole("heading", { name: heading });
+
+      expect(title.closest(`.${uiStackSection}`)).not.toBeNull();
+    }
+  );
+
   const LABEL_BLUE = '[class~="text-sky-300/85"]';
   const HEADINGS = [
     "WS",

@@ -30,3 +30,6 @@ export const uiWidthSplashTitle = "max-w-[calc(100vw-2rem)]";
 
 /** The size of a small characteristic advance square at each screen width. */
 export const uiWidthAdvanceSquare = "w-full max-w-7 sm:max-w-6 lg:max-w-8";
+
+/** The widest the Base value box on a characteristic card grows. */
+export const uiWidthBaseValue = "max-w-16";

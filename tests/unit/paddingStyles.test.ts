@@ -38,10 +38,6 @@ const typedPadding =
  * shared with another box: each is geometry tied to its own piece, a nudge, or a browser reset.
  */
 const allowedToTypePadding: Record<string, { classes: string[]; reason: string }> = {
-  "components/CharacteristicField.tsx": {
-    classes: ["pt-1"],
-    reason: "lines a label up with the box beside it",
-  },
   "components/ErrorBoundary.tsx": {
     classes: ["p-4", "pt-14"],
     reason: "the full-screen cover clears the top bar",

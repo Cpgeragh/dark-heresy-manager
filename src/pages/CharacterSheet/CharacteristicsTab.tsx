@@ -34,7 +34,9 @@ import {
   uiInlineRow,
   uiStatGrid,
   uiSectionColumns,
-  uiSection,
+  uiCardHeaderPadding,
+  uiSectionHeaderText,
+  uiStackCardParts,
   uiCellLabel,
   uiCellValueSm,
   uiInfoModalWrapper,
@@ -43,16 +45,17 @@ import {
   uiStackList,
   uiStackField,
   uiStackPage,
-  uiSplitRow,
   uiLinedCell,
   uiUnderLabel,
-  uiAfterHeadingGap,
+  uiStackSection,
 } from "../../ui/styles/editableStyles";
 import {
   colourSuccessPlain,
   colourTextPrimary,
   colourErrorText,
-  colourGlowSilver,
+  colourFillModalRow,
+  colourFillRow,
+  colourGlowCardRed,
 } from "../../ui/styles/colourTokens";
 import { SectionHeader } from "../../ui/SectionHeader";
 import {
@@ -60,12 +63,19 @@ import {
   getWaryInitiativeBonus,
 } from "../../mechanics/traits/traitEffects";
 import { recordComponentRender } from "../../performance/performanceMetrics";
-import { DESKTOP_LAYOUT_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
+import {
+  DESKTOP_LAYOUT_QUERY,
+  MOUSE_POINTER_QUERY,
+  useMediaQuery,
+} from "../../hooks/useMediaQuery";
+import { IconButton } from "../../ui/buttons/IconButton";
+import { ChevronUpIcon } from "../../ui/icons/ChevronUpIcon";
+import { uiIconButtonIconSize } from "../../ui/styles/buttonStyles";
 import { uiCorner } from "../../ui/styles/shapeStyles";
-import { uiTextSizeBody, uiTextSizeNumber, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiTextSizeHeading, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
 import { uiWeightStrong } from "../../ui/styles/typographyStyles";
 import { uiCompactCellPadding, uiInsetY } from "../../ui/styles/paddingStyles";
-import { uiSpaceAbove, uiSpaceBelow, uiSpaceBeside } from "../../ui/styles/marginStyles";
+import { uiSpaceAbove, uiSpaceBeside } from "../../ui/styles/marginStyles";
 import { uiGapPair } from "../../ui/styles/gapStyles";
 
 // ─── StatBlock ────────────────────────────────────────────────────────────────
@@ -107,11 +117,13 @@ function StatBlock({
   );
 
   return (
-    <div className={`${uiSection} ${uiStackList}`}>
-      {/* Header */}
-      <div className={uiSplitRow}>
-        <span className={`flex items-center ${uiGapPair}`}>
-          <span className={`${uiTextSizeBody} ${colourTextPrimary}`}>{label}</span>
+    <div
+      className={`${uiCorner} ${colourFillRow} ${colourFillModalRow} ${uiCardHeaderPadding} ${uiStackCardParts}`}
+    >
+      {/* Header: the name in the middle with the total under it */}
+      <div className="flex flex-col items-center">
+        <span className={`flex items-center justify-center ${uiGapPair}`}>
+          <span className={uiSectionHeaderText}>{label}</span>
           {adjustment !== 0 && (
             <span className={uiInfoModalWrapper}>
               <InfoModal
@@ -130,7 +142,7 @@ function StatBlock({
             </span>
           )}
         </span>
-        <span className={`${uiTextSizeNumber} ${uiWeightStrong} ${colourTextPrimary}`}>
+        <span className={`${uiTextSizeHeading} ${uiWeightStrong} ${colourTextPrimary}`}>
           {effectiveTotal}
           {adjustment !== 0 && (
             <span
@@ -183,6 +195,8 @@ const STAT_LABELS: Record<keyof Characteristics, string> = {
 };
 
 const PEEK_PX = 32;
+// Wider with a mouse, so the arrows stand clear of the current card.
+const MOUSE_PEEK_PX = 56;
 const GAP_PX = 12;
 const COMMIT_FRACTION = 0.25;
 const SETTLE_DURATION_MS = 220;
@@ -222,6 +236,7 @@ export function CharacteristicsTab({
 }: CharacteristicsTabProps) {
   recordComponentRender("CharacteristicsTab");
   const isDesktopLayout = useMediaQuery(DESKTOP_LAYOUT_QUERY);
+  const hasMouse = useMediaQuery(MOUSE_POINTER_QUERY);
   const fallbackBreakdown = useMemo(
     () =>
       corruption
@@ -257,8 +272,9 @@ export function CharacteristicsTab({
     return () => observer.disconnect();
   }, []);
 
-  const slideWidth = Math.max(0, containerWidth - 2 * PEEK_PX);
-  const restingOffset = PEEK_PX - slideWidth - GAP_PX;
+  const peekPx = hasMouse ? MOUSE_PEEK_PX : PEEK_PX;
+  const slideWidth = Math.max(0, containerWidth - 2 * peekPx);
+  const restingOffset = peekPx - slideWidth - GAP_PX;
 
   const applyTransform = useCallback(
     (offset: number) => {
@@ -385,6 +401,16 @@ export function CharacteristicsTab({
 
   useEffect(() => cancelSettleAnimation, [cancelSettleAnimation]);
 
+  // The mouse arrows slide one card along, the same way a swipe does.
+  const slideBy = (direction: 1 | -1) => {
+    animateTo(-direction * (slideWidth + GAP_PX), () => {
+      setActiveStat((currentStat) => {
+        const currentIndex = STAT_KEYS.indexOf(currentStat);
+        return STAT_KEYS[(currentIndex + direction + STAT_KEYS.length) % STAT_KEYS.length];
+      });
+    });
+  };
+
   const SB = getCharBonus("s");
   const TB = getCharBonus("t");
   const AB = getCharBonus("ag");
@@ -431,9 +457,9 @@ export function CharacteristicsTab({
   return (
     <div className={`${uiStackPage} ${colourTextPrimary}`}>
       {/* Stats */}
-      <div>
+      <div className={uiStackSection}>
         <SectionHeader>Stats</SectionHeader>
-        <div className={`${uiStatGrid} grid-cols-9 ${uiAfterHeadingGap}`}>
+        <div className={`${uiStatGrid} grid-cols-9`}>
           {(
             [
               { label: "WS", key: "ws" },
@@ -456,8 +482,8 @@ export function CharacteristicsTab({
       </div>
 
       {/* Characteristic Bonuses */}
-      <div>
-        <div className={`${uiInlineRow} ${uiSpaceBelow}`}>
+      <div className={uiStackSection}>
+        <div className={uiInlineRow}>
           <SectionHeader>Characteristic Bonuses</SectionHeader>
           <span className={uiInfoModalWrapper}>
             <InfoModal
@@ -489,8 +515,8 @@ export function CharacteristicsTab({
       </div>
 
       {/* Movement */}
-      <div>
-        <div className={`${uiInlineRow} ${uiSpaceBelow}`}>
+      <div className={uiStackSection}>
+        <div className={uiInlineRow}>
           <SectionHeader>Movement</SectionHeader>
           <span className={uiInfoModalWrapper}>
             <InfoModal
@@ -541,7 +567,7 @@ export function CharacteristicsTab({
           ))}
         </div>
         {movementEffects.modes.length > 0 && (
-          <div className={`${uiSpaceAbove} ${uiStackList}`}>
+          <div className={uiStackList}>
             <div className={`${uiStatGrid} grid-cols-1 sm:grid-cols-3`}>
               {movementEffects.modes.map((mode) => (
                 <div
@@ -559,7 +585,7 @@ export function CharacteristicsTab({
 
       {/* Main stats: mount only the active responsive layout. */}
       {!isDesktopLayout ? (
-        <div ref={containerRef} className={`overflow-x-hidden ${uiInsetY}`}>
+        <div ref={containerRef} className={`relative overflow-x-hidden ${uiInsetY}`}>
           <div
             ref={trackRef}
             className="flex"
@@ -583,7 +609,7 @@ export function CharacteristicsTab({
               />
             </div>
             <div
-              className={`${uiCorner} ${colourGlowSilver}`}
+              className={`${uiCorner} ${colourGlowCardRed}`}
               style={{ flex: `0 0 ${slideWidth}px`, minWidth: 0, marginRight: GAP_PX }}
             >
               <StatBlock
@@ -616,6 +642,24 @@ export function CharacteristicsTab({
               />
             </div>
           </div>
+          {hasMouse && (
+            <>
+              <div className="absolute inset-y-0 left-0 flex items-center">
+                <IconButton
+                  label="Previous characteristic"
+                  icon={<ChevronUpIcon className={`${uiIconButtonIconSize.md} -rotate-90`} />}
+                  onClick={() => slideBy(-1)}
+                />
+              </div>
+              <div className="absolute inset-y-0 right-0 flex items-center">
+                <IconButton
+                  label="Next characteristic"
+                  icon={<ChevronUpIcon className={`${uiIconButtonIconSize.md} rotate-90`} />}
+                  onClick={() => slideBy(1)}
+                />
+              </div>
+            </>
+          )}
         </div>
       ) : (
         <div className={`${uiSectionColumns} grid grid-cols-3`}>

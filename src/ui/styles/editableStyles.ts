@@ -82,8 +82,11 @@ export function editableTextareaClass(isEditable: boolean) {
 
 const uiSectionHeaderPadding = "pl-2";
 
+/** The red capitals of a section heading, without its bar. */
+export const uiSectionHeaderText = `${uiTextSizeSmall} ${uiFontHeading} ${uiWeightStrong} uppercase tracking-widest ${colourHeadingAccent}`;
+
 /** Red-accented label at the start of a section. */
-export const uiSectionHeader = `${uiAccentBar} ${uiSectionHeaderPadding} ${uiTextSizeSmall} ${uiFontHeading} ${uiWeightStrong} uppercase tracking-widest ${colourHeadingAccent}`;
+export const uiSectionHeader = `${uiAccentBar} ${uiSectionHeaderPadding} ${uiSectionHeaderText}`;
 
 /** Aligns content with the section heading text, including the space taken by the accent bar. */
 export const uiSectionHeaderContentInset = `${uiAccentBarWidth} border-transparent ${uiSectionHeaderPadding}`;
@@ -117,6 +120,9 @@ export const uiDividerSection = `${uiDividerTop} pt-2`;
 
 /** Grey line under a section or a bar, with the standard gap above it after the section's content. */
 export const uiDividerSectionEnd = `${uiDividerBottom} pb-2`;
+
+/** Grey line above a part of a card, with the card padding under it. */
+export const uiCardPartDivider = `${uiDividerTop} pt-3 lg:pt-4`;
 
 /** Items standing side by side, kept apart by a thin upright line instead of a box each. */
 export const uiLinedCell = `${uiDividerLeft} first:border-l-0`;
@@ -254,6 +260,9 @@ export const uiStackPage = "space-y-6";
 
 /** Gap inside a modal, form, panel or information modal body. */
 export const uiStackBody = "space-y-4";
+
+/** Gap between the parts of a card that are separated by a line, matching the card padding. */
+export const uiStackCardParts = "space-y-3 lg:space-y-4";
 
 /** Gap between a section heading and its content, and inside an expanded card body. */
 export const uiStackSection = "space-y-3";

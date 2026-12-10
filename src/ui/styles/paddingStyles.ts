@@ -15,6 +15,10 @@ export const uiMessageBlock = "py-10";
 /** The indent after a vertical line, such as the quote bar on a career or the divider beside thresholds. */
 export const uiLineIndent = "pl-3";
 
+/** The card padding beside an upright line, for the column before it and the column after it. */
+export const uiColumnPaddingBeforeLine = "pr-3 lg:pr-4";
+export const uiColumnPaddingAfterLine = "pl-3 lg:pl-4";
+
 /** The padding of a small characteristic or movement value box. */
 export const uiCompactCellPadding = "py-1 lg:py-1.5 px-0.5 lg:px-1";
 

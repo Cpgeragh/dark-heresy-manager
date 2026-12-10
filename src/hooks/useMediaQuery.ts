@@ -25,3 +25,5 @@ export function useMediaQuery(query: string): boolean {
 }
 
 export const DESKTOP_LAYOUT_QUERY = "(min-width: 1024px)";
+/** Matches when the main pointer is a mouse or similar, not a finger. */
+export const MOUSE_POINTER_QUERY = "(pointer: fine)";

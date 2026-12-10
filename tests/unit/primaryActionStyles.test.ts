@@ -8,7 +8,6 @@ import {
   uiPrimaryActionButton,
 } from "../../src/ui/styles/buttonStyles";
 import {
-  colourGlowSilver,
   colourHoverAccentTint,
   colourPrimaryActionHoverTint,
   colourPrimaryActionIconGlow,
@@ -48,7 +47,6 @@ describe("the main action button look", () => {
       /colourGlowRed|uiButtonGlow|ButtonGlow/.test(readFileSync(file, "utf8"))
     );
     expect(offenders).toEqual([]);
-    expect(colourGlowSilver).toContain("rgba(203,213,225");
   });
 });
 
