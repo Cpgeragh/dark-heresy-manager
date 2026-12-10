@@ -1,11 +1,23 @@
 import { useState, type ReactNode } from "react";
 import { Button, type ButtonVariant } from "../buttons/Button";
-import { uiTwoColumnGrid, uiStackBody, uiTextBody } from "../styles/editableStyles";
+import {
+  uiTwoColumnGrid,
+  uiStackBody,
+  uiTextBody,
+  uiDividerTop,
+  uiPanelEdgePadding,
+} from "../styles/editableStyles";
 import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
 import { uiWidthSmall } from "../styles/widthStyles";
 import { uiTextSizeLarge } from "../styles/textSizeStyles";
-import { uiPanelBodyPadding } from "../styles/paddingStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupFooterPadding,
+  uiCompactPopupTopPadding,
+  uiPageGutter,
+  uiPanelBodyPadding,
+} from "../styles/paddingStyles";
 
 interface ConfirmModalProps {
   title: string;
@@ -71,40 +83,49 @@ export function ConfirmModal({
       className={uiWidthSmall}
     >
       <ModalHeader title={title} onClose={dismissible ? close : undefined} />
-      <div className={`${uiPanelBodyPadding} ${uiStackBody}`}>
-        {message && <p className={`${uiTextSizeLarge} ${uiTextBody} text-center`}>{message}</p>}
-        {children}
-        {extraAction && (
-          <Button
-            fullWidth
-            variant="warningOutline"
-            disabled={waiting}
-            onClick={run(extraAction.onClick)}
-          >
-            {extraAction.label}
-          </Button>
-        )}
-        {actions ??
-          (onConfirm ? (
-            <div className={uiTwoColumnGrid}>
-              <Button
-                variant={confirmVariant}
-                loading={waiting}
-                loadingLabel={loadingLabel ?? confirmLabel}
-                disabled={confirmDisabled}
-                onClick={run(onConfirm)}
-              >
-                {confirmLabel}
-              </Button>
-              <Button variant="neutral" disabled={waiting} onClick={onCancel}>
+      <div className={`${uiPanelBodyPadding} ${uiCompactPopupTopPadding}`}>
+        <div className={`${uiStackBody} ${uiCompactPopupBottomInset}`}>
+          {message && <p className={`${uiTextSizeLarge} ${uiTextBody} text-center`}>{message}</p>}
+          {children}
+        </div>
+      </div>
+      <div>
+        <div className={uiPageGutter} aria-hidden="true">
+          <div className={uiDividerTop} />
+        </div>
+        <div className={`${uiPanelEdgePadding} ${uiCompactPopupFooterPadding} ${uiStackBody}`}>
+          {extraAction && (
+            <Button
+              fullWidth
+              variant="warningOutline"
+              disabled={waiting}
+              onClick={run(extraAction.onClick)}
+            >
+              {extraAction.label}
+            </Button>
+          )}
+          {actions ??
+            (onConfirm ? (
+              <div className={uiTwoColumnGrid}>
+                <Button
+                  variant={confirmVariant}
+                  loading={waiting}
+                  loadingLabel={loadingLabel ?? confirmLabel}
+                  disabled={confirmDisabled}
+                  onClick={run(onConfirm)}
+                >
+                  {confirmLabel}
+                </Button>
+                <Button variant="neutral" disabled={waiting} onClick={onCancel}>
+                  {dismissLabel}
+                </Button>
+              </div>
+            ) : (
+              <Button fullWidth variant="neutral" onClick={onCancel}>
                 {dismissLabel}
               </Button>
-            </div>
-          ) : (
-            <Button fullWidth variant="neutral" onClick={onCancel}>
-              {dismissLabel}
-            </Button>
-          ))}
+            ))}
+        </div>
       </div>
     </ModalShell>
   );

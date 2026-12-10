@@ -80,6 +80,15 @@ describe("PickerModal", () => {
     expect(lineBox.firstElementChild).toHaveClass(...uiDividerTop.split(" "));
   });
 
+  it("adds the caller's own footer padding to the edge padding", () => {
+    setup({ footer: <button>Add custom</button>, footerClassName: "py-6" });
+
+    expect(screen.getByText("Add custom").parentElement).toHaveClass(
+      ...uiPanelEdgePadding.split(" "),
+      "py-6"
+    );
+  });
+
   it("closes on backdrop click but not when clicking inside the panel", async () => {
     const user = userEvent.setup();
     const { onClose } = setup();

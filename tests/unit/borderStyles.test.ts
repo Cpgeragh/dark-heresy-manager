@@ -5,6 +5,7 @@ import {
   uiAccentBarWidth,
   uiBorderLine,
   uiBorderNone,
+  uiBorderThick,
   uiBorderRight,
 } from "../../src/ui/styles/borderStyles";
 import { colourAccentBar } from "../../src/ui/styles/colourTokens";
@@ -14,6 +15,7 @@ describe("named borders", () => {
   it("holds each shared line", () => {
     expect(uiBorderLine).toBe("border");
     expect(uiBorderNone).toBe("border-0");
+    expect(uiBorderThick).toBe("border-2");
     expect(uiBorderRight).toBe("border-r");
   });
 

@@ -15,6 +15,8 @@ import {
   assertPortraitSource,
 } from "../firestore/firebaseValidation";
 import {
+  uiDividerTop,
+  uiPanelEdgePadding,
   uiTextMeta,
   uiTextPlaceholder,
   uiStackBody,
@@ -23,16 +25,20 @@ import {
 import {
   colourHeadingAccent,
   colourControlRaised,
-  colourBorderRed,
   colourFillControl,
-  colourHoverAccentTint,
   colourInputAccent,
 } from "../ui/styles/colourTokens";
-import { uiFocusRing, uiPressFeedback } from "../ui/styles/buttonStyles";
+import { uiFocusRing, uiPressFeedback, uiPortraitPlusButton } from "../ui/styles/buttonStyles";
 import { uiCorner, uiCornerRound } from "../ui/styles/shapeStyles";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiWidthSmall } from "../ui/styles/widthStyles";
-import { uiPanelBodyPadding } from "../ui/styles/paddingStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupFooterPadding,
+  uiCompactPopupTopPadding,
+  uiPageGutter,
+  uiPanelBodyPadding,
+} from "../ui/styles/paddingStyles";
 
 import { uiAvatarSize } from "../ui/styles/sizeStyles";
 import { uiGapBeside } from "../ui/styles/gapStyles";
@@ -177,10 +183,10 @@ export function PortraitUpload({
               e.stopPropagation();
               fileInputRef.current?.click();
             }}
-            className={`absolute -bottom-1 -right-1 ${uiIconSize.px18} ${uiCornerRound} ${uiBorderLine} ${colourBorderRed} ${colourHeadingAccent} flex items-center justify-center ${colourHoverAccentTint} ${uiPressFeedback()} ${uiFocusRing} transition`}
+            className={`absolute -bottom-1.5 -right-1.5 ${uiPortraitPlusButton} ${colourHeadingAccent} flex items-center justify-center ${uiPressFeedback()} ${uiFocusRing} transition`}
             aria-label="Upload portrait"
           >
-            <PlusIcon className={uiIconSize.px12} />
+            <PlusIcon className={uiIconSize.px16} />
           </button>
         )}
 
@@ -201,43 +207,51 @@ export function PortraitUpload({
           className={`${uiWidthSmall} overflow-y-auto`}
         >
           <ModalHeader title="Position Portrait" onClose={handleCancel} />
-          <div className={`${uiPanelBodyPadding} ${uiStackBody}`}>
-            {/* Cropper */}
-            <div className={`relative h-64 ${uiCorner} overflow-hidden ${colourFillControl}`}>
-              <Cropper
-                image={imageSrc}
-                crop={crop}
-                zoom={zoom}
-                aspect={1}
-                cropShape="round"
-                showGrid={false}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-              />
-            </div>
+          <div className={`${uiPanelBodyPadding} ${uiCompactPopupTopPadding}`}>
+            <div className={`${uiStackBody} ${uiCompactPopupBottomInset}`}>
+              {/* Cropper */}
+              <div className={`relative h-64 ${uiCorner} overflow-hidden ${colourFillControl}`}>
+                <Cropper
+                  image={imageSrc}
+                  crop={crop}
+                  zoom={zoom}
+                  aspect={1}
+                  cropShape="round"
+                  showGrid={false}
+                  onCropChange={setCrop}
+                  onZoomChange={setZoom}
+                  onCropComplete={onCropComplete}
+                />
+              </div>
 
-            {/* Zoom slider */}
-            <div className={`flex items-center ${uiGapBeside}`}>
-              <span className={uiTextMeta}>Zoom</span>
-              <input
-                type="range"
-                min={1}
-                max={3}
-                step={0.01}
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                className={`flex-1 ${colourInputAccent} ${uiFocusRing}`}
-              />
+              {/* Zoom slider */}
+              <div className={`flex items-center ${uiGapBeside}`}>
+                <span className={uiTextMeta}>Zoom</span>
+                <input
+                  type="range"
+                  min={1}
+                  max={3}
+                  step={0.01}
+                  value={zoom}
+                  onChange={(e) => setZoom(Number(e.target.value))}
+                  className={`flex-1 ${colourInputAccent} ${uiFocusRing}`}
+                />
+              </div>
             </div>
-
-            <div className={uiTwoColumnGrid}>
-              <Button fullWidth onClick={handleSave} loading={uploading} loadingLabel="Uploading">
-                Save
-              </Button>
-              <Button variant="neutral" fullWidth onClick={handleCancel} disabled={uploading}>
-                Cancel
-              </Button>
+          </div>
+          <div>
+            <div className={uiPageGutter} aria-hidden="true">
+              <div className={uiDividerTop} />
+            </div>
+            <div className={`${uiPanelEdgePadding} ${uiCompactPopupFooterPadding}`}>
+              <div className={uiTwoColumnGrid}>
+                <Button fullWidth onClick={handleSave} loading={uploading} loadingLabel="Uploading">
+                  Save
+                </Button>
+                <Button variant="neutral" fullWidth onClick={handleCancel} disabled={uploading}>
+                  Cancel
+                </Button>
+              </div>
             </div>
           </div>
         </ModalShell>

@@ -6,7 +6,11 @@ import "@testing-library/jest-dom";
 
 import { FormField } from "../../src/components/FormField";
 import { CustomFormShell } from "../../src/ui/forms/CustomFormShell";
-import { uiPopupFormBottomInset } from "../../src/ui/styles/paddingStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupFooterPadding,
+  uiCompactPopupTopPadding,
+} from "../../src/ui/styles/paddingStyles";
 
 function renderShell(canSubmit: boolean, saving = false) {
   const onSubmit = vi.fn();
@@ -43,7 +47,22 @@ describe("CustomFormShell", () => {
     renderShell(true);
 
     const form = screen.getByRole("textbox", { name: "Display Name" }).closest("form");
-    expect(form).toHaveClass(uiPopupFormBottomInset);
+    expect(form).toHaveClass(uiCompactPopupBottomInset);
+  });
+
+  it("gives the form body its own smaller top padding, so a form starts closer to the header line", () => {
+    renderShell(true);
+
+    const form = screen.getByRole("textbox", { name: "Display Name" }).closest("form");
+    expect(form?.parentElement).toHaveClass(uiCompactPopupTopPadding);
+  });
+
+  it("gives the footer the compact room above and below its buttons", () => {
+    renderShell(true);
+
+    const footer = screen.getByRole("button", { name: "Save" }).parentElement?.parentElement
+      ?.parentElement as HTMLElement;
+    expect(footer).toHaveClass(...uiCompactPopupFooterPadding.split(" "));
   });
 
   it("has a Close button and no Back button", () => {

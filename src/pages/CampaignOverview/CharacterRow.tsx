@@ -45,7 +45,11 @@ import { uiWidthSmall } from "../../ui/styles/widthStyles";
 import { uiTextSizeBody, uiTextSizeLarge, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
 import { EmptyListMessage } from "../../ui/EmptyListMessage";
 import { uiLineName, uiWeightStrong } from "../../ui/styles/typographyStyles";
-import { uiPanelBodyPadding } from "../../ui/styles/paddingStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupTopPadding,
+  uiPanelBodyPadding,
+} from "../../ui/styles/paddingStyles";
 import { uiGapBeside } from "../../ui/styles/gapStyles";
 
 function formatAction(action: ClaimLogAction): string {
@@ -195,12 +199,14 @@ export function CharacterRow({
       >
         <div className={`flex items-center ${uiGapBeside}`}>
           <div className={`flex min-w-0 flex-1 items-center ${uiGapBeside}`}>
-            <PortraitUpload
-              campaignId={campaignId}
-              characterId={characterId}
-              currentPortraitUrl={portraitUrl}
-              canEdit={false}
-            />
+            <div onClick={(e) => e.stopPropagation()}>
+              <PortraitUpload
+                campaignId={campaignId}
+                characterId={characterId}
+                currentPortraitUrl={portraitUrl}
+                canEdit={isDM}
+              />
+            </div>
             <div className="min-w-0">
               <span
                 className={`${uiWeightStrong} ${colourTextPrimary} ${uiTextSizeBody} ${uiLineName}`}
@@ -301,19 +307,21 @@ export function CharacterRow({
           className={`${uiWidthSmall} overflow-y-auto`}
         >
           <ModalHeader title="History" onClose={() => setHistoryRequested(false)} />
-          <div className={`${uiPanelBodyPadding} ${uiStackField}`}>
-            {logsError ? (
-              <p className={uiTextErrorLineBody}>Unable to load character history.</p>
-            ) : logs.length === 0 ? (
-              <EmptyListMessage flush>No history yet.</EmptyListMessage>
-            ) : (
-              logs.map((log) => (
-                <p key={log.id} className={`${uiTextSizeLarge} ${colourMetadataLabelText}`}>
-                  <span className={colourTextPrimary}>{formatAction(log.action)}</span>
-                  {log.timestamp && <span> · {formatTimestamp(log.timestamp)}</span>}
-                </p>
-              ))
-            )}
+          <div className={`${uiPanelBodyPadding} ${uiCompactPopupTopPadding}`}>
+            <div className={`${uiStackField} ${uiCompactPopupBottomInset}`}>
+              {logsError ? (
+                <p className={uiTextErrorLineBody}>Unable to load character history.</p>
+              ) : logs.length === 0 ? (
+                <EmptyListMessage flush>No history yet.</EmptyListMessage>
+              ) : (
+                logs.map((log) => (
+                  <p key={log.id} className={`${uiTextSizeLarge} ${colourMetadataLabelText}`}>
+                    <span className={colourTextPrimary}>{formatAction(log.action)}</span>
+                    {log.timestamp && <span> · {formatTimestamp(log.timestamp)}</span>}
+                  </p>
+                ))
+              )}
+            </div>
           </div>
         </ModalShell>
       )}

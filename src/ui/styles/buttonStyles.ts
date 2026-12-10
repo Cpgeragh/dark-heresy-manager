@@ -2,6 +2,7 @@
 
 import {
   colourBorderFuchsia,
+  colourBorderRed,
   colourControlRaised,
   colourCustomEntryText,
   colourEnabledHoverFuchsiaTint,
@@ -24,7 +25,8 @@ import {
   colourTextMuted,
   colourTextPlaceholder,
 } from "./colourTokens";
-import { uiCorner, uiCornerSmall } from "./shapeStyles";
+import { uiBorderThick } from "./borderStyles";
+import { uiCorner, uiCornerRound, uiCornerSmall } from "./shapeStyles";
 import { uiIconSize } from "./iconStyles";
 import { uiTinyBoxPadding } from "./paddingStyles";
 import { uiTextSizeLarge, uiTextSizeSmall } from "./textSizeStyles";
@@ -57,7 +59,7 @@ export const uiCardLinkFeedback = `${colourHoverSurface} ${uiPressFeedback()} ${
 export const uiCardOverlayLinkFeedback = `${colourOverlayHoverSurface} has-[a:active]:scale-press motion-reduce:has-[a:active]:scale-100 transition`;
 
 /** The feedback of a row that is one big link: the card link feedback, but no fill while a button in the row is hovered, and a fill on keyboard focus. */
-export const uiRowLinkFeedback = `${colourRowHoverSurface} ${colourRowFocusSurface} ${uiPressFeedback()} ${uiFocusRing} transition`;
+export const uiRowLinkFeedback = `${colourRowHoverSurface} ${colourRowFocusSurface} active:[&:not(:has(button:active))]:scale-press motion-reduce:active:scale-100 ${uiFocusRing} transition`;
 
 /** The feedback of a row whose link is an overlay: the card overlay feedback, plus a fill while the link has keyboard focus. */
 export const uiRowOverlayLinkFeedback = `${uiCardOverlayLinkFeedback} ${colourRowFocusWithinSurface}`;
@@ -130,6 +132,12 @@ export const uiIconButtonLink = `${uiIconButton} ${uiIconButtonBorderless} ${col
  * tint behind the icon on hover.
  */
 export const uiPrimaryActionButton = `primary-action-corners relative h-11 w-11 !border-transparent after:transition-colors enabled:hover:!bg-transparent enabled:hover:before:opacity-100 ${colourPrimaryActionHoverTint} ${colourPrimaryActionIconGlow}`;
+
+/**
+ * The plus on a portrait: a small full circle, 24px across, with a red outline and the same glowing plus
+ * as the main action button. The caller positions it.
+ */
+export const uiPortraitPlusButton = `h-6 w-6 ${uiCornerRound} ${uiBorderThick} ${colourBorderRed} ${colourHoverAccentTint} ${colourPrimaryActionIconGlow} [&>svg]:stroke-[2.75]`;
 
 /** Same shape as uiIconButton, fuchsia instead of red, for a DM's off-catalogue custom-entry action. */
 export const uiIconButtonCustom = `inline-flex items-center justify-center ${uiCorner} border ${colourBorderFuchsia} ${colourCustomEntryText} ${colourEnabledHoverFuchsiaTint} ${uiPressFeedback()} transition p-1.5 shrink-0 ${uiFocusRing}`;

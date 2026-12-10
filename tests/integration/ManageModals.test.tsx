@@ -13,6 +13,7 @@ import {
   uiSplitRow,
 } from "../../src/ui/styles/editableStyles";
 import { uiFieldLabelGap } from "../../src/ui/styles/marginStyles";
+import { uiPanelBodyPaddingTop, uiPopupHeaderLineGap } from "../../src/ui/styles/paddingStyles";
 import { uiPopupMaxHeight } from "../../src/ui/styles/sizeStyles";
 import { uiTextSizeLarge } from "../../src/ui/styles/textSizeStyles";
 import { uiWidthMedium } from "../../src/ui/styles/widthStyles";
@@ -52,10 +53,23 @@ describe("ManageModal and ManageActionRow", () => {
       </ManageModal>
     );
 
-    expect(screen.getByText("First Action").closest("section")!.parentElement).toHaveClass(
-      ...uiDividedRowList.split(" "),
-      ...uiManageList.split(" ")
+    const list = screen.getByText("First Action").closest("section")!.parentElement as HTMLElement;
+    expect(list).toHaveClass(...uiDividedRowList.split(" "));
+    expect(list.parentElement).toHaveClass(uiPopupHeaderLineGap);
+    expect(list.parentElement?.parentElement).toHaveClass(...uiManageList.split(" "));
+  });
+
+  it("leaves as much room under its last row as under its header line", () => {
+    render(
+      <ManageModal title="Manage Thing" ariaLabel="Manage Thing window" onClose={vi.fn()}>
+        <ManageActionRow label="First Action" info="Does the first thing." />
+      </ManageModal>
     );
+
+    const scroller = screen.getByText("First Action").closest("section")!.parentElement
+      ?.parentElement?.parentElement as HTMLElement;
+    expect(scroller).toHaveClass("pb-4", "lg:pb-5", ...uiPanelBodyPaddingTop.split(" "));
+    expect(scroller.firstElementChild).toHaveClass(uiPopupHeaderLineGap);
   });
 
   it("draws a row as the shared split row, with the label side allowed to shrink", () => {

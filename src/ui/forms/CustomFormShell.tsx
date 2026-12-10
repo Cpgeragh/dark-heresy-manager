@@ -2,7 +2,11 @@ import { useId, type ReactNode } from "react";
 import { CustomFormFooter } from "./CustomFormFooter";
 import { PickerBody, PickerModal } from "../pickers/PickerModal";
 import { uiStackBody } from "../styles/editableStyles";
-import { uiPopupFormBottomInset } from "../styles/paddingStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupFooterPadding,
+  uiCompactPopupTopPadding,
+} from "../styles/paddingStyles";
 
 import { uiPopupMaxHeight } from "../styles/sizeStyles";
 interface CustomFormShellProps {
@@ -59,6 +63,7 @@ export function CustomFormShell({
       onClose={onClose}
       isEmpty={false}
       hideSearch
+      footerClassName={uiCompactPopupFooterPadding}
       maxHeight={maxHeight}
       maxWidth={maxWidth}
       footer={
@@ -74,10 +79,10 @@ export function CustomFormShell({
         />
       }
     >
-      <PickerBody className={bodyClassName}>
+      <PickerBody className={`${uiCompactPopupTopPadding} ${bodyClassName}`.trim()}>
         <form
           id={formId}
-          className={`${uiStackBody} ${uiPopupFormBottomInset}`}
+          className={`${uiStackBody} ${uiCompactPopupBottomInset}`}
           onSubmit={(event) => {
             event.preventDefault();
             if (canSubmit && !saving) void onSubmit();

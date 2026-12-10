@@ -9,7 +9,13 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
-import { uiTwoColumnGrid } from "../../src/ui/styles/editableStyles";
+import {
+  uiDividerTop,
+  uiPanelEdgePadding,
+  uiTwoColumnGrid,
+} from "../../src/ui/styles/editableStyles";
+import { uiPortraitPlusButton } from "../../src/ui/styles/buttonStyles";
+import { uiCompactPopupFooterPadding } from "../../src/ui/styles/paddingStyles";
 
 vi.mock("react-easy-crop", () => ({
   default: () => <div>Mock Cropper</div>,
@@ -50,6 +56,14 @@ describe("PortraitUpload", () => {
   it("shows the upload trigger when editable", () => {
     renderUpload({ canEdit: true });
     expect(screen.getByRole("button", { name: "Upload portrait" })).toBeInTheDocument();
+  });
+
+  it("draws the upload trigger as the small circle with the glowing plus", () => {
+    renderUpload();
+
+    expect(screen.getByRole("button", { name: "Upload portrait" })).toHaveClass(
+      ...uiPortraitPlusButton.split(" ")
+    );
   });
 
   it("rejects an invalid file type with a toast and never opens the crop modal", () => {
@@ -95,6 +109,25 @@ describe("PortraitUpload", () => {
     const footer = screen.getByRole("button", { name: "Save" }).parentElement;
     expect(footer).toHaveClass(...uiTwoColumnGrid.split(" "));
     expect(footer).toContainElement(screen.getByRole("button", { name: "Cancel" }));
+  });
+
+  it("puts Save and Cancel under a line, with the compact room above and below them", async () => {
+    renderUpload();
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const goodFile = new File(["fake-image-bytes"], "portrait.png", { type: "image/png" });
+
+    await userEvent.upload(input, goodFile);
+    await screen.findByRole("dialog", { name: "Position Portrait" });
+
+    const footer = screen.getByRole("button", { name: "Save" }).parentElement
+      ?.parentElement as HTMLElement;
+    expect(footer).toHaveClass(
+      ...uiPanelEdgePadding.split(" "),
+      ...uiCompactPopupFooterPadding.split(" ")
+    );
+    expect(footer.previousElementSibling?.firstElementChild).toHaveClass(
+      ...uiDividerTop.split(" ")
+    );
   });
 
   it("closes the crop modal on Cancel without uploading", async () => {

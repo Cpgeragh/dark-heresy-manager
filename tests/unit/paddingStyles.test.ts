@@ -110,16 +110,18 @@ describe("named paddings", () => {
     expect(padding.uiTitleBarBottomPadding).toBe("pb-3.5");
     expect(padding.uiPopupHeaderLineGap).toBe("pb-[18px]");
     expect(padding.uiPanelBodyPaddingTop).toBe("pt-4 lg:pt-5");
+    expect(padding.uiCompactPopupTopPadding).toBe("pt-1.5 lg:pt-2.5");
+    expect(padding.uiCompactPopupFooterPadding).toBe("py-6 lg:py-7");
     expect(padding.uiTabButtonInsetY).toBe("py-2 sm:py-3");
     expect(padding.uiTabButtonPadding).toBe(`px-3 lg:px-4 ${padding.uiTabButtonInsetY}`);
     expect(padding.uiTabButtonPaddingCompact).toBe(`px-1 ${padding.uiTabButtonInsetY}`);
     expect(padding.uiTinyBoxPadding).toBe("px-2 py-0.5");
-    expect(padding.uiPopupFormBottomInset).toBe("pb-2.5");
+    expect(padding.uiCompactPopupBottomInset).toBe("pb-2.5");
     expect(padding.uiChatScrollbarGutter).toBe("[scrollbar-gutter:stable_both-edges]");
   });
 
   it("keeps the room under a pop-up form at the same size as the gap under a form label", () => {
-    expect(padding.uiPopupFormBottomInset.replace("pb-", "")).toBe(
+    expect(padding.uiCompactPopupBottomInset.replace("pb-", "")).toBe(
       uiFieldLabelGap.replace("mb-", "")
     );
   });

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { DividedList } from "../DividedList";
 import { PendingOverlay } from "../PendingOverlay";
 import { uiManageList } from "../styles/editableStyles";
+import { uiPopupHeaderLineGap } from "../styles/paddingStyles";
 import { ModalHeader } from "./ModalHeader";
 import { ModalShell } from "./ModalShell";
 import { uiWidthMedium } from "../styles/widthStyles";
@@ -38,9 +39,11 @@ export function ManageModal({
       viewportAware
     >
       <ModalHeader title={title} onClose={onClose} />
-      <DividedList followsHeading={false} className={uiManageList}>
-        {children}
-      </DividedList>
+      <div className={uiManageList}>
+        <div className={uiPopupHeaderLineGap}>
+          <DividedList followsHeading={false}>{children}</DividedList>
+        </div>
+      </div>
       <PendingOverlay active={pending} />
     </ModalShell>
   );

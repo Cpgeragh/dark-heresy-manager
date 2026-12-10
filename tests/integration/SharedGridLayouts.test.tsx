@@ -20,7 +20,8 @@ import { CenteredTitleHeader } from "../../src/ui/CenteredTitleHeader";
 import { SegmentedTabs } from "../../src/ui/SegmentedTabs";
 import { TitleToolbar } from "../../src/ui/TitleToolbar";
 import { uiEqualColumns } from "../../src/ui/styles/segmentedTabStyles";
-import { uiChipRow, uiDividerSectionEnd, uiThreePartRow } from "../../src/ui/styles/editableStyles";
+import { uiChipRow, uiDividerBottom, uiThreePartRow } from "../../src/ui/styles/editableStyles";
+import { uiTitleBarBottomPadding } from "../../src/ui/styles/paddingStyles";
 import { uiInlineRowEnd } from "../../src/ui/styles/editableStyles";
 
 const oldWidths = /2rem_1fr_2rem|2rem_minmax|2\.75rem|4\.25rem|\[1fr_auto_1fr\]/;
@@ -38,7 +39,11 @@ describe("the shared three-part row", () => {
     render(<TitleToolbar title="Toolbar" />);
 
     const row = screen.getByText("Toolbar").parentElement!;
-    expect(row).toHaveClass(...uiThreePartRow.split(" "), ...uiDividerSectionEnd.split(" "));
+    expect(row).toHaveClass(
+      ...uiThreePartRow.split(" "),
+      ...uiDividerBottom.split(" "),
+      uiTitleBarBottomPadding
+    );
     expect(row).not.toHaveClass("p-2");
     expect(row.className).not.toMatch(oldWidths);
   });

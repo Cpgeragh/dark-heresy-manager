@@ -4,6 +4,11 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { RevealCodeModal } from "../../src/ui/modals/RevealCodeModal";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupFooterPadding,
+  uiCompactPopupTopPadding,
+} from "../../src/ui/styles/paddingStyles";
 
 function renderModal(onCopy = vi.fn()) {
   render(
@@ -29,6 +34,20 @@ describe("RevealCodeModal", () => {
       within(dialog).getByRole("heading", { level: 3, name: "Recovery Code" })
     ).toBeInTheDocument();
     expect(code.parentElement?.className).not.toContain("border");
+  });
+
+  it("spaces its body and footer like a compact pop-up", () => {
+    renderModal();
+
+    const code = within(screen.getByRole("dialog", { name: "Reveal Code" })).getByText(
+      "DH-AAAA-BBBB"
+    );
+    const content = code.parentElement?.parentElement as HTMLElement;
+    expect(content).toHaveClass(...uiCompactPopupBottomInset.split(" "));
+    expect(content.parentElement).toHaveClass(...uiCompactPopupTopPadding.split(" "));
+    expect(
+      screen.getByRole("button", { name: "Copy code" }).parentElement?.parentElement
+    ).toHaveClass(...uiCompactPopupFooterPadding.split(" "));
   });
 
   it("copies the code from its footer", async () => {

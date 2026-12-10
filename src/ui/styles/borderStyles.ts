@@ -8,6 +8,9 @@ import { colourAccentBar } from "./colourTokens";
 /** The one thin line round a box. Its colour is added beside it. */
 export const uiBorderLine = "border";
 
+/** A thicker line round a small round control, such as the plus on a portrait. Its colour is added beside it. */
+export const uiBorderThick = "border-2";
+
 /** Removes the default outline of a panel. */
 export const uiBorderNone = "border-0";
 

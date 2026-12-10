@@ -158,7 +158,7 @@ export const uiMainPadding = `${uiPageGutter} pb-6 pt-page-gap has-[[data-title-
 export const uiBelowTabsGap = "mt-page-gap";
 
 /** The list inside a Manage window: it scrolls and keeps the gap under the window title. */
-export const uiManageList = `min-h-0 flex-1 overflow-y-auto ${uiPageGutter} pb-4 ${uiPanelBodyPaddingTop}`;
+export const uiManageList = `min-h-0 flex-1 overflow-y-auto ${uiPageGutter} pb-4 lg:pb-5 ${uiPanelBodyPaddingTop}`;
 
 /** A list that scrolls inside its section once it grows taller than 16rem. */
 export const uiScrollingList = "max-h-64 overflow-y-auto pr-1";

@@ -6,8 +6,8 @@
 /** The padding inside the body of a pop-up, and inside a card body on the welcome screen. */
 export const uiPanelBodyPadding = "p-4 lg:p-5";
 
-/** Extra space below a popup form to balance the inset under its header divider. */
-export const uiPopupFormBottomInset = "pb-2.5";
+/** Extra room under the content of a compact pop-up, which balances the room under its header line. */
+export const uiCompactPopupBottomInset = "pb-2.5";
 
 /** The room above and below a message that stands in the middle of an area: an error or an empty list. */
 export const uiMessageBlock = "py-10";
@@ -59,6 +59,12 @@ export const uiPopupHeaderLineGap = "pb-[18px]";
 
 /** The top padding of a pop-up body: the top part of `uiPanelBodyPadding`, for a body that sets its own sides. */
 export const uiPanelBodyPaddingTop = "pt-4 lg:pt-5";
+
+/** The top padding of a compact pop-up, a form or the Reveal Code window: with the header line gap it leaves 24px, or 28px on a wide screen. */
+export const uiCompactPopupTopPadding = "pt-1.5 lg:pt-2.5";
+
+/** The room above and below the buttons in the footer strip of a compact confirmation pop-up: 24px, or 28px on a wide screen, the same as under its header line. */
+export const uiCompactPopupFooterPadding = "py-6 lg:py-7";
 
 /** The padding of a tab button in a bar of one or two tabs. */
 export const uiTabButtonPadding = `px-3 lg:px-4 ${uiTabButtonInsetY}`;

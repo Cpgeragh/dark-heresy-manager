@@ -104,6 +104,8 @@ interface Props {
    * Use for "Add Custom …" buttons or specialisation confirm forms.
    */
   footer?: ReactNode;
+  /** Replaces the footer's own padding, for a compact pop-up with room above and below its buttons. */
+  footerClassName?: string;
   /** Override the container max-height. Defaults to the shared pop-up height. */
   maxHeight?: string;
   /** Keeps the pop-up the same height on every tab, so switching tabs never resizes it. */
@@ -135,6 +137,7 @@ export function PickerModal({
   hideSearch = false,
   filterRow,
   footer,
+  footerClassName = "",
   maxHeight = uiPopupMaxHeight,
   fixedHeight = false,
   maxWidth = uiWidthLarge,
@@ -217,7 +220,7 @@ export function PickerModal({
           <div className={uiPageGutter} aria-hidden="true">
             <div className={uiDividerTop} />
           </div>
-          <div className={uiPanelEdgePadding}>{footer}</div>
+          <div className={`${uiPanelEdgePadding} ${footerClassName}`.trim()}>{footer}</div>
         </div>
       )}
     </ModalShell>

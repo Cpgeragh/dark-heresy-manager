@@ -6,7 +6,12 @@ import { useState } from "react";
 import { Button } from "../buttons/Button";
 import { PickerBody, PickerModal } from "../pickers/PickerModal";
 import { colourAmberPlain } from "../styles/colourTokens";
-import { uiTwoColumnGrid } from "../styles/editableStyles";
+import { uiStackBody, uiTwoColumnGrid } from "../styles/editableStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupFooterPadding,
+  uiCompactPopupTopPadding,
+} from "../styles/paddingStyles";
 import { ConfirmModal } from "./ConfirmModal";
 import { uiWidthSmall } from "../styles/widthStyles";
 import { uiTextSizeSmall } from "../styles/textSizeStyles";
@@ -38,6 +43,7 @@ export function RevealCodeModal({
         onClose={onClose}
         isEmpty={false}
         hideSearch
+        footerClassName={uiCompactPopupFooterPadding}
         maxWidth={uiWidthSmall}
         suspended={rotateConfirmOpen}
         footer={
@@ -51,11 +57,13 @@ export function RevealCodeModal({
           </div>
         }
       >
-        <PickerBody>
-          <RecoveryCodeDisplay code={code} />
-          <p className={`${uiTextSizeSmall} ${colourAmberPlain} text-center`}>
-            If anyone else may have seen this code, rotate it now to invalidate it.
-          </p>
+        <PickerBody className={uiCompactPopupTopPadding}>
+          <div className={`${uiStackBody} ${uiCompactPopupBottomInset}`}>
+            <RecoveryCodeDisplay code={code} />
+            <p className={`${uiTextSizeSmall} ${colourAmberPlain} text-center`}>
+              If anyone else may have seen this code, rotate it now to invalidate it.
+            </p>
+          </div>
         </PickerBody>
       </PickerModal>
 

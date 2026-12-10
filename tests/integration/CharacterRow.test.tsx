@@ -51,6 +51,10 @@ import { DELETE_CHARACTER_JOBS, MANAGE_CHARACTER_JOBS } from "../../src/context/
 import { useChatInbox } from "../../src/context/useChatInbox";
 import type { ClaimLogEntry } from "../../src/utils/claimLog";
 import { uiWidthSmall } from "../../src/ui/styles/widthStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupTopPadding,
+} from "../../src/ui/styles/paddingStyles";
 
 function InboxProbe() {
   const { view } = useChatInbox();
@@ -170,6 +174,21 @@ describe("CharacterRow display", () => {
     await openManage(user);
 
     expect(screen.getByTestId("path")).toHaveTextContent("/campaign/campaign-1");
+  });
+
+  it("lets a DM change the portrait without following the card link", async () => {
+    const user = userEvent.setup();
+    renderRow();
+
+    await user.click(screen.getByRole("button", { name: "Upload portrait" }));
+
+    expect(screen.getByTestId("path")).toHaveTextContent("/campaign/campaign-1");
+  });
+
+  it("gives a player no way to change the portrait here", () => {
+    renderRow({ isDM: false });
+
+    expect(screen.queryByRole("button", { name: "Upload portrait" })).not.toBeInTheDocument();
   });
 });
 
@@ -512,6 +531,16 @@ describe("CharacterRow history modal", () => {
     const dialog = screen.getByRole("dialog", { name: "Character history" });
     expect(dialog).toHaveClass(uiWidthSmall);
     expect(dialog).not.toHaveClass("max-w-xs");
+  });
+
+  it("spaces the History pop-up like a compact pop-up", async () => {
+    const user = userEvent.setup();
+    renderRow();
+    await openHistory(user);
+
+    const inner = screen.getByText("No history yet.").parentElement as HTMLElement;
+    expect(inner).toHaveClass(...uiCompactPopupBottomInset.split(" "));
+    expect(inner.parentElement).toHaveClass(...uiCompactPopupTopPadding.split(" "));
   });
 
   it("keeps the History pop-up closed and shows no loading text while the history loads", async () => {

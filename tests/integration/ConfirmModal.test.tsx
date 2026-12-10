@@ -6,6 +6,12 @@ import "@testing-library/jest-dom";
 import { ConfirmModal } from "../../src/ui/modals/ConfirmModal";
 import { uiButtonSizes, uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
 import { colourModalSurface, colourShadowModal } from "../../src/ui/styles/colourTokens";
+import { uiDividerTop } from "../../src/ui/styles/editableStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupFooterPadding,
+  uiCompactPopupTopPadding,
+} from "../../src/ui/styles/paddingStyles";
 import { uiTextSizeBody, uiTextSizeLarge } from "../../src/ui/styles/textSizeStyles";
 
 function renderModal(props: Partial<Parameters<typeof ConfirmModal>[0]> = {}) {
@@ -32,6 +38,26 @@ describe("ConfirmModal", () => {
     expect(screen.getByText("Rotate code?")).toHaveClass("text-center");
     expect(screen.getByRole("button", { name: "Rotate" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+  });
+
+  it("keeps the buttons in a footer strip under a line, apart from the sentence", () => {
+    renderModal();
+
+    const confirm = screen.getByRole("button", { name: "Rotate" });
+    const footer = confirm.parentElement?.parentElement as HTMLElement;
+    expect(footer).toHaveClass(...uiCompactPopupFooterPadding.split(" "));
+    expect(footer).not.toContainElement(screen.getByText("Rotate code?"));
+    expect(footer.previousElementSibling?.querySelector("div")).toHaveClass(
+      ...uiDividerTop.split(" ")
+    );
+  });
+
+  it("gives the sentence the compact top padding and bottom inset", () => {
+    renderModal();
+
+    const body = screen.getByText("Rotate code?").parentElement as HTMLElement;
+    expect(body).toHaveClass(...uiCompactPopupBottomInset.split(" "));
+    expect(body.parentElement).toHaveClass(...uiCompactPopupTopPadding.split(" "));
   });
 
   it("writes the sentence at the Large text size", () => {

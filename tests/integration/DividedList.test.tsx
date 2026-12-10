@@ -71,6 +71,11 @@ describe("DividedListRow", () => {
     const row = screen.getByRole("link", { name: "One" });
     expect(row).toHaveAttribute("href", "/somewhere");
     expect(row).toHaveClass(...uiRoundedDividedEntry.split(" "), ...uiRowLinkFeedback.split(" "));
+    // Pressing a button inside the row must not shrink the whole row.
+    expect(uiRowLinkFeedback.split(" ")).toContain(
+      "active:[&:not(:has(button:active))]:scale-press"
+    );
+    expect(uiRowLinkFeedback.split(" ")).not.toContain("active:scale-press");
   });
 
   it("reacts to its own overlay link only when told it holds one", () => {
