@@ -74,10 +74,22 @@ describe("AppHeader", () => {
     }
   });
 
-  it("shows a Back link to the explicit backHref when one is set, even on the dashboard", () => {
+  it("shows a Party link to the explicit backHref when one is set, even on the dashboard", () => {
     useHeaderExtensionMock.mockReturnValue({ backHref: "/campaign/c1", kebabContent: null });
     renderHeader("/");
-    expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/campaign/c1");
+    expect(screen.getByRole("link", { name: "Party" })).toHaveAttribute("href", "/campaign/c1");
+  });
+
+  it("draws the Party link with its own icon, not the house", () => {
+    renderHeader("/settings");
+    const house = screen.getByRole("link", { name: "Dashboard" }).innerHTML;
+
+    useHeaderExtensionMock.mockReturnValue({ backHref: "/campaign/c1", kebabContent: null });
+    renderHeader("/settings");
+
+    const party = screen.getByRole("link", { name: "Party" });
+    expect(party.querySelector("path")?.getAttribute("d")).toMatch(/^M15 19\.1276/);
+    expect(party.innerHTML).not.toBe(house);
   });
 
   it("opens Settings from the dashboard gear button", async () => {

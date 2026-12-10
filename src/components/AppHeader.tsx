@@ -7,6 +7,7 @@ import { ROUTES } from "../constants/routes";
 import { IconButton } from "../ui/buttons/IconButton";
 import { GearIcon } from "../ui/icons/GearIcon";
 import { HomeIcon } from "../ui/icons/HomeIcon";
+import { PartyIcon } from "../ui/icons/PartyIcon";
 import { QrCodeIcon } from "../ui/icons/QrCodeIcon";
 import { QrModal } from "../ui/modals/QrModal";
 import { uiIconButtonIconSize, uiIconButtonLink } from "../ui/styles/buttonStyles";
@@ -67,9 +68,13 @@ export function AppHeader({ currentPath, onOpenSettings }: AppHeaderProps) {
               <Link
                 to={backHref ?? ROUTES.DASHBOARD}
                 className={uiIconButtonLink}
-                aria-label={backHref ? "Back" : "Dashboard"}
+                aria-label={backHref ? "Party" : "Dashboard"}
               >
-                <HomeIcon className={uiIconButtonIconSize.md} />
+                {backHref ? (
+                  <PartyIcon className={uiIconButtonIconSize.md} />
+                ) : (
+                  <HomeIcon className={uiIconButtonIconSize.md} />
+                )}
               </Link>
             )}
             {isOnDashboard && (

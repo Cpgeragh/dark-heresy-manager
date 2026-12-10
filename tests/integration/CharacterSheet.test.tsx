@@ -511,6 +511,23 @@ describe("CharacterSheet Background setup gate", () => {
   });
 });
 
+describe("CharacterSheet header button and back", () => {
+  it("points the header button at the campaign's Party page", () => {
+    renderSheet();
+
+    expect(setBackHrefMock).toHaveBeenLastCalledWith("/campaign/campaign-1");
+  });
+
+  it("adds no history entry of its own, so the back button can leave the sheet", () => {
+    const pushState = vi.spyOn(window.history, "pushState");
+
+    renderSheet("/campaign/campaign-1/character/char-1");
+
+    expect(pushState).not.toHaveBeenCalled();
+    pushState.mockRestore();
+  });
+});
+
 describe("CharacterSheet tabs", () => {
   it("defaults to the stats tab", () => {
     renderSheet("/campaign/campaign-1/character/char-1");

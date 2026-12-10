@@ -81,7 +81,7 @@ import { getSheetNavigation } from "./CharacterSheet/sectionNavigation";
 import { useUserProfile } from "../hooks/useUserProfile";
 import { useRouteActive, useRouteLoading, useRouteLoadTimedOut } from "../context/useRouteReady";
 import { PendingOverlay } from "../ui/PendingOverlay";
-import { ROUTES } from "../constants/routes";
+import { buildRoute, ROUTES } from "../constants/routes";
 import { RouteLoadError } from "../ui/RouteLoadError";
 import { recordComponentRender } from "../performance/performanceMetrics";
 import type { PatchOptions } from "../hooks/useOptimisticOverlay";
@@ -356,8 +356,6 @@ export default function CharacterSheet({
     [navigate, startTabTransition]
   );
 
-  const basePath = `/campaign/${params.campaignId}/character/${params.characterId}`;
-
   // Players must explicitly confirm their required Background setup before
   // entering the sheet. DM browsing is never gated, and confirmation is
   // permanent even if a field is changed later.
@@ -375,27 +373,6 @@ export default function CharacterSheet({
       console.error("Failed to reconcile XP spent:", error);
     });
   }, [character, allowedToEdit]);
-
-  useEffect(() => {
-    window.history.pushState(null, "", window.location.href);
-
-    const handlePopState = () => {
-      const onCharSheet = window.location.pathname.startsWith(basePath);
-      const atFloor = onCharSheet && !window.location.search.includes("tab=");
-
-      if (!onCharSheet) {
-        // Safety net: redirect back if somehow the sentinel was exhausted
-        navigate(`${basePath}?tab=stats`, { replace: true });
-      } else if (atFloor) {
-        // Hit the floor (stats, no tab param), replenish the sentinel
-        window.history.pushState(null, "", window.location.href);
-      }
-      // Tab-to-tab back navigation: do nothing, works normally
-    };
-
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [basePath, navigate]);
 
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -487,7 +464,10 @@ export default function CharacterSheet({
   useLayoutEffect(() => {
     if (!routeActive || !character || isDMLoading) return;
 
-    setBackHref(ROUTES.DASHBOARD);
+    // The header button on a sheet goes to the campaign's Party page.
+    setBackHref(
+      params.campaignId ? buildRoute.campaignOverview(params.campaignId) : ROUTES.DASHBOARD
+    );
 
     setKebabContent(
       <CharacterKebabContent
@@ -518,6 +498,7 @@ export default function CharacterSheet({
     handleGenerateRecoveryCode,
     revokeRecoveryCodeFlow.begin,
     isReleasing,
+    params.campaignId,
     setBackHref,
     clearBackHref,
     setKebabContent,
