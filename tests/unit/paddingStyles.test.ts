@@ -106,6 +106,7 @@ describe("named paddings", () => {
     expect(padding.uiTitleBarBottomPadding).toBe("pb-3.5");
     expect(padding.uiPopupHeaderLineGap).toBe("pb-[18px]");
     expect(padding.uiPanelBodyPaddingTop).toBe("pt-4 lg:pt-5");
+    expect(padding.uiPopupTextInset).toBe("px-2 lg:px-3");
     expect(padding.uiCompactPopupTopPadding).toBe("pt-1.5 lg:pt-2.5");
     expect(padding.uiCompactPopupFooterPadding).toBe("py-6 lg:py-7");
     expect(padding.uiTabButtonInsetY).toBe("py-2 sm:py-3");

@@ -3,7 +3,6 @@
 import {
   colourBorderFuchsia,
   colourBorderRed,
-  colourControlRaised,
   colourCustomEntryText,
   colourEnabledHoverFuchsiaTint,
   colourEnabledHoverRedTint,
@@ -26,7 +25,7 @@ import {
   colourTextPlaceholder,
 } from "./colourTokens";
 import { uiBorderThick } from "./borderStyles";
-import { uiCorner, uiCornerRound, uiCornerSmall } from "./shapeStyles";
+import { uiCorner, uiCornerRound } from "./shapeStyles";
 import { uiIconSize } from "./iconStyles";
 import { uiTinyBoxPadding } from "./paddingStyles";
 import { uiTextSizeLarge, uiTextSizeSmall } from "./textSizeStyles";
@@ -79,9 +78,6 @@ export const uiButtonSizes: Record<ButtonSize, string> = {
 /** The three responsive sizes of a button for an action on an owned entry, taller from 640 px and larger from 768 px. */
 export const uiEntryActionSize = "sm:h-7 sm:px-2.5 md:h-8 md:px-3 md:text-sm";
 
-/** A small control that shows information, such as the info button and the tooltip button. */
-export const uiInfoButton = `${uiCornerSmall} border ${colourControlRaised} ${colourTextBody} ${colourHoverRaised} transition ${uiPressFeedback()} ${uiFocusRing}`;
-
 /** The fill and hover of a plus or minus button on a counter or a quantity editor. */
 export const uiStepButtonColour = `${colourFillRaised} ${colourHoverRaised} ${colourTextBody} transition ${uiPressFeedback()} ${uiFocusRing}`;
 
@@ -125,6 +121,12 @@ export const uiIconButtonBorderless = `!border-transparent ${uiBorderlessIconSca
 
 /** The borderless icon button look for a link, which has no enabled state to hang the hover tint on. */
 export const uiIconButtonLink = `${uiIconButton} ${uiIconButtonBorderless} ${colourHoverAccentTint} ${uiPressFeedback()}`;
+
+/**
+ * The info button: the small icon button look, with its line drawn as thick as a full size icon's.
+ * The negative margin keeps it taking the room of its icon alone.
+ */
+export const uiInfoButton = `${uiIconButtonCompact} !border-transparent ${colourHoverAccentTint} ${uiPressFeedback()} -m-[5px] [&>svg]:stroke-[2.625]`;
 
 /**
  * A screen's main Add or View button: 44px square, with its outline drawn as four corner brackets

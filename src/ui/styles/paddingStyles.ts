@@ -61,6 +61,9 @@ export const uiTitleBarBottomPadding = "pb-3.5";
 /** The room between a pop-up header's line and the content under it, before the body's own top padding: 18px. */
 export const uiPopupHeaderLineGap = "pb-[18px]";
 
+/** The side inset of the text in an information pop-up, which sets it 8px inside each end of the header line. */
+export const uiPopupTextInset = "px-2 lg:px-3";
+
 /** The top padding of a pop-up body: the top part of `uiPanelBodyPadding`, for a body that sets its own sides. */
 export const uiPanelBodyPaddingTop = "pt-4 lg:pt-5";
 

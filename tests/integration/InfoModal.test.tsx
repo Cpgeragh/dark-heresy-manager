@@ -5,6 +5,12 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { InfoModal } from "../../src/components/InfoModal";
+import { uiInfoButton } from "../../src/ui/styles/buttonStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupTopPadding,
+  uiPopupTextInset,
+} from "../../src/ui/styles/paddingStyles";
 import { uiIconSize } from "../../src/ui/styles/iconStyles";
 import { uiPopupMaxHeight } from "../../src/ui/styles/sizeStyles";
 import { uiWidthLarge } from "../../src/ui/styles/widthStyles";
@@ -38,13 +44,47 @@ describe("InfoModal", () => {
     expect(dialog).not.toHaveClass("max-w-sm");
   });
 
-  it("opens no taller than every other pop-up and draws its button as the 16 pixel square", async () => {
+  it("draws a 16 pixel icon in a red icon button with no box, for both kinds of trigger", () => {
+    const { rerender } = render(<InfoModal title="Frag Grenade" />);
+
+    for (const as of ["button", "span"] as const) {
+      rerender(<InfoModal title="Frag Grenade" as={as} />);
+      const trigger = screen.getByRole("button", { name: "Show information about Frag Grenade" });
+
+      expect(trigger).toHaveClass(...uiInfoButton.split(" "));
+      expect(trigger).toHaveClass(
+        "text-red-500",
+        "!border-transparent",
+        "hover:bg-red-500/10",
+        "p-1",
+        "-m-[5px]",
+        "[&>svg]:stroke-[2.625]"
+      );
+      expect(trigger).not.toHaveClass(...uiIconSize.px16.split(" "));
+      expect(trigger.querySelector("svg")).toHaveClass(...uiIconSize.px16.split(" "));
+    }
+  });
+
+  it("keeps its header outside the scrolling text, with no fill of its own", async () => {
     const user = userEvent.setup();
     render(<InfoModal title="Frag Grenade" content={<p>Boom.</p>} />);
-    const trigger = screen.getByRole("button", { name: "Show information about Frag Grenade" });
-    expect(trigger).toHaveClass(...uiIconSize.px16.split(" "));
+    await user.click(screen.getByRole("button", { name: "Show information about Frag Grenade" }));
 
-    await user.click(trigger);
+    const text = screen.getByText("Boom.").parentElement as HTMLElement;
+    const scroller = text.parentElement as HTMLElement;
+    const header = screen.getByRole("heading", { name: "Frag Grenade" });
+
+    expect(scroller).toHaveClass("min-h-0", "overflow-y-auto");
+    expect(scroller).toHaveClass(...uiCompactPopupTopPadding.split(" "));
+    expect(text).toHaveClass(...uiPopupTextInset.split(" "), uiCompactPopupBottomInset);
+    expect(scroller).not.toContainElement(header);
+    expect(header.closest(".sticky, .bg-slate-900")).toBeNull();
+  });
+
+  it("opens no taller than every other pop-up", async () => {
+    const user = userEvent.setup();
+    render(<InfoModal title="Frag Grenade" content={<p>Boom.</p>} />);
+    await user.click(screen.getByRole("button", { name: "Show information about Frag Grenade" }));
 
     const dialog = screen.getByRole("dialog", { name: "Frag Grenade" });
     expect(dialog).toHaveClass(uiPopupMaxHeight);

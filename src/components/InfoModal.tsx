@@ -7,12 +7,16 @@ import { ModalHeader } from "../ui/modals/ModalHeader";
 import { ModalShell } from "../ui/modals/ModalShell";
 import { uiInfoButton } from "../ui/styles/buttonStyles";
 import { uiTextBody, uiTextPlaceholder, uiStackBody } from "../ui/styles/editableStyles";
-import { colourFillPanel } from "../ui/styles/colourTokens";
 import { uiIconSize } from "../ui/styles/iconStyles";
 import { uiWidthLarge } from "../ui/styles/widthStyles";
 import { uiTextSizeBody } from "../ui/styles/textSizeStyles";
 import { uiLineFit } from "../ui/styles/typographyStyles";
-import { uiPanelBodyPadding } from "../ui/styles/paddingStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupTopPadding,
+  uiPanelBodyPadding,
+  uiPopupTextInset,
+} from "../ui/styles/paddingStyles";
 
 import { uiPopupMaxHeight } from "../ui/styles/sizeStyles";
 interface InfoModalProps {
@@ -26,8 +30,8 @@ interface InfoModalProps {
 export function InfoModal({ title, content, as = "button", suspended = false }: InfoModalProps) {
   const [open, setOpen] = useState(false);
 
-  const triggerClassName = `inline-flex ${uiIconSize.px16} shrink-0 items-center justify-center ${uiTextSizeBody} ${uiLineFit} transform-gpu ${uiInfoButton}`;
-  const triggerIcon = <InfoIcon className={uiIconSize.px10} />;
+  const triggerClassName = `${uiTextSizeBody} ${uiLineFit} transform-gpu ${uiInfoButton}`;
+  const triggerIcon = <InfoIcon className={uiIconSize.px16} />;
 
   return (
     <>
@@ -70,15 +74,19 @@ export function InfoModal({ title, content, as = "button", suspended = false }: 
           ariaLabel={title}
           suspended={suspended}
           onClose={() => setOpen(false)}
-          className={`${uiWidthLarge} ${uiPopupMaxHeight} overflow-y-auto whitespace-normal`}
+          className={`${uiWidthLarge} ${uiPopupMaxHeight} overflow-hidden whitespace-normal`}
         >
-          <ModalHeader
-            title={title}
-            onClose={() => setOpen(false)}
-            className={`sticky top-0 ${colourFillPanel}`}
-          />
-          <div className={`${uiPanelBodyPadding} ${uiTextSizeBody} ${uiTextBody} ${uiStackBody}`}>
-            {content ?? <p className={uiTextPlaceholder}>No description recorded.</p>}
+          <div className={`flex flex-col ${uiPopupMaxHeight}`}>
+            <ModalHeader title={title} onClose={() => setOpen(false)} className="shrink-0" />
+            <div
+              className={`min-h-0 overflow-y-auto ${uiPanelBodyPadding} ${uiCompactPopupTopPadding}`}
+            >
+              <div
+                className={`${uiPopupTextInset} ${uiTextSizeBody}${uiTextBody} ${uiStackBody} ${uiCompactPopupBottomInset}`}
+              >
+                {content ?? <p className={uiTextPlaceholder}>No description recorded.</p>}
+              </div>
+            </div>
           </div>
         </ModalShell>
       )}
