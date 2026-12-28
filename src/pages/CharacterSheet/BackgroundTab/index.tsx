@@ -15,22 +15,21 @@ import { FormField } from "../../../components/FormField";
 import { InfoModal } from "../../../components/InfoModal";
 import {
   uiChipRow,
-  uiTwoColumnGrid,
+  uiTwoColumnFieldGrid,
   uiDesktopColumns,
-  uiInlineRow,
   editableInputClass,
   uiInfoModalWrapper,
-  uiItemName,
   uiTextPlaceholder,
-  uiTextMeta,
   uiStackBody,
   uiStackField,
-  uiStackPage,
+  uiStackPageShell,
+  uiSplitRow,
+  uiBelowTabsGap,
   uiDesktopColumnDivider,
   uiUnderLabel,
   uiAfterHeadingGap,
 } from "../../../ui/styles/editableStyles";
-import { SectionHeader } from "../../../ui/SectionHeader";
+import { RuledHeading } from "../../../ui/RuledHeading";
 import { uiFieldButtonFeedback } from "../../../ui/styles/buttonStyles";
 import {
   findDivinationByResult,
@@ -55,13 +54,16 @@ import { AppearanceTraitPicker } from "../AppearanceTraitPicker";
 import { GenderPicker } from "../GenderPicker";
 import { QuirkPicker } from "../QuirkPicker";
 import { AddButton } from "../../../ui/buttons/AddButton";
-import { BackgroundPickerField } from "./BackgroundPickerField";
 import { BackgroundSetupFields } from "./BackgroundSetupFields";
 import { FormLabel } from "../../../ui/forms/FormLabel";
+import { UnitInput } from "../../../ui/forms/UnitInput";
+import { PickerField } from "../../../ui/pickers/PickerField";
 import { EmptyListMessage } from "../../../ui/EmptyListMessage";
 import { uiWeightStrong } from "../../../ui/styles/typographyStyles";
-import { uiSpaceBelowTight, uiSpaceBeside } from "../../../ui/styles/marginStyles";
+import { uiTouchHeight } from "../../../ui/styles/sizeStyles";
+import { uiFieldLabelGap } from "../../../ui/styles/marginStyles";
 import { uiGapPair } from "../../../ui/styles/gapStyles";
+import { uiFieldGroupBeforeDivider } from "../../../ui/styles/paddingStyles";
 
 interface BackgroundTabProps {
   header: CharacterHeader;
@@ -241,14 +243,15 @@ export function BackgroundTab({
   const sanctioningAgeIncrease = talents.careerTraitAcquisition?.sanctioning?.ageIncrease;
   const displayedAge =
     header.age !== undefined ? header.age + (sanctioningAgeIncrease ?? 0) : undefined;
+  const sortedQuirks = [...(header.quirks ?? [])].sort((a, b) => a.localeCompare(b));
 
   const appearanceSection = (
     <div>
-      <SectionHeader>Appearance</SectionHeader>
+      <RuledHeading>Appearance</RuledHeading>
       <section className={`${uiStackBody} ${uiAfterHeadingGap}`}>
-        <div className={`${uiTwoColumnGrid} sm:grid-cols-3`}>
-          <div className={uiStackField}>
-            <div className={`flex items-center ${uiGapPair}`}>
+        <div className={`${uiTwoColumnFieldGrid} sm:grid-cols-3`}>
+          <div className="flex flex-col">
+            <div className={`flex items-center ${uiGapPair} ${uiFieldLabelGap}`}>
               <FormLabel htmlFor="background-age">Age</FormLabel>
               {sanctioningAgeIncrease && (
                 <span className={uiInfoModalWrapper}>
@@ -288,7 +291,7 @@ export function BackgroundTab({
                   if (e.key === "Escape") setEditingAge(false);
                 }}
                 placeholder="e.g. 25"
-                className={editableInputClass(editable)}
+                className={`${editableInputClass(editable)} ${uiTouchHeight}`}
                 autoComplete="off"
               />
             ) : (
@@ -301,7 +304,7 @@ export function BackgroundTab({
                   setAgeDraft(header.age !== undefined ? String(header.age) : "");
                   setEditingAge(true);
                 }}
-                className={`${editableInputClass(editable)} ${uiFieldButtonFeedback(editable)} text-left`}
+                className={`${editableInputClass(editable)} ${uiTouchHeight} ${uiFieldButtonFeedback(editable)} text-left`}
               >
                 {displayedAge !== undefined ? (
                   displayedAge
@@ -311,120 +314,88 @@ export function BackgroundTab({
               </button>
             )}
           </div>
-          <div className={uiStackField}>
-            <FormLabel htmlFor="background-height">Height</FormLabel>
-            <div className={`${uiInlineRow}`}>
-              <input
-                id="background-height"
-                type="text"
-                inputMode="decimal"
-                disabled={!editable}
-                aria-label="Height"
-                value={heightDraft}
-                onChange={(e) => handleHeight(e.target.value)}
-                onBlur={commitHeight}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") event.currentTarget.blur();
-                }}
-                placeholder="e.g. 1.90"
-                className={editableInputClass(editable)}
-                autoComplete="off"
-              />
-              <span className={uiTextMeta}>m</span>
-            </div>
+          <div className="flex flex-col">
+            <FormLabel htmlFor="background-height" className={uiFieldLabelGap}>
+              Height
+            </FormLabel>
+            <UnitInput
+              id="background-height"
+              type="text"
+              inputMode="decimal"
+              unit="m"
+              disabled={!editable}
+              aria-label="Height"
+              value={heightDraft}
+              onChange={(e) => handleHeight(e.target.value)}
+              onBlur={commitHeight}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+              }}
+              placeholder="e.g. 1.90"
+            />
           </div>
-          <div className={uiStackField}>
-            <FormLabel htmlFor="background-weight">Weight</FormLabel>
-            <div className={`${uiInlineRow}`}>
-              <input
-                id="background-weight"
-                type="text"
-                inputMode="numeric"
-                disabled={!editable}
-                aria-label="Weight"
-                value={weightDraft}
-                onChange={(e) => handleWeight(e.target.value)}
-                onBlur={commitWeight}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") event.currentTarget.blur();
-                }}
-                placeholder="e.g. 65"
-                className={editableInputClass(editable)}
-                autoComplete="off"
-              />
-              <span className={uiTextMeta}>kg</span>
-            </div>
+          <div className="flex flex-col">
+            <FormLabel htmlFor="background-weight" className={uiFieldLabelGap}>
+              Weight
+            </FormLabel>
+            <UnitInput
+              id="background-weight"
+              type="text"
+              inputMode="numeric"
+              unit="kg"
+              disabled={!editable}
+              aria-label="Weight"
+              value={weightDraft}
+              onChange={(e) => handleWeight(e.target.value)}
+              onBlur={commitWeight}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+              }}
+              placeholder="e.g. 65"
+            />
           </div>
         </div>
 
         <Divider />
 
-        <div className={`${uiTwoColumnGrid} sm:grid-cols-4`}>
-          <BackgroundPickerField
-            label="Gender"
-            selected={!!header.gender}
-            value={header.gender}
-            emptyText="— Select gender —"
-            showAction={editable}
-            disabled={!editable}
-            onClick={() => setShowGenderPicker(true)}
-            compact
-          />
-          <BackgroundPickerField
-            label="Skin"
-            selected={!!header.skin}
-            value={header.skin}
-            emptyText="— Select skin —"
-            showAction={editable}
-            disabled={!editable}
-            onClick={() => setShowSkinPicker(true)}
-            compact
-          />
-          <BackgroundPickerField
-            label="Hair"
-            selected={!!header.hair}
-            value={header.hair}
-            emptyText="— Select hair —"
-            showAction={editable}
-            disabled={!editable}
-            onClick={() => setShowHairPicker(true)}
-            compact
-          />
-          <BackgroundPickerField
-            label="Eyes"
-            selected={!!header.eyes}
-            value={header.eyes}
-            emptyText="— Select eyes —"
-            showAction={editable}
-            disabled={!editable}
-            onClick={() => setShowEyesPicker(true)}
-            compact
-          />
+        <div className={`${uiTwoColumnFieldGrid} sm:grid-cols-4 ${uiFieldGroupBeforeDivider}`}>
+          {[
+            { label: "Gender", value: header.gender, open: () => setShowGenderPicker(true) },
+            { label: "Skin", value: header.skin, open: () => setShowSkinPicker(true) },
+            { label: "Hair", value: header.hair, open: () => setShowHairPicker(true) },
+            { label: "Eyes", value: header.eyes, open: () => setShowEyesPicker(true) },
+          ].map(({ label, value, open }) => (
+            <PickerField
+              key={label}
+              label={label}
+              ariaLabel={editable ? `${value ? "Change" : "Select"} ${label}` : undefined}
+              value={value}
+              placeholder={`Select ${label.toLowerCase()}`}
+              disabled={!editable}
+              onClick={open}
+            />
+          ))}
         </div>
 
         <Divider />
 
         <div>
-          <FormLabel as="span" className={`block ${uiSpaceBelowTight}`}>
-            <span className="relative">
-              Quirks
-              {editable && (
-                <AddButton
-                  label="Add Quirk"
-                  size="sm"
-                  onClick={() => setShowQuirkPicker(true)}
-                  className={`absolute left-full ${uiSpaceBeside} top-1/2 -translate-y-1/2 -mt-px`}
-                />
-              )}
-            </span>
-          </FormLabel>
-          {(header.quirks ?? []).length === 0 && !editable && (
-            <EmptyListMessage flush>None.</EmptyListMessage>
-          )}
-          <div className={`${uiChipRow}`}>
-            {[...(header.quirks ?? [])]
-              .sort((a, b) => a.localeCompare(b))
-              .map((quirk) =>
+          <div className={`${uiSplitRow} ${uiFieldLabelGap}`}>
+            <FormLabel as="span">Quirks</FormLabel>
+            {editable && (
+              <AddButton
+                label="Add Quirk"
+                primary
+                size="sm"
+                onClick={() => setShowQuirkPicker(true)}
+              />
+            )}
+          </div>
+          {sortedQuirks.length === 0 ? (
+            <EmptyListMessage flush>No quirks yet.</EmptyListMessage>
+          ) : (
+            <div className={uiChipRow}>
+              {sortedQuirks.map((quirk) =>
                 editable ? (
                   <RemovableChip
                     key={quirk}
@@ -439,20 +410,21 @@ export function BackgroundTab({
                   </Chip>
                 )
               )}
-          </div>
+            </div>
+          )}
         </div>
 
         <Divider />
 
         <FormField
-          label="Description"
+          label="Detailed Appearance"
           value={header.description ?? ""}
           onChange={handleDescription}
           editable={editable}
           type="textarea"
           rows={4}
           debounceMs={600}
-          placeholder="Physical appearance, mannerisms, distinguishing features…"
+          placeholder="Use this space to describe your character’s appearance in more detail."
         />
       </section>
     </div>
@@ -460,7 +432,7 @@ export function BackgroundTab({
 
   const backgroundSection = (
     <div>
-      <SectionHeader>Background</SectionHeader>
+      <RuledHeading>Background</RuledHeading>
       <section className={`${uiStackBody} ${uiAfterHeadingGap}`}>
         <BackgroundSetupFields
           header={header}
@@ -475,27 +447,23 @@ export function BackgroundTab({
 
         <Divider />
 
-        <BackgroundPickerField
+        <PickerField
           label="Divination"
-          selected={!!header.divination}
-          value={
+          ariaLabel={header.divination ? "Change Divination" : "Select Divination"}
+          value={selectedDivination?.result ?? header.divination}
+          metadata={
             selectedDivination && (
-              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
-                <span className={uiItemName}>{selectedDivination.result}</span>
-                <div className={`${uiChipRow} items-center`}>
-                  <RollChip>{selectedDivination.roll}</RollChip>
-                  <Chip colour={sourceChipColour(selectedDivination.source)}>
-                    {selectedDivination.source}
-                  </Chip>
-                </div>
-              </div>
+              <>
+                <RollChip>{selectedDivination.roll}</RollChip>
+                <Chip colour={sourceChipColour(selectedDivination.source)}>
+                  {selectedDivination.source}
+                </Chip>
+              </>
             )
           }
-          emptyText="— Select divination —"
-          showAction={editable}
-          disabled={!editable}
-          onClick={() => setShowDivinationPicker(true)}
-          info={
+          placeholder="Select divination"
+          onClick={editable ? () => setShowDivinationPicker(true) : undefined}
+          labelAction={
             selectedDivination && (
               <span className={uiInfoModalWrapper}>
                 <InfoModal
@@ -524,10 +492,10 @@ export function BackgroundTab({
   );
 
   return (
-    <div className={`${uiStackPage} ${colourTextPrimary}`}>
+    <div className={`${uiStackPageShell} ${colourTextPrimary}`}>
       {/* IDENTITY */}
       <div>
-        <SectionHeader>Identity</SectionHeader>
+        <RuledHeading>Identity</RuledHeading>
         <section className={`${uiStackBody} ${uiAfterHeadingGap}`}>
           <FormField
             label="Character Name"
@@ -549,7 +517,7 @@ export function BackgroundTab({
       </div>
 
       {/* Mobile: tab switcher between Appearance and Background */}
-      <div ref={containerRef} className={`lg:hidden ${uiStackBody}`}>
+      <div ref={containerRef} className="lg:hidden">
         <SegmentedTabs
           id={BACKGROUND_TABS_ID}
           ariaLabel="Background section groups"
@@ -562,7 +530,7 @@ export function BackgroundTab({
           key={activeSectionGroup}
           id={segmentedTabPanelId(BACKGROUND_TABS_ID, activeSectionGroup)}
           aria-labelledby={segmentedTabId(BACKGROUND_TABS_ID, activeSectionGroup)}
-          className={[uiStackPage, uiSwipeableTabPanel, transitionClass].join(" ")}
+          className={[uiBelowTabsGap, uiSwipeableTabPanel, transitionClass].join(" ")}
           role="tabpanel"
         >
           {activeSectionGroup === "appearance" ? appearanceSection : backgroundSection}

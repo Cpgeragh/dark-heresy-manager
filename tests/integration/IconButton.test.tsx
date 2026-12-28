@@ -12,6 +12,7 @@ import {
   uiIconButtonBorderless,
   uiIconButtonIconSize,
   uiPrimaryActionButton,
+  uiPrimaryActionButtonCompact,
 } from "../../src/ui/styles/buttonStyles";
 import { uiIconSize } from "../../src/ui/styles/iconStyles";
 
@@ -91,6 +92,22 @@ describe("icon buttons", () => {
     expect(screen.getByRole("button", { name: "View items" }).querySelector("svg")).toHaveClass(
       ...uiIconSize.px24.split(" ")
     );
+  });
+
+  it("gives compact primary Add and View buttons shared corners and a 21px icon", () => {
+    render(
+      <>
+        <AddButton label="Add item" primary size="sm" />
+        <ViewButton label="View items" primary size="sm" />
+      </>
+    );
+
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).toHaveClass(...uiPrimaryActionButtonCompact.split(" "));
+      expect(button).toHaveClass("h-9", "w-9", "primary-action-corners");
+      expect(button).not.toHaveClass("h-11", "w-11");
+      expect(button.querySelector("svg")).toHaveClass(...uiIconSize.px21.split(" "));
+    }
   });
 
   it("keeps the main action look while disabled, dimmed like any disabled button", () => {

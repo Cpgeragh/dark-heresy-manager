@@ -27,7 +27,7 @@ export function HomeworldInfoContent({ homeworld }: { homeworld: HomeworldData }
       <p className={uiTextDescription}>{homeworld.description}</p>
 
       {homeworld.skills && (
-        <InfoSection heading="Skills">
+        <InfoSection heading="Starting Skills">
           <div className={uiStackList}>
             {homeworld.skills.map((skill) => (
               <div key={skill.name} className={uiSplitRow}>
@@ -43,14 +43,16 @@ export function HomeworldInfoContent({ homeworld }: { homeworld: HomeworldData }
                     </span>
                   )}
                 </div>
-                <span className={`shrink-0 ${uiTextSizeSmall} ${uiTextBody}`}>{skill.rule}</span>
+                {skill.rule && (
+                  <span className={`shrink-0 ${uiTextSizeSmall} ${uiTextBody}`}>{skill.rule}</span>
+                )}
               </div>
             ))}
           </div>
         </InfoSection>
       )}
 
-      <InfoSection heading="Traits">
+      <InfoSection heading="Starting Traits">
         <div className={uiStackList}>
           {homeworld.traits.map((trait) => {
             const traitData = TRAIT_LIST.find(

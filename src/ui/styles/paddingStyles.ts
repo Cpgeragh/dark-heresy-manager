@@ -28,6 +28,9 @@ export const uiSummaryCellPadding = "p-2 sm:p-3 lg:p-4";
 /** The extra room above a row of buttons or inputs that sits under a group of fields. */
 export const uiRowBelowFields = "pt-1";
 
+/** Adds 4px below a labelled field group before a divider to balance the space above the label text. */
+export const uiFieldGroupBeforeDivider = "pb-1";
+
 /** The side inset of each column in the chat window: the messages, the buttons and the input. */
 export const uiChatColumnPadding = "px-4";
 
@@ -37,8 +40,14 @@ export const uiChatScrollbarGutter = "[scrollbar-gutter:stable_both-edges]";
 /** The padding of a large text box, and of a chat bubble, which sits beside one. */
 export const uiFieldPaddingLarge = "px-3 lg:px-4 py-2 lg:py-2.5";
 
+/** Multiline fields have 12px horizontal and 8px vertical padding at every screen size. */
+export const uiMultilineFieldPadding = "px-3 py-2";
+
 /** The side padding of the page, shared by the top bar and the content under it. */
 export const uiPageGutter = "px-4 lg:px-6";
+
+/** The picker list aligns with the title divider and keeps room above and below its rows. */
+export const uiPickerListPadding = `${uiPageGutter} py-3 lg:py-4`;
 
 /** The padding of a control-sized chip, and of the small boxes that match one. */
 export const uiChipControlPadding = "px-2.5 py-1 lg:px-3 lg:py-1.5";

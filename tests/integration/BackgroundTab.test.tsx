@@ -6,6 +6,26 @@ import "@testing-library/jest-dom";
 
 import { BackgroundTab } from "../../src/pages/CharacterSheet/BackgroundTab";
 import type { CharacterHeader, TalentsAndTraitsBlock } from "../../src/types/Character";
+import {
+  uiChipRow,
+  uiFormLabel,
+  uiRoundedDividedEntry,
+  uiSplitRow,
+  uiTextPlaceholder,
+  uiTwoColumnFieldGrid,
+} from "../../src/ui/styles/editableStyles";
+import { uiPrimaryActionButtonCompact } from "../../src/ui/styles/buttonStyles";
+import { colourAmberPlain, colourHeadingRule } from "../../src/ui/styles/colourTokens";
+import { uiFieldLabelGap } from "../../src/ui/styles/marginStyles";
+import { uiTouchHeight } from "../../src/ui/styles/sizeStyles";
+import { uiWidthSmall } from "../../src/ui/styles/widthStyles";
+import {
+  uiCompactPopupBottomInset,
+  uiCompactPopupFooterPadding,
+  uiCompactPopupTopPadding,
+  uiFieldGroupBeforeDivider,
+  uiMultilineFieldPadding,
+} from "../../src/ui/styles/paddingStyles";
 
 function renderTab(props: Partial<React.ComponentProps<typeof BackgroundTab>> = {}) {
   const onUpdateHeader = vi.fn();
@@ -46,6 +66,57 @@ function renderTab(props: Partial<React.ComponentProps<typeof BackgroundTab>> = 
 }
 
 describe("BackgroundTab", () => {
+  it("uses the shared ruled headings, appearance controls and yellow measurement units", () => {
+    renderTab();
+
+    for (const name of ["Identity", "Appearance", "Background"]) {
+      const heading = screen.getAllByRole("heading", { name })[0];
+      expect(heading.nextElementSibling).toHaveClass(colourHeadingRule);
+    }
+
+    expect(screen.getAllByRole("button", { name: "Age" })[0]).toHaveClass(uiTouchHeight);
+    for (const [label, unit] of [
+      ["Height", "m"],
+      ["Weight", "kg"],
+    ]) {
+      const input = screen.getAllByRole("textbox", { name: label })[0];
+      expect(input).toHaveClass(uiTouchHeight);
+      expect(input).toHaveAttribute("autocomplete", "off");
+      expect(input).toHaveAccessibleDescription(unit);
+      expect(within(input.parentElement!).getByText(unit)).toHaveClass(colourAmberPlain);
+      const fieldLabel = screen.getAllByText(label, { selector: "label" })[0];
+      expect(fieldLabel).toHaveClass(uiFieldLabelGap);
+      expect(fieldLabel.parentElement?.parentElement).toHaveClass(
+        ...uiTwoColumnFieldGrid.split(" ")
+      );
+    }
+
+    for (const name of ["Gender", "Skin", "Hair", "Eyes"]) {
+      for (const field of screen.getAllByRole("button", { name: `Select ${name}` })) {
+        expect(field).toHaveClass(...uiRoundedDividedEntry.split(" "), uiTouchHeight);
+        expect(field).not.toHaveClass("border");
+        expect(field.parentElement?.parentElement).toHaveClass(
+          ...uiTwoColumnFieldGrid.split(" "),
+          uiFieldGroupBeforeDivider
+        );
+      }
+    }
+  });
+
+  it("uses the shared multiline padding and keeps each Background text area's row count", () => {
+    renderTab();
+
+    for (const [name, rows] of [
+      ["Detailed Appearance", "4"],
+      ["Background Notes", "3"],
+    ]) {
+      for (const field of screen.getAllByRole("textbox", { name })) {
+        expect(field).toHaveAttribute("rows", rows);
+        expect(field).toHaveClass(...uiMultilineFieldPadding.split(" "));
+      }
+    }
+  });
+
   it("saves a temporary Player Name while no live profile name exists", () => {
     vi.useFakeTimers();
     try {
@@ -142,6 +213,9 @@ describe("BackgroundTab", () => {
     expect(within(modal).getByText("Starting Skills")).toBeInTheDocument();
     expect(within(modal).getByText("Starting Talents")).toBeInTheDocument();
     expect(within(modal).getByText("Starting Gear")).toBeInTheDocument();
+    expect(
+      within(modal).getByText("Ring of Suffrage (counts as a charm)", { selector: "li" })
+    ).toBeInTheDocument();
     expect(within(modal).getByText("70+2d10 Thrones")).toBeInTheDocument();
     expect(within(modal).getByText("Supine Class")).toBeInTheDocument();
   });
@@ -340,15 +414,53 @@ describe("BackgroundTab", () => {
     await user.click(screen.getByRole("button", { name: "Show information about Adept" }));
 
     const modal = screen.getByRole("dialog", { name: "Adept" });
-    expect(within(modal).getByText("Forge World Adepts")).toBeInTheDocument();
+    expect(within(modal).getByText("Forge World Background")).toBeInTheDocument();
     expect(
       within(modal).getByText(/Forge world Adepts toil among the gathered wisdom/)
     ).toBeInTheDocument();
   });
 
+  it("puts the Cleric's starting benefits in lists and keeps each choice together", async () => {
+    const user = userEvent.setup();
+    renderTab({
+      header: { characterName: "Brother Corvus", career: "Cleric" },
+      talents: { homeworld: "hive-world", talents: [], traits: [] },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Show information about Cleric" }));
+
+    const modal = within(screen.getByRole("dialog", { name: "Cleric" }));
+    expect(modal.getByText("Hive World Background")).toBeInTheDocument();
+    expect(modal.getAllByRole("list")).toHaveLength(3);
+    for (const choice of [
+      "Performer (Singer) (Fel) or Trade (Copyist) (Int)",
+      "Basic Weapon Training (Primitive) or Thrown Weapon Training (Primitive)",
+      "stub revolver and 6 bullets or autopistol and 1 clip",
+    ]) {
+      expect(modal.getByText(choice, { selector: "li" })).toBeInTheDocument();
+    }
+  });
+
+  it("keeps commas inside a starting item's parenthetical details", async () => {
+    const user = userEvent.setup();
+    renderTab({
+      header: { characterName: "Brother Corvus", career: "Tech-Priest" },
+      talents: { homeworld: "forge-world", talents: [], traits: [] },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Show information about Tech-Priest" }));
+
+    const modal = within(screen.getByRole("dialog", { name: "Tech-Priest" }));
+    expect(
+      modal.getByText("1d10 spare parts (power cells, wires, chronometers etc)", { selector: "li" })
+    ).toBeInTheDocument();
+  });
+
   it("keeps the Career selector unavailable until a Homeworld is selected", () => {
     renderTab();
-    expect(screen.getByRole("button", { name: "Select Career" })).toBeDisabled();
+    const career = screen.getByRole("button", { name: "Select Career" });
+    expect(career).toBeDisabled();
+    expect(career).toHaveAccessibleDescription("Select a homeworld first");
     expect(screen.queryByRole("button", { name: "Select Rank" })).not.toBeInTheDocument();
   });
 
@@ -384,7 +496,9 @@ describe("BackgroundTab", () => {
 
   it("shows a placeholder when no homeworld is selected", () => {
     renderTab();
-    expect(screen.getByText("— Select homeworld —")).toBeInTheDocument();
+    const tile = screen.getByRole("button", { name: "Select Homeworld" });
+    expect(tile).toHaveTextContent("Select homeworld");
+    expect(tile).toHaveClass(...uiRoundedDividedEntry.split(" "), uiTouchHeight);
   });
 
   it("saves a Homeworld change that removes the Career as one combined save", async () => {
@@ -536,6 +650,9 @@ describe("BackgroundTab", () => {
     await user.click(screen.getByRole("button", { name: "Show information about Feral World" }));
 
     const modal = screen.getByRole("dialog", { name: "Feral World" });
+    expect(within(modal).getByText("Starting Skills")).toBeInTheDocument();
+    expect(within(modal).getByText("Starting Traits")).toBeInTheDocument();
+    expect(within(modal).queryByText("Gain this skill.")).not.toBeInTheDocument();
     expect(within(modal).getByText("Speak Language (Tribal Dialect)")).toBeInTheDocument();
     expect(within(modal).getByText("Iron Stomach")).toBeInTheDocument();
     expect(
@@ -547,6 +664,16 @@ describe("BackgroundTab", () => {
       within(modal).getByRole("button", { name: "Show information about Iron Stomach" })
     ).toBeInTheDocument();
     expect(within(modal).queryByText("01–15")).not.toBeInTheDocument();
+  });
+
+  it("keeps distinct skill rules in the homeworld information", async () => {
+    const user = userEvent.setup();
+    renderTab({ talents: { homeworld: "forge-world", talents: [], traits: [] } });
+
+    await user.click(screen.getByRole("button", { name: "Show information about Forge World" }));
+
+    const modal = within(screen.getByRole("dialog", { name: "Forge World" }));
+    expect(modal.getAllByText("Basic Skill")).toHaveLength(2);
   });
 
   it("filters careers to the selected homeworld", async () => {
@@ -594,6 +721,26 @@ describe("BackgroundTab", () => {
     });
   });
 
+  it.each([true, false])("uses shared Quirks controls and empty text (editable %s)", (editable) => {
+    renderTab({ editable });
+
+    for (const label of screen.getAllByText("Quirks")) {
+      expect(label).toHaveClass(...uiFormLabel.split(" "));
+      const row = label.parentElement!;
+      expect(row).toHaveClass(...uiSplitRow.split(" "), uiFieldLabelGap);
+      const addButton = within(row).queryByRole("button", { name: "Add Quirk" });
+      if (editable) {
+        expect(addButton).toHaveClass(...uiPrimaryActionButtonCompact.split(" "));
+      } else {
+        expect(addButton).not.toBeInTheDocument();
+      }
+    }
+
+    for (const message of screen.getAllByText("No quirks yet.")) {
+      expect(message).toHaveClass(uiTextPlaceholder);
+    }
+  });
+
   it("adds a quirk", async () => {
     const user = userEvent.setup();
     const { onUpdateHeader } = renderTab();
@@ -620,6 +767,54 @@ describe("BackgroundTab", () => {
     expect(within(modal).queryByText("Bald")).not.toBeInTheDocument();
   });
 
+  it("adds a custom quirk through Other and returns to the filtered picker", async () => {
+    const user = userEvent.setup();
+    const { onUpdateHeader } = renderTab({
+      header: { characterName: "Brother Corvus", quirks: ["Bald"] },
+    });
+    await user.click(screen.getAllByRole("button", { name: "Add Quirk" })[0]);
+    const picker = within(screen.getByRole("dialog", { name: "Add Quirk" }));
+    expect(picker.getAllByRole("button").at(-1)).toHaveAccessibleName("Other");
+    await user.type(picker.getByRole("searchbox"), "taps a rhythm");
+    await user.click(picker.getByRole("button", { name: "Other" }));
+
+    const form = within(screen.getByRole("dialog", { name: "Other" }));
+    const rename = form.getByLabelText("Rename");
+    const save = form.getByRole("button", { name: "Save" });
+    fireEvent.change(rename, { target: { value: " bald " } });
+    expect(save).toBeDisabled();
+    expect(rename).toHaveAccessibleDescription("This quirk is already on this character.");
+    expect(onUpdateHeader).not.toHaveBeenCalled();
+
+    fireEvent.change(rename, { target: { value: "  Taps a rhythm  " } });
+    await user.click(save);
+    expect(onUpdateHeader).toHaveBeenCalledOnce();
+    expect(onUpdateHeader).toHaveBeenCalledWith(
+      expect.objectContaining({ quirks: ["Bald", "Taps a rhythm"] }),
+      { optimistic: true }
+    );
+    const returnedPicker = within(screen.getByRole("dialog", { name: "Add Quirk" }));
+    expect(returnedPicker.getByRole("searchbox")).toHaveValue("taps a rhythm");
+  });
+
+  it("cancels the Other quirk form or adds Other as-is when left blank", async () => {
+    const user = userEvent.setup();
+    const { onUpdateHeader } = renderTab();
+    await user.click(screen.getAllByRole("button", { name: "Add Quirk" })[0]);
+    await user.click(screen.getByRole("button", { name: "Other" }));
+    fireEvent.change(screen.getByLabelText("Rename"), { target: { value: "Tall" } });
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onUpdateHeader).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Add Quirk" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Other" }));
+    expect(screen.getByLabelText("Rename")).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onUpdateHeader).toHaveBeenCalledWith(expect.objectContaining({ quirks: ["Other"] }), {
+      optimistic: true,
+    });
+  });
+
   it("asks before removing a quirk and waits for the save result", async () => {
     const user = userEvent.setup();
     let settleFirstRemoval: (saved: boolean) => void = () => {};
@@ -638,7 +833,10 @@ describe("BackgroundTab", () => {
       onUpdateHeader,
     });
 
-    await user.click(screen.getAllByRole("button", { name: "Remove Bald" })[0]);
+    const removeBald = screen.getAllByRole("button", { name: "Remove Bald" })[0];
+    expect(removeBald.parentElement?.parentElement).toHaveClass(...uiChipRow.split(" "));
+    expect(screen.queryByText("No quirks yet.")).not.toBeInTheDocument();
+    await user.click(removeBald);
 
     const dialog = screen.getByRole("dialog", { name: "Remove Quirk" });
     expect(within(dialog).getByText("Remove Bald from this character?")).toBeInTheDocument();
@@ -728,7 +926,11 @@ describe("BackgroundTab", () => {
   it("coalesces long description typing and flushes the final value on blur", () => {
     vi.useFakeTimers();
     const { onUpdateHeader } = renderTab();
-    const description = screen.getAllByLabelText("Description")[0];
+    const description = screen.getAllByLabelText("Detailed Appearance")[0];
+    expect(description).toHaveAttribute(
+      "placeholder",
+      "Use this space to describe your character’s appearance in more detail."
+    );
 
     fireEvent.change(description, { target: { value: "A" } });
     fireEvent.change(description, { target: { value: "A long description" } });
@@ -757,7 +959,7 @@ describe("BackgroundTab", () => {
     const { onUpdateHeader } = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Select Gender" })[0]);
     await user.click(screen.getByRole("button", { name: "Other" }));
-    await user.click(screen.getByRole("button", { name: "Use This" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     expect(onUpdateHeader).toHaveBeenCalledWith(expect.objectContaining({ gender: "Other" }), {
       optimistic: true,
     });
@@ -768,8 +970,18 @@ describe("BackgroundTab", () => {
     const { onUpdateHeader } = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Select Gender" })[0]);
     await user.click(screen.getByRole("button", { name: "Other" }));
+    const dialog = screen.getByRole("dialog", { name: "Other" });
+    const form = within(dialog).getByLabelText("Rename").closest("form");
+    expect(dialog).toHaveClass(uiWidthSmall);
+    expect(form).toHaveClass(uiCompactPopupBottomInset);
+    expect(form?.parentElement).toHaveClass(uiCompactPopupTopPadding);
+    const submit = within(dialog).getByRole("button", { name: "Save" });
+    expect(submit.parentElement?.parentElement?.parentElement).toHaveClass(
+      ...uiCompactPopupFooterPadding.split(" ")
+    );
+    expect(submit.nextElementSibling).toHaveTextContent("Cancel");
     fireEvent.change(screen.getByLabelText("Rename"), { target: { value: "Non-binary" } });
-    await user.click(screen.getByRole("button", { name: "Use This" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     expect(onUpdateHeader).toHaveBeenCalledWith(expect.objectContaining({ gender: "Non-binary" }), {
       optimistic: true,
     });
@@ -804,15 +1016,70 @@ describe("BackgroundTab", () => {
     expect(screen.getAllByText("Ecclesiarchy-blessed").length).toBeGreaterThan(0);
   });
 
-  it("lists skin options alphabetically", async () => {
+  it("lists skin presets alphabetically with Other at the end", async () => {
     const user = userEvent.setup();
     renderTab();
     await user.click(screen.getAllByRole("button", { name: "Select Skin" })[0]);
     const modal = screen.getByRole("dialog", { name: "Skin" });
     const rows = within(modal)
       .getAllByRole("button")
-      .map((el) => el.textContent);
-    expect(rows).toEqual([...rows].sort((a, b) => (a ?? "").localeCompare(b ?? "")));
+      .filter((button) => button.hasAttribute("aria-pressed"))
+      .map((button) => button.getAttribute("aria-label") ?? "");
+    const presets = rows.slice(0, -1);
+    expect(presets).toEqual([...presets].sort((a, b) => a.localeCompare(b)));
+    expect(rows.at(-1)).toBe("Other");
+  });
+
+  it.each([
+    ["Skin", "skin"],
+    ["Hair", "hair"],
+    ["Eyes", "eyes"],
+  ] as const)("reopens and saves a custom %s value through Other", async (label, field) => {
+    const user = userEvent.setup();
+    const { onUpdateHeader } = renderTab({
+      header: { characterName: "Brother Corvus", [field]: "Silver flecks" },
+    });
+
+    await user.click(screen.getAllByRole("button", { name: `Change ${label}` })[0]);
+    const other = within(screen.getByRole("dialog", { name: label })).getByRole("button", {
+      name: "Other",
+    });
+    expect(other).toHaveAttribute("aria-pressed", "true");
+    await user.click(other);
+
+    const form = within(screen.getByRole("dialog", { name: "Other" }));
+    const rename = form.getByLabelText("Rename");
+    expect(rename).toHaveValue("Silver flecks");
+    fireEvent.change(rename, { target: { value: "  Mottled silver  " } });
+    await user.click(form.getByRole("button", { name: "Save" }));
+
+    expect(onUpdateHeader).toHaveBeenCalledWith(
+      expect.objectContaining({ [field]: "Mottled silver" }),
+      { optimistic: true }
+    );
+  });
+
+  it("saves Other as-is when the custom appearance value is blank", async () => {
+    const user = userEvent.setup();
+    const { onUpdateHeader } = renderTab({
+      header: { characterName: "Brother Corvus", hair: "Dyed (Blue)" },
+    });
+
+    await user.click(screen.getAllByRole("button", { name: "Change Hair" })[0]);
+    const picker = within(screen.getByRole("dialog", { name: "Hair" }));
+    expect(picker.getByRole("button", { name: "Dyed (any)" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    const other = picker.getByRole("button", { name: "Other" });
+    expect(other).toHaveAttribute("aria-pressed", "false");
+    await user.click(other);
+    expect(screen.getByLabelText("Rename")).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onUpdateHeader).toHaveBeenCalledWith(expect.objectContaining({ hair: "Other" }), {
+      optimistic: true,
+    });
   });
 
   it("prompts for a colour when picking a '(any)' skin option and combines it", async () => {
@@ -820,8 +1087,18 @@ describe("BackgroundTab", () => {
     const { onUpdateHeader } = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Select Skin" })[0]);
     await user.click(screen.getByText("Stained (any)"));
+    const dialog = screen.getByRole("dialog", { name: "Stained" });
+    const form = within(dialog).getByLabelText("Colour").closest("form");
+    expect(dialog).toHaveClass(uiWidthSmall);
+    expect(form).toHaveClass(uiCompactPopupBottomInset);
+    expect(form?.parentElement).toHaveClass(uiCompactPopupTopPadding);
+    const submit = within(dialog).getByRole("button", { name: "Save" });
+    expect(submit.parentElement?.parentElement?.parentElement).toHaveClass(
+      ...uiCompactPopupFooterPadding.split(" ")
+    );
+    expect(submit.nextElementSibling).toHaveTextContent("Cancel");
     fireEvent.change(screen.getByLabelText("Colour"), { target: { value: "Blue" } });
-    await user.click(screen.getByRole("button", { name: "Use This" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     expect(onUpdateHeader).toHaveBeenCalledWith(
       expect.objectContaining({ skin: "Stained (Blue)" }),
       { optimistic: true }
@@ -833,7 +1110,7 @@ describe("BackgroundTab", () => {
     const { onUpdateHeader } = renderTab();
     await user.click(screen.getAllByRole("button", { name: "Select Skin" })[0]);
     await user.click(screen.getByText("Stained (any)"));
-    await user.click(screen.getByRole("button", { name: "Use This" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
     expect(onUpdateHeader).toHaveBeenCalledWith(
       expect.objectContaining({ skin: "Stained (any)" }),
       { optimistic: true }

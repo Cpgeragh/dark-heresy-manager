@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { uiRuleName, uiSplitRow, uiTextDescription, uiUnderLabel } from "./styles/editableStyles";
+import {
+  uiBulletList,
+  uiRuleName,
+  uiSplitRow,
+  uiTextDescription,
+  uiUnderLabel,
+} from "./styles/editableStyles";
 
 interface InfoSectionProps {
   heading: string;
@@ -30,6 +36,19 @@ export function InfoTextSection({ heading, text }: { heading: string; text: stri
   return (
     <InfoSection heading={heading}>
       <InfoParagraph>{text}</InfoParagraph>
+    </InfoSection>
+  );
+}
+
+/** A headed list of reference details. */
+export function InfoListSection({ heading, items }: { heading: string; items: readonly string[] }) {
+  return (
+    <InfoSection heading={heading}>
+      <ul className={`${uiBulletList} ${uiTextDescription}`}>
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
     </InfoSection>
   );
 }

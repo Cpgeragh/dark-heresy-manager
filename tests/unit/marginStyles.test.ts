@@ -26,7 +26,6 @@ const allowedToTypeMargin: Record<string, string> = {
   "components/AppHeaderShell.tsx": "centres the top bar content",
   "components/ErrorBoundary.tsx": "centres the error card in the screen",
   "components/Toast/ToastContainer.tsx": "cancels the browser's own margin on its popover",
-  "pages/CharacterSheet/BackgroundTab/index.tsx": "optical nudge of an icon beside a field",
   "pages/CharacterSheet/WeaponTrainingTab.tsx": "centres the chip row",
   "ui/PendingOverlay.tsx": "cancels the margin the stack would add to a cover",
   "ui/buttons/ExpandButton.tsx": "enlarges the tap area without moving the layout",

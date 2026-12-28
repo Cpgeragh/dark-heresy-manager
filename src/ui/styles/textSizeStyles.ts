@@ -41,6 +41,9 @@ export const uiTextSizeCounterButtonMedium = "text-lg sm:text-sm lg:text-base";
 /** The title in a toolbar, which steps up at 640 pixels and again at 1024: 14px, 16px, then 18px. */
 export const uiTextSizeToolbarTitle = "text-sm sm:text-base lg:text-lg";
 
+/** Pop-up titles are 18px below 1024 pixels and 22px from 1024 pixels. */
+export const uiTextSizeModalTitle = "text-lg lg:text-[22px]";
+
 /** The labels in the experience summary: 10px, then 14px from 640 pixels, then 16px. */
 export const uiTextSizeXpSummaryLabel = "text-[10px] sm:text-sm lg:text-base";
 

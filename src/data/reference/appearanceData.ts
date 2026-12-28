@@ -39,6 +39,8 @@ export const EYE_OPTIONS = [
   "Violet",
 ] as const;
 
+export const APPEARANCE_OTHER = "Other";
+
 export const QUIRK_OPTIONS = [
   "Hairy Knuckles",
   "Pallid",

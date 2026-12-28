@@ -20,14 +20,8 @@ import { Chip } from "../../../ui/chips/Chip";
 import { RollChip } from "../../../ui/chips/RollChip";
 import { sourceChipColour } from "../../../ui/styles/sourceStyles";
 import { InfoModal } from "../../../components/InfoModal";
-import {
-  uiChipRow,
-  uiInfoModalWrapper,
-  uiItemName,
-  uiStackBody,
-  uiStackField,
-} from "../../../ui/styles/editableStyles";
-import { BackgroundPickerField } from "./BackgroundPickerField";
+import { uiInfoModalWrapper, uiStackBody } from "../../../ui/styles/editableStyles";
+import { PickerField } from "../../../ui/pickers/PickerField";
 import { CareerInfoContent, CareerPicker, RankInfoContent } from "../CareerPicker";
 import { HomeworldInfoContent, HomeworldPicker } from "../HomeworldPicker";
 import { TraitAcquisitionModal } from "../../../mechanics/traits/TraitAcquisitionModal";
@@ -255,27 +249,23 @@ export function BackgroundSetupFields({
   return (
     <>
       <div className={uiStackBody}>
-        <BackgroundPickerField
+        <PickerField
           label="Homeworld"
-          selected={!!selectedHomeworld}
-          value={
+          ariaLabel={selectedHomeworld ? "Change Homeworld" : "Select Homeworld"}
+          value={selectedHomeworld?.name}
+          metadata={
             selectedHomeworld && (
-              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
-                <span className={`${uiItemName} truncate`}>{selectedHomeworld.name}</span>
-                <div className={`${uiChipRow} items-center`}>
-                  <RollChip>{selectedHomeworld.roll}</RollChip>
-                  <Chip colour={sourceChipColour(selectedHomeworld.source)}>
-                    {selectedHomeworld.source}
-                  </Chip>
-                </div>
-              </div>
+              <>
+                <RollChip>{selectedHomeworld.roll}</RollChip>
+                <Chip colour={sourceChipColour(selectedHomeworld.source)}>
+                  {selectedHomeworld.source}
+                </Chip>
+              </>
             )
           }
-          emptyText="— Select homeworld —"
-          showAction={editable}
-          disabled={!editable}
-          onClick={() => setShowHomeworldPicker(true)}
-          info={
+          placeholder="Select homeworld"
+          onClick={editable ? () => setShowHomeworldPicker(true) : undefined}
+          labelAction={
             selectedHomeworld && (
               <span className={uiInfoModalWrapper}>
                 <InfoModal
@@ -289,26 +279,19 @@ export function BackgroundSetupFields({
 
         <Divider />
 
-        <BackgroundPickerField
+        <PickerField
           label="Career"
-          selected={!!header.career}
-          value={
+          ariaLabel={header.career ? "Change Career" : "Select Career"}
+          value={selectedCareer?.name ?? header.career}
+          metadata={
             selectedCareer && (
-              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
-                <span className={`${uiItemName} truncate`}>{selectedCareer.name}</span>
-                <div className={`${uiChipRow} items-center`}>
-                  <Chip colour={sourceChipColour(selectedCareer.source)}>
-                    {selectedCareer.source}
-                  </Chip>
-                </div>
-              </div>
+              <Chip colour={sourceChipColour(selectedCareer.source)}>{selectedCareer.source}</Chip>
             )
           }
-          emptyText={selectedHomeworld ? "— Select career —" : "Select a homeworld first"}
-          showAction={editable}
-          disabled={!editable || !selectedHomeworld}
-          onClick={() => setShowCareerPicker(true)}
-          info={
+          placeholder={selectedHomeworld ? "Select career" : "Select a homeworld first"}
+          disabled={!selectedHomeworld}
+          onClick={editable ? () => setShowCareerPicker(true) : undefined}
+          labelAction={
             selectedCareer && (
               <span className={uiInfoModalWrapper}>
                 <InfoModal
@@ -323,25 +306,19 @@ export function BackgroundSetupFields({
         />
 
         {sanctioning && selectedCareer && (
-          <BackgroundPickerField
+          <PickerField
             label="Sanctioning Effect"
-            selected
-            value={
-              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
-                <span className={`${uiItemName} truncate`}>{sanctioning.resultName}</span>
-                <div className={`${uiChipRow} items-center`}>
-                  {sanctioningRef && <RollChip>{sanctioningRef.roll}</RollChip>}
-                  <Chip colour={sourceChipColour(selectedCareer.source)}>
-                    {selectedCareer.source}
-                  </Chip>
-                </div>
-              </div>
+            value={sanctioning.resultName}
+            metadata={
+              <>
+                {sanctioningRef && <RollChip>{sanctioningRef.roll}</RollChip>}
+                <Chip colour={sourceChipColour(selectedCareer.source)}>
+                  {selectedCareer.source}
+                </Chip>
+              </>
             }
-            emptyText=""
-            showAction={false}
-            disabled={false}
-            onClick={() => {}}
-            info={
+            placeholder=""
+            labelAction={
               sanctioningRef?.effect && (
                 <span className={uiInfoModalWrapper}>
                   <InfoModal title={sanctioning.resultName} content={sanctioningRef.effect} />
@@ -351,35 +328,29 @@ export function BackgroundSetupFields({
           />
         )}
 
-        <BackgroundPickerField
+        <PickerField
           label="Rank"
-          selected={!!header.rank}
-          value={
+          value={selectedRank?.name ?? header.rank}
+          metadata={
             selectedCareer &&
             selectedRank && (
-              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
-                <span className={`${uiItemName} truncate`}>{selectedRank.name}</span>
-                <div className={`${uiChipRow} items-center`}>
-                  <Chip colour="fuchsia">Rank {selectedRank.tier}</Chip>
-                  <Chip colour="slate">{selectedRank.xpLevel} XP</Chip>
-                  {selectedRank.paths?.length && (
-                    <Chip colour="slate">
-                      {selectedRank.paths.length > 1 ? "Paths" : "Path"}:{" "}
-                      {selectedRank.paths.join(" / ")}
-                    </Chip>
-                  )}
-                  <Chip colour={sourceChipColour(selectedCareer.source)}>
-                    {selectedCareer.source}
+              <>
+                <Chip colour="fuchsia">Rank {selectedRank.tier}</Chip>
+                <Chip colour="slate">{selectedRank.xpLevel} XP</Chip>
+                {!!selectedRank.paths?.length && (
+                  <Chip colour="slate">
+                    {selectedRank.paths.length > 1 ? "Paths" : "Path"}:{" "}
+                    {selectedRank.paths.join(" / ")}
                   </Chip>
-                </div>
-              </div>
+                )}
+                <Chip colour={sourceChipColour(selectedCareer.source)}>
+                  {selectedCareer.source}
+                </Chip>
+              </>
             )
           }
-          emptyText={selectedCareer ? "Assigned by Career progression" : "Select a career first"}
-          showAction={false}
-          disabled
-          onClick={() => {}}
-          info={
+          placeholder={selectedCareer ? "Assigned by Career progression" : "Select a career first"}
+          labelAction={
             selectedCareer &&
             selectedRank && (
               <span className={uiInfoModalWrapper}>
@@ -393,28 +364,23 @@ export function BackgroundSetupFields({
         />
 
         {selectedRank?.tier === 1 && startingAdvanceSchemes.length > 0 && (
-          <BackgroundPickerField
+          <PickerField
             label="Advance Scheme"
-            selected
-            value={
-              <div className={`flex min-w-0 flex-col ${uiStackField}`}>
-                <span className={`${uiItemName} truncate`}>
-                  {selectedAdvanceScheme?.name ?? selectedRank.name}
-                </span>
-                <div className={`${uiChipRow} items-center`}>
-                  <Chip colour="fuchsia">Rank 1</Chip>
-                  {selectedAdvanceSchemeSource && (
-                    <Chip colour={sourceChipColour(selectedAdvanceSchemeSource)}>
-                      {selectedAdvanceSchemeSource}
-                    </Chip>
-                  )}
-                </div>
-              </div>
+            ariaLabel="Change Advance Scheme"
+            value={selectedAdvanceScheme?.name ?? selectedRank.name}
+            metadata={
+              <>
+                <Chip colour="fuchsia">Rank 1</Chip>
+                {selectedAdvanceSchemeSource && (
+                  <Chip colour={sourceChipColour(selectedAdvanceSchemeSource)}>
+                    {selectedAdvanceSchemeSource}
+                  </Chip>
+                )}
+              </>
             }
-            emptyText=""
-            showAction={editable}
-            disabled={!editable || !experience}
-            onClick={() => setShowAdvanceSchemePicker(true)}
+            placeholder=""
+            disabled={!experience}
+            onClick={editable ? () => setShowAdvanceSchemePicker(true) : undefined}
           />
         )}
       </div>

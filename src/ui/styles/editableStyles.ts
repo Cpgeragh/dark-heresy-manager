@@ -30,6 +30,7 @@ import {
   uiTextSizeBody,
   uiTextSizeHeading,
   uiTextSizeLarge,
+  uiTextSizeModalTitle,
   uiTextSizeNumber,
   uiTextSizeSmall,
   uiTextSizeTiny,
@@ -74,7 +75,7 @@ export function editableTotalClass() {
 }
 
 export function editableTextareaClass(isEditable: boolean) {
-  return fieldControlClass({ editable: isEditable, resize: "none" });
+  return fieldControlClass({ editable: isEditable, size: "multiline" });
 }
 
 // ─── Shared UI tokens ─────────────────────────────────────────────────────────
@@ -142,8 +143,11 @@ export const uiSectionBreak = `border-t ${colourBorderSurface} pt-3`;
 /** A list whose entries are separated by a thin grey line instead of each having its own box. */
 export const uiDividedList = `divide-y ${colourDivideList}`;
 
+/** The surface of a filled row, including its darker or modal-specific colour. */
+export const uiRoundedDividedSurface = `relative shrink-0 ${uiCorner} ${colourFillRow} ${colourFillModalRow}`;
+
 /** A filled row with rounded edges and consistent padding. */
-export const uiRoundedDividedEntry = `relative shrink-0 ${uiCorner} ${colourFillRow} ${colourFillModalRow} px-3 py-2`;
+export const uiRoundedDividedEntry = `${uiRoundedDividedSurface} px-3 py-2`;
 
 /** A list of filled rows, kept apart by a small gap. */
 export const uiDividedRowList = "flex flex-col gap-1.5 lg:gap-2";
@@ -230,6 +234,9 @@ export const uiLabelValueGrid = "grid min-w-0 grid-cols-[auto_1fr] items-baselin
 
 /** Two-column grid at every width, for form fields or for the buttons of a pop-up or form footer. */
 export const uiTwoColumnGrid = "grid grid-cols-2 gap-2";
+
+/** Two-column form grid with extra room between rows to balance the visible space around labels. */
+export const uiTwoColumnFieldGrid = "grid grid-cols-2 gap-x-2 gap-y-3";
 
 /** Grid of summary values in a card; the caller sets the column count. */
 export const uiSummaryGrid = "grid gap-3";
@@ -383,8 +390,13 @@ export const uiThresholdValue = `${uiTextSizeBody} ${uiWeightBold} ${colourAmber
 /** Main title shown above a full page of content. */
 export const uiPageTitle = `text-center ${uiFontHeading} ${uiTextSizeHeading} ${uiWeightBold} ${colourTextPrimary}`;
 
-/** Compact red title used in the character-sheet toolbar. */
-export const uiToolbarTitle = `px-2 text-center ${uiFontHeading} ${uiTextSizeToolbarTitle} ${uiWeightBold} ${uiLineName} ${colourHeadingAccent}`;
+const toolbarTitleBase = `px-2 text-center ${uiFontHeading} ${uiWeightBold} ${uiLineName} ${colourHeadingAccent}`;
+
+/** Compact red title used in page toolbars. */
+export const uiToolbarTitle = `${toolbarTitleBase} ${uiTextSizeToolbarTitle}`;
+
+/** Red title used in the shared pop-up header. */
+export const uiModalToolbarTitle = `${toolbarTitleBase} ${uiTextSizeModalTitle}`;
 
 /** Centred Cinzel title used by modal headers. Size and colour are supplied by the header. */
 export const uiModalTitle = `text-center ${uiFontHeading} ${uiWeightBold}`;

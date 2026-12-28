@@ -8,6 +8,7 @@ import {
   uiChipRow,
   uiStackField,
   uiStackList,
+  uiTwoColumnFieldGrid,
   uiUnderLabel,
 } from "../../src/ui/styles/editableStyles";
 import * as gap from "../../src/ui/styles/gapStyles";
@@ -79,6 +80,10 @@ describe("named gaps", () => {
 
   it("gives the icon beside the word in every chip the pair gap", () => {
     expect(chipClassName({ size: "control" })).toContain(gap.uiGapPair);
+  });
+
+  it("uses a 12px row gap in the form grid to balance the space around labels", () => {
+    expect(uiTwoColumnFieldGrid.split(" ")).toContain("gap-y-3");
   });
 
   it("leaves no gap typed outside the style files, except the listed classes", () => {

@@ -48,7 +48,16 @@ describe("text box sizes and widths", () => {
     const classes = editableInputClass(true).split(" ");
 
     expect(classes).toEqual(expect.arrayContaining(["w-full", ...sizeClasses, ...colour(true)]));
-    expect(editableTextareaClass(true).split(" ")).toContain("resize-none");
+  });
+
+  it("gives textareas full width and 12px horizontal and 8px vertical padding", () => {
+    const classes = editableTextareaClass(true).split(" ");
+
+    expect(classes).toEqual(
+      expect.arrayContaining(["w-full", "px-3", "py-2", "resize-none", ...colour(true)])
+    );
+    expect(classes).not.toContain("px-2");
+    expect(classes).not.toContain("py-1");
   });
 
   it("swaps the full width for the narrow width, never adding one after it", () => {

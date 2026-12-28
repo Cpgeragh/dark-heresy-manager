@@ -11,6 +11,8 @@ import {
   colourGlowActive,
   colourGlowPulseCore,
   colourGlowPulseRgb,
+  colourHeadingAccent,
+  colourHoverAccentTint,
   type ChipColour,
 } from "../../src/ui/styles/colourTokens";
 import { uiCorner } from "../../src/ui/styles/shapeStyles";
@@ -117,10 +119,12 @@ describe("Chip", () => {
     expect(screen.getByText("Still").style.getPropertyValue("--glow-lo")).toBe("");
   });
 
-  it("fades the dismiss button of a removable chip", () => {
+  it("uses the shared red accent and feedback on a removable chip's dismiss button", () => {
     render(<RemovableChip name="Accurate" onRemove={vi.fn()} />);
 
     expect(screen.getByRole("button", { name: "Remove Accurate" })).toHaveClass(
+      colourHeadingAccent,
+      colourHoverAccentTint,
       "transition",
       "active:scale-press"
     );

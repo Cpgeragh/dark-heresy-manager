@@ -12,6 +12,7 @@ import {
   uiIconButtonIconSize,
   uiPressFeedback,
   uiPrimaryActionButton,
+  uiPrimaryActionButtonCompact,
 } from "../styles/buttonStyles";
 import { uiSpinner } from "../styles/editableStyles";
 import { usePendingClick } from "../usePendingClick";
@@ -21,9 +22,9 @@ export type IconButtonProps = Omit<
   "aria-label" | "children" | "type" | "onClick"
 > & {
   label: string;
-  /** Compact size for controls inside cards. */
+  /** Compact size for controls inside cards and sections. Primary buttons are 44px or 36px. */
   size?: "md" | "sm";
-  /** The look of a screen's main action: 44px square, with corner brackets for an outline and a glowing icon. */
+  /** Corner brackets for an outline and a glowing icon. */
   primary?: boolean;
   /** Shows a spinner in place of the icon and blocks clicks while the action is in progress. */
   loading?: boolean;
@@ -44,6 +45,7 @@ export function IconButton({
 }: IconButtonProps & { icon: ReactNode }) {
   const { pending, handleClick } = usePendingClick(onClick);
   const busy = loading || pending;
+  const primaryStyle = size === "sm" ? uiPrimaryActionButtonCompact : uiPrimaryActionButton;
 
   return (
     <button
@@ -52,7 +54,7 @@ export function IconButton({
       aria-busy={busy || undefined}
       disabled={disabled || busy}
       className={`${size === "sm" ? uiIconButtonCompact : uiIconButton} ${
-        primary ? uiPrimaryActionButton : uiIconButtonBorderless
+        primary ? primaryStyle : uiIconButtonBorderless
       } ${busy ? "cursor-wait" : uiDisabledControl} ${uiPressFeedback(!disabled && !busy)} ${className}`.trim()}
       onClick={handleClick}
       {...buttonProps}

@@ -1,4 +1,5 @@
 import {
+  colourAmberPlain,
   colourBorderRed,
   colourBorderSurface,
   colourFillPanel,
@@ -14,10 +15,10 @@ import {
   uiTextSizeSmall,
 } from "./textSizeStyles";
 import { uiWeightStrong } from "./typographyStyles";
-import { uiFieldPaddingLarge } from "./paddingStyles";
+import { uiFieldPaddingLarge, uiMultilineFieldPadding } from "./paddingStyles";
 
-/** Padding and text size of a text box: compact, large beside a button, or a big total. */
-export type FieldSize = "default" | "large" | "total";
+/** Padding and text size of a compact, multiline, large or total text box. */
+export type FieldSize = "default" | "multiline" | "large" | "total";
 
 /**
  * Width of a text box: the full width of its place, the narrow box for a short value, the space
@@ -28,7 +29,6 @@ export type FieldWidth = "full" | "narrow" | "fill" | "auto";
 interface FieldControlOptions {
   editable: boolean;
   invalid?: boolean;
-  resize?: "none";
   size?: FieldSize;
   width?: FieldWidth;
 }
@@ -38,8 +38,13 @@ type FieldColourOptions = Pick<FieldControlOptions, "editable" | "invalid">;
 /** Takes the space left beside a button in a row, and may shrink below its own content. */
 export const uiFillWidth = "min-w-0 flex-1";
 
+/** Reserve the end of a numeric input for a short measurement unit. */
+export const uiFieldUnitEndPadding = "pr-10";
+export const uiFieldUnit = `pointer-events-none absolute inset-y-0 right-2 flex items-center ${uiTextSizeSmall} ${colourAmberPlain}`;
+
 const fieldSizeClass: Record<FieldSize, string> = {
   default: `border px-2 py-1 ${uiTextSizeBody}`,
+  multiline: `border ${uiMultilineFieldPadding} ${uiTextSizeBody} resize-none`,
   large: `border ${uiFieldPaddingLarge} ${uiTextSizeBody}`,
   total: `border px-2 lg:px-3 py-1.5 lg:py-2 text-center ${uiTextSizeNumber} ${uiWeightStrong}`,
 };
@@ -47,6 +52,7 @@ const fieldSizeClass: Record<FieldSize, string> = {
 /** The width each size takes when the caller names none. */
 const fieldDefaultWidth: Record<FieldSize, FieldWidth> = {
   default: "full",
+  multiline: "full",
   large: "auto",
   total: "full",
 };
@@ -84,18 +90,10 @@ export function fieldColourClass({ editable, invalid = false }: FieldColourOptio
 export function fieldControlClass({
   editable,
   invalid = false,
-  resize,
   size = "default",
   width = fieldDefaultWidth[size],
 }: FieldControlOptions) {
-  return [
-    fieldWidthClass[width],
-    fieldSizeClass[size],
-    fieldColourClass({ editable, invalid }),
-    resize === "none" ? "resize-none" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  return `${fieldWidthClass[width]} ${fieldSizeClass[size]} ${fieldColourClass({ editable, invalid })}`;
 }
 
 export type CounterFieldSize = "xs" | "sm" | "md";

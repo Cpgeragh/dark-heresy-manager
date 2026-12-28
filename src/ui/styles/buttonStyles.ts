@@ -21,7 +21,6 @@ import {
   colourRowFocusWithinSurface,
   colourRowHoverSurface,
   colourTextBody,
-  colourTextMuted,
   colourTextPlaceholder,
 } from "./colourTokens";
 import { uiBorderThick } from "./borderStyles";
@@ -63,7 +62,7 @@ export const uiRowLinkFeedback = `${colourRowHoverSurface} ${colourRowFocusSurfa
 /** The feedback of a row whose link is an overlay: the card overlay feedback, plus a fill while the link has keyboard focus. */
 export const uiRowOverlayLinkFeedback = `${uiCardOverlayLinkFeedback} ${colourRowFocusWithinSurface}`;
 
-export const uiDismissButton = `inline-flex items-center justify-center ${colourTextMuted} ${colourHoverTextPrimary} transition ${uiPressFeedback()} ${uiFocusRing}`;
+export const uiDismissButton = `inline-flex items-center justify-center ${colourHeadingAccent} ${colourHoverAccentTint} transition ${uiPressFeedback()} ${uiFocusRing}`;
 
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
@@ -129,11 +128,13 @@ export const uiIconButtonLink = `${uiIconButton} ${uiIconButtonBorderless} ${col
 export const uiInfoButton = `${uiIconButtonCompact} !border-transparent ${colourHoverAccentTint} ${uiPressFeedback()} -m-[5px] [&>svg]:stroke-[2.625]`;
 
 /**
- * A screen's main Add or View button: 44px square, with its outline drawn as four corner brackets
- * (`primary-action-corners` in `index.css`), a larger icon with a small red glow, and a faint red
- * tint behind the icon on hover.
+ * A primary action with four corner brackets (`primary-action-corners` in `index.css`),
+ * a glowing red icon and a faint red tint on hover. The compact size fits within sections.
  */
-export const uiPrimaryActionButton = `primary-action-corners relative h-11 w-11 !border-transparent after:transition-colors enabled:hover:!bg-transparent enabled:hover:before:opacity-100 ${colourPrimaryActionHoverTint} ${colourPrimaryActionIconGlow}`;
+const primaryActionButton = `primary-action-corners relative !border-transparent after:transition-colors enabled:hover:!bg-transparent enabled:hover:before:opacity-100 ${colourPrimaryActionHoverTint} ${colourPrimaryActionIconGlow}`;
+export const uiPrimaryActionButton = `${primaryActionButton} h-11 w-11`;
+export const uiPrimaryActionButtonCompact = `${primaryActionButton} h-9 w-9`;
+export const uiPrimaryActionIconSize = { md: uiIconSize.px24, sm: uiIconSize.px21 } as const;
 
 /**
  * The plus on a portrait: a small full circle, 24px across, with a red outline and the same glowing plus

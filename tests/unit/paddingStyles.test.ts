@@ -99,6 +99,7 @@ describe("named paddings", () => {
     expect(padding.uiRowBelowFields).toBe("pt-1");
     expect(padding.uiChatColumnPadding).toBe("px-4");
     expect(padding.uiFieldPaddingLarge).toBe("px-3 lg:px-4 py-2 lg:py-2.5");
+    expect(padding.uiFieldGroupBeforeDivider).toBe("pb-1");
     expect(padding.uiPageGutter).toBe("px-4 lg:px-6");
     expect(padding.uiChipControlPadding).toBe("px-2.5 py-1 lg:px-3 lg:py-1.5");
     expect(padding.uiInsetY).toBe("py-2");

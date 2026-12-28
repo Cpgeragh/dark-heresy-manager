@@ -1,11 +1,12 @@
 // src/pages/CharacterSheet/AppearanceTraitPicker.tsx
 
 import { useState } from "react";
+import { APPEARANCE_OTHER } from "../../data/reference/appearanceData";
 import { PickerCard } from "../../ui/pickers/PickerCard";
-import { Button } from "../../ui/buttons/Button";
-import { editableInputClass, uiButtonRow, uiUnderLabel } from "../../ui/styles/editableStyles";
-import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
-import { FormLabel } from "../../ui/forms/FormLabel";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
+import { AppearanceValueForm } from "./AppearanceValueForm";
+
+const ANY_SUFFIX = " (any)";
 
 function qualifierOf(base: string, value?: string): string {
   const prefix = `${base} (`;
@@ -16,67 +17,44 @@ function qualifierOf(base: string, value?: string): string {
 export function AppearanceTraitPicker({
   title,
   options,
+  alphabetical = true,
   selected,
   onSelect,
   onClose,
 }: {
   title: string;
   options: readonly string[];
+  alphabetical?: boolean;
   selected?: string;
   onSelect: (value: string) => void;
   onClose: () => void;
 }) {
-  const [qualifying, setQualifying] = useState<string | null>(null);
+  const selectedPreset = options.find(
+    (option) =>
+      option === selected ||
+      (option.endsWith(ANY_SUFFIX) && qualifierOf(option.slice(0, -ANY_SUFFIX.length), selected))
+  );
+  const selectedOption = selectedPreset ?? (selected ? APPEARANCE_OTHER : undefined);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [customName, setCustomName] = useState(
+    selectedOption === APPEARANCE_OTHER ? (selected ?? "") : ""
+  );
   const [qualifier, setQualifier] = useState("");
 
-  const sorted = [...options].sort((a, b) => a.localeCompare(b));
-
-  if (qualifying) {
-    const base = qualifying.replace(" (any)", "");
+  if (editing) {
+    const isOther = editing === APPEARANCE_OTHER;
     return (
-      <PickerModal
-        title={base}
-        query=""
-        onQueryChange={() => undefined}
-        onClose={() => setQualifying(null)}
-        hideSearch
-        isEmpty={false}
-        footer={
-          <div className={uiButtonRow}>
-            <Button variant="neutral" size="sm" onClick={() => setQualifying(null)}>
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              type="button"
-              onClick={() =>
-                onSelect(qualifier.trim() ? `${base} (${qualifier.trim()})` : qualifying)
-              }
-              className="flex-1"
-            >
-              Use This
-            </Button>
-          </div>
-        }
-      >
-        <PickerBody>
-          <div>
-            <FormLabel htmlFor="appearance-qualifier">Colour</FormLabel>
-            <input
-              id="appearance-qualifier"
-              type="text"
-              autoFocus
-              value={qualifier}
-              onChange={(e) => setQualifier(e.target.value)}
-              placeholder="e.g. Blue"
-              className={`${editableInputClass(true)} ${uiUnderLabel}`}
-              autoComplete="off"
-            />
-          </div>
-        </PickerBody>
-      </PickerModal>
+      <AppearanceValueForm
+        qualifierFor={isOther ? undefined : editing.slice(0, -ANY_SUFFIX.length)}
+        value={isOther ? customName : qualifier}
+        onChange={isOther ? setCustomName : setQualifier}
+        onSelect={onSelect}
+        onClose={() => setEditing(null)}
+      />
     );
   }
+
+  const presets = alphabetical ? [...options].sort((a, b) => a.localeCompare(b)) : options;
 
   return (
     <PickerModal
@@ -88,28 +66,26 @@ export function AppearanceTraitPicker({
       isEmpty={false}
     >
       <PickerList>
-        {sorted.map((option) => {
-          const isAny = option.endsWith("(any)");
-          const base = option.replace(" (any)", "");
-          const rowSelected = isAny
-            ? selected === option || qualifierOf(base, selected) !== ""
-            : selected === option;
-          return (
-            <PickerCard
-              key={option}
-              name={option}
-              selected={rowSelected}
-              onSelect={() => {
-                if (!isAny) {
-                  onSelect(option);
-                  return;
-                }
-                setQualifier(qualifierOf(base, selected));
-                setQualifying(option);
-              }}
-            />
-          );
-        })}
+        {presets.map((option) => (
+          <PickerCard
+            key={option}
+            name={option}
+            selected={selectedOption === option}
+            onSelect={() => {
+              if (!option.endsWith(ANY_SUFFIX)) {
+                onSelect(option);
+                return;
+              }
+              setQualifier(qualifierOf(option.slice(0, -ANY_SUFFIX.length), selected));
+              setEditing(option);
+            }}
+          />
+        ))}
+        <PickerCard
+          name={APPEARANCE_OTHER}
+          selected={selectedOption === APPEARANCE_OTHER}
+          onSelect={() => setEditing(APPEARANCE_OTHER)}
+        />
       </PickerList>
     </PickerModal>
   );

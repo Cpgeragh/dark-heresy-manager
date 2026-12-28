@@ -1,6 +1,6 @@
 // src/components/FormField.tsx
 
-import { useCallback } from "react";
+import { useCallback, type InputHTMLAttributes } from "react";
 import { uiTextError, uiUnderLabel } from "../ui/styles/editableStyles";
 import { FormLabel } from "../ui/forms/FormLabel";
 import { colourMetadataLabelText } from "../ui/styles/colourTokens";
@@ -10,11 +10,18 @@ import { useDebouncedDraft } from "../hooks/useDebouncedDraft";
 import { uiTextSizeTiny } from "../ui/styles/textSizeStyles";
 
 interface FormFieldProps {
+  id?: string;
   label: string;
+  ariaLabel?: string;
   value: string;
   onChange: (value: string) => void;
   editable?: boolean;
   type?: "text" | "number" | "textarea";
+  inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
+  min?: number;
+  max?: number;
+  step?: number;
+  supportingText?: string;
   placeholder?: string;
   description?: string;
   rows?: number;
@@ -33,11 +40,18 @@ interface FormFieldProps {
 }
 
 export function FormField({
+  id,
   label,
+  ariaLabel = label,
   value,
   onChange,
   editable = true,
   type = "text",
+  inputMode,
+  min,
+  max,
+  step,
+  supportingText,
   placeholder,
   description,
   rows = 3,
@@ -55,10 +69,10 @@ export function FormField({
   const controlClass = fieldControlClass({
     editable,
     invalid: hasError,
-    resize: type === "textarea" ? "none" : undefined,
+    size: type === "textarea" ? "multiline" : "default",
   });
 
-  const inputId = `field-${label.toLowerCase().replace(/\s+/g, "-")}`;
+  const inputId = id ?? `field-${label.toLowerCase().replace(/\s+/g, "-")}`;
 
   const { draft, updateDraft, flush } = useDebouncedDraft(value, onChange, debounceMs);
 
@@ -80,7 +94,12 @@ export function FormField({
 
   return (
     <div className={`flex flex-col ${className}`}>
-      <FormLabel htmlFor={inputId} required={required} className={uiFieldLabelGap}>
+      <FormLabel
+        htmlFor={inputId}
+        required={required}
+        supportingText={supportingText}
+        className={uiFieldLabelGap}
+      >
         {label}
       </FormLabel>
 
@@ -99,7 +118,7 @@ export function FormField({
           required={required}
           autoFocus={autoFocus}
           autoCapitalize={autoCapitalize}
-          aria-label={label}
+          aria-label={ariaLabel}
           aria-describedby={
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined
           }
@@ -113,6 +132,10 @@ export function FormField({
           autoComplete="off"
           disabled={!editable}
           type={type}
+          inputMode={inputMode}
+          min={min}
+          max={max}
+          step={step}
           value={displayedValue}
           onChange={handleChange}
           onBlur={handleBlur}
@@ -121,7 +144,7 @@ export function FormField({
           required={required}
           autoFocus={autoFocus}
           autoCapitalize={autoCapitalize}
-          aria-label={label}
+          aria-label={ariaLabel}
           aria-describedby={
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined
           }

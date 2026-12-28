@@ -3,7 +3,7 @@ import { PickerCard } from "../../ui/pickers/PickerCard";
 import { CAREER_LIST, type CareerData, type CareerRankData } from "shared-rules";
 import type { HomeworldData } from "../../data/reference/homeworldData";
 import { Chip } from "../../ui/chips/Chip";
-import { InfoSection, InfoTextSection } from "../../ui/InfoSection";
+import { InfoListSection, InfoSection, InfoTextSection } from "../../ui/InfoSection";
 import {
   uiTextBody,
   uiTextDescription,
@@ -20,6 +20,29 @@ import { uiLineParagraph } from "../../ui/styles/typographyStyles";
 import { uiLineIndent } from "../../ui/styles/paddingStyles";
 import { uiSpaceBelowTight } from "../../ui/styles/marginStyles";
 import { uiAccentBar } from "../../ui/styles/borderStyles";
+
+/** Split the reference's comma-separated entries while keeping choices and parenthetical notes together. */
+function splitStartingBenefits(text: string): string[] {
+  const items: string[] = [];
+  let start = 0;
+  let parentheses = 0;
+
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index];
+    if (character === "(") {
+      parentheses++;
+    } else if (character === ")") {
+      parentheses--;
+    } else if (character === "," && parentheses === 0) {
+      items.push(text.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+
+  const last = text.slice(start).trim().replace(/\.$/, "");
+  if (last) items.push(items.length ? last.replace(/^and\s+/i, "") : last);
+  return items;
+}
 
 export function CareerInfoContent({
   career,
@@ -47,13 +70,22 @@ export function CareerInfoContent({
         <InfoTextSection heading="Requirements" text={career.requirements.join(" ")} />
       )}
 
-      {homeworldCareer && (
-        <InfoTextSection heading={homeworldCareer.name} text={homeworldCareer.description} />
+      {homeworld && homeworldCareer && (
+        <InfoTextSection
+          heading={`${homeworld.name} Background`}
+          text={homeworldCareer.description}
+        />
       )}
 
-      <InfoTextSection heading="Starting Skills" text={career.startingSkills} />
-      <InfoTextSection heading="Starting Talents" text={career.startingTalents} />
-      <InfoTextSection heading="Starting Gear" text={career.startingGear} />
+      <InfoListSection
+        heading="Starting Skills"
+        items={splitStartingBenefits(career.startingSkills)}
+      />
+      <InfoListSection
+        heading="Starting Talents"
+        items={splitStartingBenefits(career.startingTalents)}
+      />
+      <InfoListSection heading="Starting Gear" items={splitStartingBenefits(career.startingGear)} />
 
       {career.startingPsychicPowers && (
         <InfoTextSection heading="Starting Psychic Powers" text={career.startingPsychicPowers} />

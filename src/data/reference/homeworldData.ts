@@ -20,7 +20,7 @@ export interface HomeworldCareer {
 
 export interface HomeworldSkill {
   name: string;
-  rule: string;
+  rule?: string;
 }
 
 export interface HomeworldSection {
@@ -48,7 +48,7 @@ export const HOMEWORLD_LIST: readonly HomeworldData[] = [
     roll: "01–15",
     description:
       "Feral worlders are born to worlds trapped in a state of barbarism. They are natural survivors, and are commonly big, strong and tough. Feral worlders make for characters that are exceptional at physical action and combat.",
-    skills: [{ name: "Speak Language (Tribal Dialect)", rule: "Gain this skill." }],
+    skills: [{ name: "Speak Language (Tribal Dialect)" }],
     traits: [
       {
         name: "Iron Stomach",
@@ -117,7 +117,7 @@ export const HOMEWORLD_LIST: readonly HomeworldData[] = [
     roll: "16–35",
     description:
       "Hivers are the products of vast a crowded hive cities. They are fast talking, quick thinking individuals accustomed to looking out for themselves—perfect if you want to play a roguish character who lives by their wits.",
-    skills: [{ name: "Speak Language (Hive Dialect)", rule: "Gain this skill." }],
+    skills: [{ name: "Speak Language (Hive Dialect)" }],
     traits: [
       {
         name: "Accustomed to Crowds",
@@ -278,7 +278,7 @@ export const HOMEWORLD_LIST: readonly HomeworldData[] = [
     roll: "56–65",
     description:
       "Born from the bloodlines of human star travellers, voiders have lived most of their lives in space within the metallic bastions of great vessels. Uncommonly lucky and strong willed, they are perfect if you want to play a psyker or risk-taking adventurer.",
-    skills: [{ name: "Speak Language (Ship Dialect)", rule: "Gain this skill." }],
+    skills: [{ name: "Speak Language (Ship Dialect)" }],
     traits: [
       {
         name: "Charmed",
@@ -427,9 +427,9 @@ export const HOMEWORLD_LIST: readonly HomeworldData[] = [
     description:
       "Progena are orphans of Imperial servants trained in mind, body and spirit from birth. They make for superior warriors and knowledgeable leaders, if lacking in experience of life’s more sordid side.",
     skills: [
-      { name: "Literacy", rule: "Gain this skill." },
-      { name: "Speak Language (High Gothic)", rule: "Gain this skill." },
-      { name: "Speak Language (Low Gothic)", rule: "Gain this skill." },
+      { name: "Literacy" },
+      { name: "Speak Language (High Gothic)" },
+      { name: "Speak Language (Low Gothic)" },
     ],
     traits: [
       {
@@ -506,9 +506,9 @@ export const HOMEWORLD_LIST: readonly HomeworldData[] = [
     description:
       "Nobles are privileged individuals, raised in wealth and steeped in tradition and etiquette. They are ideally suited for those who prefer charm and guile over brute force. Nobles make superb spies, diplomats and assassins.",
     skills: [
-      { name: "Literacy", rule: "Gain this skill." },
-      { name: "Speak Language (High Gothic)", rule: "Gain this skill." },
-      { name: "Speak Language (Low Gothic)", rule: "Gain this skill." },
+      { name: "Literacy" },
+      { name: "Speak Language (High Gothic)" },
+      { name: "Speak Language (Low Gothic)" },
     ],
     traits: [
       {
