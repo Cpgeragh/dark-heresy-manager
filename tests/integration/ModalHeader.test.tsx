@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 
 import { ModalHeader } from "../../src/ui/modals/ModalHeader";
 import { uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
+import { uiTextSizeModalTitle } from "../../src/ui/styles/textSizeStyles";
 import {
   uiPageGutter,
   uiPopupHeaderLineGap,
@@ -23,10 +24,11 @@ describe("ModalHeader", () => {
   it("draws the title between the page toolbar's two sides with the page's side gutter", () => {
     render(<ModalHeader title="Add Item" onClose={vi.fn()} />);
 
-    const { bar } = parts();
+    const { bar, centre } = parts();
     expect(bar).toHaveAttribute("data-title-toolbar");
     expect(bar.parentElement).toHaveClass(uiPageGutter, uiTitleBarTopPadding, uiPopupHeaderLineGap);
-    expect(screen.getByRole("heading", { level: 2, name: "Add Item" })).toBeInTheDocument();
+    expect(centre).toBe(screen.getByRole("heading", { level: 2, name: "Add Item" }));
+    expect(centre).toHaveClass(...uiTextSizeModalTitle.split(" "));
   });
 
   it("puts a Close button on the right and nothing on the left", async () => {

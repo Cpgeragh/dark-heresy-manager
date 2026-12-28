@@ -44,6 +44,7 @@ describe("named text sizes", () => {
     expect(textSizes.uiTextSizeCounterButtonSmall).toBe("text-sm sm:text-xs lg:text-sm");
     expect(textSizes.uiTextSizeCounterButtonMedium).toBe("text-lg sm:text-sm lg:text-base");
     expect(textSizes.uiTextSizeToolbarTitle).toBe("text-sm sm:text-base lg:text-lg");
+    expect(textSizes.uiTextSizeModalTitle).toBe("text-lg lg:text-[22px]");
     expect(textSizes.uiTextSizeXpSummaryLabel).toBe("text-[10px] sm:text-sm lg:text-base");
     expect(textSizes.uiTextSizeSplashTagline).toBe("text-[0.6rem]");
   });

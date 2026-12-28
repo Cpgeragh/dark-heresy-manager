@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 import { TitleToolbar } from "../../src/ui/TitleToolbar";
 import { uiDividerBottom, uiThreePartRow } from "../../src/ui/styles/editableStyles";
 import { uiTitleBarBottomPadding } from "../../src/ui/styles/paddingStyles";
+import { uiTextSizeToolbarTitle } from "../../src/ui/styles/textSizeStyles";
 
 describe("TitleToolbar", () => {
   it("draws the title between its left and right buttons", () => {
@@ -17,6 +18,7 @@ describe("TitleToolbar", () => {
     const [left, centre, right] = Array.from(heading.parentElement?.children ?? []);
     expect(left).toContainElement(screen.getByRole("button", { name: "Menu" }));
     expect(centre).toBe(heading);
+    expect(heading).toHaveClass(...uiTextSizeToolbarTitle.split(" "));
     expect(right).toContainElement(screen.getByRole("button", { name: "More" }));
   });
 

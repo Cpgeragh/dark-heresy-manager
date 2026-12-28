@@ -46,6 +46,7 @@ export function ModalHeader({
     >
       <TitleToolbar
         title={title}
+        variant="modal"
         left={closeButton ? backButton : undefined}
         right={closeButton ?? backButton}
       />
