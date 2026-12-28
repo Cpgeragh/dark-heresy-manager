@@ -858,7 +858,7 @@ Start on a character with old-style plain-text notes (a legacy fixture, `notes` 
 
 ## 18. Background
 
-Identity (Character Name, Player Name), Appearance (Age, Gender, Skin, Hair, Eyes, Height, Weight, Quirks, Detailed Appearance), and Background (Homeworld, Career, read-only Rank, Divination, Background Notes): the cascading-selection page. On mobile, Appearance and Background are a swipeable tab pair below the fixed Identity section; on desktop they sit side by side.
+Identity (Character Name, Player Name), Appearance (Age, Gender, Skin, Hair, Eyes, Height, Weight, Quirks, Detailed Appearance), and Background (Homeworld, Career, read-only Rank, Divination, Personal History): the cascading-selection page. On mobile, Appearance and Background are a swipeable tab pair below the fixed Identity section; on desktop they sit side by side.
 
 ### How to test this page
 
@@ -917,7 +917,7 @@ Trait rules that explicitly change Skill use are applied automatically.
 - [ ] Picking a career with no starting-benefit data yet (any career besides Guardsman/Adept, or Imperial Psyker which has its own separate Sanctioning screen) commits immediately with no extra screen, unchanged from before
 - [ ] Cancel out of the starting-choice screen: no career gets committed and the Career picker reopens
 - [ ] After confirming Guardsman's choices, switch to Adept, then back to Guardsman: the choice screen appears fresh each time and doesn't carry over the previous career's picks
-- [ ] **Autofill, Android:** Character Name, Player Name, Age, Height, Weight, Detailed Appearance and Background Notes, the Quirks and other picker search boxes, the colour or kind field in the Skin, Hair and Eyes follow-up, the custom Gender name field and the Mind Cleansed starting insanity field each show no autofill suggestion row above the keyboard (`BackgroundTab/index.tsx`, `FormField.tsx`, `PickerModal.tsx`, `AppearanceTraitPicker.tsx`, `GenderPicker.tsx`, `HomeworldTraitAcquisitionModal.tsx`)
+- [ ] **Autofill, Android:** Character Name, Player Name, Age, Height, Weight, Detailed Appearance and Personal History, the Quirks and other picker search boxes, the colour or kind field in the Skin, Hair and Eyes follow-up, the custom Gender name field and the Mind Cleansed starting insanity field each show no autofill suggestion row above the keyboard (`BackgroundTab/index.tsx`, `FormField.tsx`, `PickerModal.tsx`, `AppearanceTraitPicker.tsx`, `GenderPicker.tsx`, `HomeworldTraitAcquisitionModal.tsx`)
 
 ## 19. Archeotech
 
@@ -1310,7 +1310,7 @@ For each boundary, try the largest valid value and then one unit over it. For ro
 - [ ] Rapidly repeat Recovery Code rotation, account creation and device connection while the first request is pending: one rotation, account or connection operation runs; all callers receive the same result, and a failed operation can be retried
 - [ ] Launch with a brand-new anonymous identity: exactly one user document is created with onboarding incomplete; launch again as the same identity and confirm startup performs no user write and never adds or refreshes `lastSeen`
 - [ ] Open a chat whose unread count is already zero: no reset write occurs; then receive one message, open the chat and confirm one reset is written and no second reset follows the zero snapshot
-- [ ] Type continuously for several seconds in Detailed Appearance, Background Notes and a legacy plain-text Notes field: the text remains responsive locally, Firebase receives coalesced writes after pauses rather than one write per keystroke, and blur/navigation preserves the final text
+- [ ] Type continuously for several seconds in Detailed Appearance, Personal History and a legacy plain-text Notes field: the text remains responsive locally, Firebase receives coalesced writes after pauses rather than one write per keystroke, and blur/navigation preserves the final text
 - [ ] Type multi-digit Height and Weight values: no write occurs for intermediate digits, blur or Enter commits once, and focusing then blurring an unchanged value performs no write
 - [ ] Deliberately store an incorrect `experience.spent`, open the editable character and observe one server-calculated correction of only that nested field; leave the sheet open after the corrected snapshot and confirm it does not loop or write again
 - [ ] Open the same stale-XP character in two editable tabs at once: after both server recalculations settle, the Spent XP derived from stored purchases is correct, unrelated XP fields are unchanged, and Firestore records only one committed correction
@@ -1475,7 +1475,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] Rows of buttons that do not fit across a narrow phone move onto a second line instead of running off the edge, and the weapon quality and attendee Add buttons stay on the same line as their field (`uiButtonRow`)
 - [ ] The top bar, page toolbar, card and toast buttons stay side by side at the right edge and never stack, including on a narrow phone and beside a long toast message (`uiInlineRowEnd`)
 - [ ] Shared text and picker fields leave the same 10px gap below their blue labels (`uiFieldLabelGap`); compact captions, field descriptions and error text use the smaller shared gap (`uiUnderLabel`).
-- [ ] Multiline fields use 12px horizontal and 8px vertical padding at every screen size (`uiMultilineFieldPadding`). Detailed Appearance shows four lines and the placeholder “Use this space to describe your character’s appearance in more detail.” when empty. Background Notes shows three lines.
+- [ ] Multiline fields use 12px horizontal and 8px vertical padding at every screen size (`uiMultilineFieldPadding`). Detailed Appearance shows four lines and the placeholder “Use this space to describe your character’s appearance in more detail.” when empty. Personal History shows three lines and the placeholder “What shaped your character, and how did they come to serve the Inquisition?” when empty.
 - [ ] Delete on an archived custom item opens the Delete Custom Item pop-up, shows how many documents it affects or why it cannot be done, keeps Delete Permanently off until DELETE is typed and the check passes, and stays open when the delete fails (`CustomItemAdminRow.tsx`)
 - [ ] The characteristic Base box shows a red border when its value is invalid, and the not-allowed cursor when the sheet is read-only
 - [ ] The Back buttons in the Gender, Appearance trait, Implant and assigned cost screens, are grey outlined buttons that shrink slightly when pressed and show a red ring when focused (`Button`, `neutral`)

@@ -478,14 +478,14 @@ export function BackgroundTab({
         <Divider />
 
         <FormField
-          label="Background Notes"
+          label="Personal History"
           value={talents.homeworldNotes ?? ""}
           onChange={handleBackgroundNotes}
           editable={editable}
           type="textarea"
           rows={3}
           debounceMs={600}
-          placeholder="Origin story, connections, history…"
+          placeholder="What shaped your character, and how did they come to serve the Inquisition?"
         />
       </section>
     </div>

@@ -108,7 +108,7 @@ describe("BackgroundTab", () => {
 
     for (const [name, rows] of [
       ["Detailed Appearance", "4"],
-      ["Background Notes", "3"],
+      ["Personal History", "3"],
     ]) {
       for (const field of screen.getAllByRole("textbox", { name })) {
         expect(field).toHaveAttribute("rows", rows);
