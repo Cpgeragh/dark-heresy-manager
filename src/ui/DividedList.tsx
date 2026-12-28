@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { uiRowLinkFeedback, uiRowOverlayLinkFeedback } from "./styles/buttonStyles";
 import {
   uiAfterHeadingGap,
   uiDividedRowList,
   uiRoundedDividedEntry,
+  uiRoundedDividedSurface,
 } from "./styles/editableStyles";
 
 /**
@@ -16,15 +17,15 @@ export function DividedList({
   children,
   className = "",
   followsHeading = true,
-}: {
+  ...props
+}: HTMLAttributes<HTMLElement> & {
   as?: "div" | "ul";
-  children: ReactNode;
-  className?: string;
   followsHeading?: boolean;
 }) {
   return (
     <Container
       className={`${uiDividedRowList} ${followsHeading ? uiAfterHeadingGap : ""} ${className}`.trim()}
+      {...props}
     >
       {children}
     </Container>
@@ -40,18 +41,22 @@ export function DividedListRow({
   children,
   className = "",
   overlayLink = false,
+  padded = true,
   to,
 }: {
   as?: "div" | "article" | "li" | "section";
   children: ReactNode;
   className?: string;
   overlayLink?: boolean;
+  /** Turn the row padding off when its contents have their own padded card header and body. */
+  padded?: boolean;
   to?: LinkProps["to"];
 }) {
+  const rowStyle = padded ? uiRoundedDividedEntry : uiRoundedDividedSurface;
   if (to === undefined) {
     return (
       <Row
-        className={`${uiRoundedDividedEntry} ${overlayLink ? uiRowOverlayLinkFeedback : ""} ${className}`.trim()}
+        className={`${rowStyle} ${overlayLink ? uiRowOverlayLinkFeedback : ""} ${className}`.trim()}
       >
         {children}
       </Row>
@@ -59,7 +64,7 @@ export function DividedListRow({
   }
 
   return (
-    <Link to={to} className={`${uiRoundedDividedEntry} ${uiRowLinkFeedback} ${className}`.trim()}>
+    <Link to={to} className={`${rowStyle} ${uiRowLinkFeedback} ${className}`.trim()}>
       {children}
     </Link>
   );

@@ -2,13 +2,9 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { AlternateRankSelection, TalentEntry } from "../../types/Character";
 import { makeCurrentRankPurchase, type TalentData } from "shared-rules";
 import type { TraitData } from "../../data/reference/traitData";
-import {
-  editableInputClass,
-  uiTextPlaceholder,
-  uiStackBody,
-  uiTextErrorLine,
-} from "../../ui/styles/editableStyles";
-import { Button } from "../../ui/buttons/Button";
+import { uiTextPlaceholder, uiTextErrorLine } from "../../ui/styles/editableStyles";
+import { CustomFormShell } from "../../ui/forms/CustomFormShell";
+import { FormField } from "../../components/FormField";
 import { Chip } from "../../ui/chips/Chip";
 import { EntryDetailLine } from "../../ui/EntryDetailLine";
 import { recordComponentRender } from "../../performance/performanceMetrics";
@@ -21,7 +17,6 @@ import {
 } from "../experience/talentAdvanceCosts";
 import type { CampaignCustomItem } from "../../types/CustomItems";
 import {
-  PickerBody,
   PickerCustomAction,
   PickerEmptyMessage,
   PickerList,
@@ -606,86 +601,67 @@ export function TalentPickerModal({
 
   if (picked && talentData && !choicePickerUnavailable) {
     return (
-      <PickerModal
+      <CustomFormShell
         title={detailChoice?.detailLabel ?? talentData.specialisationLabel ?? "Specialisation"}
-        query=""
-        onQueryChange={() => undefined}
         onClose={resetPicked}
         suspended={suspended}
-        isEmpty={false}
-        hideSearch
         maxWidth={uiWidthMedium}
         scrollPositionRef={detailScrollPositionRef}
+        canSubmit={canAdd}
+        submitLabel={`Add ${picked.name}`}
+        onSubmit={handleSpecAdd}
+        showRequiredNote={false}
       >
-        <PickerBody>
-          <div className={uiStackBody}>
-            {choiceOptions.length > 0 && !detailChoice ? (
-              <PickerField
-                id="talent-choice-picker"
-                ariaLabel={talentData.specialisationLabel ?? "Choice"}
-                placeholder={`${talentData.specialisationLabel ?? "Choice"}…`}
-                onClick={() => setShowChoicePicker(true)}
-              />
-            ) : isNumeric ? (
-              <>
-                <input
-                  type={traitData?.positiveIntegerInput ? "text" : "number"}
-                  inputMode="numeric"
-                  value={specialisation}
-                  onChange={(event) => {
-                    const next = event.target.value;
-                    if (traitData?.positiveIntegerInput) {
-                      setSpecialisation(sanitizePositiveIntegerInput(next));
-                    } else if (/^\d*$/.test(next)) {
-                      setSpecialisation(next);
-                    }
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" && canAdd) handleSpecAdd();
-                  }}
-                  min={talentData.specialisationMin}
-                  max={talentData.specialisationMax}
-                  step={1}
-                  placeholder={
-                    traitData?.specialisationPlaceholder ??
-                    talentData.specialisationLabel ??
-                    "Value…"
-                  }
-                  className={editableInputClass(true)}
-                  autoComplete="off"
-                />
-                {!traitData?.hideSpecialisationHelp && (
-                  <p className={`${uiTextSizeSmall} ${uiTextPlaceholder}`}>
-                    {talentData.specialisationMax !== undefined
-                      ? `Whole number ${talentData.specialisationMin}–${talentData.specialisationMax}.`
-                      : `Whole number, ${talentData.specialisationMin} or higher.`}
-                  </p>
-                )}
-              </>
-            ) : (
-              <input
-                type="text"
-                value={specialisation}
-                onChange={(event) => setSpecialisation(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && canAdd) handleSpecAdd();
-                }}
-                placeholder={`Enter ${(
-                  detailChoice?.detailLabel ??
-                  talentData.specialisationLabel ??
-                  "specialisation"
-                ).toLocaleLowerCase()}…`}
-                className={editableInputClass(true)}
-                autoComplete="off"
-              />
+        {choiceOptions.length > 0 && !detailChoice ? (
+          <PickerField
+            id="talent-choice-picker"
+            ariaLabel={talentData.specialisationLabel ?? "Choice"}
+            placeholder={`${talentData.specialisationLabel ?? "Choice"}…`}
+            onClick={() => setShowChoicePicker(true)}
+          />
+        ) : isNumeric ? (
+          <>
+            <FormField
+              label={detailChoice?.detailLabel ?? talentData.specialisationLabel ?? "Value"}
+              type={traitData?.positiveIntegerInput ? "text" : "number"}
+              inputMode="numeric"
+              value={specialisation}
+              onChange={(next) => {
+                if (traitData?.positiveIntegerInput) {
+                  setSpecialisation(sanitizePositiveIntegerInput(next));
+                } else if (/^\d*$/.test(next)) {
+                  setSpecialisation(next);
+                }
+              }}
+              min={talentData.specialisationMin}
+              max={talentData.specialisationMax}
+              step={1}
+              placeholder={
+                traitData?.specialisationPlaceholder ?? talentData.specialisationLabel ?? "Value…"
+              }
+            />
+            {!traitData?.hideSpecialisationHelp && (
+              <p className={`${uiTextSizeSmall} ${uiTextPlaceholder}`}>
+                {talentData.specialisationMax !== undefined
+                  ? `Whole number ${talentData.specialisationMin}–${talentData.specialisationMax}.`
+                  : `Whole number, ${talentData.specialisationMin} or higher.`}
+              </p>
             )}
-            {duplicateChoice && <p className={uiTextErrorLine}>That choice is already owned.</p>}
-            <Button fullWidth onClick={handleSpecAdd} disabled={!canAdd}>
-              Add {picked.name}
-            </Button>
-          </div>
-        </PickerBody>
-      </PickerModal>
+          </>
+        ) : (
+          <FormField
+            label={detailChoice?.detailLabel ?? talentData.specialisationLabel ?? "Specialisation"}
+            value={specialisation}
+            onChange={setSpecialisation}
+            placeholder={`Enter ${(
+              detailChoice?.detailLabel ??
+              talentData.specialisationLabel ??
+              "specialisation"
+            ).toLocaleLowerCase()}…`}
+          />
+        )}
+        {duplicateChoice && <p className={uiTextErrorLine}>That choice is already owned.</p>}
+      </CustomFormShell>
     );
   }
 

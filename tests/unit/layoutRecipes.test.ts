@@ -247,11 +247,38 @@ describe("shared layout recipes", () => {
       "src/pages/Settings.tsx",
       "src/pages/Dashboard.tsx",
       "src/pages/CampaignOverview/PartySection.tsx",
+      "src/pages/CharacterSheet/AppearanceValueForm.tsx",
     ]) {
       const text = readFileSync(join(__dirname, "../..", file), "utf8");
       expect(text, file).toContain("<CustomFormShell");
       expect(text, file).toContain("<FormField");
     }
+  });
+
+  it("uses one appearance picker for Gender and one custom form for all Appearance fields", () => {
+    const text = readFileSync(
+      join(__dirname, "../../src/pages/CharacterSheet/GenderPicker.tsx"),
+      "utf8"
+    );
+    expect(text).toContain("<AppearanceTraitPicker");
+    for (const file of ["AppearanceTraitPicker.tsx", "QuirkPicker.tsx"]) {
+      const source = readFileSync(join(__dirname, "../../src/pages/CharacterSheet", file), "utf8");
+      expect(source, file).toContain("<AppearanceValueForm");
+    }
+  });
+
+  it("centralises form footers and picker form fields in the shared form shell", () => {
+    const offenders = sourceFiles(join(__dirname, "../../src")).filter((file) => {
+      if (file.endsWith(join("ui", "forms", "CustomFormShell.tsx"))) return false;
+      const source = readFileSync(file, "utf8");
+      return (
+        /<CustomFormFooter\b/.test(source) ||
+        [...source.matchAll(/<PickerBody\b[\s\S]*?<\/PickerBody>/g)].some(([body]) =>
+          /<(?:input|textarea|FormField)\b/.test(body)
+        )
+      );
+    });
+    expect(offenders).toEqual([]);
   });
 
   it("builds a form footer button only in the shared form footer", () => {
@@ -331,16 +358,13 @@ describe("shared layout recipes", () => {
       "mechanics/insanity/InsanityDisorderPicker.tsx",
       "pages/CampaignOverview/AttendeePicker.tsx",
       "pages/CharacterSheet/AdminTab.tsx",
-      "pages/CharacterSheet/AppearanceTraitPicker.tsx",
       "pages/CharacterSheet/ArcheotechTab/CustomArcheotechForm.tsx",
       "pages/CharacterSheet/ArmourTab/ArmourPicker.tsx",
       "pages/CharacterSheet/ArmourTab/ForceFieldPicker.tsx",
       "pages/CharacterSheet/CareerStartingChoiceModal.tsx",
       "pages/CharacterSheet/CharacterKebabContent.tsx",
       "pages/CharacterSheet/CyberneticsTab/ImplantPicker.tsx",
-      "pages/CharacterSheet/GenderPicker.tsx",
       "pages/CharacterSheet/NotesTab.tsx",
-      "pages/CharacterSheet/PsychicTab/CustomPowerForm.tsx",
       "pages/CharacterSheet/PsychicTab/PowerPicker.tsx",
       "pages/CharacterSheet/weapons/AmmoPicker.tsx",
       "pages/CharacterSheet/weapons/GrenadeCard.tsx",
@@ -352,7 +376,6 @@ describe("shared layout recipes", () => {
       "pages/CharacterSheet/weapons/ShieldCard.tsx",
       "pages/CharacterSheet/weapons/weaponShared.tsx",
       "pages/Settings.tsx",
-      "ui/pickers/AssignedItemMetaScreen.tsx",
     ]) {
       expect(readFileSync(join(__dirname, "../../src", file), "utf8"), file).toContain(
         "uiButtonRow"
@@ -424,7 +447,6 @@ describe("shared layout recipes", () => {
       "src/ui/pickers/PickerModal.tsx",
       "src/components/SectionDrawer.tsx",
       "src/pages/Onboarding.tsx",
-      "src/pages/CharacterSheet/BackgroundTab/CompleteBackgroundSetupModal.tsx",
     ]) {
       const text = readFileSync(join(__dirname, "../..", file), "utf8");
       expect(text, file).toContain("uiPanelEdgePadding");

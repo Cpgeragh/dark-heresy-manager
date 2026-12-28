@@ -21,7 +21,6 @@ import {
 } from "../../mechanics/experience/xpTransactions";
 import {
   uiChipRow,
-  editableInputClass,
   uiInfoModalWrapper,
   uiCardTitle,
   uiTextBody,
@@ -51,10 +50,7 @@ import { SectionHeader } from "../../ui/SectionHeader";
 import { DividedList, DividedListRow } from "../../ui/DividedList";
 import { Chip } from "../../ui/chips/Chip";
 import { Button } from "../../ui/buttons/Button";
-import { ModalShell } from "../../ui/modals/ModalShell";
-import { ModalHeader } from "../../ui/modals/ModalHeader";
-import { FormLabel } from "../../ui/forms/FormLabel";
-import { RequiredFieldsNote } from "../../ui/forms/CustomFormFooter";
+import { FormField } from "../../components/FormField";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { InfoModal } from "../../components/InfoModal";
 import { AccordionCard } from "../../ui/AccordionCard";
@@ -96,7 +92,7 @@ import {
 } from "../../ui/styles/textSizeStyles";
 import { EmptyListMessage } from "../../ui/EmptyListMessage";
 import { uiCapsLabel, uiWeightStrong } from "../../ui/styles/typographyStyles";
-import { uiPanelBodyPadding, uiSummaryCellPadding } from "../../ui/styles/paddingStyles";
+import { uiSummaryCellPadding } from "../../ui/styles/paddingStyles";
 import { uiButtonSizes } from "../../ui/styles/buttonStyles";
 import { uiSpaceBelowTight } from "../../ui/styles/marginStyles";
 import { uiGapPair } from "../../ui/styles/gapStyles";
@@ -247,92 +243,59 @@ function XpTransactionModal({
   };
 
   return (
-    <ModalShell ariaLabel={title} onClose={onClose} className={`${uiWidthSmall} overflow-y-auto`}>
-      <ModalHeader title={modalTitle} onClose={onClose} />
-      <div className={`${uiStackBody} ${uiPanelBodyPadding}`}>
-        {!isSpend && (
-          <p className={`${uiTextSizeBody} ${uiTextBody}`}>
-            {isRemove
-              ? "Correct excess awarded XP. This decreases Total XP without changing Spent XP."
-              : "Award XP to the character. This increases Total XP without changing Spent XP."}
-          </p>
-        )}
+    <CustomFormShell
+      title={title}
+      headerTitle={modalTitle}
+      onClose={onClose}
+      maxWidth={uiWidthSmall}
+      canSubmit={validAmount}
+      submitLabel={
+        isChangingRankUpCost ? "Confirm Change" : isSpend ? "Confirm Spend" : `Confirm ${title}`
+      }
+      submitVariant={isSpend ? "primary" : isRemove ? "warningOutline" : "successOutline"}
+      onSubmit={submit}
+      saving={saving}
+    >
+      {!isSpend && (
+        <p className={`${uiTextSizeBody} ${uiTextBody}`}>
+          {isRemove
+            ? "Correct excess awarded XP. This decreases Total XP without changing Spent XP."
+            : "Award XP to the character. This increases Total XP without changing Spent XP."}
+        </p>
+      )}
 
-        <div className={`block ${uiStackField}`}>
-          <FormLabel htmlFor={`${action}-xp-amount`} required>
-            Amount
-          </FormLabel>
-          <input
-            id={`${action}-xp-amount`}
-            type="text"
-            inputMode="numeric"
-            name={`${action}-xp-amount`}
-            value={amountDraft}
-            onChange={(event) => {
-              if (/^\d*$/.test(event.target.value)) setAmountDraft(event.target.value);
-            }}
-            className={editableInputClass(true)}
-            aria-label={`${title} amount`}
-            required
-            autoComplete="off"
-          />
-        </div>
+      <FormField
+        id={`${action}-xp-amount`}
+        label="Amount"
+        ariaLabel={`${title} amount`}
+        inputMode="numeric"
+        value={amountDraft}
+        onChange={(value) => {
+          if (/^\d*$/.test(value)) setAmountDraft(value);
+        }}
+        required
+      />
 
-        <div className={`block ${uiStackField}`}>
-          <FormLabel htmlFor={`${action}-xp-reason`} required>
-            Reason
-          </FormLabel>
-          <input
-            id={`${action}-xp-reason`}
-            type="text"
-            name={`${action}-xp-reason`}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            placeholder={
-              isSpend
-                ? "e.g. Elite advance"
-                : isRemove
-                  ? "e.g. Accidental award"
-                  : "e.g. Session award"
-            }
-            className={editableInputClass(true)}
-            aria-label={`${title} reason`}
-            required
-            autoComplete="off"
-          />
-        </div>
+      <FormField
+        id={`${action}-xp-reason`}
+        label="Reason"
+        ariaLabel={`${title} reason`}
+        value={reason}
+        onChange={setReason}
+        placeholder={
+          isSpend ? "e.g. Elite advance" : isRemove ? "e.g. Accidental award" : "e.g. Session award"
+        }
+        required
+      />
 
-        {(isSpend || isRemove) && amountDraft !== "" && amount > availableForAction && (
-          <p className={uiTextErrorLineBody} role="alert">
-            {isRemove
-              ? `Only ${remaining} unspent XP can be removed.`
-              : `Only ${availableForAction} XP is available for this cost.`}
-          </p>
-        )}
-
-        <div className={uiStackList}>
-          <RequiredFieldsNote />
-          <div className={uiTwoColumnGrid}>
-            <Button
-              variant={isSpend ? "primary" : isRemove ? "warningOutline" : "successOutline"}
-              onClick={submit}
-              disabled={!validAmount}
-              loading={saving}
-              loadingLabel="Saving"
-            >
-              {isChangingRankUpCost
-                ? "Confirm Change"
-                : isSpend
-                  ? "Confirm Spend"
-                  : `Confirm ${title}`}
-            </Button>
-            <Button variant="neutral" onClick={onClose} disabled={saving}>
-              Cancel
-            </Button>
-          </div>
-        </div>
-      </div>
-    </ModalShell>
+      {(isSpend || isRemove) && amountDraft !== "" && amount > availableForAction && (
+        <p className={uiTextErrorLineBody} role="alert">
+          {isRemove
+            ? `Only ${remaining} unspent XP can be removed.`
+            : `Only ${availableForAction} XP is available for this cost.`}
+        </p>
+      )}
+    </CustomFormShell>
   );
 }
 

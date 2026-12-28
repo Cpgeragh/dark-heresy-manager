@@ -1,4 +1,4 @@
-import { Button } from "../buttons/Button";
+import { Button, type ButtonVariant } from "../buttons/Button";
 import { colourRequiredText } from "../styles/colourTokens";
 import { RequiredMark } from "./RequiredMark";
 import { uiTwoColumnGrid, uiStackList } from "../styles/editableStyles";
@@ -16,6 +16,8 @@ export function RequiredFieldsNote() {
 interface CustomFormFooterProps {
   canSubmit: boolean;
   submitLabel: string;
+  submitVariant?: ButtonVariant;
+  cancelLabel?: string;
   onSubmit: () => unknown;
   onCancel: () => void;
   saving?: boolean;
@@ -30,6 +32,8 @@ interface CustomFormFooterProps {
 export function CustomFormFooter({
   canSubmit,
   submitLabel,
+  submitVariant = "primary",
+  cancelLabel = "Cancel",
   onSubmit,
   onCancel,
   saving = false,
@@ -44,6 +48,7 @@ export function CustomFormFooter({
       <div className={uiTwoColumnGrid}>
         <Button
           type={formId ? "submit" : "button"}
+          variant={submitVariant}
           form={formId}
           fullWidth
           onClick={formId ? undefined : onSubmit}
@@ -54,7 +59,7 @@ export function CustomFormFooter({
           {submitLabel}
         </Button>
         <Button type="button" variant="neutral" fullWidth onClick={onCancel} disabled={saving}>
-          Cancel
+          {cancelLabel}
         </Button>
       </div>
     </div>

@@ -12,9 +12,9 @@ import {
   uiPanelEdgePadding,
   uiTextPlaceholder,
   uiStackBody,
-  uiStackList,
-  uiCardHeaderPadding,
 } from "../styles/editableStyles";
+import { DividedList } from "../DividedList";
+import { PickerListContext } from "./PickerListContext";
 import { ModalHeader } from "../modals/ModalHeader";
 import { ModalShell } from "../modals/ModalShell";
 import {
@@ -31,7 +31,12 @@ import { uiCorner } from "../styles/shapeStyles";
 import { uiWidthLarge } from "../styles/widthStyles";
 import { uiTextSizeBody } from "../styles/textSizeStyles";
 import { uiWeightBold } from "../styles/typographyStyles";
-import { uiPanelBodyPadding, uiMessageBlock, uiPageGutter } from "../styles/paddingStyles";
+import {
+  uiPanelBodyPadding,
+  uiMessageBlock,
+  uiPageGutter,
+  uiPickerListPadding,
+} from "../styles/paddingStyles";
 
 import { uiPopupMaxHeight, uiPopupFixedHeight } from "../styles/sizeStyles";
 import { uiBorderLine } from "../styles/borderStyles";
@@ -41,7 +46,15 @@ export function PickerBody({ className = "", ...props }: HTMLAttributes<HTMLDivE
 
 /** The padded stack that holds a picker's rows. */
 export function PickerList({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`${uiStackList} ${uiCardHeaderPadding} ${className}`.trim()} {...props} />;
+  return (
+    <PickerListContext.Provider value>
+      <DividedList
+        followsHeading={false}
+        className={`${uiPickerListPadding} ${className}`.trim()}
+        {...props}
+      />
+    </PickerListContext.Provider>
+  );
 }
 
 /** The message a picker shows in place of its rows when nothing matches. */
@@ -80,6 +93,9 @@ export function PickerCustomAction({
 
 interface Props {
   title: string;
+  headerTitle?: ReactNode;
+  /** Mandatory flows can use the same shell without offering backdrop, Escape or header dismissal. */
+  dismissible?: boolean;
   placeholder?: string;
   query: string;
   onQueryChange: (q: string) => void;
@@ -127,6 +143,8 @@ interface Props {
  */
 export function PickerModal({
   title,
+  headerTitle,
+  dismissible = true,
   placeholder = "Search…",
   query,
   onQueryChange,
@@ -159,6 +177,8 @@ export function PickerModal({
     <ModalShell
       ariaLabel={title}
       onClose={onClose}
+      closeOnBackdrop={dismissible}
+      closeOnEscape={dismissible}
       suspended={suspended}
       viewportAware
       className={`min-h-0 ${maxWidth} flex flex-col overflow-hidden ${maxHeight}${
@@ -166,9 +186,9 @@ export function PickerModal({
       }`}
     >
       <ModalHeader
-        title={title}
-        onBack={backNavigation ? onClose : undefined}
-        onClose={backNavigation ? undefined : onClose}
+        title={headerTitle ?? title}
+        onBack={dismissible && backNavigation ? onClose : undefined}
+        onClose={dismissible && !backNavigation ? onClose : undefined}
       />
 
       {/* Search */}

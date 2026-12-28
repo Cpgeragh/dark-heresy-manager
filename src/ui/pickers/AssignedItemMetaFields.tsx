@@ -1,13 +1,8 @@
 import type { ReactNode } from "react";
 import { sanitizeMoneyInput } from "../format/moneyFormat";
 import { sanitizeWeightInput } from "../format/weightFormat";
-import {
-  editableInputClass,
-  uiTextBody,
-  uiStackField,
-  uiTextErrorLine,
-} from "../styles/editableStyles";
-import { FormLabel } from "../forms/FormLabel";
+import { uiTextBody } from "../styles/editableStyles";
+import { FormField } from "../../components/FormField";
 import { PickerField } from "./PickerField";
 import { colourTextPrimary } from "../styles/colourTokens";
 import { uiTextSizeBody } from "../styles/textSizeStyles";
@@ -59,47 +54,34 @@ export function AssignedItemMetaFields({
       </p>
 
       {requiresCost && (
-        <div className={uiStackField}>
-          <FormLabel htmlFor={costId} required>
-            Cost (Thrones)
-          </FormLabel>
-          <input
-            id={costId}
-            type="text"
-            required
-            aria-invalid={gmCost.trim() !== "" && !costValid}
-            inputMode="numeric"
-            value={gmCost}
-            onChange={(event) => setGmCost(sanitizeMoneyInput(event.target.value))}
-            placeholder={costPlaceholder}
-            className={editableInputClass(true)}
-            autoComplete="off"
-          />
-          {gmCost.trim() !== "" && !costValid && (
-            <p className={uiTextErrorLine}>
-              Must be a whole number of {minimumCost.toLocaleString("en-US")} or more.
-            </p>
-          )}
-        </div>
+        <FormField
+          id={costId}
+          label="Cost (Thrones)"
+          required
+          inputMode="numeric"
+          value={gmCost}
+          onChange={setGmCost}
+          liveTransform={sanitizeMoneyInput}
+          placeholder={costPlaceholder}
+          error={
+            gmCost.trim() !== "" && !costValid
+              ? `Must be a whole number of ${minimumCost.toLocaleString("en-US")} or more.`
+              : undefined
+          }
+        />
       )}
 
       {requiresWeight && (
-        <div className={uiStackField}>
-          <FormLabel htmlFor={weightId} required>
-            Weight (kg)
-          </FormLabel>
-          <input
-            id={weightId}
-            type="text"
-            required
-            inputMode="decimal"
-            value={gmWeight}
-            onChange={(event) => setGmWeight?.(sanitizeWeightInput(event.target.value))}
-            placeholder="e.g. 2"
-            className={editableInputClass(true)}
-            autoComplete="off"
-          />
-        </div>
+        <FormField
+          id={weightId}
+          label="Weight (kg)"
+          required
+          inputMode="decimal"
+          value={gmWeight}
+          onChange={(value) => setGmWeight?.(value)}
+          liveTransform={sanitizeWeightInput}
+          placeholder="e.g. 2"
+        />
       )}
 
       {requiresRarity && (
@@ -107,7 +89,7 @@ export function AssignedItemMetaFields({
           id={rarityId}
           label="Rarity"
           value={gmRarity}
-          placeholder="— Select availability —"
+          placeholder="Select availability"
           onClick={onOpenRarityPicker}
           required
         />

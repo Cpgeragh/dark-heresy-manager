@@ -1,7 +1,6 @@
-import { editableInputClass, uiUnderLabel } from "../../ui/styles/editableStyles";
 import { CHARACTERISTIC_LABELS, type CharacteristicModifier } from "./characteristicModifiers";
 import type { RollValues } from "./rollModifierValues";
-import { FormLabel } from "../../ui/forms/FormLabel";
+import { FormField } from "../../components/FormField";
 
 interface RollModifierFieldsProps {
   modifiers: CharacteristicModifier[];
@@ -20,22 +19,18 @@ export function RollModifierFields({
     const inputId = `${idPrefix}-${modifier.characteristic}`;
 
     return (
-      <div key={modifier.characteristic}>
-        <FormLabel htmlFor={inputId} required>
-          {CHARACTERISTIC_LABELS[modifier.characteristic]} Roll (1d10)
-        </FormLabel>
-        <input
-          id={inputId}
-          type="number"
-          min={1}
-          max={10}
-          value={rolls[modifier.characteristic] ?? ""}
-          onChange={(event) => onRollChange(modifier.characteristic, event.target.value)}
-          placeholder="Enter rolled value..."
-          className={`${editableInputClass(true)} ${uiUnderLabel}`}
-          autoComplete="off"
-        />
-      </div>
+      <FormField
+        key={modifier.characteristic}
+        id={inputId}
+        label={`${CHARACTERISTIC_LABELS[modifier.characteristic]} Roll (1d10)`}
+        type="number"
+        min={1}
+        max={10}
+        value={rolls[modifier.characteristic] ?? ""}
+        onChange={(value) => onRollChange(modifier.characteristic, value)}
+        placeholder="Enter rolled value..."
+        required
+      />
     );
   });
 }

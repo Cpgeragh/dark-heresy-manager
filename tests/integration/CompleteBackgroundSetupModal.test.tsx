@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CharacterHeader, TalentsAndTraitsBlock } from "../../src/types/Character";
 import { CompleteBackgroundSetupModal } from "../../src/pages/CharacterSheet/BackgroundTab/CompleteBackgroundSetupModal";
+import { uiRoundedDividedEntry } from "../../src/ui/styles/editableStyles";
 import { uiWidthLarge } from "../../src/ui/styles/widthStyles";
 
 function modalProps(
@@ -32,6 +33,9 @@ describe("CompleteBackgroundSetupModal", () => {
     expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Select Rank" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Select Homeworld" })).toHaveClass(
+      ...uiRoundedDividedEntry.split(" ")
+    );
 
     const complete = modalProps({
       header: { characterName: "Brother Corvus", career: "Arbitrator", rank: "Trooper" },

@@ -3,14 +3,9 @@ import type { RangedWeaponRef, MeleeWeaponRef } from "../../../data/reference/we
 import { useRef } from "react";
 import type { WeaponCraftsmanship } from "../../../types/Character";
 import type { CampaignCustomItem } from "../../../types/CustomItems";
-import { Button } from "../../../ui/buttons/Button";
 import { ToggleButton } from "../../../ui/buttons/ToggleButton";
-import {
-  PickerBody,
-  PickerCustomAction,
-  PickerList,
-  PickerModal,
-} from "../../../ui/pickers/PickerModal";
+import { PickerCustomAction, PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
+import { CustomFormShell } from "../../../ui/forms/CustomFormShell";
 import {
   uiTwoColumnGrid,
   uiTextBody,
@@ -90,56 +85,46 @@ export function IntegratedWeaponPicker({
 
   if (selected) {
     return (
-      <PickerModal
+      <CustomFormShell
         title={selected.ref.name}
-        query=""
-        onQueryChange={() => {}}
         onClose={resetPicker}
-        isEmpty={false}
-        hideSearch
-        footer={
-          <Button
-            fullWidth
-            onClick={() => {
-              if (selected.kind === "ranged") {
-                onSelectRanged(selected.ref, craftsmanship);
-              } else {
-                onSelectMelee(selected.ref, craftsmanship);
-              }
-              resetPicker();
-            }}
-          >
-            Add Weapon
-          </Button>
-        }
+        canSubmit
+        submitLabel="Add Weapon"
+        onSubmit={() => {
+          if (selected.kind === "ranged") {
+            onSelectRanged(selected.ref, craftsmanship);
+          } else {
+            onSelectMelee(selected.ref, craftsmanship);
+          }
+          resetPicker();
+        }}
+        showRequiredNote={false}
       >
-        <PickerBody>
-          <div>
-            <p className={`${uiTextSizeSmall} ${uiTextBody} ${uiSpaceBelow}`}>
-              Select weapon craftsmanship:
-            </p>
-            <div className={uiButtonRow}>
-              {CRAFTSMANSHIP_OPTIONS.map((option) => (
-                <ToggleButton
-                  key={option}
-                  selected={craftsmanship === option}
-                  selectedClassName={CRAFTSMANSHIP_STYLE[option]}
-                  size="md"
-                  className="flex-1"
-                  onClick={() => setCraftsmanship(option)}
-                >
-                  {option}
-                </ToggleButton>
-              ))}
-            </div>
+        <div>
+          <p className={`${uiTextSizeSmall} ${uiTextBody} ${uiSpaceBelow}`}>
+            Select weapon craftsmanship:
+          </p>
+          <div className={uiButtonRow}>
+            {CRAFTSMANSHIP_OPTIONS.map((option) => (
+              <ToggleButton
+                key={option}
+                selected={craftsmanship === option}
+                selectedClassName={CRAFTSMANSHIP_STYLE[option]}
+                size="md"
+                className="flex-1"
+                onClick={() => setCraftsmanship(option)}
+              >
+                {option}
+              </ToggleButton>
+            ))}
           </div>
-          <div className={uiDescriptionBox}>
-            {selected.kind === "ranged"
-              ? rangedCraftsmanshipDescription(craftsmanship)
-              : meleeCraftsmanshipDescription(craftsmanship)}
-          </div>
-        </PickerBody>
-      </PickerModal>
+        </div>
+        <div className={uiDescriptionBox}>
+          {selected.kind === "ranged"
+            ? rangedCraftsmanshipDescription(craftsmanship)
+            : meleeCraftsmanshipDescription(craftsmanship)}
+        </div>
+      </CustomFormShell>
     );
   }
 

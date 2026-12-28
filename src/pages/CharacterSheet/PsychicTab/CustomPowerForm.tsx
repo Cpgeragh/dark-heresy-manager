@@ -7,24 +7,21 @@ import {
   type PsychicDiscipline,
 } from "../../../data/reference/psychicReference";
 import type { CustomItemOrigin } from "../../../constants/customItems";
-import { Button } from "../../../ui/buttons/Button";
 import { ToggleButton } from "../../../ui/buttons/ToggleButton";
 import { Chip } from "../../../ui/chips/Chip";
 import { OriginSelector } from "../../../ui/forms/OriginSelector";
 import { FormLabel } from "../../../ui/forms/FormLabel";
 import { ItemNotesField } from "../../../ui/forms/ItemNotesField";
-import { PickerBody, PickerModal } from "../../../ui/pickers/PickerModal";
+import { CustomFormShell } from "../../../ui/forms/CustomFormShell";
+import { FormField } from "../../../components/FormField";
 import {
   uiChipRow,
   uiInlineRow,
   uiTwoColumnGrid,
   uiOptionGrid,
   editableInputClass,
-  editableTextareaClass,
   uiTextMeta,
   uiStackField,
-  uiButtonRow,
-  uiTextErrorLine,
 } from "../../../ui/styles/editableStyles";
 import { chipColours, colourToggleSelected } from "../../../ui/styles/colourTokens";
 import { disciplineColours } from "./psychicStyles";
@@ -163,208 +160,170 @@ export function CustomPowerForm({
   }
 
   return (
-    <PickerModal
+    <CustomFormShell
       title={`${initialPower ? "Edit" : "Custom"} ${target === "minor" ? "Minor" : "Major"} Power`}
-      query=""
-      onQueryChange={() => undefined}
       onClose={initialPower ? onCancel : onBack}
-      hideSearch
-      isEmpty={false}
+      onCancel={onCancel}
+      canSubmit={canAdd}
+      submitLabel={initialPower ? "Save Power" : "Add Power"}
+      onSubmit={handleAdd}
+      saving={saving}
     >
-      <PickerBody>
-        <div className={uiStackField}>
-          <FormLabel htmlFor="custom-power-name" required>
-            Name
-          </FormLabel>
-          <input
-            id="custom-power-name"
-            required
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Power name..."
-            className={editableInputClass(true)}
-            autoFocus
-            autoComplete="off"
-          />
-          {nameExists && (
-            <p className={uiTextErrorLine}>That power is already on this character.</p>
-          )}
-        </div>
+      <FormField
+        id="custom-power-name"
+        label="Name"
+        required
+        value={name}
+        onChange={setName}
+        placeholder="Power name..."
+        autoFocus
+        error={nameExists ? "That power is already on this character." : undefined}
+      />
 
-        <fieldset aria-required="true" className={uiStackField}>
-          <FormLabel as="legend" required>
-            Discipline
-          </FormLabel>
-          {target === "minor" || requiredDiscipline ? (
-            <Chip
-              colour={
-                disciplineColours[target === "minor" ? "Minor" : (requiredDiscipline ?? "")] ??
-                disciplineColours.default
-              }
-              className="w-fit"
-            >
-              {target === "minor" ? "Minor" : requiredDiscipline}
-            </Chip>
-          ) : (
-            <div className={`${uiChipRow}`}>
-              {majorDisciplines.map((d) => (
-                <ToggleButton
-                  key={d}
-                  selected={discipline === d}
-                  selectedClassName={`${chipColours[disciplineColours[d] ?? disciplineColours.default]} ${uiWeightStrong}`}
-                  size="sm"
-                  onClick={() => setDiscipline(d)}
-                >
-                  {d}
-                </ToggleButton>
-              ))}
-            </div>
-          )}
-        </fieldset>
-
-        <div className={`${uiTwoColumnGrid}`}>
-          <div className={uiStackField}>
-            <FormLabel htmlFor="custom-power-pt" required>
-              PT
-            </FormLabel>
-            <input
-              id="custom-power-pt"
-              required
-              type="text"
-              inputMode="numeric"
-              value={threshold}
-              onChange={(e) => handlePositiveIntegerChange(e.target.value, setThreshold)}
-              placeholder="e.g. 8"
-              className={editableInputClass(true)}
-              autoComplete="off"
-            />
-          </div>
-
-          <fieldset aria-required="true" className={uiStackField}>
-            <FormLabel as="legend" required>
-              Action
-            </FormLabel>
-            <div className={`${uiOptionGrid} grid-cols-2`}>
-              {(["Half Action", "Full Action"] as const).map((action) => (
-                <ToggleButton
-                  key={action}
-                  selected={focusTime === action}
-                  selectedClassName={colourToggleSelected.red}
-                  size="sm"
-                  onClick={() => setFocusTime(action)}
-                >
-                  {action.replace(" Action", "")}
-                </ToggleButton>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-
-        <fieldset aria-required="true" className={uiStackField}>
-          <FormLabel as="legend" required>
-            Range
-          </FormLabel>
-          <div className={`${uiOptionGrid} grid-cols-2 sm:grid-cols-4`}>
-            {[
-              ["meters", "Metres"],
-              ["km-radius", "km radius"],
-              ["you", "You"],
-              ["unlimited", "Unlimited"],
-            ].map(([mode, label]) => (
+      <fieldset aria-required="true" className={uiStackField}>
+        <FormLabel as="legend" required>
+          Discipline
+        </FormLabel>
+        {target === "minor" || requiredDiscipline ? (
+          <Chip
+            colour={
+              disciplineColours[target === "minor" ? "Minor" : (requiredDiscipline ?? "")] ??
+              disciplineColours.default
+            }
+            className="w-fit"
+          >
+            {target === "minor" ? "Minor" : requiredDiscipline}
+          </Chip>
+        ) : (
+          <div className={`${uiChipRow}`}>
+            {majorDisciplines.map((d) => (
               <ToggleButton
-                key={mode}
-                selected={rangeMode === mode}
-                selectedClassName={colourToggleSelected.red}
+                key={d}
+                selected={discipline === d}
+                selectedClassName={`${chipColours[disciplineColours[d] ?? disciplineColours.default]} ${uiWeightStrong}`}
                 size="sm"
-                onClick={() => setRangeMode(mode as CustomRangeMode)}
+                onClick={() => setDiscipline(d)}
               >
-                {label}
+                {d}
               </ToggleButton>
             ))}
           </div>
-          {(rangeMode === "meters" || rangeMode === "km-radius") && (
-            <div className={`${uiInlineRow} ${uiRowBelowFields}`}>
-              <input
-                type="text"
-                inputMode={rangeMode === "km-radius" ? "decimal" : "numeric"}
-                value={rangeValue}
-                onChange={(e) =>
-                  rangeMode === "km-radius"
-                    ? handlePositiveKmChange(e.target.value)
-                    : handlePositiveIntegerChange(e.target.value, setRangeValue)
-                }
-                placeholder={rangeMode === "km-radius" ? "e.g. 1.5" : "e.g. 10"}
-                className={editableInputClass(true)}
-                autoComplete="off"
-              />
-              <span className={uiTextMeta}>
-                {rangeMode === "km-radius" ? "km radius" : "metres"}
-              </span>
-            </div>
-          )}
-        </fieldset>
+        )}
+      </fieldset>
 
-        <div className={`${uiTwoColumnGrid}`}>
-          <fieldset aria-required="true" className={uiStackField}>
-            <FormLabel as="legend" required>
-              Sustained
-            </FormLabel>
-            <div className={`${uiOptionGrid} grid-cols-2`}>
-              {(["Yes", "No"] as const).map((value) => (
-                <ToggleButton
-                  key={value}
-                  selected={sustained === value}
-                  selectedClassName={colourToggleSelected.red}
-                  size="sm"
-                  onClick={() => setSustained(value)}
-                >
-                  {value}
-                </ToggleButton>
-              ))}
-            </div>
-          </fieldset>
-
-          <OriginSelector name="custom-power-origin" value={origin} onChange={setOrigin} />
-        </div>
-
-        <div className={uiStackField}>
-          <FormLabel htmlFor="custom-power-description" supportingText="(optional)">
-            Description
-          </FormLabel>
-          <textarea
-            id="custom-power-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Rules text, notes, overbleed..."
-            rows={4}
-            className={editableTextareaClass(true)}
-            autoComplete="off"
-          />
-        </div>
-
-        <ItemNotesField
-          idPrefix="custom-power"
-          value={itemNotes}
-          onChange={setItemNotes}
-          className={uiStackField}
+      <div className={`${uiTwoColumnGrid}`}>
+        <FormField
+          id="custom-power-pt"
+          label="PT"
+          inputMode="numeric"
+          required
+          value={threshold}
+          onChange={(value) => handlePositiveIntegerChange(value, setThreshold)}
+          placeholder="e.g. 8"
         />
 
-        <div className={`${uiButtonRow} ${uiRowBelowFields}`}>
-          <Button
-            className="flex-1"
-            onClick={handleAdd}
-            disabled={!canAdd}
-            loading={saving}
-            loadingLabel="Saving"
-          >
-            {initialPower ? "Save Power" : "Add Power"}
-          </Button>
-          <Button variant="neutral" className="flex-1" onClick={onCancel}>
-            Cancel
-          </Button>
+        <fieldset aria-required="true" className={uiStackField}>
+          <FormLabel as="legend" required>
+            Action
+          </FormLabel>
+          <div className={`${uiOptionGrid} grid-cols-2`}>
+            {(["Half Action", "Full Action"] as const).map((action) => (
+              <ToggleButton
+                key={action}
+                selected={focusTime === action}
+                selectedClassName={colourToggleSelected.red}
+                size="sm"
+                onClick={() => setFocusTime(action)}
+              >
+                {action.replace(" Action", "")}
+              </ToggleButton>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <fieldset aria-required="true" className={uiStackField}>
+        <FormLabel as="legend" required>
+          Range
+        </FormLabel>
+        <div className={`${uiOptionGrid} grid-cols-2 sm:grid-cols-4`}>
+          {[
+            ["meters", "Metres"],
+            ["km-radius", "km radius"],
+            ["you", "You"],
+            ["unlimited", "Unlimited"],
+          ].map(([mode, label]) => (
+            <ToggleButton
+              key={mode}
+              selected={rangeMode === mode}
+              selectedClassName={colourToggleSelected.red}
+              size="sm"
+              onClick={() => setRangeMode(mode as CustomRangeMode)}
+            >
+              {label}
+            </ToggleButton>
+          ))}
         </div>
-      </PickerBody>
-    </PickerModal>
+        {(rangeMode === "meters" || rangeMode === "km-radius") && (
+          <div className={`${uiInlineRow} ${uiRowBelowFields}`}>
+            <input
+              type="text"
+              inputMode={rangeMode === "km-radius" ? "decimal" : "numeric"}
+              value={rangeValue}
+              onChange={(e) =>
+                rangeMode === "km-radius"
+                  ? handlePositiveKmChange(e.target.value)
+                  : handlePositiveIntegerChange(e.target.value, setRangeValue)
+              }
+              placeholder={rangeMode === "km-radius" ? "e.g. 1.5" : "e.g. 10"}
+              className={editableInputClass(true)}
+              autoComplete="off"
+            />
+            <span className={uiTextMeta}>{rangeMode === "km-radius" ? "km radius" : "metres"}</span>
+          </div>
+        )}
+      </fieldset>
+
+      <div className={`${uiTwoColumnGrid}`}>
+        <fieldset aria-required="true" className={uiStackField}>
+          <FormLabel as="legend" required>
+            Sustained
+          </FormLabel>
+          <div className={`${uiOptionGrid} grid-cols-2`}>
+            {(["Yes", "No"] as const).map((value) => (
+              <ToggleButton
+                key={value}
+                selected={sustained === value}
+                selectedClassName={colourToggleSelected.red}
+                size="sm"
+                onClick={() => setSustained(value)}
+              >
+                {value}
+              </ToggleButton>
+            ))}
+          </div>
+        </fieldset>
+
+        <OriginSelector name="custom-power-origin" value={origin} onChange={setOrigin} />
+      </div>
+
+      <FormField
+        id="custom-power-description"
+        label="Description"
+        supportingText="(optional)"
+        type="textarea"
+        rows={4}
+        value={description}
+        onChange={setDescription}
+        placeholder="Rules text, notes, overbleed..."
+      />
+
+      <ItemNotesField
+        idPrefix="custom-power"
+        value={itemNotes}
+        onChange={setItemNotes}
+        className={uiStackField}
+      />
+    </CustomFormShell>
   );
 }

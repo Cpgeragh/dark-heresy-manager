@@ -12,11 +12,12 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   );
 }
 
-export function usePendingClick<E extends Element>(
-  onClick: ((event: MouseEvent<E>) => unknown) | undefined
+export function usePendingAction<Args extends unknown[]>(
+  onAction: ((...args: Args) => unknown) | undefined
 ) {
   const [pending, setPending] = useState(false);
   const mounted = useRef(true);
+  const pendingRef = useRef(false);
 
   useEffect(() => {
     mounted.current = true;
@@ -25,19 +26,29 @@ export function usePendingClick<E extends Element>(
     };
   }, []);
 
-  const handleClick = useCallback(
-    (event: MouseEvent<E>) => {
-      const result: unknown = onClick?.(event);
+  const handleAction = useCallback(
+    (...args: Args) => {
+      if (pendingRef.current) return;
+      const result: unknown = onAction?.(...args);
       if (isThenable(result)) {
+        pendingRef.current = true;
         setPending(true);
         const settle = () => {
+          pendingRef.current = false;
           if (mounted.current) setPending(false);
         };
         result.then(settle, settle);
       }
     },
-    [onClick]
+    [onAction]
   );
 
-  return { pending, handleClick: onClick ? handleClick : undefined };
+  return { pending, handleAction: onAction ? handleAction : undefined };
+}
+
+export function usePendingClick<E extends Element>(
+  onClick: ((event: MouseEvent<E>) => unknown) | undefined
+) {
+  const { pending, handleAction } = usePendingAction(onClick);
+  return { pending, handleClick: handleAction };
 }

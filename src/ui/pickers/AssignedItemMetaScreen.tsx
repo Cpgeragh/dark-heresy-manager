@@ -1,12 +1,8 @@
 import { useRef } from "react";
-import { Button } from "../buttons/Button";
 import { AssignedItemMetaFields, type AssignedItemMetaFieldsProps } from "./AssignedItemMetaFields";
-import { PickerBody, PickerModal } from "./PickerModal";
 import { OptionPickerScreen } from "./OptionPickerScreen";
 import { EXTENDED_AVAILABILITY_OPTIONS } from "../../constants/availability";
-import { RequiredFieldsNote } from "../forms/CustomFormFooter";
-import { uiButtonRow } from "../styles/editableStyles";
-import { uiRowBelowFields } from "../styles/paddingStyles";
+import { CustomFormShell } from "../forms/CustomFormShell";
 
 interface AssignedItemMetaScreenProps extends Omit<
   AssignedItemMetaFieldsProps,
@@ -23,8 +19,6 @@ interface AssignedItemMetaScreenProps extends Omit<
   setShowRarityPicker: (show: boolean) => void;
   maxWidth?: string;
 }
-
-const ignoreQueryChange = () => undefined;
 
 export function AssignedItemMetaScreen({
   title,
@@ -56,33 +50,19 @@ export function AssignedItemMetaScreen({
   }
 
   return (
-    <PickerModal
+    <CustomFormShell
       title={title}
-      query=""
-      onQueryChange={ignoreQueryChange}
       onClose={onBack}
-      isEmpty={false}
-      hideSearch
       maxWidth={maxWidth}
       scrollPositionRef={formScrollPositionRef}
+      canSubmit={canConfirm}
+      submitLabel={confirmLabel}
+      onSubmit={onConfirm}
     >
-      <PickerBody>
-        <AssignedItemMetaFields
-          {...fieldProps}
-          onOpenRarityPicker={() => setShowRarityPicker(true)}
-        />
-
-        <RequiredFieldsNote />
-
-        <div className={`${uiButtonRow} ${uiRowBelowFields}`}>
-          <Button variant="neutral" onClick={onBack}>
-            Cancel
-          </Button>
-          <Button className="flex-1" onClick={onConfirm} disabled={!canConfirm}>
-            {confirmLabel}
-          </Button>
-        </div>
-      </PickerBody>
-    </PickerModal>
+      <AssignedItemMetaFields
+        {...fieldProps}
+        onOpenRarityPicker={() => setShowRarityPicker(true)}
+      />
+    </CustomFormShell>
   );
 }

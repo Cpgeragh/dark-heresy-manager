@@ -1,12 +1,10 @@
 import { useState } from "react";
 import type { HomeworldTraitChoices } from "../../types/Character";
-import { editableInputClass, uiStackBody, uiUnderLabel } from "../../ui/styles/editableStyles";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
-import { PickerBody, PickerModal } from "../../ui/pickers/PickerModal";
 import { PickerField } from "../../ui/pickers/PickerField";
 import { sanitizePositiveIntegerInput } from "../../utils/formInput";
-import { FormLabel } from "../../ui/forms/FormLabel";
-import { CustomFormFooter } from "../../ui/forms/CustomFormFooter";
+import { FormField } from "../../components/FormField";
+import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { uiWidthMedium } from "../../ui/styles/widthStyles";
 
 const NOBLE_PEER_OPTIONS: readonly PickerOption[] = [
@@ -86,81 +84,63 @@ export function HomeworldTraitAcquisitionModal({
       insanityValue <= 7);
 
   return (
-    <PickerModal
+    <CustomFormShell
       title={title}
-      query=""
-      onQueryChange={() => undefined}
       onClose={onClose}
-      hideSearch
-      isEmpty={false}
       maxWidth={uiWidthMedium}
+      canSubmit={canSubmit}
+      submitLabel="Apply Homeworld"
+      onSubmit={() =>
+        onComplete({
+          ...(peerGroup ? { peerGroup } : {}),
+          ...(basicWeaponGroup ? { basicWeaponGroup } : {}),
+          ...(pistolWeaponGroup ? { pistolWeaponGroup } : {}),
+          ...(homeworldId === "mind-cleansed" ? { startingInsanity: insanityValue } : {}),
+        })
+      }
     >
-      <PickerBody>
-        <div className={uiStackBody}>
-          {homeworldId === "noble-born" && (
-            <PickerField
-              id="noble-peer-group"
-              label="Additional Peer Group"
-              value={peerGroup}
-              placeholder="Choose Peer group…"
-              required
-              onClick={() => setPicker("peer")}
-            />
-          )}
-          {homeworldId === "schola-progenium" && (
-            <>
-              <PickerField
-                id="schola-basic-group"
-                label="Basic Weapon Training"
-                value={basicWeaponGroup}
-                placeholder="Choose Las or SP…"
-                required
-                onClick={() => setPicker("basic")}
-              />
-              <PickerField
-                id="schola-pistol-group"
-                label="Pistol Weapon Training"
-                value={pistolWeaponGroup}
-                placeholder="Choose Las or SP…"
-                required
-                onClick={() => setPicker("pistol")}
-              />
-            </>
-          )}
-          {homeworldId === "mind-cleansed" && (
-            <div>
-              <FormLabel htmlFor="mind-cleansed-insanity" required>
-                Starting Insanity Points
-              </FormLabel>
-              <input
-                id="mind-cleansed-insanity"
-                type="text"
-                inputMode="numeric"
-                value={startingInsanity}
-                onChange={(event) =>
-                  setStartingInsanity(sanitizePositiveIntegerInput(event.target.value))
-                }
-                placeholder="3–7"
-                className={`${editableInputClass(true)} ${uiUnderLabel}`}
-                autoComplete="off"
-              />
-            </div>
-          )}
-          <CustomFormFooter
-            canSubmit={canSubmit}
-            submitLabel="Apply Homeworld"
-            onSubmit={() =>
-              onComplete({
-                ...(peerGroup ? { peerGroup } : {}),
-                ...(basicWeaponGroup ? { basicWeaponGroup } : {}),
-                ...(pistolWeaponGroup ? { pistolWeaponGroup } : {}),
-                ...(homeworldId === "mind-cleansed" ? { startingInsanity: insanityValue } : {}),
-              })
-            }
-            onCancel={onClose}
+      {homeworldId === "noble-born" && (
+        <PickerField
+          id="noble-peer-group"
+          label="Additional Peer Group"
+          value={peerGroup}
+          placeholder="Choose Peer group…"
+          required
+          onClick={() => setPicker("peer")}
+        />
+      )}
+      {homeworldId === "schola-progenium" && (
+        <>
+          <PickerField
+            id="schola-basic-group"
+            label="Basic Weapon Training"
+            value={basicWeaponGroup}
+            placeholder="Choose Las or SP…"
+            required
+            onClick={() => setPicker("basic")}
           />
-        </div>
-      </PickerBody>
-    </PickerModal>
+          <PickerField
+            id="schola-pistol-group"
+            label="Pistol Weapon Training"
+            value={pistolWeaponGroup}
+            placeholder="Choose Las or SP…"
+            required
+            onClick={() => setPicker("pistol")}
+          />
+        </>
+      )}
+      {homeworldId === "mind-cleansed" && (
+        <FormField
+          id="mind-cleansed-insanity"
+          label="Starting Insanity Points"
+          required
+          inputMode="numeric"
+          value={startingInsanity}
+          onChange={setStartingInsanity}
+          liveTransform={sanitizePositiveIntegerInput}
+          placeholder="3–7"
+        />
+      )}
+    </CustomFormShell>
   );
 }

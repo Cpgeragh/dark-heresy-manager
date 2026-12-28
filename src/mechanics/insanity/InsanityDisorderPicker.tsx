@@ -1,18 +1,12 @@
 import { useRef, useState } from "react";
 import type { InsanityDisorderEntry, InsanityDisorderSeverity } from "../../types/Character";
 import type { CustomItemOrigin } from "../../constants/customItems";
-import { Button } from "../../ui/buttons/Button";
 import { ToggleButton } from "../../ui/buttons/ToggleButton";
 import { Chip } from "../../ui/chips/Chip";
 import { CustomFormSection } from "../../ui/forms/CustomFormSection";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { OriginSelector } from "../../ui/forms/OriginSelector";
-import {
-  PickerBody,
-  PickerCustomAction,
-  PickerList,
-  PickerModal,
-} from "../../ui/pickers/PickerModal";
+import { PickerCustomAction, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { OptionPickerScreen } from "../../ui/pickers/OptionPickerScreen";
 import { FilterButton } from "../../ui/pickers/FilterButton";
 import { PickerField } from "../../ui/pickers/PickerField";
@@ -228,56 +222,46 @@ export function InsanityDisorderPicker({
 
   if (selected) {
     return (
-      <PickerModal
+      <CustomFormShell
         title={selected.name}
-        query=""
-        onQueryChange={() => undefined}
         onClose={() => setSelected(null)}
-        hideSearch
-        isEmpty={false}
-        footer={
-          <Button
-            fullWidth
-            onClick={() => {
-              onAdd({
-                id: createLocalId("disorder"),
-                referenceId: selected.id,
-                type: selected.type,
-                name: selected.name,
-                severity: activeSeverity,
-              });
-              setSelected(null);
-            }}
-          >
-            Add Disorder
-          </Button>
-        }
+        canSubmit
+        submitLabel="Add Disorder"
+        onSubmit={() => {
+          onAdd({
+            id: createLocalId("disorder"),
+            referenceId: selected.id,
+            type: selected.type,
+            name: selected.name,
+            severity: activeSeverity,
+          });
+          setSelected(null);
+        }}
+        showRequiredNote={false}
       >
-        <PickerBody>
-          <div>
-            <p className={`${uiSpaceBelow} ${uiTextSizeBody} ${uiTextBody} text-center`}>
-              Choose Severity
-            </p>
-            <div className={uiButtonRow}>
-              {selected.severityOptions.map((option) => (
-                <ToggleButton
-                  key={option}
-                  selected={activeSeverity === option}
-                  selectedClassName={chipColours[severityChipColour[option]]}
-                  size="md"
-                  className="flex-1"
-                  onClick={() => setSeverity(option)}
-                >
-                  {option}
-                </ToggleButton>
-              ))}
-            </div>
+        <div>
+          <p className={`${uiSpaceBelow} ${uiTextSizeBody} ${uiTextBody} text-center`}>
+            Choose Severity
+          </p>
+          <div className={uiButtonRow}>
+            {selected.severityOptions.map((option) => (
+              <ToggleButton
+                key={option}
+                selected={activeSeverity === option}
+                selectedClassName={chipColours[severityChipColour[option]]}
+                size="md"
+                className="flex-1"
+                onClick={() => setSeverity(option)}
+              >
+                {option}
+              </ToggleButton>
+            ))}
           </div>
-          {activeSeverityDescription && (
-            <div className={`text-center ${uiDescriptionBox}`}>{activeSeverityDescription}</div>
-          )}
-        </PickerBody>
-      </PickerModal>
+        </div>
+        {activeSeverityDescription && (
+          <div className={`text-center ${uiDescriptionBox}`}>{activeSeverityDescription}</div>
+        )}
+      </CustomFormShell>
     );
   }
 

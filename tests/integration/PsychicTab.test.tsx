@@ -114,7 +114,12 @@ import { PsychicTab } from "../../src/pages/CharacterSheet/PsychicTab";
 import { ToastProvider } from "../../src/components/Toast";
 import type { PsychicBlock, TalentsAndTraitsBlock } from "../../src/types/Character";
 import type { CampaignCustomItem } from "../../src/types/CustomItems";
-import { uiStackList } from "../../src/ui/styles/editableStyles";
+import {
+  uiStackList,
+  uiDividedRowList,
+  uiRoundedDividedSurface,
+} from "../../src/ui/styles/editableStyles";
+import { uiPickerListPadding } from "../../src/ui/styles/paddingStyles";
 
 const emptyPsychic: PsychicBlock = { psyRating: 2, minorPowers: [], majorPowers: [] };
 const emptyTalents: TalentsAndTraitsBlock = { homeworld: "", talents: [], traits: [] };
@@ -679,7 +684,8 @@ describe("PsychicTab", () => {
     const talentRoute = screen
       .getByRole("button", { name: "Use Minor Psychic Power Selection" })
       .closest<HTMLElement>(".overflow-hidden")!;
-    expect(talentRoute).toHaveClass("rounded-lg", "border-slate-500");
+    expect(talentRoute).toHaveClass(...uiRoundedDividedSurface.split(" "));
+    expect(talentRoute).not.toHaveClass("border");
     expect(within(talentRoute).getByText("Available: 1")).toHaveClass("text-amber-300");
     const independentRoute = screen
       .getByRole("button", { name: "Add Independent Minor Power" })
@@ -722,7 +728,7 @@ describe("PsychicTab", () => {
       .closest<HTMLElement>(".overflow-hidden")!;
     const list = routeCard.parentElement!;
 
-    expect(list).toHaveClass("space-y-2", "p-3", "lg:p-4");
+    expect(list).toHaveClass(...uiDividedRowList.split(" "), ...uiPickerListPadding.split(" "));
     expect(
       within(list).getByRole("button", { name: "Use Minor Psychic Power Selection" })
     ).toBeInTheDocument();
@@ -971,7 +977,8 @@ describe("PsychicTab", () => {
     const psyRatingRoute = screen
       .getByRole("button", { name: "Use Psy Rating Selection" })
       .closest<HTMLElement>(".overflow-hidden")!;
-    expect(psyRatingRoute).toHaveClass("rounded-lg", "border-slate-500");
+    expect(psyRatingRoute).toHaveClass(...uiRoundedDividedSurface.split(" "));
+    expect(psyRatingRoute).not.toHaveClass("border");
     expect(within(psyRatingRoute).getByText("Available: 2")).toHaveClass("text-indigo-300");
     await user.click(screen.getByRole("button", { name: "Use Psy Rating Selection" }));
     await user.click(await screen.findByRole("button", { name: "Select Fake Minor Power" }));

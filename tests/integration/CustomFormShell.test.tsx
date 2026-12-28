@@ -1,6 +1,6 @@
 // tests/integration/CustomFormShell.test.tsx
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
@@ -71,6 +71,39 @@ describe("CustomFormShell", () => {
 
     expect(dialog.getByRole("button", { name: "Close" })).toBeInTheDocument();
     expect(dialog.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
+  });
+
+  it("keeps an asynchronous form submission busy until it settles", async () => {
+    const user = userEvent.setup();
+    let finish: () => void = () => undefined;
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          finish = () => {
+            resolve(false);
+          };
+        })
+    );
+    render(
+      <CustomFormShell
+        title="Apply"
+        canSubmit
+        submitLabel="Save"
+        onSubmit={onSubmit}
+        onClose={vi.fn()}
+      >
+        <FormField label="Value" value="1" onChange={() => undefined} />
+      </CustomFormShell>
+    );
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("button", { name: /Saving/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await user.type(screen.getByRole("textbox", { name: "Value" }), "{Enter}");
+    expect(onSubmit).toHaveBeenCalledOnce();
+
+    await act(async () => finish());
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
 
   it("presses a focused button inside the form on Enter, without sending the form", async () => {

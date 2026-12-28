@@ -14,21 +14,14 @@ import type {
   TalentEntry,
 } from "../../types/Character";
 import { Chip } from "../../ui/chips/Chip";
-import {
-  editableInputClass,
-  uiTextBody,
-  uiStackBody,
-  uiStackList,
-  uiUnderLabel,
-  uiTextErrorLineBody,
-} from "../../ui/styles/editableStyles";
+import { uiTextBody, uiStackList, uiTextErrorLineBody } from "../../ui/styles/editableStyles";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
-import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { PickerField } from "../../ui/pickers/PickerField";
 import { RollChip } from "../../ui/chips/RollChip";
 import { sanitizePositiveIntegerInput } from "../../utils/formInput";
-import { FormLabel } from "../../ui/forms/FormLabel";
-import { CustomFormFooter } from "../../ui/forms/CustomFormFooter";
+import { FormField } from "../../components/FormField";
+import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { uiWidthMedium } from "../../ui/styles/widthStyles";
 import {} from "../../ui/styles/textSizeStyles";
 
@@ -258,61 +251,50 @@ export function TraitAcquisitionModal({
   if (trait.acquisition === "blank-slate") {
     const canSubmit = blankSkills.length === 3;
     return (
-      <PickerModal
+      <CustomFormShell
         title="Blank Slate Imprinting"
-        query=""
-        onQueryChange={() => undefined}
         onClose={onClose}
-        hideSearch
-        isEmpty={false}
+        canSubmit={canSubmit}
+        submitLabel="Apply and add Trait"
+        onSubmit={() =>
+          onComplete({
+            entry: {
+              ...entry,
+              notes: `Imprinted Skills: ${blankSkills.map((id) => DEFAULT_SKILLS.find((skill) => skill.id === id)?.name).join(", ")}.`,
+              acquisition: {
+                ...entry.acquisition,
+                trait: { blankSlateSkillIds: blankSkills },
+              },
+            },
+          })
+        }
       >
-        <PickerBody>
-          <div className={uiStackBody}>
-            <p className={uiTextBody}>
-              Choose exactly three Lore or Trade Skills. The selected Skills count as Trained and
-              gain +10 while this imprint remains active.
-            </p>
-            <div className={uiStackList}>
-              {eligibleBlankSkills.map((skill) => {
-                const selected = blankSkills.includes(skill.id);
-                return (
-                  <PickerCard
-                    key={skill.id}
-                    name={skill.name}
-                    badges={selected && <Chip>Selected</Chip>}
-                    onSelect={() =>
-                      setBlankSkills((current) =>
-                        selected
-                          ? current.filter((id) => id !== skill.id)
-                          : current.length < 3
-                            ? [...current, skill.id]
-                            : current
-                      )
-                    }
-                  />
-                );
-              })}
-            </div>
-            <CustomFormFooter
-              canSubmit={canSubmit}
-              submitLabel="Apply and add Trait"
-              onSubmit={() =>
-                onComplete({
-                  entry: {
-                    ...entry,
-                    notes: `Imprinted Skills: ${blankSkills.map((id) => DEFAULT_SKILLS.find((skill) => skill.id === id)?.name).join(", ")}.`,
-                    acquisition: {
-                      ...entry.acquisition,
-                      trait: { blankSlateSkillIds: blankSkills },
-                    },
-                  },
-                })
-              }
-              onCancel={onClose}
-            />
-          </div>
-        </PickerBody>
-      </PickerModal>
+        <p className={uiTextBody}>
+          Choose exactly three Lore or Trade Skills. The selected Skills count as Trained and gain
+          +10 while this imprint remains active.
+        </p>
+        <div className={uiStackList}>
+          {eligibleBlankSkills.map((skill) => {
+            const selected = blankSkills.includes(skill.id);
+            return (
+              <PickerCard
+                key={skill.id}
+                name={skill.name}
+                badges={selected && <Chip>Selected</Chip>}
+                onSelect={() =>
+                  setBlankSkills((current) =>
+                    selected
+                      ? current.filter((id) => id !== skill.id)
+                      : current.length < 3
+                        ? [...current, skill.id]
+                        : current
+                  )
+                }
+              />
+            );
+          })}
+        </div>
+      </CustomFormShell>
     );
   }
 
@@ -326,116 +308,86 @@ export function TraitAcquisitionModal({
       (consequence !== "characteristic" || !!characteristic) &&
       (consequence !== "mutation" || mutationName.trim().length > 0);
     return (
-      <PickerModal
+      <CustomFormShell
         title="Soul-Bound Acquisition"
-        query=""
-        onQueryChange={() => undefined}
         onClose={onClose}
-        hideSearch
-        isEmpty={false}
         maxWidth={uiWidthMedium}
-      >
-        <PickerBody>
-          <div className={uiStackBody}>
-            <div>
-              <FormLabel htmlFor="soul-bound-entity" required>
-                Bound Entity
-              </FormLabel>
-              <input
-                id="soul-bound-entity"
-                value={entity}
-                onChange={(event) => setEntity(event.target.value)}
-                placeholder="Enter entity…"
-                className={`${editableInputClass(true)} ${uiUnderLabel}`}
-                autoComplete="off"
-              />
-            </div>
-            <PickerField
-              id="soul-bound-consequence"
-              label="Permanent Consequence"
-              value={SOUL_CONSEQUENCES.find((option) => option.value === consequence)?.label ?? ""}
-              placeholder="Choose consequence…"
-              required
-              onClick={() => setPicker("soul-consequence")}
-            />
-            {consequence === "characteristic" && (
-              <PickerField
-                id="soul-bound-characteristic"
-                label="Characteristic"
-                value={
-                  CHARACTERISTICS.find((option) => option.value === characteristic)?.label ?? ""
-                }
-                placeholder="Choose Characteristic…"
-                required
-                onClick={() => setPicker("characteristic")}
-              />
-            )}
-            {rollRequired && (
-              <div>
-                <FormLabel htmlFor="soul-bound-roll" required>
-                  Rolled Result (1d10)
-                </FormLabel>
-                <input
-                  id="soul-bound-roll"
-                  type="text"
-                  inputMode="numeric"
-                  value={rolledValue}
-                  onChange={(event) =>
-                    setRolledValue(sanitizePositiveIntegerInput(event.target.value))
-                  }
-                  placeholder="1–10"
-                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
-                  autoComplete="off"
-                />
-              </div>
-            )}
-            {consequence === "mutation" && (
-              <div>
-                <FormLabel htmlFor="soul-bound-mutation" required>
-                  Mutation
-                </FormLabel>
-                <input
-                  id="soul-bound-mutation"
-                  value={mutationName}
-                  onChange={(event) => setMutationName(event.target.value)}
-                  placeholder="Enter mutation…"
-                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
-                  autoComplete="off"
-                />
-              </div>
-            )}
-            <CustomFormFooter
-              canSubmit={canSubmit}
-              submitLabel="Apply and add Trait"
-              onSubmit={() =>
-                onComplete({
-                  entry: {
-                    ...entry,
-                    notes: `Bound to ${entity.trim()}; ${SOUL_CONSEQUENCES.find((option) => option.value === consequence)?.label}.`,
-                    acquisition: {
-                      ...entry.acquisition,
-                      trait: {
-                        soulBound: {
-                          entity: entity.trim(),
-                          consequence: consequence as
-                            | "insanity"
-                            | "blindness"
-                            | "characteristic"
-                            | "mutation",
-                          ...(characteristic ? { characteristic: characteristic as "ws" } : {}),
-                          ...(rollRequired ? { rolledValue: roll } : {}),
-                          ...(mutationName.trim() ? { mutationName: mutationName.trim() } : {}),
-                        },
-                      },
-                    },
+        canSubmit={canSubmit}
+        submitLabel="Apply and add Trait"
+        onSubmit={() =>
+          onComplete({
+            entry: {
+              ...entry,
+              notes: `Bound to ${entity.trim()}; ${SOUL_CONSEQUENCES.find((option) => option.value === consequence)?.label}.`,
+              acquisition: {
+                ...entry.acquisition,
+                trait: {
+                  soulBound: {
+                    entity: entity.trim(),
+                    consequence: consequence as
+                      | "insanity"
+                      | "blindness"
+                      | "characteristic"
+                      | "mutation",
+                    ...(characteristic ? { characteristic: characteristic as "ws" } : {}),
+                    ...(rollRequired ? { rolledValue: roll } : {}),
+                    ...(mutationName.trim() ? { mutationName: mutationName.trim() } : {}),
                   },
-                })
-              }
-              onCancel={onClose}
-            />
-          </div>
-        </PickerBody>
-      </PickerModal>
+                },
+              },
+            },
+          })
+        }
+      >
+        <FormField
+          id="soul-bound-entity"
+          label="Bound Entity"
+          required
+          value={entity}
+          onChange={setEntity}
+          placeholder="Enter entity…"
+        />
+        <PickerField
+          id="soul-bound-consequence"
+          label="Permanent Consequence"
+          value={SOUL_CONSEQUENCES.find((option) => option.value === consequence)?.label ?? ""}
+          placeholder="Choose consequence…"
+          required
+          onClick={() => setPicker("soul-consequence")}
+        />
+        {consequence === "characteristic" && (
+          <PickerField
+            id="soul-bound-characteristic"
+            label="Characteristic"
+            value={CHARACTERISTICS.find((option) => option.value === characteristic)?.label ?? ""}
+            placeholder="Choose Characteristic…"
+            required
+            onClick={() => setPicker("characteristic")}
+          />
+        )}
+        {rollRequired && (
+          <FormField
+            id="soul-bound-roll"
+            label="Rolled Result (1d10)"
+            required
+            inputMode="numeric"
+            value={rolledValue}
+            onChange={setRolledValue}
+            liveTransform={sanitizePositiveIntegerInput}
+            placeholder="1–10"
+          />
+        )}
+        {consequence === "mutation" && (
+          <FormField
+            id="soul-bound-mutation"
+            label="Mutation"
+            required
+            value={mutationName}
+            onChange={setMutationName}
+            placeholder="Enter mutation…"
+          />
+        )}
+      </CustomFormShell>
     );
   }
 
@@ -448,144 +400,117 @@ export function TraitAcquisitionModal({
     const canSubmit =
       !!selectedSanction && Number.isInteger(age) && age >= 3 && age <= 30 && rollValid;
     return (
-      <PickerModal
+      <CustomFormShell
         title="Sanctioned Psyker Acquisition"
-        query=""
-        onQueryChange={() => undefined}
         onClose={onClose}
-        hideSearch
-        isEmpty={false}
         maxWidth={uiWidthMedium}
-      >
-        <PickerBody>
-          <div className={uiStackBody}>
-            <PickerField
-              id="sanctioning-result"
-              label="Sanctioning Side Effect"
-              value={selectedSanction ? `${selectedSanction.roll} — ${selectedSanction.name}` : ""}
-              placeholder="Choose result…"
-              required
-              onClick={() => setPicker("sanctioning")}
-            />
-            {sanctionRange && (
-              <div>
-                <FormLabel htmlFor="sanction-roll" required>
-                  {sanctionRange.label}
-                </FormLabel>
-                <input
-                  id="sanction-roll"
-                  type="text"
-                  inputMode="numeric"
-                  value={rolledValue}
-                  onChange={(event) =>
-                    setRolledValue(sanitizePositiveIntegerInput(event.target.value))
-                  }
-                  placeholder={`${sanctionRange.min}–${sanctionRange.max}`}
-                  className={`${editableInputClass(true)} ${uiUnderLabel}`}
-                  autoComplete="off"
-                />
-              </div>
-            )}
-            <div>
-              <FormLabel htmlFor="sanction-age" required>
-                Starting Age Increase (3d10)
-              </FormLabel>
-              <input
-                id="sanction-age"
-                type="text"
-                inputMode="numeric"
-                value={ageIncrease}
-                onChange={(event) =>
-                  setAgeIncrease(sanitizePositiveIntegerInput(event.target.value))
-                }
-                placeholder="3–30"
-                className={`${editableInputClass(true)} ${uiUnderLabel}`}
-                autoComplete="off"
-              />
-            </div>
-            <CustomFormFooter
-              canSubmit={canSubmit}
-              submitLabel="Apply and add Trait"
-              onSubmit={() => {
-                if (!selectedSanction) return;
-                const sanctioning: SanctioningAcquisition = {
-                  resultId: selectedSanction.id,
-                  resultName: selectedSanction.name,
-                  ageIncrease: age,
-                  ...(sanctionRange && sanctionResultId === "reconstructed-skull"
-                    ? { thronesGained: roll }
-                    : sanctionRange
-                      ? { rolledValue: roll }
-                      : {}),
-                };
-                const senseRef = CYBERNETICS_REFERENCE.find(
-                  (item) => item.id === "cr-cybernetic-senses"
-                );
-                const addedSense =
-                  sanctionResultId === "optical-rupture" && senseRef
-                    ? [
-                        {
-                          id: crypto.randomUUID(),
-                          referenceId: senseRef.id,
-                          name: senseRef.name,
-                          craftsmanship: "Common" as const,
-                          value: senseRef.value,
-                          availability: senseRef.availability,
-                          source: senseRef.source,
-                          notes: "Eyes replaced through Sanctioned Psyker (Optical Rupture).",
-                          grantedByTalentEntryUid: entry.uid,
-                          grantedByTalentName: "Sanctioned Psyker",
-                          grantedByType: "Trait" as const,
-                        },
-                      ]
-                    : [];
-                const gearRefId =
-                  sanctionResultId === "dental-probes"
-                    ? "cr-carven-dentures"
-                    : sanctionResultId === "throne-wed"
-                      ? "cr-chattallium-ring"
-                      : null;
-                const gearRef = gearRefId
-                  ? GEAR_REFERENCE.find((item) => item.id === gearRefId)
-                  : undefined;
-                const addedGear = gearRef
-                  ? [
-                      {
-                        id: crypto.randomUUID(),
-                        referenceId: gearRef.id,
-                        name: gearRef.name,
-                        description: gearRef.description,
-                        weight: gearRef.weight,
-                        value: gearRef.value,
-                        availability: gearRef.availability,
-                        source: gearRef.source,
-                        grantedByTalentEntryUid: entry.uid,
-                        grantedByTalentName: "Sanctioned Psyker",
-                        grantedByType: "Trait" as const,
-                      },
-                    ]
-                  : [];
-                return onComplete({
-                  entry: {
-                    ...entry,
-                    notes: notesForSanctioning(sanctioning),
-                    acquisition: { ...entry.acquisition, trait: { sanctioning } },
+        canSubmit={canSubmit}
+        submitLabel="Apply and add Trait"
+        onSubmit={() => {
+          if (!selectedSanction) return;
+          const sanctioning: SanctioningAcquisition = {
+            resultId: selectedSanction.id,
+            resultName: selectedSanction.name,
+            ageIncrease: age,
+            ...(sanctionRange && sanctionResultId === "reconstructed-skull"
+              ? { thronesGained: roll }
+              : sanctionRange
+                ? { rolledValue: roll }
+                : {}),
+          };
+          const senseRef = CYBERNETICS_REFERENCE.find((item) => item.id === "cr-cybernetic-senses");
+          const addedSense =
+            sanctionResultId === "optical-rupture" && senseRef
+              ? [
+                  {
+                    id: crypto.randomUUID(),
+                    referenceId: senseRef.id,
+                    name: senseRef.name,
+                    craftsmanship: "Common" as const,
+                    value: senseRef.value,
+                    availability: senseRef.availability,
+                    source: senseRef.source,
+                    notes: "Eyes replaced through Sanctioned Psyker (Optical Rupture).",
+                    grantedByTalentEntryUid: entry.uid,
+                    grantedByTalentName: "Sanctioned Psyker",
+                    grantedByType: "Trait" as const,
                   },
-                  cybernetics: [
-                    ...cybernetics.filter((item) => item.grantedByTalentEntryUid !== entry.uid),
-                    ...addedSense,
-                  ],
-                  gear: [
-                    ...gear.filter((item) => item.grantedByTalentEntryUid !== entry.uid),
-                    ...addedGear,
-                  ],
-                });
-              }}
-              onCancel={onClose}
-            />
-          </div>
-        </PickerBody>
-      </PickerModal>
+                ]
+              : [];
+          const gearRefId =
+            sanctionResultId === "dental-probes"
+              ? "cr-carven-dentures"
+              : sanctionResultId === "throne-wed"
+                ? "cr-chattallium-ring"
+                : null;
+          const gearRef = gearRefId
+            ? GEAR_REFERENCE.find((item) => item.id === gearRefId)
+            : undefined;
+          const addedGear = gearRef
+            ? [
+                {
+                  id: crypto.randomUUID(),
+                  referenceId: gearRef.id,
+                  name: gearRef.name,
+                  description: gearRef.description,
+                  weight: gearRef.weight,
+                  value: gearRef.value,
+                  availability: gearRef.availability,
+                  source: gearRef.source,
+                  grantedByTalentEntryUid: entry.uid,
+                  grantedByTalentName: "Sanctioned Psyker",
+                  grantedByType: "Trait" as const,
+                },
+              ]
+            : [];
+          return onComplete({
+            entry: {
+              ...entry,
+              notes: notesForSanctioning(sanctioning),
+              acquisition: { ...entry.acquisition, trait: { sanctioning } },
+            },
+            cybernetics: [
+              ...cybernetics.filter((item) => item.grantedByTalentEntryUid !== entry.uid),
+              ...addedSense,
+            ],
+            gear: [
+              ...gear.filter((item) => item.grantedByTalentEntryUid !== entry.uid),
+              ...addedGear,
+            ],
+          });
+        }}
+      >
+        <PickerField
+          id="sanctioning-result"
+          label="Sanctioning Side Effect"
+          value={selectedSanction ? `${selectedSanction.roll} — ${selectedSanction.name}` : ""}
+          placeholder="Choose result…"
+          required
+          onClick={() => setPicker("sanctioning")}
+        />
+        {sanctionRange && (
+          <FormField
+            id="sanction-roll"
+            label={sanctionRange.label}
+            required
+            inputMode="numeric"
+            value={rolledValue}
+            onChange={setRolledValue}
+            liveTransform={sanitizePositiveIntegerInput}
+            placeholder={`${sanctionRange.min}–${sanctionRange.max}`}
+          />
+        )}
+        <FormField
+          id="sanction-age"
+          label="Starting Age Increase (3d10)"
+          required
+          inputMode="numeric"
+          value={ageIncrease}
+          onChange={setAgeIncrease}
+          liveTransform={sanitizePositiveIntegerInput}
+          placeholder="3–30"
+        />
+      </CustomFormShell>
     );
   }
 
@@ -594,154 +519,141 @@ export function TraitAcquisitionModal({
       ? !!selectedUpgrade
       : !!selectedCybernetic && (!selectedCybernetic.requiresLocation || !!skinLocation);
   return (
-    <PickerModal
+    <CustomFormShell
       title={`Skin of Iron: Rank ${skinRank}`}
-      query=""
-      onQueryChange={() => undefined}
       onClose={onClose}
-      hideSearch
-      isEmpty={false}
       maxWidth={uiWidthMedium}
+      canSubmit={canSubmitSkin}
+      submitLabel="Apply and add Trait"
+      onSubmit={() => {
+        if (skinKind === "upgrade") {
+          if (!selectedUpgrade) return;
+          return onComplete({
+            entry: {
+              ...entry,
+              notes: `${selectedUpgrade.name} upgraded from ${selectedUpgrade.craftsmanship} to Good.`,
+              acquisition: {
+                ...entry.acquisition,
+                trait: {
+                  skinOfIronGrants: [
+                    {
+                      rank: skinRank,
+                      kind: "upgrade",
+                      cyberneticId: selectedUpgrade.id,
+                      cyberneticReferenceId: selectedUpgrade.referenceId,
+                      previousCraftsmanship: selectedUpgrade.craftsmanship,
+                    },
+                  ],
+                },
+              },
+            },
+            cybernetics: cybernetics.map((item) =>
+              item.id === selectedUpgrade.id ? { ...item, craftsmanship: "Good" } : item
+            ),
+          });
+          return;
+        }
+        if (!selectedCybernetic) return;
+        const item: CyberneticItem = {
+          id: crypto.randomUUID(),
+          referenceId: selectedCybernetic.id,
+          name: selectedCybernetic.name,
+          craftsmanship: "Common",
+          value: selectedCybernetic.value,
+          availability: selectedCybernetic.availability,
+          source: selectedCybernetic.source,
+          ...(skinLocation ? { bodyLocation: [skinLocation] } : {}),
+          grantedByTalentEntryUid: entry.uid,
+          grantedByTalentName: "Skin of Iron",
+          grantedByType: "Trait",
+        };
+        return onComplete({
+          entry: {
+            ...entry,
+            notes: `Common ${selectedCybernetic.name} gained at Rank ${skinRank}.`,
+            acquisition: {
+              ...entry.acquisition,
+              trait: {
+                skinOfIronGrants: [
+                  {
+                    rank: skinRank,
+                    kind: "new",
+                    cyberneticId: item.id,
+                    cyberneticReferenceId: selectedCybernetic.id,
+                  },
+                ],
+              },
+            },
+          },
+          cybernetics: [...cybernetics, item],
+        });
+      }}
     >
-      <PickerBody>
-        <div className={uiStackBody}>
-          {ownedTraitEntries.length === 0 ? (
-            <p className={uiTextBody}>
-              Choose the Common-Quality cybernetic gained when this Trait is acquired.
-            </p>
-          ) : (
+      {ownedTraitEntries.length === 0 ? (
+        <p className={uiTextBody}>
+          Choose the Common-Quality cybernetic gained when this Trait is acquired.
+        </p>
+      ) : (
+        <PickerField
+          id="skin-kind"
+          label={`Rank ${skinRank} Benefit`}
+          value={
+            skinKind === "new"
+              ? "Gain a new Common cybernetic"
+              : "Upgrade an existing cybernetic to Good"
+          }
+          placeholder="Choose benefit…"
+          required
+          onClick={() => setPicker("skin-kind")}
+        />
+      )}
+      {skinKind === "new" ? (
+        <>
+          <PickerField
+            id="skin-cybernetic"
+            label="Cybernetic"
+            value={selectedCybernetic?.name ?? ""}
+            placeholder="Choose cybernetic…"
+            required
+            onClick={() => setPicker("skin-cybernetic")}
+          />
+          {selectedCybernetic?.requiresLocation && (
             <PickerField
-              id="skin-kind"
-              label={`Rank ${skinRank} Benefit`}
+              id="skin-location"
+              label="Body Location"
               value={
-                skinKind === "new"
-                  ? "Gain a new Common cybernetic"
-                  : "Upgrade an existing cybernetic to Good"
+                skinLocation
+                  ? skinLocation
+                      .replace(/([A-Z])/g, " $1")
+                      .replace(/^./, (letter) => letter.toUpperCase())
+                  : ""
               }
-              placeholder="Choose benefit…"
+              placeholder="Choose location…"
               required
-              onClick={() => setPicker("skin-kind")}
+              onClick={() => setPicker("skin-location")}
             />
           )}
-          {skinKind === "new" ? (
-            <>
-              <PickerField
-                id="skin-cybernetic"
-                label="Cybernetic"
-                value={selectedCybernetic?.name ?? ""}
-                placeholder="Choose cybernetic…"
-                required
-                onClick={() => setPicker("skin-cybernetic")}
-              />
-              {selectedCybernetic?.requiresLocation && (
-                <PickerField
-                  id="skin-location"
-                  label="Body Location"
-                  value={
-                    skinLocation
-                      ? skinLocation
-                          .replace(/([A-Z])/g, " $1")
-                          .replace(/^./, (letter) => letter.toUpperCase())
-                      : ""
-                  }
-                  placeholder="Choose location…"
-                  required
-                  onClick={() => setPicker("skin-location")}
-                />
-              )}
-            </>
-          ) : (
-            <>
-              <PickerField
-                id="skin-upgrade"
-                label="Cybernetic to Upgrade"
-                value={
-                  selectedUpgrade
-                    ? `${selectedUpgrade.name} (${selectedUpgrade.craftsmanship})`
-                    : ""
-                }
-                placeholder="Choose installed cybernetic…"
-                required
-                onClick={() => setPicker("skin-upgrade")}
-                disabled={upgradeCandidates.length === 0}
-              />
-              {upgradeCandidates.length === 0 && (
-                <p className={uiTextErrorLineBody}>
-                  No installed Poor or Common cybernetic can be upgraded.
-                </p>
-              )}
-            </>
-          )}
-          <CustomFormFooter
-            canSubmit={canSubmitSkin}
-            submitLabel="Apply and add Trait"
-            onSubmit={() => {
-              if (skinKind === "upgrade") {
-                if (!selectedUpgrade) return;
-                return onComplete({
-                  entry: {
-                    ...entry,
-                    notes: `${selectedUpgrade.name} upgraded from ${selectedUpgrade.craftsmanship} to Good.`,
-                    acquisition: {
-                      ...entry.acquisition,
-                      trait: {
-                        skinOfIronGrants: [
-                          {
-                            rank: skinRank,
-                            kind: "upgrade",
-                            cyberneticId: selectedUpgrade.id,
-                            cyberneticReferenceId: selectedUpgrade.referenceId,
-                            previousCraftsmanship: selectedUpgrade.craftsmanship,
-                          },
-                        ],
-                      },
-                    },
-                  },
-                  cybernetics: cybernetics.map((item) =>
-                    item.id === selectedUpgrade.id ? { ...item, craftsmanship: "Good" } : item
-                  ),
-                });
-                return;
-              }
-              if (!selectedCybernetic) return;
-              const item: CyberneticItem = {
-                id: crypto.randomUUID(),
-                referenceId: selectedCybernetic.id,
-                name: selectedCybernetic.name,
-                craftsmanship: "Common",
-                value: selectedCybernetic.value,
-                availability: selectedCybernetic.availability,
-                source: selectedCybernetic.source,
-                ...(skinLocation ? { bodyLocation: [skinLocation] } : {}),
-                grantedByTalentEntryUid: entry.uid,
-                grantedByTalentName: "Skin of Iron",
-                grantedByType: "Trait",
-              };
-              return onComplete({
-                entry: {
-                  ...entry,
-                  notes: `Common ${selectedCybernetic.name} gained at Rank ${skinRank}.`,
-                  acquisition: {
-                    ...entry.acquisition,
-                    trait: {
-                      skinOfIronGrants: [
-                        {
-                          rank: skinRank,
-                          kind: "new",
-                          cyberneticId: item.id,
-                          cyberneticReferenceId: selectedCybernetic.id,
-                        },
-                      ],
-                    },
-                  },
-                },
-                cybernetics: [...cybernetics, item],
-              });
-            }}
-            onCancel={onClose}
+        </>
+      ) : (
+        <>
+          <PickerField
+            id="skin-upgrade"
+            label="Cybernetic to Upgrade"
+            value={
+              selectedUpgrade ? `${selectedUpgrade.name} (${selectedUpgrade.craftsmanship})` : ""
+            }
+            placeholder="Choose installed cybernetic…"
+            required
+            onClick={() => setPicker("skin-upgrade")}
+            disabled={upgradeCandidates.length === 0}
           />
-        </div>
-      </PickerBody>
-    </PickerModal>
+          {upgradeCandidates.length === 0 && (
+            <p className={uiTextErrorLineBody}>
+              No installed Poor or Common cybernetic can be upgraded.
+            </p>
+          )}
+        </>
+      )}
+    </CustomFormShell>
   );
 }

@@ -23,11 +23,9 @@ import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
 import { DividedList, DividedListRow } from "../../ui/DividedList";
 import {
-  editableInputClass,
   uiTextBody,
   uiTextError,
   uiStackList,
-  uiStackField,
   uiSplitRow,
   uiSplitRowTop,
   uiLinedRow,
@@ -35,7 +33,7 @@ import {
 import { colourAmberPlain } from "../../ui/styles/colourTokens";
 import { OptionPickerScreen, type PickerOption } from "../../ui/pickers/OptionPickerScreen";
 import { PickerField } from "../../ui/pickers/PickerField";
-import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
+import { PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { PickerRowText } from "../../ui/pickers/PickerRowParts";
 import { getGrantedTalentEntries, getGrantedWeaponTrainingIds } from "./talentEffects";
 import { getPurityFatePoints, getPurityRemovalInventory } from "./purityOfFlesh";
@@ -49,7 +47,8 @@ import {
 } from "./talentAcquisitionResult";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { CheckboxRow } from "../../ui/forms/CheckboxRow";
-import { CustomFormFooter } from "../../ui/forms/CustomFormFooter";
+import { CustomFormShell } from "../../ui/forms/CustomFormShell";
+import { FormField } from "../../components/FormField";
 import { uiWidthMedium } from "../../ui/styles/widthStyles";
 import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
 import { EmptyListMessage } from "../../ui/EmptyListMessage";
@@ -556,349 +555,334 @@ export function TalentAcquisitionModal({
   }
 
   return (
-    <PickerModal
+    <CustomFormShell
       title={title}
-      query=""
-      onQueryChange={() => undefined}
       onClose={onClose}
-      isEmpty={false}
-      hideSearch
       maxWidth={uiWidthMedium}
       scrollPositionRef={acquisitionScrollPositionRef}
-      footer={
-        <div className={uiStackList}>
-          <CustomFormFooter
-            canSubmit={canComplete}
-            submitLabel={
-              entry.talentId === "purity-of-flesh" && purityStage === "purity" && hasFatalRemovals
-                ? "Continue to Reformed Skin"
-                : "Apply and add Talent"
-            }
-            onSubmit={handleApply}
-            onCancel={onClose}
-            saving={saving}
-            savingLabel="Saving"
-          />
-        </div>
+      canSubmit={canComplete}
+      submitLabel={
+        entry.talentId === "purity-of-flesh" && purityStage === "purity" && hasFatalRemovals
+          ? "Continue to Reformed Skin"
+          : "Apply and add Talent"
       }
+      onSubmit={handleApply}
+      saving={saving}
+      savingLabel="Saving"
     >
-      <PickerBody>
-        {entry.talentId === "cult-briefing" && entry.specialisation === "Heretek" && (
-          <>
+      {entry.talentId === "cult-briefing" && entry.specialisation === "Heretek" && (
+        <>
+          <PickerField
+            id="cult-briefing-augmetic"
+            label="Granted Augmetic"
+            value={selectedCybernetic?.name}
+            placeholder="Choose augmetic to receive…"
+            onClick={() => setActivePicker("granted-augmetic")}
+            required
+          />
+          {selectedLocations.length > 0 && (
             <PickerField
-              id="cult-briefing-augmetic"
-              label="Granted Augmetic"
-              value={selectedCybernetic?.name}
-              placeholder="Choose augmetic to receive…"
-              onClick={() => setActivePicker("granted-augmetic")}
+              id="cult-briefing-augmetic-location"
+              label="Augmetic Location"
+              value={selectedLocations.find((item) => item.value === replacement)?.label}
+              placeholder="Choose location…"
+              onClick={() => setActivePicker("augmetic-location")}
               required
             />
-            {selectedLocations.length > 0 && (
+          )}
+          {selectingConcealedWeapon && (
+            <>
               <PickerField
-                id="cult-briefing-augmetic-location"
-                label="Augmetic Location"
-                value={selectedLocations.find((item) => item.value === replacement)?.label}
-                placeholder="Choose location…"
-                onClick={() => setActivePicker("augmetic-location")}
+                id="cult-briefing-bionic-arm"
+                label="Existing Bionic Arm"
+                value={bionicArms.find((item) => item.id === replacement)?.name}
+                placeholder="Choose existing Bionic Arm…"
+                onClick={() => setActivePicker("bionic-arm")}
+                disabled={bionicArms.length === 0}
                 required
               />
-            )}
-            {selectingConcealedWeapon && (
-              <>
-                <PickerField
-                  id="cult-briefing-bionic-arm"
-                  label="Existing Bionic Arm"
-                  value={bionicArms.find((item) => item.id === replacement)?.name}
-                  placeholder="Choose existing Bionic Arm…"
-                  onClick={() => setActivePicker("bionic-arm")}
-                  disabled={bionicArms.length === 0}
-                  required
-                />
-                {bionicArms.length === 0 && (
-                  <p className={uiTextError}>Install a Bionic Arm first.</p>
-                )}
-                <PickerField
-                  id="cult-briefing-concealed-weapon"
-                  label="Eligible Weapon"
-                  value={
-                    eligibleConcealedWeapons.find((item) => item.value === concealedWeaponChoice)
-                      ?.label
-                  }
-                  placeholder="Choose eligible weapon…"
-                  onClick={() => setActivePicker("concealed-weapon")}
-                  disabled={eligibleConcealedWeapons.length === 0}
-                  required
-                />
-                {eligibleConcealedWeapons.length === 0 && (
-                  <p className={uiTextError}>
-                    Add an unmodified pistol or one-handed melee weapon first.
-                  </p>
-                )}
-              </>
-            )}
-            <PickerField
-              id="cult-briefing-granted-talent"
-              label="Granted Talent"
-              value={HERETEK_TALENTS.find(([id]) => id === secondaryChoice)?.[1]}
-              placeholder="Choose Talent…"
-              onClick={() => setActivePicker("heretek-talent")}
-              required
-            />
-            <p className={`${uiTextSizeBody} ${uiTextBody}`}>
-              Tech-Use will also count as Trained.
-            </p>
-          </>
-        )}
-
-        {entry.talentId === "cult-briefing" && entry.specialisation === "Pleasure" && (
+              {bionicArms.length === 0 && (
+                <p className={uiTextError}>Install a Bionic Arm first.</p>
+              )}
+              <PickerField
+                id="cult-briefing-concealed-weapon"
+                label="Eligible Weapon"
+                value={
+                  eligibleConcealedWeapons.find((item) => item.value === concealedWeaponChoice)
+                    ?.label
+                }
+                placeholder="Choose eligible weapon…"
+                onClick={() => setActivePicker("concealed-weapon")}
+                disabled={eligibleConcealedWeapons.length === 0}
+                required
+              />
+              {eligibleConcealedWeapons.length === 0 && (
+                <p className={uiTextError}>
+                  Add an unmodified pistol or one-handed melee weapon first.
+                </p>
+              )}
+            </>
+          )}
           <PickerField
-            id="cult-briefing-pleasure-talent"
+            id="cult-briefing-granted-talent"
             label="Granted Talent"
-            value={pleasureTalents.find(([id]) => id === primaryChoice)?.[1]}
-            placeholder="Choose granted Talent…"
-            onClick={() => setActivePicker("pleasure-talent")}
+            value={HERETEK_TALENTS.find(([id]) => id === secondaryChoice)?.[1]}
+            placeholder="Choose Talent…"
+            onClick={() => setActivePicker("heretek-talent")}
             required
           />
-        )}
+          <p className={`${uiTextSizeBody} ${uiTextBody}`}>Tech-Use will also count as Trained.</p>
+        </>
+      )}
 
-        {entry.talentId === "cult-briefing" && entry.specialisation === "Blood" && (
+      {entry.talentId === "cult-briefing" && entry.specialisation === "Pleasure" && (
+        <PickerField
+          id="cult-briefing-pleasure-talent"
+          label="Granted Talent"
+          value={pleasureTalents.find(([id]) => id === primaryChoice)?.[1]}
+          placeholder="Choose granted Talent…"
+          onClick={() => setActivePicker("pleasure-talent")}
+          required
+        />
+      )}
+
+      {entry.talentId === "cult-briefing" && entry.specialisation === "Blood" && (
+        <PickerField
+          id="cult-briefing-melee-training"
+          label="Melee Weapon Training"
+          value={MELEE_OPTIONS.find((item) => item.id === primaryChoice)?.label}
+          placeholder="Choose Melee Weapon Training…"
+          onClick={() => setActivePicker("melee-training")}
+          required
+        />
+      )}
+
+      {entry.talentId === "cult-briefing" && entry.specialisation === "Culture" && (
+        <PickerField
+          id="cult-briefing-homeworld"
+          label="Another Home World"
+          value={homeworldOptions.find((item) => item.id === primaryChoice)?.name}
+          placeholder="Choose another Home World…"
+          onClick={() => setActivePicker("homeworld")}
+          disabled={homeworldOptions.length === 0}
+          required
+        />
+      )}
+
+      {entry.talentId === "sicarius-tutoring" && entry.specialisation === "Guardsman" && (
+        <FormField
+          label="Exotic Weapon Name"
+          value={primaryChoice}
+          onChange={setPrimaryChoice}
+          placeholder="Exotic weapon name…"
+          required
+        />
+      )}
+
+      {entry.talentId === "sicarius-tutoring" && entry.specialisation === "Scum" && (
+        <PickerField
+          id="sicarius-peer-group"
+          label="Peer Group"
+          value={primaryChoice}
+          placeholder="Choose Peer group…"
+          onClick={() => setActivePicker("peer-group")}
+          required
+        />
+      )}
+
+      {entry.talentId === "touched-by-the-fates" && (
+        <CheckboxRow checked={confirmed} onChange={setConfirmed}>
+          Set this NPC’s Fate Points to {Math.ceil(willpowerBonus / 2)} (half Willpower Bonus{" "}
+          {willpowerBonus}, rounded up).
+        </CheckboxRow>
+      )}
+
+      {entry.talentId === "purity-of-flesh" && purityStage === "purity" && (
+        <>
+          <p className={`${uiTextSizeBody} ${uiTextBody}`}>
+            All {purityInventory.length} installed cybernetics, bionics, and integrated weapons will
+            be removed.
+          </p>
+          {purityInventory.length === 0 ? (
+            <EmptyListMessage flush>No removable items are currently installed.</EmptyListMessage>
+          ) : (
+            <DividedList followsHeading={false}>
+              {purityInventory.map((item) => (
+                <DividedListRow key={item.key} className={`${uiSplitRowTop} ${uiTextSizeBody}`}>
+                  <div className="min-w-0">
+                    <p className={uiTextBody}>{item.name}</p>
+                    <p className={colourAmberPlain}>{item.kind}</p>
+                  </div>
+                  <Chip colour={item.qualifiesForFate ? "amber" : "slate"} className="shrink-0">
+                    {item.qualifiesForFate ? "Qualifies for Fate" : "Removed — no Fate"}
+                  </Chip>
+                </DividedListRow>
+              ))}
+            </DividedList>
+          )}
+          <ResultRow label="Fate Points Gained:" value={purityFatePoints} />
           <PickerField
-            id="cult-briefing-melee-training"
-            label="Melee Weapon Training"
-            value={MELEE_OPTIONS.find((item) => item.id === primaryChoice)?.label}
-            placeholder="Choose Melee Weapon Training…"
-            onClick={() => setActivePicker("melee-training")}
-            required
+            id="purity-life-critical-removals"
+            label="Life-Critical Removals"
+            value={fatalRemovalItems.length > 0 ? `${fatalRemovalItems.length} selected` : ""}
+            placeholder="None selected"
+            onClick={() => setShowFatalRemovalPicker(true)}
           />
-        )}
+          {hasFatalRemovals && (
+            <>
+              <PickerField
+                id="purity-toughness-loss"
+                label="Permanent Toughness Loss (1d5)"
+                value={String(toughnessLoss)}
+                placeholder="Choose rolled loss…"
+                onClick={() => setActivePicker("toughness-loss")}
+                required
+              />
+              <ResultRow label="Wounds Lost:" value={1} />
+            </>
+          )}
+        </>
+      )}
 
-        {entry.talentId === "cult-briefing" && entry.specialisation === "Culture" && (
+      {entry.talentId === "purity-of-flesh" && purityStage === "reformed-skin" && (
+        <>
+          <p className={`${uiTextSizeBody} ${uiTextBody}`}>
+            Record one immediate Reformed Skin replacement for each life-critical removal.
+          </p>
+          {fatalRemovalItems.map((item) => (
+            <div key={item.key} className={uiLinedRow}>
+              <FormField
+                id={`fatal-replacement-${item.key}`}
+                label={item.name}
+                value={fatalReplacements[item.key] ?? ""}
+                onChange={(value) =>
+                  setFatalReplacements((current) => ({
+                    ...current,
+                    [item.key]: value,
+                  }))
+                }
+                placeholder="Replacement limb, organ, or system…"
+                required
+              />
+            </div>
+          ))}
+          <Button fullWidth variant="ghost" onClick={() => setPurityStage("purity")}>
+            Back to Purity of Flesh
+          </Button>
+        </>
+      )}
+
+      {entry.talentId === "reformed-skin" && (
+        <>
           <PickerField
-            id="cult-briefing-homeworld"
-            label="Another Home World"
-            value={homeworldOptions.find((item) => item.id === primaryChoice)?.name}
-            placeholder="Choose another Home World…"
-            onClick={() => setActivePicker("homeworld")}
-            disabled={homeworldOptions.length === 0}
+            id="reformed-skin-cause"
+            label="Cause of Replacement"
+            value={
+              primaryChoice === "purity"
+                ? "Purity of Flesh"
+                : primaryChoice === "critical"
+                  ? "Critical Damage"
+                  : ""
+            }
+            placeholder="Choose cause…"
+            onClick={() => setActivePicker("reformed-skin-cause")}
             required
           />
-        )}
-
-        {entry.talentId === "sicarius-tutoring" && entry.specialisation === "Guardsman" && (
-          <input
-            className={editableInputClass(true)}
-            value={primaryChoice}
-            onChange={(event) => setPrimaryChoice(event.target.value)}
-            placeholder="Exotic weapon name…"
-            autoComplete="off"
-          />
-        )}
-
-        {entry.talentId === "sicarius-tutoring" && entry.specialisation === "Scum" && (
-          <PickerField
-            id="sicarius-peer-group"
-            label="Peer Group"
-            value={primaryChoice}
-            placeholder="Choose Peer group…"
-            onClick={() => setActivePicker("peer-group")}
-            required
-          />
-        )}
-
-        {entry.talentId === "touched-by-the-fates" && (
-          <CheckboxRow checked={confirmed} onChange={setConfirmed}>
-            Set this NPC’s Fate Points to {Math.ceil(willpowerBonus / 2)} (half Willpower Bonus{" "}
-            {willpowerBonus}, rounded up).
-          </CheckboxRow>
-        )}
-
-        {entry.talentId === "purity-of-flesh" && purityStage === "purity" && (
-          <>
+          {primaryChoice === "purity" && (
             <p className={`${uiTextSizeBody} ${uiTextBody}`}>
-              All {purityInventory.length} installed cybernetics, bionics, and integrated weapons
-              will be removed.
+              All Fate Points gained from Purity of Flesh will be lost.
             </p>
-            {purityInventory.length === 0 ? (
-              <EmptyListMessage flush>No removable items are currently installed.</EmptyListMessage>
-            ) : (
-              <DividedList followsHeading={false}>
-                {purityInventory.map((item) => (
-                  <DividedListRow key={item.key} className={`${uiSplitRowTop} ${uiTextSizeBody}`}>
-                    <div className="min-w-0">
-                      <p className={uiTextBody}>{item.name}</p>
-                      <p className={colourAmberPlain}>{item.kind}</p>
-                    </div>
-                    <Chip colour={item.qualifiesForFate ? "amber" : "slate"} className="shrink-0">
-                      {item.qualifiesForFate ? "Qualifies for Fate" : "Removed — no Fate"}
-                    </Chip>
-                  </DividedListRow>
-                ))}
-              </DividedList>
-            )}
-            <ResultRow label="Fate Points Gained:" value={purityFatePoints} />
-            <PickerField
-              id="purity-life-critical-removals"
-              label="Life-Critical Removals"
-              value={fatalRemovalItems.length > 0 ? `${fatalRemovalItems.length} selected` : ""}
-              placeholder="None selected"
-              onClick={() => setShowFatalRemovalPicker(true)}
-            />
-            {hasFatalRemovals && (
-              <>
-                <PickerField
-                  id="purity-toughness-loss"
-                  label="Permanent Toughness Loss (1d5)"
-                  value={String(toughnessLoss)}
-                  placeholder="Choose rolled loss…"
-                  onClick={() => setActivePicker("toughness-loss")}
-                  required
-                />
-                <ResultRow label="Wounds Lost:" value={1} />
-              </>
-            )}
-          </>
-        )}
+          )}
+        </>
+      )}
 
-        {entry.talentId === "purity-of-flesh" && purityStage === "reformed-skin" && (
-          <>
-            <p className={`${uiTextSizeBody} ${uiTextBody}`}>
-              Record one immediate Reformed Skin replacement for each life-critical removal.
-            </p>
-            {fatalRemovalItems.map((item) => (
-              <div key={item.key} className={`${uiLinedRow} ${uiStackField}`}>
-                <FormLabel htmlFor={`fatal-replacement-${item.key}`}>{item.name}</FormLabel>
-                <input
-                  id={`fatal-replacement-${item.key}`}
-                  className={editableInputClass(true)}
-                  value={fatalReplacements[item.key] ?? ""}
-                  onChange={(event) =>
-                    setFatalReplacements((current) => ({
-                      ...current,
-                      [item.key]: event.target.value,
-                    }))
+      {entry.talentId === "rite-of-pure-thought" && (
+        <>
+          <p className={`${uiTextSizeBody} ${uiTextBody}`}>
+            Select only disorders the GM says are no longer relevant. Each must be replaced at the
+            same severity.
+          </p>
+          {disorders.length === 0 && (
+            <EmptyListMessage flush>
+              No structured disorders are currently recorded.
+            </EmptyListMessage>
+          )}
+          {disorders.map((disorder) => {
+            const selected = removedDisorderIds.includes(disorder.id);
+            return (
+              <div key={disorder.id} className={`${uiLinedRow} ${uiStackList}`}>
+                <CheckboxRow
+                  checked={selected}
+                  onChange={(checked) =>
+                    setRemovedDisorderIds((current) =>
+                      checked
+                        ? [...current, disorder.id]
+                        : current.filter((id) => id !== disorder.id)
+                    )
                   }
-                  placeholder="Replacement limb, organ, or system…"
-                  autoComplete="off"
-                />
+                >
+                  {disorder.name} ({disorder.severity})
+                </CheckboxRow>
+                {selected && (
+                  <FormField
+                    id={`replacement-disorder-${disorder.id}`}
+                    label={`Replacement ${disorder.severity} Disorder`}
+                    value={replacementDisorders[disorder.id] ?? ""}
+                    onChange={(value) =>
+                      setReplacementDisorders((current) => ({
+                        ...current,
+                        [disorder.id]: value,
+                      }))
+                    }
+                    placeholder={`Replacement ${disorder.severity} disorder…`}
+                    required
+                  />
+                )}
               </div>
-            ))}
-            <Button fullWidth variant="ghost" onClick={() => setPurityStage("purity")}>
-              Back to Purity of Flesh
-            </Button>
-          </>
-        )}
+            );
+          })}
+          <CheckboxRow checked={confirmed} onChange={setConfirmed}>
+            The GM has reviewed these changes.
+          </CheckboxRow>
+        </>
+      )}
 
-        {entry.talentId === "reformed-skin" && (
-          <>
+      {/^psy-rating-[3-6]$/.test(entry.talentId) && (
+        <>
+          {entry.talentId !== "psy-rating-3" && (
             <PickerField
-              id="reformed-skin-cause"
-              label="Cause of Replacement"
+              id="psy-rating-power-grant"
+              label="Power Grant"
               value={
-                primaryChoice === "purity"
-                  ? "Purity of Flesh"
-                  : primaryChoice === "critical"
-                    ? "Critical Damage"
+                secondaryChoice === "existing"
+                  ? `Known Discipline: ${halfWillpowerBonus} powers`
+                  : secondaryChoice === "new"
+                    ? "New Discipline: 1 power"
                     : ""
               }
-              placeholder="Choose cause…"
-              onClick={() => setActivePicker("reformed-skin-cause")}
+              placeholder="Choose route…"
+              onClick={() => setActivePicker("power-grant")}
               required
             />
-            {primaryChoice === "purity" && (
-              <p className={`${uiTextSizeBody} ${uiTextBody}`}>
-                All Fate Points gained from Purity of Flesh will be lost.
-              </p>
-            )}
-          </>
-        )}
-
-        {entry.talentId === "rite-of-pure-thought" && (
-          <>
-            <p className={`${uiTextSizeBody} ${uiTextBody}`}>
-              Select only disorders the GM says are no longer relevant. Each must be replaced at the
-              same severity.
-            </p>
-            {disorders.length === 0 && (
-              <EmptyListMessage flush>
-                No structured disorders are currently recorded.
-              </EmptyListMessage>
-            )}
-            {disorders.map((disorder) => {
-              const selected = removedDisorderIds.includes(disorder.id);
-              return (
-                <div key={disorder.id} className={`${uiLinedRow} ${uiStackList}`}>
-                  <CheckboxRow
-                    checked={selected}
-                    onChange={(checked) =>
-                      setRemovedDisorderIds((current) =>
-                        checked
-                          ? [...current, disorder.id]
-                          : current.filter((id) => id !== disorder.id)
-                      )
-                    }
-                  >
-                    {disorder.name} ({disorder.severity})
-                  </CheckboxRow>
-                  {selected && (
-                    <input
-                      className={editableInputClass(true)}
-                      value={replacementDisorders[disorder.id] ?? ""}
-                      onChange={(event) =>
-                        setReplacementDisorders((current) => ({
-                          ...current,
-                          [disorder.id]: event.target.value,
-                        }))
-                      }
-                      placeholder={`Replacement ${disorder.severity} disorder…`}
-                      autoComplete="off"
-                    />
-                  )}
-                </div>
-              );
-            })}
-            <CheckboxRow checked={confirmed} onChange={setConfirmed}>
-              The GM has reviewed these changes.
-            </CheckboxRow>
-          </>
-        )}
-
-        {/^psy-rating-[3-6]$/.test(entry.talentId) && (
-          <>
-            {entry.talentId !== "psy-rating-3" && (
-              <PickerField
-                id="psy-rating-power-grant"
-                label="Power Grant"
-                value={
-                  secondaryChoice === "existing"
-                    ? `Known Discipline: ${halfWillpowerBonus} powers`
-                    : secondaryChoice === "new"
-                      ? "New Discipline: 1 power"
-                      : ""
-                }
-                placeholder="Choose route…"
-                onClick={() => setActivePicker("power-grant")}
-                required
-              />
-            )}
-            <PickerField
-              id="psy-rating-discipline"
-              label="Discipline"
-              value={primaryChoice}
-              placeholder={
-                entry.talentId === "psy-rating-3" || secondaryChoice
-                  ? "Choose Discipline…"
-                  : "Choose a power grant first"
-              }
-              onClick={() => setActivePicker("discipline")}
-              disabled={entry.talentId !== "psy-rating-3" && !secondaryChoice}
-              required
-            />
-            <ResultRow label="Willpower Bonus Recorded:" value={willpowerBonus} />
-            <ResultRow label="Minor Powers Granted:" value={psyRatingMinorGrants} />
-            <ResultRow label="Major Powers Granted:" value={psyRatingMajorGrants} />
-          </>
-        )}
-      </PickerBody>
-    </PickerModal>
+          )}
+          <PickerField
+            id="psy-rating-discipline"
+            label="Discipline"
+            value={primaryChoice}
+            placeholder={
+              entry.talentId === "psy-rating-3" || secondaryChoice
+                ? "Choose Discipline…"
+                : "Choose a power grant first"
+            }
+            onClick={() => setActivePicker("discipline")}
+            disabled={entry.talentId !== "psy-rating-3" && !secondaryChoice}
+            required
+          />
+          <ResultRow label="Willpower Bonus Recorded:" value={willpowerBonus} />
+          <ResultRow label="Minor Powers Granted:" value={psyRatingMinorGrants} />
+          <ResultRow label="Major Powers Granted:" value={psyRatingMajorGrants} />
+        </>
+      )}
+    </CustomFormShell>
   );
 }

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button } from "../../ui/buttons/Button";
-import { PickerBody, PickerModal } from "../../ui/pickers/PickerModal";
+import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import type { CharacteristicModifier } from "./characteristicModifiers";
 import { RollModifierFields } from "./RollModifierFields";
 import { areRollModifierValuesValid, getRoll1d10Modifiers } from "./rollModifierValues";
@@ -31,42 +30,30 @@ export function RollEditor({
   const canSave = areRollModifierValuesValid(rollModifiers, rolls);
 
   return (
-    <PickerModal
+    <CustomFormShell
       title={title}
-      query=""
-      onQueryChange={() => undefined}
       onClose={onCancel}
-      hideSearch
-      isEmpty={false}
-      footer={
-        <Button
-          fullWidth
-          disabled={!canSave}
-          onClick={() =>
-            onSave(
-              Object.fromEntries(
-                rollModifiers.map((modifier) => [
-                  modifier.characteristic,
-                  Number(rolls[modifier.characteristic]),
-                ])
-              )
-            )
-          }
-        >
-          Save Rolls
-        </Button>
+      canSubmit={canSave}
+      submitLabel="Save Rolls"
+      onSubmit={() =>
+        onSave(
+          Object.fromEntries(
+            rollModifiers.map((modifier) => [
+              modifier.characteristic,
+              Number(rolls[modifier.characteristic]),
+            ])
+          )
+        )
       }
     >
-      <PickerBody>
-        <RollModifierFields
-          modifiers={rollModifiers}
-          rolls={rolls}
-          onRollChange={(characteristic, value) =>
-            setRolls((previous) => ({ ...previous, [characteristic]: value }))
-          }
-          idPrefix="roll-editor"
-        />
-      </PickerBody>
-    </PickerModal>
+      <RollModifierFields
+        modifiers={rollModifiers}
+        rolls={rolls}
+        onRollChange={(characteristic, value) =>
+          setRolls((previous) => ({ ...previous, [characteristic]: value }))
+        }
+        idPrefix="roll-editor"
+      />
+    </CustomFormShell>
   );
 }

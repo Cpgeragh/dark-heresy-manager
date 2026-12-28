@@ -1,16 +1,10 @@
 import { useRef, useState } from "react";
 import type { CorruptionMutationEntry } from "../../types/Character";
 import type { CustomItemOrigin } from "../../constants/customItems";
-import { Button } from "../../ui/buttons/Button";
 import { CustomFormSection } from "../../ui/forms/CustomFormSection";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
 import { OriginSelector } from "../../ui/forms/OriginSelector";
-import {
-  PickerBody,
-  PickerCustomAction,
-  PickerList,
-  PickerModal,
-} from "../../ui/pickers/PickerModal";
+import { PickerCustomAction, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import {
   editableInputClass,
@@ -148,49 +142,37 @@ export function MutationPicker({
     const canAdd = areRollModifierValuesValid(rollModifiers, rolls);
 
     return (
-      <PickerModal
+      <CustomFormShell
         title={selected.name}
-        query=""
-        onQueryChange={() => undefined}
         onClose={() => setSelected(null)}
-        hideSearch
-        isEmpty={false}
-        footer={
-          <Button
-            fullWidth
-            disabled={!canAdd}
-            onClick={() => {
-              onAdd({
-                id: createLocalId("mutation"),
-                referenceId: selected.id,
-                roll: selected.roll,
-                name: selected.name,
-                effect: selected.effect,
-                rolledModifiers: Object.fromEntries(
-                  rollModifiers.map((modifier) => [
-                    modifier.characteristic,
-                    Number(rolls[modifier.characteristic]),
-                  ])
-                ),
-              });
-              setSelected(null);
-            }}
-          >
-            Add {title}
-          </Button>
-        }
+        canSubmit={canAdd}
+        submitLabel={`Add ${title}`}
+        onSubmit={() => {
+          onAdd({
+            id: createLocalId("mutation"),
+            referenceId: selected.id,
+            roll: selected.roll,
+            name: selected.name,
+            effect: selected.effect,
+            rolledModifiers: Object.fromEntries(
+              rollModifiers.map((modifier) => [
+                modifier.characteristic,
+                Number(rolls[modifier.characteristic]),
+              ])
+            ),
+          });
+          setSelected(null);
+        }}
       >
-        <PickerBody>
-          <RollModifierFields
-            modifiers={rollModifiers}
-            rolls={rolls}
-            onRollChange={(characteristic, value) =>
-              setRolls((previous) => ({ ...previous, [characteristic]: value }))
-            }
-            idPrefix="mutation-roll"
-          />
-        </PickerBody>
-      </PickerModal>
+        <RollModifierFields
+          modifiers={rollModifiers}
+          rolls={rolls}
+          onRollChange={(characteristic, value) =>
+            setRolls((previous) => ({ ...previous, [characteristic]: value }))
+          }
+          idPrefix="mutation-roll"
+        />
+      </CustomFormShell>
     );
   }
 

@@ -5,14 +5,18 @@ import { describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom";
 import { PickerList } from "../../src/ui/pickers/PickerModal";
 import { PickerCard } from "../../src/ui/pickers/PickerCard";
+import { AccordionCard } from "../../src/ui/AccordionCard";
+import { uiDividedRowList, uiRoundedDividedSurface } from "../../src/ui/styles/editableStyles";
+import { uiPickerListPadding } from "../../src/ui/styles/paddingStyles";
 
 describe("PickerCard", () => {
-  it("draws the standard card look with the name and no chevron", () => {
+  it("draws the shared borderless row with the name and no chevron", () => {
     render(<PickerCard name="Bolt pistol" onSelect={vi.fn()} />);
 
     const button = screen.getByRole("button", { name: "Bolt pistol" });
     const card = button.parentElement?.parentElement as HTMLElement;
-    expect(card).toHaveClass("rounded-lg", "border-slate-500", "bg-slate-900/60");
+    expect(card).toHaveClass(...uiRoundedDividedSurface.split(" "));
+    expect(card).not.toHaveClass("border");
     expect(screen.getByText("Bolt pistol")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Expand / })).not.toBeInTheDocument();
   });
@@ -182,7 +186,26 @@ describe("PickerList", () => {
       </PickerList>
     );
 
-    expect(screen.getByTestId("list")).toHaveClass("space-y-2", "p-3", "lg:p-4", "extra");
+    expect(screen.getByTestId("list")).toHaveClass(
+      ...uiDividedRowList.split(" "),
+      ...uiPickerListPadding.split(" "),
+      "extra"
+    );
     expect(screen.getAllByRole("button")).toHaveLength(2);
+  });
+
+  it("uses the same row surface for expandable options in the picker", () => {
+    render(
+      <PickerList>
+        <AccordionCard name="Example" label="Example" expanded onToggle={vi.fn()}>
+          <p>Details</p>
+        </AccordionCard>
+      </PickerList>
+    );
+    const card = screen.getByRole("button", { name: "Collapse Example details" }).parentElement
+      ?.parentElement;
+    expect(card).toHaveClass(...uiRoundedDividedSurface.split(" "));
+    expect(card).not.toHaveClass("border");
+    expect(screen.getByText("Details")).toBeInTheDocument();
   });
 });

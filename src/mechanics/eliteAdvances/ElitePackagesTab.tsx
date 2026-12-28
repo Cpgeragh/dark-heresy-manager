@@ -17,18 +17,12 @@ import type {
   Character,
 } from "../../types/Character";
 import { SectionHeader } from "../../ui/SectionHeader";
-import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
 import { EntryDetailLine } from "../../ui/EntryDetailLine";
-import { PickerBody, PickerList, PickerModal } from "../../ui/pickers/PickerModal";
-import {
-  editableInputClass,
-  uiSplitRow,
-  uiStackList,
-  uiUnderLabel,
-  uiAfterHeadingGap,
-} from "../../ui/styles/editableStyles";
-import { FormLabel } from "../../ui/forms/FormLabel";
+import { PickerList } from "../../ui/pickers/PickerModal";
+import { CustomFormShell } from "../../ui/forms/CustomFormShell";
+import { uiSplitRow, uiStackList, uiAfterHeadingGap } from "../../ui/styles/editableStyles";
+import { FormField } from "../../components/FormField";
 import { EntryCard } from "../talents/TalentEntryCards";
 import { getAvailableNamedEliteAdvances } from "./eliteAdvanceAccess";
 import { EliteAdvanceDetails } from "./eliteAdvanceDetails";
@@ -93,64 +87,47 @@ function PackagePurchaseModal({
     validRoll(fellowship, needsFellowship);
 
   const rollInput = (label: string, value: string, setValue: (next: string) => void) => (
-    <div>
-      <FormLabel htmlFor={`elite-roll-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
-        {label}
-      </FormLabel>
-      <input
-        id={`elite-roll-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={5}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        placeholder="1–5"
-        className={`${editableInputClass(true)} ${uiUnderLabel}`}
-        autoComplete="off"
-      />
-    </div>
+    <FormField
+      id={`elite-roll-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+      label={label}
+      type="number"
+      inputMode="numeric"
+      min={1}
+      max={5}
+      value={value}
+      onChange={setValue}
+      placeholder="1–5"
+      required
+    />
   );
 
   return (
-    <PickerModal
+    <CustomFormShell
       title={`Buy ${advance.name}`}
-      query=""
-      onQueryChange={() => undefined}
       onClose={onBack}
-      isEmpty={false}
-      hideSearch
-      footer={
-        <Button
-          fullWidth
-          disabled={!canBuy}
-          onClick={() =>
-            onBuy({
-              ...(needsInsanity ? { insanityGained: Number(insanity) } : {}),
-              ...(needsToughness || needsFellowship
-                ? {
-                    characteristicReductions: {
-                      ...(needsToughness ? { t: Number(toughness) } : {}),
-                      ...(needsFellowship ? { fel: Number(fellowship) } : {}),
-                    },
-                  }
-                : {}),
-            })
-          }
-        >
-          Buy for {advance.cost} XP
-        </Button>
+      canSubmit={canBuy}
+      submitLabel={`Buy for ${advance.cost} XP`}
+      onSubmit={() =>
+        onBuy({
+          ...(needsInsanity ? { insanityGained: Number(insanity) } : {}),
+          ...(needsToughness || needsFellowship
+            ? {
+                characteristicReductions: {
+                  ...(needsToughness ? { t: Number(toughness) } : {}),
+                  ...(needsFellowship ? { fel: Number(fellowship) } : {}),
+                },
+              }
+            : {}),
+        })
       }
+      showRequiredNote={needsInsanity || needsToughness || needsFellowship}
     >
-      <PickerBody>
-        <EliteAdvanceDetails advance={advance} />
-        {needsInsanity && rollInput("Insanity Gained (1d5)", insanity, setInsanity)}
-        {needsToughness &&
-          rollInput("Permanent Toughness Reduction (1d5)", toughness, setToughness)}
-        {needsFellowship &&
-          rollInput("Permanent Fellowship Reduction (1d5)", fellowship, setFellowship)}
-      </PickerBody>
-    </PickerModal>
+      <EliteAdvanceDetails advance={advance} />
+      {needsInsanity && rollInput("Insanity Gained (1d5)", insanity, setInsanity)}
+      {needsToughness && rollInput("Permanent Toughness Reduction (1d5)", toughness, setToughness)}
+      {needsFellowship &&
+        rollInput("Permanent Fellowship Reduction (1d5)", fellowship, setFellowship)}
+    </CustomFormShell>
   );
 }
 

@@ -1,7 +1,9 @@
 // src/ui/EntryCell.tsx
 
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { CardOverlayButton } from "./buttons/CardOverlayButton";
+import { DividedListRow } from "./DividedList";
+import { PickerListContext } from "./pickers/PickerListContext";
 import { uiInactiveItem, uiStackField, uiLinedRow } from "./styles/editableStyles";
 import { uiLayerLocal } from "./styles/layerStyles";
 
@@ -17,19 +19,25 @@ interface EntryCellProps {
 
 /** The row that holds an ammunition type or an upgrade, on the sheet and in its picker. */
 export function EntryCell({ children, onSelect, label = "", disabled = false }: EntryCellProps) {
+  const inPickerList = useContext(PickerListContext);
   const chooses = Boolean(onSelect) && !disabled;
 
-  return (
-    <div
-      className={`${uiLinedRow} relative overflow-hidden${disabled ? ` ${uiInactiveItem}` : ""}`}
-    >
+  const className = `overflow-hidden${disabled ? ` ${uiInactiveItem}` : ""}`;
+  const contents = (
+    <PickerListContext.Provider value={false}>
       {chooses && <CardOverlayButton label={`Select ${label}`} onClick={() => onSelect?.()} />}
       <div
         className={`${chooses ? `relative ${uiLayerLocal} pointer-events-none ` : ""}${uiStackField}`}
       >
         {children}
       </div>
-    </div>
+    </PickerListContext.Provider>
+  );
+
+  return inPickerList ? (
+    <DividedListRow className={className}>{contents}</DividedListRow>
+  ) : (
+    <div className={`${uiLinedRow} relative ${className}`}>{contents}</div>
   );
 }
 

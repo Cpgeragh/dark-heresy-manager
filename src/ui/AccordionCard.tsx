@@ -1,9 +1,11 @@
 // src/ui/AccordionCard.tsx
 
-import type { MouseEvent, ReactNode } from "react";
+import { useContext, type MouseEvent, type ReactNode } from "react";
 import { CardOverlayButton } from "./buttons/CardOverlayButton";
 import { ExpandButton } from "./buttons/ExpandButton";
 import { CharacterEntryRowContent } from "./CharacterEntryRow";
+import { DividedListRow } from "./DividedList";
+import { PickerListContext } from "./pickers/PickerListContext";
 import { ExpandChevron } from "./icons/ExpandChevron";
 import { ArrowRight } from "./icons/PickerArrows";
 import { uiCardTapHeader } from "./styles/buttonStyles";
@@ -95,6 +97,8 @@ export function AccordionCard({
   bodyId,
   children,
 }: AccordionCardProps) {
+  const inPickerList = useContext(PickerListContext);
+  const pickerRow = tone === "default" && (flat || inPickerList);
   const toggleLabel = `${expanded ? "Collapse" : "Expand"} ${label} details`;
   const open = expanded || forceExpanded || flat;
   const tappable = flat ? Boolean(onSelect) && !disabled : !forceExpanded;
@@ -125,12 +129,12 @@ export function AccordionCard({
     <ExpandChevron expanded={expanded} />
   );
 
-  return (
-    <div
-      className={`${CARD_SHELL[tone]} overflow-hidden${dimmed ? ` ${uiInactiveItem}` : ""}${
-        selected ? ` ${colourPickerSelected}` : ""
-      }`}
-    >
+  const className = `overflow-hidden${dimmed ? ` ${uiInactiveItem}` : ""}${
+    selected ? ` ${colourPickerSelected}` : ""
+  }`;
+
+  const contents = (
+    <PickerListContext.Provider value={false}>
       <div className={`${tappable ? uiCardTapHeader : ""} relative w-full ${uiCardHeaderPadding}`}>
         {tappable && (
           <CardOverlayButton
@@ -159,6 +163,14 @@ export function AccordionCard({
           {typeof children === "function" ? children() : children}
         </div>
       )}
-    </div>
+    </PickerListContext.Provider>
+  );
+
+  return pickerRow ? (
+    <DividedListRow padded={false} className={className}>
+      {contents}
+    </DividedListRow>
+  ) : (
+    <div className={`${CARD_SHELL[tone]} ${className}`}>{contents}</div>
   );
 }

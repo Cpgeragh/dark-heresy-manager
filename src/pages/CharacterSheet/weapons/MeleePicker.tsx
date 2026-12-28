@@ -10,14 +10,9 @@ import { WEAPON_TYPES } from "../../../data/reference/weaponClassification";
 import type { CampaignCustomItem } from "../../../types/CustomItems";
 import { uiTextBody, uiDescriptionBox, uiButtonRow } from "../../../ui/styles/editableStyles";
 import { CRAFTSMANSHIP_OPTIONS, CRAFTSMANSHIP_STYLE } from "../../../ui/styles/craftsmanship";
-import { Button } from "../../../ui/buttons/Button";
 import { ToggleButton } from "../../../ui/buttons/ToggleButton";
-import {
-  PickerBody,
-  PickerCustomAction,
-  PickerList,
-  PickerModal,
-} from "../../../ui/pickers/PickerModal";
+import { PickerCustomAction, PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
+import { CustomFormShell } from "../../../ui/forms/CustomFormShell";
 import { FilterButton } from "../../../ui/pickers/FilterButton";
 import { OptionPickerScreen } from "../../../ui/pickers/OptionPickerScreen";
 import { recordComponentRender } from "../../../performance/performanceMetrics";
@@ -109,48 +104,38 @@ export function MeleePicker({
 
   if (selected) {
     return (
-      <PickerModal
+      <CustomFormShell
         title={selected.name}
-        query=""
-        onQueryChange={() => {}}
         onClose={resetPicker}
-        isEmpty={false}
-        hideSearch
-        footer={
-          <Button
-            fullWidth
-            onClick={() => {
-              onSelect(selected, craftsmanship);
-              resetPicker();
-            }}
-          >
-            Add Weapon
-          </Button>
-        }
+        canSubmit
+        submitLabel="Add Weapon"
+        onSubmit={() => {
+          onSelect(selected, craftsmanship);
+          resetPicker();
+        }}
+        showRequiredNote={false}
       >
-        <PickerBody>
-          <div>
-            <p className={`${uiTextSizeSmall} ${uiTextBody} ${uiSpaceBelow}`}>
-              Select weapon craftsmanship:
-            </p>
-            <div className={uiButtonRow}>
-              {CRAFTSMANSHIP_OPTIONS.map((q) => (
-                <ToggleButton
-                  key={q}
-                  selected={craftsmanship === q}
-                  selectedClassName={CRAFTSMANSHIP_STYLE[q]}
-                  size="md"
-                  className="flex-1"
-                  onClick={() => setCraftsmanship(q)}
-                >
-                  {q}
-                </ToggleButton>
-              ))}
-            </div>
+        <div>
+          <p className={`${uiTextSizeSmall} ${uiTextBody} ${uiSpaceBelow}`}>
+            Select weapon craftsmanship:
+          </p>
+          <div className={uiButtonRow}>
+            {CRAFTSMANSHIP_OPTIONS.map((q) => (
+              <ToggleButton
+                key={q}
+                selected={craftsmanship === q}
+                selectedClassName={CRAFTSMANSHIP_STYLE[q]}
+                size="md"
+                className="flex-1"
+                onClick={() => setCraftsmanship(q)}
+              >
+                {q}
+              </ToggleButton>
+            ))}
           </div>
-          <div className={uiDescriptionBox}>{meleeCraftsmanshipDescription(craftsmanship)}</div>
-        </PickerBody>
-      </PickerModal>
+        </div>
+        <div className={uiDescriptionBox}>{meleeCraftsmanshipDescription(craftsmanship)}</div>
+      </CustomFormShell>
     );
   }
 

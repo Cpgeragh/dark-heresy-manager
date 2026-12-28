@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { FloatingSpot } from "../../src/ui/FloatingSpot";
+import { uiDividedRowList, uiRoundedDividedSurface } from "../../src/ui/styles/editableStyles";
+import { uiPickerListPadding } from "../../src/ui/styles/paddingStyles";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { useState } from "react";
@@ -454,15 +456,16 @@ describe("TalentsTab", () => {
     expect(screen.getAllByText("Emperor's Wrath")[0]).toHaveClass("text-amber-300");
   });
 
-  it("uses separated bordered cards with title, source, and prerequisites", async () => {
+  it("uses separated navy tiles with title, source, and prerequisites", async () => {
     const user = userEvent.setup();
     renderTab();
     await user.click(screen.getAllByRole("button", { name: "Add Talent" })[0]);
     const dialog = screen.getByRole("dialog", { name: "Add Talent" });
     const list = within(dialog).getByTestId("talent-picker-card-list");
-    expect(list).toHaveClass("space-y-2", "p-3");
+    expect(list).toHaveClass(...uiDividedRowList.split(" "), ...uiPickerListPadding.split(" "));
     const card = openPickerCard(dialog, "Plain Talent");
-    expect(card).toHaveClass("rounded-lg", "border-slate-500");
+    expect(card).toHaveClass(...uiRoundedDividedSurface.split(" "));
+    expect(card).not.toHaveClass("border");
     expect(within(card).getByText("CR")).toBeInTheDocument();
     expect(within(card).getByText("Prerequisites")).toBeInTheDocument();
     expect(within(card).getByText("Fel 30")).toBeInTheDocument();

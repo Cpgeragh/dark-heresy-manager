@@ -6,6 +6,8 @@ import "@testing-library/jest-dom";
 import { useState } from "react";
 
 import { SkillsTab } from "../../src/pages/CharacterSheet/SkillsTab";
+import { uiDividedRowList, uiRoundedDividedSurface } from "../../src/ui/styles/editableStyles";
+import { uiPickerListPadding } from "../../src/ui/styles/paddingStyles";
 import type { EliteAdvancePurchase, SkillEntry, Characteristics } from "../../src/types/Character";
 import type { CharField } from "../../src/types/Character";
 import { openAllEntryCards } from "../utils/entryCard";
@@ -350,10 +352,11 @@ describe("SkillsTab", () => {
     await user.click(screen.getAllByRole("button", { name: "Add Basic Skill" })[0]);
     const dialog = screen.getByRole("dialog", { name: "Available Untrained Basic Skills" });
     const list = within(dialog).getByTestId("skill-picker-card-list");
-    expect(list).toHaveClass("space-y-2", "p-3");
+    expect(list).toHaveClass(...uiDividedRowList.split(" "), ...uiPickerListPadding.split(" "));
     const awarenessRow = within(dialog).getByRole("button", { name: "Select Awareness" });
     const awarenessCard = awarenessRow.parentElement?.parentElement as HTMLElement;
-    expect(awarenessCard).toHaveClass("rounded-lg", "border-slate-500");
+    expect(awarenessCard).toHaveClass(...uiRoundedDividedSurface.split(" "));
+    expect(awarenessCard).not.toHaveClass("border");
     expect(within(awarenessCard).queryByText("CR")).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Expand Awareness details" }));
     expect(within(awarenessCard).getAllByText("CR").length).toBeGreaterThan(0);

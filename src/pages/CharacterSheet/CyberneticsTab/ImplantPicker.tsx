@@ -7,12 +7,7 @@ import {
   CYBERNETICS_REFERENCE,
   type CyberneticRef,
 } from "../../../data/reference/cyberneticsReference";
-import {
-  PickerBody,
-  PickerCustomAction,
-  PickerList,
-  PickerModal,
-} from "../../../ui/pickers/PickerModal";
+import { PickerCustomAction, PickerList, PickerModal } from "../../../ui/pickers/PickerModal";
 import { previewVersionId } from "../weapons/weaponSnapshotHelpers";
 import { buildCyberneticSnapshot, cyberneticFromReference } from "./cyberneticSnapshotHelpers";
 import { ImplantRow } from "./ImplantRow";
@@ -20,15 +15,14 @@ import { Button } from "../../../ui/buttons/Button";
 import { ToggleButton } from "../../../ui/buttons/ToggleButton";
 import { ModalHeader } from "../../../ui/modals/ModalHeader";
 import { ModalShell } from "../../../ui/modals/ModalShell";
+import { CustomFormShell } from "../../../ui/forms/CustomFormShell";
+import { FormField } from "../../../components/FormField";
 import { Chip } from "../../../ui/chips/Chip";
 import { ItemMetaChips } from "../../../ui/chips/ItemMetaChips";
 import {
   uiInlineRow,
-  uiTwoColumnGrid,
   uiTextBody,
   uiDescriptionBox,
-  uiStackField,
-  editableInputClass,
   uiButtonRow,
   uiPanelEdgePadding,
 } from "../../../ui/styles/editableStyles";
@@ -50,7 +44,6 @@ import { isVariableMeta } from "../../../data/reference/referenceMeta";
 import { useAssignedItemPick, type AssignedItemNeeds } from "../../../hooks/useAssignedItemPick";
 import { AssignedItemPickScreen } from "../../../ui/pickers/AssignedItemPickScreen";
 import { AssignedOnAddNote } from "../../../ui/pickers/AssignedOnAddNote";
-import { FormLabel } from "../../../ui/forms/FormLabel";
 import { uiWidthMedium } from "../../../ui/styles/widthStyles";
 import { uiTextSizeBody, uiTextSizeSmall } from "../../../ui/styles/textSizeStyles";
 import { uiSpaceBelow } from "../../../ui/styles/marginStyles";
@@ -178,54 +171,37 @@ export function ImplantPicker({
   // ── Weight step ──────────────────────────────────────────────────────────
   if (selected && weightStep) {
     return (
-      <ModalShell
-        ariaLabel={selected.name}
+      <CustomFormShell
+        title={selected.name}
         onClose={resetPicker}
-        className={`${uiWidthMedium} overflow-y-auto`}
+        onCancel={() => (asksQuality(selected) ? setWeightStep(false) : resetPicker())}
+        cancelLabel="Back"
+        maxWidth={uiWidthMedium}
+        canSubmit={editable}
+        submitLabel="Add"
+        showRequiredNote={false}
+        onSubmit={() => {
+          onSelect(
+            selected,
+            asksQuality(selected) ? craftsmanship : undefined,
+            location ?? undefined,
+            assignedValue,
+            assignedRarity,
+            formatWeightInput(weight)
+          );
+          resetPicker();
+        }}
       >
-        <ModalHeader title={selected.name} onClose={resetPicker} />
-
-        <PickerBody>
-          <div className={uiStackField}>
-            <FormLabel htmlFor="implant-weight">Weight (kg)</FormLabel>
-            <input
-              id="implant-weight"
-              type="text"
-              inputMode="decimal"
-              value={weight}
-              onChange={(event) => setWeight(sanitizeWeightInput(event.target.value))}
-              placeholder="e.g. 2"
-              className={editableInputClass(true)}
-              autoComplete="off"
-            />
-          </div>
-        </PickerBody>
-
-        <div className={`${uiTwoColumnGrid} ${uiPanelEdgePadding}`}>
-          <Button
-            onClick={() => {
-              onSelect(
-                selected,
-                asksQuality(selected) ? craftsmanship : undefined,
-                location ?? undefined,
-                assignedValue,
-                assignedRarity,
-                formatWeightInput(weight)
-              );
-              resetPicker();
-            }}
-            disabled={!editable}
-          >
-            Add
-          </Button>
-          <Button
-            variant="neutral"
-            onClick={() => (asksQuality(selected) ? setWeightStep(false) : resetPicker())}
-          >
-            Back
-          </Button>
-        </div>
-      </ModalShell>
+        <FormField
+          id="implant-weight"
+          label="Weight (kg)"
+          inputMode="decimal"
+          value={weight}
+          onChange={setWeight}
+          liveTransform={sanitizeWeightInput}
+          placeholder="e.g. 2"
+        />
+      </CustomFormShell>
     );
   }
 
@@ -277,80 +253,63 @@ export function ImplantPicker({
   if (selected) {
     const qualities = availableCraftsmanship(selected);
     return (
-      <ModalShell
-        ariaLabel={selected.name}
+      <CustomFormShell
+        title={selected.name}
         onClose={resetPicker}
-        className={`${uiWidthMedium} overflow-y-auto`}
+        cancelLabel="Back"
+        maxWidth={uiWidthMedium}
+        canSubmit={editable}
+        submitLabel="Continue"
+        showRequiredNote={false}
+        onSubmit={() => {
+          if (selected.id === "ih-concealed-weapon-bionic") {
+            onSelect(selected, craftsmanship, location ?? undefined, assignedValue, assignedRarity);
+            resetPicker();
+            return;
+          }
+          setWeightStep(true);
+        }}
       >
-        <ModalHeader title={selected.name} onClose={resetPicker} />
-
-        <PickerBody>
-          {location && (
-            <div className={`${uiInlineRow} ${uiTextSizeSmall} ${uiTextBody}`}>
-              <span>Installing on:</span>
-              <Chip colour="slate">
-                {location.map((item) => ARMOUR_LOCATION_LABELS[item]).join(" & ")}
-              </Chip>
-            </div>
-          )}
-
-          <div>
-            <p className={`${uiTextSizeBody} ${uiTextBody} ${uiSpaceBelow}`}>
-              Select craftsmanship quality:
-            </p>
-            <div className={uiButtonRow}>
-              {qualities.map((q) => (
-                <ToggleButton
-                  key={q}
-                  selected={craftsmanship === q}
-                  selectedClassName={CRAFTSMANSHIP_STYLE[q]}
-                  size="md"
-                  className="flex-1"
-                  onClick={() => setCraftsmanship(q)}
-                >
-                  {q}
-                </ToggleButton>
-              ))}
-            </div>
+        {location && (
+          <div className={`${uiInlineRow} ${uiTextSizeSmall} ${uiTextBody}`}>
+            <span>Installing on:</span>
+            <Chip colour="slate">
+              {location.map((item) => ARMOUR_LOCATION_LABELS[item]).join(" & ")}
+            </Chip>
           </div>
+        )}
 
-          <div className={`whitespace-pre-line ${uiDescriptionBox}`}>
-            {selected.id === "ih-concealed-weapon-bionic"
-              ? concealedWeaponBionicDescription(craftsmanship)
-              : craftsmanshipDescription(selected, craftsmanship)}
+        <div>
+          <p className={`${uiTextSizeBody} ${uiTextBody} ${uiSpaceBelow}`}>
+            Select craftsmanship quality:
+          </p>
+          <div className={uiButtonRow}>
+            {qualities.map((q) => (
+              <ToggleButton
+                key={q}
+                selected={craftsmanship === q}
+                selectedClassName={CRAFTSMANSHIP_STYLE[q]}
+                size="md"
+                className="flex-1"
+                onClick={() => setCraftsmanship(q)}
+              >
+                {q}
+              </ToggleButton>
+            ))}
           </div>
-          <ItemMetaChips
-            value={craftsmanshipValue(selected, craftsmanship)}
-            availability={selected.availability}
-            source={selected.source}
-          />
-        </PickerBody>
-
-        <div className={`${uiTwoColumnGrid} ${uiPanelEdgePadding}`}>
-          <Button
-            onClick={() => {
-              if (selected.id === "ih-concealed-weapon-bionic") {
-                onSelect(
-                  selected,
-                  craftsmanship,
-                  location ?? undefined,
-                  assignedValue,
-                  assignedRarity
-                );
-                resetPicker();
-                return;
-              }
-              setWeightStep(true);
-            }}
-            disabled={!editable}
-          >
-            Continue
-          </Button>
-          <Button variant="neutral" onClick={resetPicker}>
-            Back
-          </Button>
         </div>
-      </ModalShell>
+
+        <div className={`whitespace-pre-line ${uiDescriptionBox}`}>
+          {selected.id === "ih-concealed-weapon-bionic"
+            ? concealedWeaponBionicDescription(craftsmanship)
+            : craftsmanshipDescription(selected, craftsmanship)}
+        </div>
+        <ItemMetaChips
+          value={craftsmanshipValue(selected, craftsmanship)}
+          availability={selected.availability}
+          source={selected.source}
+        />
+      </CustomFormShell>
     );
   }
 
