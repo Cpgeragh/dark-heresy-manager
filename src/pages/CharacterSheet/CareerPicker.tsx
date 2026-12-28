@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PickerCard } from "../../ui/pickers/PickerCard";
-import { CAREER_LIST, type CareerData, type CareerRankData } from "shared-rules";
+import { CAREER_LIST, type CareerData } from "shared-rules";
 import type { HomeworldData } from "../../data/reference/homeworldData";
 import { Chip } from "../../ui/chips/Chip";
 import { InfoListSection, InfoSection, InfoTextSection } from "../../ui/InfoSection";
@@ -121,22 +121,6 @@ export function CareerInfoContent({
             ))}
           </div>
         </InfoSection>
-      )}
-    </div>
-  );
-}
-
-export function RankInfoContent({ career, rank }: { career: CareerData; rank: CareerRankData }) {
-  return (
-    <div className={uiStackBody}>
-      <InfoTextSection heading="Career" text={career.name} />
-      <InfoTextSection heading="Rank" text={`Rank ${rank.tier}`} />
-      <InfoTextSection heading="XP Level" text={rank.xpLevel} />
-      {rank.paths?.length && (
-        <InfoTextSection
-          heading={rank.paths.length > 1 ? "Career Paths" : "Career Path"}
-          text={rank.paths.join(" or ")}
-        />
       )}
     </div>
   );

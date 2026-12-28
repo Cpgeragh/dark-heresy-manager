@@ -13,7 +13,7 @@ export const DIVINATION_LIST: readonly DivinationData[] = [
     id: "01",
     roll: "01",
     result: "Mutation without, corruption within.",
-    effect: "Begin play with one Minor Mutation (see page 334).",
+    effect: "Begin play with one Minor Mutation (see page 334 of the Core Rulebook).",
     source: SkillSource.CR,
   },
   {

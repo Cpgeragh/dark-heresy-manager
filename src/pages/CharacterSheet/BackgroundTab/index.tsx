@@ -19,6 +19,7 @@ import {
   uiDesktopColumns,
   editableInputClass,
   uiInfoModalWrapper,
+  uiTextDescription,
   uiTextPlaceholder,
   uiStackBody,
   uiStackField,
@@ -464,13 +465,30 @@ export function BackgroundTab({
           placeholder="Select divination"
           onClick={editable ? () => setShowDivinationPicker(true) : undefined}
           labelAction={
+            <span className={uiInfoModalWrapper}>
+              <InfoModal
+                title="Divination"
+                content={
+                  <p className={uiTextDescription}>
+                    Many folk look to the Imperial Tarot as an instrument of the Emperor’s divine
+                    guidance. On entrance to the service of the Inquisition, many Acolytes take part
+                    in strange and terrible divination rites, in order to learn more of their part in
+                    the Throne’s great plan. In smoke-filled rooms, blind robe-clad seers peer into
+                    their horologic decks, proclaiming sage advice for those who would serve at the
+                    left hand of the Emperor. Sometimes these divinations point to the death and
+                    undoing of a soul, other times they are stout words to live by. In some cases,
+                    they have a bitter irony only discovered in hindsight.
+                  </p>
+                }
+              />
+            </span>
+          }
+          valueAction={
             selectedDivination && (
-              <span className={uiInfoModalWrapper}>
-                <InfoModal
-                  title={selectedDivination.result}
-                  content={<DivinationInfoContent divination={selectedDivination} />}
-                />
-              </span>
+              <InfoModal
+                title={selectedDivination.result}
+                content={<DivinationInfoContent divination={selectedDivination} />}
+              />
             )
           }
         />

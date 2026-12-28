@@ -20,9 +20,9 @@ import { Chip } from "../../../ui/chips/Chip";
 import { RollChip } from "../../../ui/chips/RollChip";
 import { sourceChipColour } from "../../../ui/styles/sourceStyles";
 import { InfoModal } from "../../../components/InfoModal";
-import { uiInfoModalWrapper, uiStackBody } from "../../../ui/styles/editableStyles";
+import { uiInfoModalWrapper, uiStackBody, uiTextDescription } from "../../../ui/styles/editableStyles";
 import { PickerField } from "../../../ui/pickers/PickerField";
-import { CareerInfoContent, CareerPicker, RankInfoContent } from "../CareerPicker";
+import { CareerInfoContent, CareerPicker } from "../CareerPicker";
 import { HomeworldInfoContent, HomeworldPicker } from "../HomeworldPicker";
 import { TraitAcquisitionModal } from "../../../mechanics/traits/TraitAcquisitionModal";
 import { homeworldNeedsTraitAcquisition } from "../../../mechanics/traits/traitEffects";
@@ -355,8 +355,17 @@ export function BackgroundSetupFields({
             selectedRank && (
               <span className={uiInfoModalWrapper}>
                 <InfoModal
-                  title={selectedRank.name}
-                  content={<RankInfoContent career={selectedCareer} rank={selectedRank} />}
+                  title="Rank"
+                  content={
+                    <p className={uiTextDescription}>
+                      Your Rank is a general measure of your experience and capabilities. It
+                      represents the progression of your character’s abilities as they try to prove
+                      themselves worthy of Inquisitorial status. Your Rank is determined by the total
+                      amount of Experience Points your character has spent. The Advancement Scheme
+                      for each Rank has a combination of Skills and Talents, which you may purchase
+                      with xp.
+                    </p>
+                  }
                 />
               </span>
             )

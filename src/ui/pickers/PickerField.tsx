@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import {
   uiChipRow,
+  uiInfoModalWrapper,
   uiItemName,
   uiRoundedDividedEntry,
   uiSplitRow,
@@ -16,6 +17,7 @@ import { uiFieldLabelGap } from "../styles/marginStyles";
 import { uiGapPair } from "../styles/gapStyles";
 import { uiTouchHeight } from "../styles/sizeStyles";
 import { uiTextSizeBody } from "../styles/textSizeStyles";
+import { uiCorner } from "../styles/shapeStyles";
 
 interface SharedPickerFieldProps {
   id?: string;
@@ -27,6 +29,8 @@ interface SharedPickerFieldProps {
   metadata?: ReactNode;
   /** An independent action beside the label, such as an information button. */
   labelAction?: ReactNode;
+  /** An independent action beside the displayed value. */
+  valueAction?: ReactNode;
   required?: boolean;
   supportingText?: ReactNode;
   disabled?: boolean;
@@ -56,6 +60,7 @@ export function PickerField({
   onClick,
   metadata,
   labelAction,
+  valueAction,
   required = false,
   supportingText,
   disabled = false,
@@ -79,19 +84,56 @@ export function PickerField({
       {label}
     </FormLabel>
   );
+  const valueText = (
+    <span
+      id={valueId}
+      className={`min-w-0 break-words ${hasMetadata ? uiItemName : value ? "" : uiTextPlaceholder}`.trim()}
+    >
+      {value || placeholder}
+    </span>
+  );
+  const valueLine = valueAction ? (
+    <span className={`flex min-w-0 items-center ${uiGapPair}`}>
+      {valueText}
+      <span className={`pointer-events-auto shrink-0 ${uiInfoModalWrapper}`}>{valueAction}</span>
+    </span>
+  ) : (
+    valueText
+  );
   const fieldValue = hasMetadata ? (
     <span className={`flex min-w-0 flex-col break-words ${uiStackField}`}>
-      <span id={valueId} className={uiItemName}>
-        {value}
-      </span>
+      {valueLine}
       <span id={metadataId} className={`${uiChipRow} items-center`}>
         {metadata}
       </span>
     </span>
   ) : (
-    <span id={valueId} className={`min-w-0 break-words ${value ? "" : uiTextPlaceholder}`.trim()}>
-      {value || placeholder}
-    </span>
+    valueLine
+  );
+  const fieldContents = (
+    <>
+      {fieldValue}
+      {onClick && !disabled && (
+        <ChevronUpIcon className={`${uiIconSize.px16} rotate-90 shrink-0 ${colourHeadingAccent}`} />
+      )}
+    </>
+  );
+  // With a value action, the picker button sits behind the contents so the buttons stay independent.
+  const buttonSurfaceClass = valueAction ? `absolute inset-0 w-full ${uiCorner}` : fieldClass;
+  const pickerButton = onClick && (
+    <button
+      id={fieldId}
+      type="button"
+      disabled={disabled}
+      aria-label={ariaLabel}
+      aria-describedby={ariaLabel ? valueDescription : undefined}
+      aria-haspopup="dialog"
+      aria-required={required || undefined}
+      onClick={onClick}
+      className={`${buttonSurfaceClass} appearance-none text-left transition ${disabled ? uiDisabledLook : ""} ${uiFieldButtonFeedback(!disabled)} ${uiFocusRing} ${buttonClassName}`.trim()}
+    >
+      {!valueAction && fieldContents}
+    </button>
   );
 
   return (
@@ -104,27 +146,17 @@ export function PickerField({
       ) : (
         labelElement
       )}
-      {onClick ? (
-        <button
-          id={fieldId}
-          type="button"
-          disabled={disabled}
-          aria-label={ariaLabel}
-          aria-describedby={ariaLabel ? valueDescription : undefined}
-          aria-haspopup="dialog"
-          aria-required={required || undefined}
-          onClick={onClick}
-          className={`${fieldClass} appearance-none text-left transition ${disabled ? uiDisabledLook : ""} ${uiFieldButtonFeedback(!disabled)} ${uiFocusRing} ${buttonClassName}`.trim()}
-        >
-          {fieldValue}
-          {!disabled && (
-            <ChevronUpIcon
-              className={`${uiIconSize.px16} rotate-90 shrink-0 ${colourHeadingAccent}`}
-            />
-          )}
-        </button>
+      {pickerButton && !valueAction ? (
+        pickerButton
       ) : (
-        <div className={fieldClass}>{fieldValue}</div>
+        <div className={fieldClass}>
+          {pickerButton}
+          {pickerButton ? (
+            <div className={`pointer-events-none relative w-full ${uiSplitRow}`}>{fieldContents}</div>
+          ) : (
+            fieldContents
+          )}
+        </div>
       )}
     </div>
   );

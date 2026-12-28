@@ -398,10 +398,14 @@ describe("BackgroundTab", () => {
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Close" }));
-    await user.click(screen.getByRole("button", { name: "Show information about Conscript" }));
-    const rankModal = screen.getByRole("dialog", { name: "Conscript" });
-    expect(within(rankModal).getByText("Rank 1")).toBeInTheDocument();
-    expect(within(rankModal).getByText("0–499")).toBeInTheDocument();
+    expect(screen.getAllByText("Rank 1").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("0–499 XP").length).toBeGreaterThan(0);
+    await user.click(screen.getByRole("button", { name: "Show information about Rank" }));
+    const rankModal = within(screen.getByRole("dialog", { name: "Rank" }));
+    expect(
+      rankModal.getByText(/Your Rank is determined by the total amount of Experience Points/)
+    ).toBeInTheDocument();
+    expect(rankModal.queryByText("XP Level")).not.toBeInTheDocument();
   });
 
   it("adds the selected homeworld's career text to the existing career modal", async () => {
@@ -468,6 +472,12 @@ describe("BackgroundTab", () => {
     const user = userEvent.setup();
     const { onUpdateHeader } = renderTab();
 
+    await user.click(screen.getByRole("button", { name: "Show information about Divination" }));
+    const overview = screen.getByRole("dialog", { name: "Divination" });
+    expect(within(overview).getByText(/Many folk look to the Imperial Tarot/)).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Search divinations…")).not.toBeInTheDocument();
+    await user.click(within(overview).getByRole("button", { name: "Close" }));
+
     await user.click(screen.getByRole("button", { name: "Select Divination" }));
     await user.click(screen.getByText("“Trust in your fear.”"));
 
@@ -477,21 +487,46 @@ describe("BackgroundTab", () => {
     );
   });
 
-  it("shows the selected divination effect", async () => {
+  it.each([
+    ["editable", true],
+    ["read-only", false],
+  ])("shows the selected divination effect independently in the %s view", async (_, editable) => {
     const user = userEvent.setup();
+    const result = "Mutation without, corruption within.";
     renderTab({
+      editable,
       header: {
         characterName: "Brother Corvus",
-        divination: "Trust in your fear.",
+        divination: result,
       },
     });
 
-    await user.click(
-      screen.getByRole("button", {
-        name: "Show information about Trust in your fear.",
-      })
-    );
-    expect(screen.getByText("Increase Agility by +2 and gain 1 Fate Point.")).toBeInTheDocument();
+    const info = screen.getByRole("button", { name: `Show information about ${result}` });
+    const picker = screen.queryByRole("button", { name: "Change Divination" });
+    if (editable) {
+      expect(picker).toHaveAccessibleDescription(/Mutation without, corruption within\./);
+      expect(picker).not.toContainElement(info);
+    } else {
+      expect(picker).not.toBeInTheDocument();
+    }
+
+    await user.click(info);
+    const effect = screen.getByRole("dialog", { name: result });
+    expect(
+      within(effect).getByText("Begin play with one Minor Mutation (see page 334 of the Core Rulebook).")
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Divination" })).not.toBeInTheDocument();
+    await user.click(within(effect).getByRole("button", { name: "Close" }));
+
+    if (picker) {
+      await user.click(picker);
+      expect(screen.getByPlaceholderText("Search divinations…")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Close" }));
+    }
+
+    await user.click(screen.getByRole("button", { name: "Show information about Divination" }));
+    const overview = screen.getByRole("dialog", { name: "Divination" });
+    expect(within(overview).getByText(/Many folk look to the Imperial Tarot/)).toBeInTheDocument();
   });
 
   it("shows a placeholder when no homeworld is selected", () => {
