@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { OptionPickerScreen } from "../../src/ui/pickers/OptionPickerScreen";
+import { uiCompactPickerListPadding } from "../../src/ui/styles/paddingStyles";
 
 const OPTIONS = ["Common", "Rare", "Very Rare"] as const;
 
@@ -56,6 +57,15 @@ describe("OptionPickerScreen", () => {
 });
 
 describe("OptionPickerScreen layout options", () => {
+  it("uses compact list padding instead of the searchable picker spacing", () => {
+    setup();
+    const option = screen.getByRole("button", { name: "Common" });
+    const list = option.closest(".overflow-hidden")?.parentElement;
+
+    expect(list).toHaveClass(...uiCompactPickerListPadding.split(" "));
+    expect(list).not.toHaveClass("py-3");
+  });
+
   it("shows the Close cross and no Back arrow when standalone", () => {
     render(
       <OptionPickerScreen

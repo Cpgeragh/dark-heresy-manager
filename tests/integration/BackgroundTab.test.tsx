@@ -27,7 +27,9 @@ import {
   uiMultilineFieldPadding,
 } from "../../src/ui/styles/paddingStyles";
 
-function renderTab(props: Partial<React.ComponentProps<typeof BackgroundTab>> = {}) {
+type TabProps = React.ComponentProps<typeof BackgroundTab>;
+
+function renderTab(props: Partial<TabProps> = {}) {
   const onUpdateHeader = vi.fn();
   const onUpdateTalents = vi.fn();
   const onUpdateExperience = vi.fn();
@@ -35,28 +37,30 @@ function renderTab(props: Partial<React.ComponentProps<typeof BackgroundTab>> = 
   const onUpdateCybernetics = vi.fn();
   const header: CharacterHeader = { characterName: "Brother Corvus" };
   const talents: TalentsAndTraitsBlock = { homeworld: "", talents: [], traits: [] };
-  render(
-    <BackgroundTab
-      header={header}
-      talents={talents}
-      editable
-      playerName="Cormac"
-      hasLivePlayerName={false}
-      playerNameProfileUnresolved={false}
-      onUpdateHeader={onUpdateHeader}
-      onUpdateTalents={onUpdateTalents}
-      onUpdateCharacter={async (partial) => {
-        if (partial.header) onUpdateHeader(partial.header);
-        if (partial.talentsAndTraits) onUpdateTalents(partial.talentsAndTraits);
-        if (partial.experience) onUpdateExperience(partial.experience);
-        if (partial.insanity) onUpdateInsanity(partial.insanity);
-        if (partial.cybernetics) onUpdateCybernetics(partial.cybernetics);
-        return true;
-      }}
-      {...props}
-    />
-  );
+  const tabProps: TabProps = {
+    header,
+    talents,
+    editable: true,
+    backgroundComplete: false,
+    playerName: "Cormac",
+    hasLivePlayerName: false,
+    playerNameProfileUnresolved: false,
+    onUpdateHeader,
+    onUpdateTalents,
+    onUpdateCharacter: async (partial) => {
+      if (partial.header) onUpdateHeader(partial.header);
+      if (partial.talentsAndTraits) onUpdateTalents(partial.talentsAndTraits);
+      if (partial.experience) onUpdateExperience(partial.experience);
+      if (partial.insanity) onUpdateInsanity(partial.insanity);
+      if (partial.cybernetics) onUpdateCybernetics(partial.cybernetics);
+      return true;
+    },
+    ...props,
+  };
+  const view = render(<BackgroundTab {...tabProps} />);
   return {
+    rerenderTab: (nextProps: Partial<TabProps>) =>
+      view.rerender(<BackgroundTab {...tabProps} {...nextProps} />),
     onUpdateHeader,
     onUpdateTalents,
     onUpdateExperience,
@@ -273,7 +277,10 @@ describe("BackgroundTab", () => {
       experience: { total: 0, spent: 0, ranks: [] },
     });
 
-    expect(screen.getAllByText("Sell-Steel")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Change Advance Scheme" })).toHaveTextContent(
+      "Sell-Steel"
+    );
+    expect(screen.getByText("Sell-Steel")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Change Advance Scheme" }));
     const picker = within(screen.getByRole("dialog", { name: "Advance Scheme" }));
     await user.click(picker.getByRole("button", { name: "Metallican Gunslinger" }));
@@ -290,6 +297,49 @@ describe("BackgroundTab", () => {
         },
       ],
     });
+  });
+
+  it("opens the Advance Scheme picker automatically after saving an eligible Career on the sheet", async () => {
+    const user = userEvent.setup();
+    const { rerenderTab, onUpdateHeader } = renderTab({
+      talents: { homeworld: "feral-world", talents: [], traits: [] },
+      experience: { total: 0, spent: 0, ranks: [] },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Select Career" }));
+    await user.click(screen.getByRole("button", { name: "Assassin" }));
+    const header = { characterName: "Brother Corvus", career: "Assassin", rank: "Sell-Steel" };
+    expect(onUpdateHeader).toHaveBeenCalledWith(expect.objectContaining(header));
+    rerenderTab({ header });
+
+    const picker = within(await screen.findByRole("dialog", { name: "Advance Scheme" }));
+    expect(picker.getByRole("button", { name: "Sell-Steel" })).toBeInTheDocument();
+    expect(picker.getByRole("button", { name: "Metallican Gunslinger" })).toBeInTheDocument();
+  });
+
+  it("locks the chosen Rank 1 scheme after Background is confirmed", async () => {
+    const user = userEvent.setup();
+    const { rerenderTab } = renderTab({
+      header: { characterName: "Brother Corvus", career: "Assassin", rank: "Sell-Steel" },
+      talents: { homeworld: "feral-world", talents: [], traits: [] },
+      experience: {
+        total: 0,
+        spent: 0,
+        ranks: [],
+        alternateRanks: [
+          { alternateRankId: "metallican-gunslinger", replacedRankId: "sell-steel", takenAtTier: 1 },
+        ],
+      },
+    });
+
+    await user.click(screen.getByRole("button", { name: "Change Advance Scheme" }));
+    expect(screen.getByRole("dialog", { name: "Advance Scheme" })).toBeInTheDocument();
+    rerenderTab({ backgroundComplete: true });
+
+    expect(screen.queryByRole("dialog", { name: "Advance Scheme" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change Advance Scheme" })).not.toBeInTheDocument();
+    expect(screen.getByText("Metallican Gunslinger")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show information about Rank" })).toBeEnabled();
   });
 
   it("records the Warden advance scheme and its required 1d5 Insanity result", async () => {
@@ -527,6 +577,30 @@ describe("BackgroundTab", () => {
     await user.click(screen.getByRole("button", { name: "Show information about Divination" }));
     const overview = screen.getByRole("dialog", { name: "Divination" });
     expect(within(overview).getByText(/Many folk look to the Imperial Tarot/)).toBeInTheDocument();
+  });
+
+  it("opens the Sanctioning Effect details from beside the effect name in the read-only tile", async () => {
+    const user = userEvent.setup();
+    renderTab({
+      editable: false,
+      header: { characterName: "Brother Corvus", career: "Imperial Psyker", rank: "Sanctionite" },
+      talents: {
+        homeworld: "feral-world",
+        talents: [],
+        traits: [],
+        careerTraitAcquisition: {
+          sanctioning: { resultId: "unlovely-memories", resultName: "Unlovely Memories" },
+        },
+      },
+    });
+
+    const effectName = screen.getByText("Unlovely Memories");
+    const info = within(effectName.parentElement!).getByRole("button", {
+      name: "Show information about Unlovely Memories",
+    });
+    await user.click(info);
+    const modal = screen.getByRole("dialog", { name: "Unlovely Memories" });
+    expect(within(modal).getByText(/Gain 1d5 Insanity Points\./)).toBeInTheDocument();
   });
 
   it("shows a placeholder when no homeworld is selected", () => {

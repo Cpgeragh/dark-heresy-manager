@@ -79,6 +79,9 @@ export const uiPanelBodyPaddingTop = "pt-4 lg:pt-5";
 /** The top padding of a compact pop-up, a form or the Reveal Code window: with the header line gap it leaves 24px, or 28px on a wide screen. */
 export const uiCompactPopupTopPadding = "pt-1.5 lg:pt-2.5";
 
+/** Short option lists match the compact gap below the header line at the bottom of the list. */
+export const uiCompactPickerListPadding = `${uiPageGutter} ${uiCompactPopupTopPadding} pb-6 lg:pb-7`;
+
 /** The room above and below the buttons in the footer strip of a compact confirmation pop-up: 24px, or 28px on a wide screen, the same as under its header line. */
 export const uiCompactPopupFooterPadding = "py-6 lg:py-7";
 

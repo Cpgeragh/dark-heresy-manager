@@ -813,6 +813,8 @@ export default function CharacterSheet({
         saving={isUpdating}
         cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
         gear={character.gear ?? EMPTY_GEAR}
+        experience={character.experience}
+        insanity={character.insanity}
         onUpdateCharacter={saveCharacterFields}
         onReturnToDashboard={() => navigate(ROUTES.DASHBOARD)}
         onComplete={() => {
@@ -1208,6 +1210,7 @@ export default function CharacterSheet({
                     talents={character.talentsAndTraits}
                     cybernetics={character.cybernetics ?? EMPTY_CYBERNETICS}
                     editable={allowedToEdit}
+                    backgroundComplete={backgroundSatisfied}
                     playerName={ownerName}
                     hasLivePlayerName={ownerFirstName !== null}
                     playerNameProfileUnresolved={ownerProfileUnresolved}

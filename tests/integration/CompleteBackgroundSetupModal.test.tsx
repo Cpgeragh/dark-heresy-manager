@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CharacterHeader, TalentsAndTraitsBlock } from "../../src/types/Character";
 import { CompleteBackgroundSetupModal } from "../../src/pages/CharacterSheet/BackgroundTab/CompleteBackgroundSetupModal";
@@ -17,6 +17,8 @@ function modalProps(
     header: overrides.header ?? { characterName: "Brother Corvus" },
     talents: overrides.talents ?? { homeworld: "", talents: [], traits: [] },
     editable: overrides.editable ?? true,
+    experience: { total: 0, spent: 0, ranks: [] },
+    insanity: { points: 0, disorders: [] },
     onUpdateCharacter: vi.fn(),
     onReturnToDashboard: vi.fn(),
     onComplete: vi.fn(),
@@ -45,6 +47,40 @@ describe("CompleteBackgroundSetupModal", () => {
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(complete.onComplete).toHaveBeenCalledOnce();
+  });
+
+  it("offers the Rank 1 Advance Scheme in setup after saving an eligible Career", async () => {
+    const user = userEvent.setup();
+    const props = modalProps({ talents: { homeworld: "hive-world", talents: [], traits: [] } });
+    props.onUpdateCharacter.mockResolvedValue(true);
+    const view = render(<CompleteBackgroundSetupModal {...props} />);
+
+    await user.click(screen.getByRole("button", { name: "Select Career" }));
+    await user.click(screen.getByRole("button", { name: "Scum" }));
+    const header = { ...props.header, career: "Scum", rank: "Dreg" };
+    expect(props.onUpdateCharacter).toHaveBeenCalledWith(expect.objectContaining({ header }));
+    view.rerender(<CompleteBackgroundSetupModal {...props} header={header} />);
+
+    const picker = within(await screen.findByRole("dialog", { name: "Advance Scheme" }));
+    expect(picker.getByRole("button", { name: "Dreg" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(picker.getByRole("button", { name: "Reclamator" }));
+    const experience = {
+      ...props.experience,
+      alternateRanks: [{ alternateRankId: "reclamator", replacedRankId: "dreg", takenAtTier: 1 }],
+    };
+    expect(props.onUpdateCharacter).toHaveBeenLastCalledWith({ experience });
+    view.rerender(<CompleteBackgroundSetupModal {...props} header={header} experience={experience} />);
+
+    const rank = screen.getByRole("button", { name: "Change Advance Scheme" });
+    expect(rank).toHaveTextContent("Reclamator");
+    expect(rank).toHaveTextContent("0–499 XP");
+    expect(screen.queryByText("Dreg")).not.toBeInTheDocument();
+    await user.click(rank);
+    expect(
+      within(screen.getByRole("dialog", { name: "Advance Scheme" })).getByRole("button", {
+        name: "Reclamator",
+      })
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("is a large pop-up", () => {

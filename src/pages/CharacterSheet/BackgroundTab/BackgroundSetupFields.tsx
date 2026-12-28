@@ -9,7 +9,7 @@ import type {
   TalentsAndTraitsBlock,
 } from "../../../types/Character";
 import { HOMEWORLD_LIST } from "../../../data/reference/homeworldData";
-import { ALTERNATE_RANKS, findCareerByName, type CareerData } from "shared-rules";
+import { ALTERNATE_RANKS, findCareerByName, getRankDisplayName, type CareerData } from "shared-rules";
 import { SANCTIONING_RESULTS } from "../../../mechanics/traits/sanctioningReference";
 import { TRAIT_LIST } from "../../../data/reference/traitData";
 import {
@@ -35,6 +35,7 @@ export interface BackgroundSetupFieldsProps {
   header: CharacterHeader;
   talents: TalentsAndTraitsBlock;
   editable: boolean;
+  backgroundComplete?: boolean;
   cybernetics?: CyberneticItem[];
   gear?: GearItem[];
   experience?: ExperienceBlock;
@@ -43,10 +44,17 @@ export interface BackgroundSetupFieldsProps {
   onUpdateCharacter: (partial: Partial<Character>) => Promise<boolean>;
 }
 
+function getStartingAdvanceSchemes(careerId: string) {
+  return ALTERNATE_RANKS.filter(
+    (rank) => rank.availableAtCharacterCreation && rank.requiredCareerIds.includes(careerId)
+  );
+}
+
 export function BackgroundSetupFields({
   header,
   talents,
   editable,
+  backgroundComplete = false,
   cybernetics = [],
   gear = [],
   experience,
@@ -69,22 +77,32 @@ export function BackgroundSetupFields({
     (rank) => rank.name.toLowerCase() === header.rank?.toLowerCase()
   );
   const startingAdvanceSchemes = selectedCareer
-    ? ALTERNATE_RANKS.filter(
-        (rank) =>
-          rank.availableAtCharacterCreation && rank.requiredCareerIds.includes(selectedCareer.id)
-      ).sort((left, right) => left.name.localeCompare(right.name, "en-GB"))
+    ? getStartingAdvanceSchemes(selectedCareer.id).sort((left, right) =>
+        left.name.localeCompare(right.name, "en-GB")
+      )
     : [];
+  const canChooseStartingScheme = Boolean(
+    !backgroundComplete && experience && selectedRank?.tier === 1 && startingAdvanceSchemes.length > 0
+  );
+  const alternateRanks = experience?.alternateRanks ?? [];
   const selectedAdvanceSchemeSelection = selectedRank
-    ? (experience?.alternateRanks ?? []).find(
+    ? alternateRanks.find(
         (selection) => selection.takenAtTier === 1 && selection.replacedRankId === selectedRank.id
       )
     : undefined;
-  const selectedAdvanceScheme = ALTERNATE_RANKS.find(
-    (rank) =>
-      rank.id === selectedAdvanceSchemeSelection?.alternateRankId &&
-      rank.availableAtCharacterCreation
+  const selectedAdvanceScheme = startingAdvanceSchemes.find(
+    (rank) => rank.id === selectedAdvanceSchemeSelection?.alternateRankId
   );
-  const selectedAdvanceSchemeSource = selectedAdvanceScheme?.source ?? selectedCareer?.source;
+  const previousInsanityGained = Number(
+    selectedAdvanceSchemeSelection?.grantSelections?.["insanity-gained"] ?? 0
+  );
+  const rankReplacement = selectedRank
+    ? alternateRanks.find((selection) => selection.replacedRankId === selectedRank.id)
+    : undefined;
+  const replacementSource = ALTERNATE_RANKS.find(
+    (rank) => rank.id === rankReplacement?.alternateRankId
+  )?.source;
+  const rankSource = replacementSource ?? selectedCareer?.source;
 
   const buildAdvanceSchemeClear = useCallback((): Partial<Character> => {
     if (!experience) return {};
@@ -92,19 +110,16 @@ export function BackgroundSetupFields({
       (selection) => selection.takenAtTier !== 1
     );
     if (nextAlternateRanks.length === (experience.alternateRanks ?? []).length) return {};
-    const insanityGained = Number(
-      selectedAdvanceSchemeSelection?.grantSelections?.["insanity-gained"] ?? 0
-    );
     return {
       experience: { ...experience, alternateRanks: nextAlternateRanks },
-      ...(insanity && insanityGained > 0
-        ? { insanity: { ...insanity, points: Math.max(0, insanity.points - insanityGained) } }
+      ...(insanity && previousInsanityGained > 0
+        ? { insanity: { ...insanity, points: Math.max(0, insanity.points - previousInsanityGained) } }
         : {}),
     };
-  }, [experience, insanity, selectedAdvanceSchemeSelection]);
+  }, [experience, insanity, previousInsanityGained]);
 
   async function commitAdvanceSchemeSelect(alternateRankId?: string, insanityGained?: number) {
-    if (!experience || !selectedRank) return;
+    if (!canChooseStartingScheme || !experience || !selectedRank) return false;
     const retained = (experience.alternateRanks ?? []).filter(
       (selection) => selection.takenAtTier !== 1
     );
@@ -126,9 +141,6 @@ export function BackgroundSetupFields({
           : retained,
       },
     };
-    const previousInsanityGained = Number(
-      selectedAdvanceSchemeSelection?.grantSelections?.["insanity-gained"] ?? 0
-    );
     if (insanity && previousInsanityGained !== (insanityGained ?? 0)) {
       partial.insanity = {
         ...insanity,
@@ -164,6 +176,21 @@ export function BackgroundSetupFields({
       };
     },
     [header]
+  );
+
+  const offerStartingScheme = useCallback(
+    (career: CareerData, nextHeader: CharacterHeader) => {
+      if (
+        !backgroundComplete &&
+        experience &&
+        (nextHeader.career !== header.career || nextHeader.rank !== header.rank) &&
+        nextHeader.rank === career.startingRank &&
+        getStartingAdvanceSchemes(career.id).length > 0
+      ) {
+        setShowAdvanceSchemePicker(true);
+      }
+    },
+    [backgroundComplete, experience, header.career, header.rank]
   );
 
   const handleHomeworldSelect = useCallback(
@@ -212,9 +239,10 @@ export function BackgroundSetupFields({
         setPendingStartingChoiceCareer(career);
         return;
       }
+      const nextHeader = headerForCareer(career);
       const partial: Partial<Character> = {
         ...(header.career !== career.name ? buildAdvanceSchemeClear() : {}),
-        header: headerForCareer(career),
+        header: nextHeader,
         talentsAndTraits: {
           ...talents,
           careerTraitAcquisition: undefined,
@@ -228,7 +256,10 @@ export function BackgroundSetupFields({
         career.name
       );
       const saved = await onUpdateCharacter(partial);
-      if (saved !== false) setShowCareerPicker(false);
+      if (saved !== false) {
+        setShowCareerPicker(false);
+        offerStartingScheme(career, nextHeader);
+      }
       return saved;
     },
     [
@@ -236,6 +267,7 @@ export function BackgroundSetupFields({
       cybernetics,
       header.career,
       headerForCareer,
+      offerStartingScheme,
       onUpdateCharacter,
       talents,
     ]
@@ -318,11 +350,9 @@ export function BackgroundSetupFields({
               </>
             }
             placeholder=""
-            labelAction={
+            valueAction={
               sanctioningRef?.effect && (
-                <span className={uiInfoModalWrapper}>
-                  <InfoModal title={sanctioning.resultName} content={sanctioningRef.effect} />
-                </span>
+                <InfoModal title={sanctioning.resultName} content={sanctioningRef.effect} />
               )
             }
           />
@@ -330,7 +360,8 @@ export function BackgroundSetupFields({
 
         <PickerField
           label="Rank"
-          value={selectedRank?.name ?? header.rank}
+          ariaLabel={editable && canChooseStartingScheme ? "Change Advance Scheme" : undefined}
+          value={selectedRank ? getRankDisplayName(alternateRanks, selectedRank) : header.rank}
           metadata={
             selectedCareer &&
             selectedRank && (
@@ -343,13 +374,14 @@ export function BackgroundSetupFields({
                     {selectedRank.paths.join(" / ")}
                   </Chip>
                 )}
-                <Chip colour={sourceChipColour(selectedCareer.source)}>
-                  {selectedCareer.source}
-                </Chip>
+                {rankSource && <Chip colour={sourceChipColour(rankSource)}>{rankSource}</Chip>}
               </>
             )
           }
           placeholder={selectedCareer ? "Assigned by Career progression" : "Select a career first"}
+          onClick={
+            editable && canChooseStartingScheme ? () => setShowAdvanceSchemePicker(true) : undefined
+          }
           labelAction={
             selectedCareer &&
             selectedRank && (
@@ -371,27 +403,6 @@ export function BackgroundSetupFields({
             )
           }
         />
-
-        {selectedRank?.tier === 1 && startingAdvanceSchemes.length > 0 && (
-          <PickerField
-            label="Advance Scheme"
-            ariaLabel="Change Advance Scheme"
-            value={selectedAdvanceScheme?.name ?? selectedRank.name}
-            metadata={
-              <>
-                <Chip colour="fuchsia">Rank 1</Chip>
-                {selectedAdvanceSchemeSource && (
-                  <Chip colour={sourceChipColour(selectedAdvanceSchemeSource)}>
-                    {selectedAdvanceSchemeSource}
-                  </Chip>
-                )}
-              </>
-            }
-            placeholder=""
-            disabled={!experience}
-            onClick={editable ? () => setShowAdvanceSchemePicker(true) : undefined}
-          />
-        )}
       </div>
 
       {showHomeworldPicker && (
@@ -411,7 +422,7 @@ export function BackgroundSetupFields({
         />
       )}
 
-      {showAdvanceSchemePicker && selectedRank && (
+      {showAdvanceSchemePicker && canChooseStartingScheme && selectedRank && (
         <OptionPickerScreen
           standalone
           title="Advance Scheme"
@@ -425,7 +436,7 @@ export function BackgroundSetupFields({
         />
       )}
 
-      {pendingAdvanceSchemeId && (
+      {pendingAdvanceSchemeId && canChooseStartingScheme && (
         <OptionPickerScreen
           standalone
           title="Insanity Gained (1d5)"
@@ -523,11 +534,12 @@ export function BackgroundSetupFields({
         <CareerStartingChoiceModal
           career={pendingStartingChoiceCareer}
           onComplete={async (choices) => {
+            const nextHeader = headerForCareer(pendingStartingChoiceCareer);
             const partial: Partial<Character> = {
               ...(header.career !== pendingStartingChoiceCareer.name
                 ? buildAdvanceSchemeClear()
                 : {}),
-              header: headerForCareer(pendingStartingChoiceCareer),
+              header: nextHeader,
               talentsAndTraits: {
                 ...talents,
                 careerTraitAcquisition: undefined,
@@ -542,7 +554,10 @@ export function BackgroundSetupFields({
               pendingStartingChoiceCareer.name
             );
             const saved = await onUpdateCharacter(partial);
-            if (saved !== false) setPendingStartingChoiceCareer(null);
+            if (saved !== false) {
+              setPendingStartingChoiceCareer(null);
+              offerStartingScheme(pendingStartingChoiceCareer, nextHeader);
+            }
             return saved;
           }}
           onClose={() => {

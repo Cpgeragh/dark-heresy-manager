@@ -35,6 +35,7 @@ import {
   uiPanelBodyPadding,
   uiMessageBlock,
   uiPageGutter,
+  uiCompactPickerListPadding,
   uiPickerListPadding,
 } from "../styles/paddingStyles";
 
@@ -45,12 +46,17 @@ export function PickerBody({ className = "", ...props }: HTMLAttributes<HTMLDivE
 }
 
 /** The padded stack that holds a picker's rows. */
-export function PickerList({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
+export function PickerList({
+  className = "",
+  compact = false,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { compact?: boolean }) {
+  const padding = compact ? uiCompactPickerListPadding : uiPickerListPadding;
   return (
     <PickerListContext.Provider value>
       <DividedList
         followsHeading={false}
-        className={`${uiPickerListPadding} ${className}`.trim()}
+        className={`${padding} ${className}`.trim()}
         {...props}
       />
     </PickerListContext.Provider>

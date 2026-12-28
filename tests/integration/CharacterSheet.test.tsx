@@ -509,6 +509,21 @@ describe("CharacterSheet Background setup gate", () => {
     renderSheet();
     expect(screen.queryByText("Mock CompleteBackgroundSetupModal")).not.toBeInTheDocument();
   });
+
+  it.each([false, true])(
+    "passes Background confirmation (%s) to the DM's Background tab",
+    async (backgroundComplete) => {
+      useCharacterSheetMock.mockReturnValue(
+        baseSheetResult({ character: character({ backgroundComplete }), isDM: true })
+      );
+      renderSheet("/campaign/campaign-1/character/char-1?tab=background");
+
+      await screen.findByText("Mock BackgroundTab");
+      expect(backgroundTabPropsMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ backgroundComplete })
+      );
+    }
+  );
 });
 
 describe("CharacterSheet header button and back", () => {

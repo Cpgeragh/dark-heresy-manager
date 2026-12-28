@@ -70,6 +70,7 @@ interface BackgroundTabProps {
   header: CharacterHeader;
   talents: TalentsAndTraitsBlock;
   editable: boolean;
+  backgroundComplete: boolean;
   playerName: string | null;
   hasLivePlayerName: boolean;
   playerNameProfileUnresolved: boolean;
@@ -105,6 +106,7 @@ export function BackgroundTab({
   header,
   talents,
   editable,
+  backgroundComplete,
   playerName,
   hasLivePlayerName,
   playerNameProfileUnresolved,
@@ -439,6 +441,7 @@ export function BackgroundTab({
           header={header}
           talents={talents}
           editable={editable}
+          backgroundComplete={backgroundComplete}
           cybernetics={cybernetics}
           gear={gear}
           experience={experience}

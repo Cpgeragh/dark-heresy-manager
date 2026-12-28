@@ -2,7 +2,9 @@ import type {
   Character,
   CharacterHeader,
   CyberneticItem,
+  ExperienceBlock,
   GearItem,
+  InsanityBlock,
   TalentsAndTraitsBlock,
 } from "../../../types/Character";
 import { CustomFormShell } from "../../../ui/forms/CustomFormShell";
@@ -18,6 +20,8 @@ interface CompleteBackgroundSetupModalProps {
   saving?: boolean;
   cybernetics?: CyberneticItem[];
   gear?: GearItem[];
+  experience: ExperienceBlock;
+  insanity: InsanityBlock;
   onUpdateCharacter: (partial: Partial<Character>) => Promise<boolean>;
   onReturnToDashboard: () => void;
   onComplete: () => void;
@@ -30,6 +34,8 @@ export function CompleteBackgroundSetupModal({
   saving = false,
   cybernetics = [],
   gear = [],
+  experience,
+  insanity,
   onUpdateCharacter,
   onReturnToDashboard,
   onComplete,
@@ -61,6 +67,8 @@ export function CompleteBackgroundSetupModal({
         editable={editable && !saving}
         cybernetics={cybernetics}
         gear={gear}
+        experience={experience}
+        insanity={insanity}
         onUpdateCharacter={onUpdateCharacter}
       />
 

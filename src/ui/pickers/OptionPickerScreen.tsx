@@ -52,7 +52,7 @@ export function OptionPickerScreen({
       isEmpty={false}
       hideSearch
     >
-      <PickerList>
+      <PickerList compact>
         {intro && (
           <p className={`${uiCardHeaderPadding} ${uiTextSizeBody} ${uiTextBody}`}>{intro}</p>
         )}
