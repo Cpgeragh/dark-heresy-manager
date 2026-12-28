@@ -46,10 +46,6 @@ const allowedToTypeSize: Record<string, { sizes: string[]; reason: string }> = {
     sizes: ["h-20", "w-[51px]", "h-[58px]", "w-64", "h-4", "w-[43px]"],
     reason: "the artwork and loading bars of the loading screen are drawn to measure",
   },
-  "components/Stepper.tsx": {
-    sizes: ["w-px"],
-    reason: "the one pixel line between the plus, the number and the minus",
-  },
   "components/Toast/ToastItem.tsx": {
     sizes: ["h-8"],
     reason:
@@ -135,7 +131,7 @@ describe("named sizes", () => {
       display: "min-w-8",
       field: "h-9 w-14",
     });
-    expect(size.uiCounterSize.stepper).toEqual({ pill: "h-9", button: "w-9", value: "min-w-9" });
+    expect(size.uiCounterSize.stepper).toEqual({ height: "h-9", button: "w-9", value: "min-w-9" });
 
     for (const part of Object.values(size.uiCounterSize).flatMap((entry) => Object.values(entry))) {
       expect(part, part).not.toMatch(/(?:sm|md|lg|xl):/);

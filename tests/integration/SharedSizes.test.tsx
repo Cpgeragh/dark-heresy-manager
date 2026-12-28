@@ -75,11 +75,11 @@ describe("shared sizes on the screens that use them", () => {
     }
   });
 
-  it("draws the Stepper pill, buttons and number at the 36 pixel size at every width", () => {
+  it("draws the Stepper tile, buttons and number at the 36 pixel size at every width", () => {
     const { container } = render(<Stepper value={4} editable onChange={vi.fn()} />);
-    const { pill, button, value } = uiCounterSize.stepper;
+    const { height, button, value } = uiCounterSize.stepper;
 
-    expect(container.firstElementChild).toHaveClass(pill);
+    expect(container.firstElementChild).toHaveClass(height);
     expect(screen.getByRole("button", { name: "Increase" })).toHaveClass(button);
     expect(screen.getByRole("button", { name: "Decrease" })).toHaveClass(button);
     expect(screen.getByRole("button", { name: /Edit value/ })).toHaveClass(value);

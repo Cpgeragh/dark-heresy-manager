@@ -160,18 +160,18 @@ function CorruptionStatusChips({ points }: { points: number }) {
             <span className={uiTextLabel}>Thresholds</span>
             <div className={`flex flex-col items-center ${uiStackField}`}>
               {nextMalignancyTest !== undefined && (
-                <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
-                  <span className={uiThresholdValue}>{nextMalignancyTest - safePoints}</span> pt
-                  {nextMalignancyTest - safePoints === 1 ? "" : "s"} until Malignancy Test{" "}
-                  <span onClick={(event) => event.stopPropagation()} className={uiInfoModalWrapper}>
-                    <InfoModal
-                      title="The Malignancy Test"
-                      content={
-                        <p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.malignancyTest}</p>
-                      }
-                    />
-                  </span>
-                </p>
+                <div className={`flex items-center ${uiGapPair}`}>
+                  <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
+                    <span className={uiThresholdValue}>{nextMalignancyTest - safePoints}</span> pt
+                    {nextMalignancyTest - safePoints === 1 ? "" : "s"} until Malignancy Test
+                  </p>
+                  <InfoModal
+                    title="The Malignancy Test"
+                    content={
+                      <p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.malignancyTest}</p>
+                    }
+                  />
+                </div>
               )}
               {nextDegree && (
                 <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>

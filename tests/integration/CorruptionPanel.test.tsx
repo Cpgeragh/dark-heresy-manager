@@ -10,6 +10,10 @@ import { COUNTER_PATCH_OPTIONS } from "../../src/hooks/useOptimisticOverlay";
 import { CORRUPTION_MALIGNANCIES } from "../../src/mechanics/corruption/corruptionReference";
 import { getRoll1d10Modifiers } from "../../src/mechanics/corruption/rollModifierValues";
 import type { CorruptionBlock } from "../../src/types/Character";
+import { uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
+import { chipTextColours, colourFillRow, colourHeadingAccent } from "../../src/ui/styles/colourTokens";
+import { uiDividerLeft } from "../../src/ui/styles/editableStyles";
+import { uiCorner } from "../../src/ui/styles/shapeStyles";
 
 function CorruptionWiring({
   initial,
@@ -29,6 +33,41 @@ function findButtonNear(labelText: string, buttonName: string): HTMLElement {
 }
 
 describe("CorruptionPanel points wiring", () => {
+  it("uses the slate stepper tile and keeps the centre value editable", async () => {
+    const user = userEvent.setup();
+    render(<CorruptionWiring initial={{ points: 0, malignancies: [] }} />);
+
+    const value = screen.getByRole("button", { name: "Edit value, currently 0" });
+    expect(value.parentElement).toHaveClass(uiCorner, colourFillRow);
+    for (const divider of [value.previousElementSibling, value.nextElementSibling]) {
+      expect(divider).toHaveClass("self-stretch", "my-2", ...uiDividerLeft.split(" "));
+    }
+    for (const name of ["Decrease", "Increase"]) {
+      expect(screen.getByRole("button", { name })).toHaveClass(
+        colourHeadingAccent,
+        ...uiIconButtonBorderless.split(" ")
+      );
+    }
+
+    await user.click(value);
+    await user.keyboard("31{Enter}");
+    expect(screen.getByRole("button", { name: "Edit value, currently 31" })).toBeInTheDocument();
+    expect(screen.getByText("Soiled")).toBeInTheDocument();
+  });
+
+  it("shows Untainted in slate at zero and switches to blue Tainted at one point", async () => {
+    const user = userEvent.setup();
+    render(<CorruptionWiring initial={{ points: 0, malignancies: [] }} />);
+
+    expect(screen.getByText("Untainted")).toHaveClass(chipTextColours.slate);
+    expect(screen.getByText(/pt until Tainted/)).toHaveTextContent("1 pt until Tainted");
+
+    await user.click(screen.getByRole("button", { name: "Increase" }));
+
+    expect(screen.getByText("Tainted")).toHaveClass(chipTextColours.sky);
+    expect(screen.getByText(/pts until Soiled/)).toHaveTextContent("30 pts until Soiled");
+  });
+
   it("updates the degree shown when the stepper crosses into a new band", async () => {
     const user = userEvent.setup();
     render(<CorruptionWiring initial={{ points: 29, malignancies: [] }} />);
@@ -45,6 +84,19 @@ describe("CorruptionPanel points wiring", () => {
   it("shows the terminal message instead of thresholds at 100+ points", () => {
     render(<CorruptionWiring initial={{ points: 100, malignancies: [] }} />);
     expect(screen.getByText("Character removed from play")).toBeInTheDocument();
+  });
+
+  it("centres the Malignancy Test info button beside the threshold text", async () => {
+    const user = userEvent.setup();
+    render(<CorruptionWiring initial={{ points: 0, malignancies: [] }} />);
+
+    const threshold = screen.getByText(/pts until Malignancy Test/);
+    const info = screen.getByRole("button", { name: "Show information about The Malignancy Test" });
+    expect(threshold.parentElement).toHaveClass("flex", "items-center");
+    expect(info.parentElement).toBe(threshold.parentElement);
+
+    await user.click(info);
+    expect(screen.getByRole("dialog", { name: "The Malignancy Test" })).toBeInTheDocument();
   });
 });
 

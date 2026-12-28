@@ -19,8 +19,11 @@ import type { Toast } from "../../src/components/Toast/ToastContext";
 import { ToastItem } from "../../src/components/Toast/ToastItem";
 import { RecoveryCodeInput } from "../../src/ui/forms/RecoveryCodeInput";
 import { uiBorderLine } from "../../src/ui/styles/borderStyles";
+import { uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
+import { colourFillRow, colourHeadingAccent } from "../../src/ui/styles/colourTokens";
+import { uiDividerLeft } from "../../src/ui/styles/editableStyles";
 import { uiBackdropBlur } from "../../src/ui/styles/layerStyles";
-import { uiCornerRound } from "../../src/ui/styles/shapeStyles";
+import { uiCorner, uiCornerRound } from "../../src/ui/styles/shapeStyles";
 import { uiSlashedZero } from "../../src/ui/styles/typographyStyles";
 
 function AlwaysThrows(): never {
@@ -51,10 +54,21 @@ describe("shared corners, lines and blur on the screens that use them", () => {
     expect(badge.firstElementChild).toHaveClass(uiCornerRound);
   });
 
-  it("keeps the Stepper pill's own two pixel outline", () => {
+  it("draws the Stepper as a slate tile with red buttons and inset dividers", () => {
     const { container } = render(<Stepper value={4} editable onChange={vi.fn()} />);
 
-    expect(container.firstElementChild).toHaveClass(uiCornerRound, "border-2");
+    expect(container.firstElementChild).toHaveClass(uiCorner, colourFillRow);
+    expect(container.firstElementChild).not.toHaveClass("border-2");
+    const value = screen.getByRole("button", { name: "Edit value, currently 4" });
+    for (const divider of [value.previousElementSibling, value.nextElementSibling]) {
+      expect(divider).toHaveClass("my-2", "self-stretch", ...uiDividerLeft.split(" "));
+    }
+    for (const name of ["Decrease", "Increase"]) {
+      expect(screen.getByRole("button", { name })).toHaveClass(
+        colourHeadingAccent,
+        ...uiIconButtonBorderless.split(" ")
+      );
+    }
   });
 
   it("blurs the top bar and the toast by the same page amount", () => {

@@ -4,19 +4,12 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { Stepper } from "../../src/components/Stepper";
-import { colourControlShadow } from "../../src/ui/styles/colourTokens";
 import { uiStepperField } from "../../src/ui/styles/fieldStyles";
 
 describe("Stepper", () => {
   it("renders the current value", () => {
     render(<Stepper value={5} editable onChange={vi.fn()} />);
     expect(screen.getByText("5")).toBeInTheDocument();
-  });
-
-  it("carries the shared control shadow", () => {
-    const { container } = render(<Stepper value={5} editable onChange={vi.fn()} />);
-
-    expect(container.firstElementChild).toHaveClass(...colourControlShadow.split(" "));
   });
 
   it("increments and decrements by 1 via the +/- buttons", async () => {
@@ -117,7 +110,7 @@ describe("Stepper", () => {
     expect(screen.getByText("elsewhere")).toHaveFocus();
   });
 
-  it("shows the value as plain text when not editable and draws the focus ring inside the pill", () => {
+  it("shows the value as plain text when not editable and draws the focus rings inside the controls", () => {
     const { rerender } = render(<Stepper value={5} editable onChange={vi.fn()} />);
     expect(screen.getByRole("button", { name: /Edit value/ })).toHaveClass(
       "focus-visible:ring-inset"

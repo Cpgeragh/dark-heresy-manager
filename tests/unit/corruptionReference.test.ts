@@ -6,8 +6,8 @@ import {
 } from "../../src/mechanics/corruption/corruptionReference";
 
 describe("getCorruptionTrackEntry", () => {
-  it("treats 0 as Tainted even though the first band's min is 1", () => {
-    expect(getCorruptionTrackEntry(0).degree).toBe("Tainted");
+  it("treats 0 as Untainted with no Malignancy Test modifier", () => {
+    expect(getCorruptionTrackEntry(0)).toMatchObject({ degree: "Untainted", malignancyModifier: "+0" });
   });
 
   it("finds the right band at each boundary", () => {
@@ -23,8 +23,8 @@ describe("getCorruptionTrackEntry", () => {
     expect(getCorruptionTrackEntry(500).terminal).toBe(true);
   });
 
-  it("clamps negative points to 0 (Tainted)", () => {
-    expect(getCorruptionTrackEntry(-10).degree).toBe("Tainted");
+  it("clamps negative points to 0 (Untainted)", () => {
+    expect(getCorruptionTrackEntry(-10).degree).toBe("Untainted");
   });
 });
 

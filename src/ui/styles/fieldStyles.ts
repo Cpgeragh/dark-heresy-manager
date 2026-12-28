@@ -109,5 +109,5 @@ export function counterFieldClass(size: CounterFieldSize) {
   return `${counterFieldSize[size]} border text-center ${fieldColourClass({ editable: true })}`;
 }
 
-/** The typing box inside a Stepper pill, which draws the border and fill around it. */
+/** The typing box inside the shared Stepper tile. */
 export const uiStepperField = `h-full px-1 text-center bg-transparent ${uiTextSizeLarge} ${colourTextPrimary} ${uiFocusRing} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`;

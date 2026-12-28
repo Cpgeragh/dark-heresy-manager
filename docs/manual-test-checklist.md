@@ -76,6 +76,9 @@ Corruption Points track, Malignancies, Minor and Major Mutations.
 Use the same boundary method as Insanity: one below, on, and one above every threshold. Add a rollable and non-rollable entry, enter the minimum and maximum permitted physical roll values, refresh, and inspect Characteristics. Then remove each source and confirm only its own modifier disappears. Repeat the three groups on both phone and desktop layouts.
 
 - [ ] Points stepper 0-100; Degree chip, timeline, and "pts until Malignancy Test" / "pts until [Degree]" all track correctly
+- [ ] The Corruption Points stepper uses a slate tile with borderless red minus and plus buttons and a centre value that can be edited directly. Thin grey dividers separate the buttons from the value, with 8px of space above and below each line.
+- [ ] At 0 points the degree chip is slate and reads **Untainted**, with “1 pt until Tainted” under Thresholds. At 1 point the chip turns blue and reads **Tainted**.
+- [ ] The Malignancy Test info button is vertically centred beside its threshold text and opens the rules pop-up.
 - [ ] Top of track shows "Character removed from play" and hides the Status/Thresholds grid
 - [ ] Add a Malignancy that rolls a characteristic modifier: "Edit Rolls" button appears, entering values saves them
 - [ ] A Malignancy with no rollable modifiers does _not_ show an "Edit Rolls" button
@@ -1502,7 +1505,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] Every small icon button is the same 32px square: the close buttons, the title bar action buttons, the toast copy and dismiss buttons, the Scroll to top button and the side menu button (the side menu button is 8px smaller than before, and the Scroll to top and toast buttons are 4px smaller on a wide screen)
 - [ ] The portrait picture, the chat avatar and the error circle are one size, 48px and 56px on a wide screen, and the error circle is smaller than before
 - [ ] Every pop-up is at most 85 percent of the screen height: the custom item forms are shorter, the Info pop-up is taller on a phone, the chat window is taller on a wide screen, Complete Background is shorter, and the picker lists keep their one fixed height
-- [ ] The counters (quantity buttons and typing boxes, and the Stepper) stay one size at tablet and wide widths, the Stepper pill is 36px tall, and nothing clips in the ammunition cells, grenade cards, consumables, drugs and the characteristic fields
+- [ ] The counters (quantity buttons and typing boxes, and the Stepper) stay one size at tablet and wide widths. The shared Stepper is a 36px slate tile with borderless red buttons and inset grey dividers on Corruption, Insanity, Vitals and Armour. Check that values and buttons fit at each width.
 - [ ] The stat chips and the grenade box share one least width, long values in the stat chips still fit, and the information icon is 16px with nothing clipped
 - [ ] The welcome screen, the loading screen and the first page fill the visible area of a phone's browser tab, and every loading placeholder in the sheet tabs and the campaign sections is the same height
 - [ ] The Background Appearance picker fields and measurement controls use the same 44px minimum height (`uiTouchHeight`).
@@ -1517,7 +1520,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The pictures and boxes beside text (the chat inbox row, the portrait upload, the character rows, the toast and the checkbox row) still have the same gap as before
 - [ ] The two upgrade chip rows on the Armour tab and the weapon cards have a slightly wider gap, the route error page buttons sit closer, and the Rounds and Clips counters sit closer together
 - [ ] The error page's circle has a thin one pixel line like the avatars, and the top bar blurs what scrolls behind it by the same amount as the toast, less than before
-- [ ] The avatars, the portrait badge, the unread badge, the ammunition dot, the Stepper pill and the timeline bar look the same as before, and the side menu, the header menu, the pop-ups, the toast and the picker custom button keep their thin lines
+- [ ] The avatars, the portrait badge, the unread badge, the ammunition dot and the timeline bar look the same as before, and the side menu, the header menu, the pop-ups, the toast and the picker custom button keep their thin lines
 - [ ] The lines above the rows of a list (the accordion rows, the stacked entry rows and the lined cells) show on every row but the first, the Experience ledger shows no line under its last entry, and the recovery code still shows a slashed zero
 - [ ] The game text reads in UK spelling where it was changed: Cauterises on the weapon qualities, metres and licence in the weapon descriptions, neutralising, synthesised, appetising, civilised and stabilisation in the consumable, drug, gear, homeworld and weapon descriptions
 - [ ] The header Home and Back link, the Options button (a gear picture), the section menu button, the inbox button, and the scroll to top button all have no outline and the same red icon as the Add and Edit buttons, shrink slightly when pressed, and show a red ring when focused (`IconButton`, `uiIconButton`, `uiIconButtonBorderless`)
@@ -1618,7 +1621,7 @@ Open each picker with the sheet editable, and again read-only where a View butto
 - [ ] The Delete button in the Delete Chat pop-up and the Delete My Chat button in the Keep Your Chat pop-up use the normal red outline button, the same as an ordinary Remove, and not the dark red permanent Delete button (`ManageChatModal`, `KeepOrDeleteChatModal`)
 - [ ] The loading spinner and the Position Portrait zoom slider use the same red as the page titles (`colourSpinnerAccent`, `colourInputAccent`)
 - [ ] The header menus, the section drawer and every pop-up share one strong shadow, and toasts and the Scroll to top button share one lighter shadow (`colourShadowStrong`, `colourShadowRaised`)
-- [ ] The middle Characteristics card of the slider has a bright red glow, and the counters keep their darker shadow (`colourGlowCardRed`, `colourControlShadow`)
+- [ ] The middle Characteristics card of the slider has a bright red glow (`colourGlowCardRed`).
 - [ ] A pulsing Weapon Training pill glows in the colour of its group, a pulsing exotic pill glows fuchsia, and the Psy Rating square pulses harder at a higher rating, in the same indigo at every rating (`GlowChip`, `colourGlowPulseRgb`)
 - [ ] A button given a pulse, such as Rank Up, glows red and fades about every 2.4 seconds, the same way as a pulsing pill (`Button` `pulse`, `glowPulseStyles.ts`)
 - [ ] With the device set to reduce motion, a pulsing button or pill stops fading and keeps a steady bright glow (`uiGlowPulse`)

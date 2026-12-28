@@ -18,6 +18,15 @@ export interface CorruptionMalignancyRef {
   modifiers?: CharacteristicModifier[];
 }
 
+const UNTAINTED_CORRUPTION_ENTRY: CorruptionTrackEntry = {
+  min: 0,
+  max: 0,
+  pointsLabel: "0",
+  degree: "Untainted",
+  malignancyModifier: "+0",
+  mutation: "-",
+};
+
 export const CORRUPTION_TRACK: CorruptionTrackEntry[] = [
   {
     min: 1,
@@ -214,8 +223,8 @@ export const CORRUPTION_MALIGNANCIES: CorruptionMalignancyRef[] = [
 
 export function getCorruptionTrackEntry(points: number): CorruptionTrackEntry {
   const safePoints = Math.max(0, Math.floor(points || 0));
-  if (safePoints <= 0) {
-    return CORRUPTION_TRACK[0];
+  if (safePoints === 0) {
+    return UNTAINTED_CORRUPTION_ENTRY;
   }
 
   return (

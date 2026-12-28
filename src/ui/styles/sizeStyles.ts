@@ -32,11 +32,11 @@ export const uiTouchHeight = "min-h-11";
 /**
  * The one scale of a counter: three sizes that stay the same at every screen width.
  * `button` is the plus and minus buttons, `display` the least width of the number between them,
- * `field` the box typed into, and `stepper` the pill of the Stepper, which uses the middle size.
+ * `field` the box typed into, and `stepper` the dimensions of the shared Stepper tile.
  */
 export const uiCounterSize = {
   xs: { button: "h-5 w-5", display: "min-w-5", field: "h-5 w-8" },
   sm: { button: "h-7 w-7", display: "min-w-8", field: "h-7 w-12" },
   md: { button: "h-9 w-9", display: "min-w-8", field: "h-9 w-14" },
-  stepper: { pill: "h-9", button: "w-9", value: "min-w-9" },
+  stepper: { height: "h-9", button: "w-9", value: "min-w-9" },
 } as const;

@@ -2,29 +2,22 @@
 
 import { useState, useCallback } from "react";
 import { useReturnFocusAfterEdit } from "../hooks/useReturnFocusAfterEdit";
+import { IconButton } from "../ui/buttons/IconButton";
 import { MinusIcon } from "../ui/icons/MinusIcon";
 import { PlusIcon } from "../ui/icons/PlusIcon";
 import {
   uiEditableValueHover,
   uiFocusRingInset,
-  uiStepButtonColour,
-  uiStepButtonDisabled,
+  uiIconButtonIconSize,
 } from "../ui/styles/buttonStyles";
-import {
-  colourControlDivider,
-  colourControlDividerDisabled,
-  colourControlShadow,
-  colourControlSurface,
-  colourControlSurfaceDisabled,
-  colourTextPrimary,
-} from "../ui/styles/colourTokens";
-import { uiIconSize } from "../ui/styles/iconStyles";
+import { colourFillRow, colourTextPrimary } from "../ui/styles/colourTokens";
+import { uiDividerLeft } from "../ui/styles/editableStyles";
 import { uiStepperField } from "../ui/styles/fieldStyles";
-import { uiTextSizeNumber, uiTextSizeStepperSymbol } from "../ui/styles/textSizeStyles";
-import { uiLineFit, uiWeightBold, uiWeightStrong } from "../ui/styles/typographyStyles";
+import { uiTextSizeNumber } from "../ui/styles/textSizeStyles";
+import { uiWeightStrong } from "../ui/styles/typographyStyles";
 
 import { uiCounterSize } from "../ui/styles/sizeStyles";
-import { uiCornerRound } from "../ui/styles/shapeStyles";
+import { uiCorner } from "../ui/styles/shapeStyles";
 interface StepperProps {
   value: number;
   min?: number;
@@ -90,32 +83,24 @@ export function Stepper({
     [editable, min, max, value, onChange]
   );
 
-  const btnClass = `flex items-center justify-center h-full ${uiCounterSize.stepper.button} ${uiTextSizeStepperSymbol} ${uiWeightBold} ${uiLineFit} pt-0.5 transition select-none ${
-    editable ? `${uiStepButtonColour} ${uiFocusRingInset}` : uiStepButtonDisabled
-  }`;
-  const dividerClass = `h-full w-px ${editable ? colourControlDivider : colourControlDividerDisabled}`;
+  const btnClass = `h-full ${uiCounterSize.stepper.button} ${uiFocusRingInset}`;
+  const dividerClass = `self-stretch my-2 ${uiDividerLeft}`;
   const valueClass = `flex items-center justify-center h-full ${uiCounterSize.stepper.value} px-1.5 text-center ${uiTextSizeNumber} ${uiWeightStrong} select-none transition-colors ${
     dangerClassName || colourTextPrimary
   }`;
 
   return (
-    <div
-      className={`inline-flex items-center ${uiCounterSize.stepper.pill} ${uiCornerRound} border-2 overflow-hidden ${colourControlShadow} ${
-        editable ? colourControlSurface : colourControlSurfaceDisabled
-      }`}
-    >
-      <button
-        type="button"
+    <div className={`inline-flex items-center ${uiCounterSize.stepper.height} ${uiCorner} ${colourFillRow}`}>
+      <IconButton
+        label="Decrease"
+        icon={<MinusIcon className={uiIconButtonIconSize.md} />}
         disabled={!editable}
         aria-disabled={!editable}
         onClick={() => adjust(-1)}
-        aria-label="Decrease"
         className={btnClass}
-      >
-        <MinusIcon className={uiIconSize.inline} />
-      </button>
+      />
 
-      <div className={dividerClass} />
+      <div aria-hidden="true" className={dividerClass} />
 
       {editing ? (
         <input
@@ -153,18 +138,16 @@ export function Stepper({
         <span className={valueClass}>{value}</span>
       )}
 
-      <div className={dividerClass} />
+      <div aria-hidden="true" className={dividerClass} />
 
-      <button
-        type="button"
+      <IconButton
+        label="Increase"
+        icon={<PlusIcon className={uiIconButtonIconSize.md} />}
         disabled={!editable}
         aria-disabled={!editable}
         onClick={() => adjust(1)}
-        aria-label="Increase"
         className={btnClass}
-      >
-        <PlusIcon className={uiIconSize.inline} />
-      </button>
+      />
     </div>
   );
 }

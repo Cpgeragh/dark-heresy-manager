@@ -70,10 +70,6 @@ const allowedToTypeLook: Record<string, { classes: string[]; reason: string }> =
     classes: ["border-t-4", "border-double"],
     reason: "the double rules of the loading screen are drawn to measure around its artwork",
   },
-  "components/Stepper.tsx": {
-    classes: ["border-2"],
-    reason: "the outline of the Stepper pill, the only two pixel line in the app",
-  },
   "components/Toast/ToastContainer.tsx": {
     classes: ["border-0", "bg-transparent"],
     reason: "cancels the browser's own look of a popover",

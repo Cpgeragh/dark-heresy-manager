@@ -51,8 +51,7 @@ export const CORRUPTION_TIMELINE_SEGMENTS: (SegmentedTimelineSegment & { degree:
   CORRUPTION_TRACK.filter((entry) => !entry.terminal).reduce<
     (SegmentedTimelineSegment & { degree: string })[]
   >((segments, entry, index) => {
-    // The first band's stored min is 1, but 0 Corruption Points also counts as Tainted
-    // (see getCorruptionTrackEntry), so anchor the first segment's start at 0.
+    // Include the zero-point marker in the timeline width without adding a separate segment.
     const start = index === 0 ? 0 : entry.min;
     const width = entry.max !== undefined ? entry.max - start + 1 : 0;
     const last = segments[segments.length - 1];
