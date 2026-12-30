@@ -23,15 +23,29 @@ interface InfoModalProps {
   title: string;
   content?: ReactNode;
   as?: "button" | "span";
+  /** The small variant reduces the visible icon on mobile while keeping the same hit area. */
+  iconSize?: "sm" | "md";
   /** Hides the window while another pop-up opened from it is showing. */
   suspended?: boolean;
 }
 
-export function InfoModal({ title, content, as = "button", suspended = false }: InfoModalProps) {
+export function InfoModal({
+  title,
+  content,
+  as = "button",
+  iconSize = "md",
+  suspended = false,
+}: InfoModalProps) {
   const [open, setOpen] = useState(false);
 
   const triggerClassName = `${uiTextSizeBody} ${uiLineFit} transform-gpu ${uiInfoButton}`;
-  const triggerIcon = <InfoIcon className={uiIconSize.px16} />;
+  const triggerIcon = (
+    <InfoIcon
+      className={
+        iconSize === "sm" ? `${uiIconSize.px16} origin-center scale-75 lg:scale-100` : uiIconSize.px16
+      }
+    />
+  );
 
   return (
     <>

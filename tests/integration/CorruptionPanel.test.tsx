@@ -55,17 +55,21 @@ describe("CorruptionPanel points wiring", () => {
     expect(screen.getByText("Soiled")).toBeInTheDocument();
   });
 
-  it("shows Untainted in slate at zero and switches to blue Tainted at one point", async () => {
+  it("shows Untainted in green at zero and switches to blue Tainted at one point", async () => {
     const user = userEvent.setup();
     render(<CorruptionWiring initial={{ points: 0, malignancies: [] }} />);
 
-    expect(screen.getByText("Untainted")).toHaveClass(chipTextColours.slate);
-    expect(screen.getByText(/pt until Tainted/)).toHaveTextContent("1 pt until Tainted");
+    expect(screen.getByText("Untainted")).toHaveClass(chipTextColours.green);
+    expect(screen.getByText("Tainted").parentElement?.nextElementSibling).toHaveTextContent(
+      "1 point away"
+    );
 
     await user.click(screen.getByRole("button", { name: "Increase" }));
 
     expect(screen.getByText("Tainted")).toHaveClass(chipTextColours.sky);
-    expect(screen.getByText(/pts until Soiled/)).toHaveTextContent("30 pts until Soiled");
+    expect(screen.getByText("Soiled").parentElement?.nextElementSibling).toHaveTextContent(
+      "30 points away"
+    );
   });
 
   it("updates the degree shown when the stepper crosses into a new band", async () => {
@@ -90,7 +94,7 @@ describe("CorruptionPanel points wiring", () => {
     const user = userEvent.setup();
     render(<CorruptionWiring initial={{ points: 0, malignancies: [] }} />);
 
-    const threshold = screen.getByText(/pts until Malignancy Test/);
+    const threshold = screen.getByText("Malignancy Test");
     const info = screen.getByRole("button", { name: "Show information about The Malignancy Test" });
     expect(threshold.parentElement).toHaveClass("flex", "items-center");
     expect(info.parentElement).toBe(threshold.parentElement);

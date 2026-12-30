@@ -6,6 +6,8 @@ import { colourTextPrimary, degreeBarColour, degreeTextColour } from "../../ui/s
 export function corruptionDegreeChipColour(entry: CorruptionTrackEntry): ChipColour {
   if (entry.terminal) return "rose";
   switch (entry.degree) {
+    case "Untainted":
+      return "green";
     case "Tainted":
       return "sky";
     case "Soiled":

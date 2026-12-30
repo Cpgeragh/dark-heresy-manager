@@ -2,7 +2,7 @@
 
 import { NoFloating } from "../../ui/FloatingSpot";
 import { ScreenAddButton } from "../../ui/ScreenAction";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { FormField } from "../../components/FormField";
 import { InfoModal } from "../../components/InfoModal";
 import { Stepper } from "../../components/Stepper";
@@ -13,27 +13,22 @@ import type {
   CorruptionMalignancyEntry,
   CorruptionMutationEntry,
 } from "../../types/Character";
-import { Chip } from "../../ui/chips/Chip";
-import { colourTerminalText } from "../../ui/styles/colourTokens";
+import { chipTextColours, colourTerminalText, colourTextPrimary } from "../../ui/styles/colourTokens";
 import {
-  uiChipRow,
   uiDividerLeft,
-  uiDividerSection,
-  uiSummaryGrid,
+  uiDividerTop,
+  uiDividedList,
   uiDesktopColumns,
   uiSplitRow,
-  uiInfoModalWrapper,
-  uiTextLabel,
+  uiRoleLabel,
+  uiRuledHeadingRow,
   uiTextBody,
   uiTextDescription,
-  uiThresholdValue,
   uiStackSection,
-  uiStackField,
   uiStackList,
   uiStackPage,
   uiStackBody,
   uiDesktopColumnDivider,
-  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
 import { SectionHeader } from "../../ui/SectionHeader";
 import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
@@ -62,11 +57,11 @@ import {
   corruptionStepperClass,
 } from "./corruptionUi";
 import { FormLabel } from "../../ui/forms/FormLabel";
-import { uiWidthContent } from "../../ui/styles/widthStyles";
+import { uiWidthContent, uiWidthSummary } from "../../ui/styles/widthStyles";
 import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
 import { EmptyListMessage } from "../../ui/EmptyListMessage";
-import { uiCapsLabel } from "../../ui/styles/typographyStyles";
-import { uiLineIndent } from "../../ui/styles/paddingStyles";
+import { uiCapsLabel, uiWeightBold, uiWeightStrong } from "../../ui/styles/typographyStyles";
+import { uiInsetY } from "../../ui/styles/paddingStyles";
 import { uiGapPair } from "../../ui/styles/gapStyles";
 
 interface CorruptionPanelProps {
@@ -101,88 +96,126 @@ const CORRUPTION_TABS = ENTRY_GROUPS.map((group) => ({
 })) satisfies readonly SegmentedTabOption<EntryGroup>[];
 const CORRUPTION_TABS_ID = "corruption-entry-groups";
 
-function CorruptionStatusChips({ points }: { points: number }) {
+const summaryColumn = "px-2";
+const summaryList = `grid grid-cols-[minmax(0,1fr)_fit-content(55%)] ${uiDividedList} ${uiTextSizeSmall} ${uiTextBody}`;
+const summaryRow = "col-span-2 grid grid-cols-subgrid";
+const summaryLabel = `flex min-w-0 items-center justify-center break-words px-1 text-center ${uiGapPair} ${uiInsetY}`;
+const summaryValue = `grid content-center break-words text-center ${uiInsetY}`;
+const summaryValueInset = `px-1.5 ${uiDividerLeft}`;
+const summaryNumber = `${uiTextSizeBody} ${uiWeightBold} ${colourTextPrimary}`;
+
+function CorruptionSummary({ points }: { points: number }) {
   const safePoints = Math.max(0, Math.floor(points || 0));
   const entry = getCorruptionTrackEntry(safePoints);
+  const modifierStyle = entry.malignancyModifier.startsWith("-")
+    ? summaryNumber
+    : `${uiWeightStrong} ${colourTextPrimary}`;
   const nextDegree = getNextCorruptionTrackEntry(safePoints);
   const nextMalignancyTest = getNextMalignancyTestPoints(safePoints);
+  const milestones: { label: string; points: number; info?: ReactNode }[] = [];
+
+  if (nextDegree) {
+    milestones.push({ label: nextDegree.degree, points: nextDegree.min });
+  }
+  if (nextMalignancyTest !== undefined) {
+    milestones.push({
+      label: "Malignancy Test",
+      points: nextMalignancyTest,
+      info: (
+        <InfoModal
+          title="The Malignancy Test"
+          iconSize="sm"
+          content={<p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.malignancyTest}</p>}
+        />
+      ),
+    });
+  }
+  milestones.sort((a, b) => a.points - b.points);
 
   return (
-    <div className={`w-full ${uiWidthContent} ${uiStackSection}`}>
-      <SegmentedTimeline
-        value={safePoints}
-        segments={CORRUPTION_TIMELINE_SEGMENTS}
-        totalWidth={CORRUPTION_TIMELINE_TOTAL_WIDTH}
-      />
-
-      <div className={`flex justify-center items-center ${uiGapPair}`}>
-        <Chip size="lg" colour={corruptionDegreeChipColour(entry)}>
-          {entry.degree}
-        </Chip>
-        <span className={uiInfoModalWrapper}>
-          <InfoModal
-            title="Degree of Corruption"
-            content={<p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.degree}</p>}
-          />
-        </span>
+    <div className={`w-full ${uiWidthSummary} ${uiStackPage}`}>
+      <div className={`mx-auto ${uiWidthContent}`}>
+        <SegmentedTimeline
+          value={safePoints}
+          segments={CORRUPTION_TIMELINE_SEGMENTS}
+          totalWidth={CORRUPTION_TIMELINE_TOTAL_WIDTH}
+        />
       </div>
 
-      {entry.terminal ? (
-        <p
-          className={`text-center ${uiTextSizeSmall} ${uiCapsLabel} ${colourTerminalText} ${uiDividerSection}`}
-        >
-          Character removed from play
-        </p>
-      ) : (
-        <div className={`${uiSummaryGrid} grid-cols-2 ${uiDividerSection}`}>
-          <div className={`flex flex-col items-center ${uiStackField}`}>
-            <span className={uiTextLabel}>Status</span>
-            <div className={`${uiChipRow} justify-center`}>
-              <Chip colour={corruptionDegreeChipColour(entry)}>
-                Malignancy Test Modifier: {entry.malignancyModifier}
-              </Chip>
-              <span className={`inline-flex items-center ${uiGapPair}`}>
-                <Chip colour={corruptionDegreeChipColour(entry)}>
-                  Mutation Level: {corruptionMutationLevelLabel(entry)}
-                </Chip>
-                <span className={uiInfoModalWrapper}>
-                  <InfoModal
-                    title="Mutation"
-                    content={<p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.mutation}</p>}
-                  />
-                </span>
-              </span>
-            </div>
-          </div>
-          <div
-            className={`flex flex-col items-center ${uiStackField} ${uiDividerLeft} ${uiLineIndent}`}
-          >
-            <span className={uiTextLabel}>Thresholds</span>
-            <div className={`flex flex-col items-center ${uiStackField}`}>
-              {nextMalignancyTest !== undefined && (
-                <div className={`flex items-center ${uiGapPair}`}>
-                  <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
-                    <span className={uiThresholdValue}>{nextMalignancyTest - safePoints}</span> pt
-                    {nextMalignancyTest - safePoints === 1 ? "" : "s"} until Malignancy Test
-                  </p>
-                  <InfoModal
-                    title="The Malignancy Test"
-                    content={
-                      <p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.malignancyTest}</p>
-                    }
-                  />
-                </div>
-              )}
-              {nextDegree && (
-                <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
-                  <span className={uiThresholdValue}>{nextDegree.min - safePoints}</span> pt
-                  {nextDegree.min - safePoints === 1 ? "" : "s"} until {nextDegree.degree}
-                </p>
-              )}
-            </div>
-          </div>
+      <div className={entry.terminal ? uiStackSection : "space-y-2 lg:space-y-1.5"}>
+        <div className={`mx-auto ${uiWidthContent} ${uiRuledHeadingRow}`}>
+          <span aria-hidden="true" className={`flex-1 ${uiDividerTop}`} />
+          <FormLabel as="span">
+            <span className={`${uiTextSizeBody} ${chipTextColours[corruptionDegreeChipColour(entry)]}`}>
+              {entry.degree}
+            </span>
+          </FormLabel>
+          <span aria-hidden="true" className={`flex-1 ${uiDividerTop}`} />
         </div>
-      )}
+
+        {entry.terminal ? (
+          <p className={`text-center ${uiTextSizeSmall} ${uiCapsLabel} ${colourTerminalText}`}>
+            Character removed from play
+          </p>
+        ) : (
+          <div className="relative grid grid-cols-2">
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 left-1/2 ${uiDividerLeft}`}
+            />
+            <div className={summaryColumn}>
+              <h2 className={`text-center ${uiRoleLabel}`}>Current effects</h2>
+              <dl className={summaryList}>
+                <div className={summaryRow}>
+                  <dt className={summaryLabel}>
+                    <span className="min-w-0">Malignancy Test Modifier</span>
+                  </dt>
+                  <dd className={summaryValue}>
+                    <span className={`${summaryValueInset} ${modifierStyle}`}>
+                      {entry.malignancyModifier}
+                    </span>
+                  </dd>
+                </div>
+                <div className={summaryRow}>
+                  <dt className={summaryLabel}>
+                    <span className="min-w-0">Mutation Level</span>
+                    <InfoModal
+                      title="Mutation"
+                      iconSize="sm"
+                      content={<p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.mutation}</p>}
+                    />
+                  </dt>
+                  <dd className={`${summaryValue} ${uiWeightStrong} ${colourTextPrimary}`}>
+                    <span className={summaryValueInset}>{corruptionMutationLevelLabel(entry)}</span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <div className={summaryColumn}>
+              <h2 className={`text-center ${uiRoleLabel}`}>Next milestones</h2>
+              <dl className={summaryList}>
+                {milestones.map(({ label, points: milestonePoints, info }) => {
+                  const remaining = milestonePoints - safePoints;
+                  return (
+                    <div key={label} className={summaryRow}>
+                      <dt className={summaryLabel}>
+                        <span className="min-w-0">{label}</span>
+                        {info}
+                      </dt>
+                      <dd className={summaryValue}>
+                        <span className={summaryValueInset}>
+                          <span className={summaryNumber}>{remaining}</span>{" "}
+                          {remaining === 1 ? "point away" : "points away"}
+                        </span>
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -513,22 +546,26 @@ export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPa
 
   return (
     <div className={uiStackPage}>
-      <div className={`flex flex-col items-center ${uiStackSection}`}>
-        <div className="inline-flex flex-col items-center">
+      <div className={`flex flex-col items-center ${uiStackBody}`}>
+        <div className={`inline-flex items-center ${uiGapPair}`}>
           <FormLabel as="span">
             <span className={uiTextSizeBody}>Corruption Points</span>
           </FormLabel>
-          <div className={uiUnderLabel}>
-            <Stepper
-              value={value.points}
-              max={100}
-              editable={editable}
-              onChange={handlePointsChange}
-              dangerClassName={corruptionStepperClass(getCorruptionTrackEntry(value.points))}
-            />
-          </div>
+          <InfoModal
+            title="Corruption Points"
+            content={<p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.degree}</p>}
+          />
         </div>
-        <CorruptionStatusChips points={value.points} />
+        <div className="!mt-2.5 flex">
+          <Stepper
+            value={value.points}
+            max={100}
+            editable={editable}
+            onChange={handlePointsChange}
+            dangerClassName={corruptionStepperClass(getCorruptionTrackEntry(value.points))}
+          />
+        </div>
+        <CorruptionSummary points={value.points} />
       </div>
 
       {/* Mobile: tab switcher between Malignancies / Minor Mutations / Major Mutations */}
