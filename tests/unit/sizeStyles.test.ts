@@ -55,10 +55,6 @@ const allowedToTypeSize: Record<string, { sizes: string[]; reason: string }> = {
     sizes: ["w-32"],
     reason: "the first column of the armour table, which no other table shares",
   },
-  "pages/CharacterSheet/NotesTab.tsx": {
-    sizes: ["min-h-[4.3rem]"],
-    reason: "room for the first lines of a note, which no other box shares",
-  },
   "ui/SegmentedTimeline.tsx": {
     sizes: ["h-2", "h-3.5", "w-0.5", "h-4"],
     reason: "the bar, the marker and the label row of the timeline are drawn to measure",

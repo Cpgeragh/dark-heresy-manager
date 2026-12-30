@@ -12,6 +12,7 @@ import {
   uiStackBody,
 } from "../styles/editableStyles";
 import { DividedList } from "../DividedList";
+import { SearchField } from "../forms/SearchField";
 import { PickerListContext } from "./PickerListContext";
 import { ModalHeader } from "../modals/ModalHeader";
 import { ModalShell } from "../modals/ModalShell";
@@ -40,7 +41,6 @@ import {
 
 import { uiPopupMaxHeight, uiPopupFixedHeight } from "../styles/sizeStyles";
 import { uiBorderLine } from "../styles/borderStyles";
-import { fieldControlClass } from "../styles/fieldStyles";
 export function PickerBody({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={`${uiPanelBodyPadding} ${uiStackBody} ${className}`.trim()} {...props} />;
 }
@@ -206,19 +206,11 @@ export function PickerModal({
         <>
           {/* ModalHeader supplies the matching gap above the field. */}
           <div className={`${uiPageGutter} ${uiPopupHeaderLineGap}`}>
-            <input
-              type="search"
+            <SearchField
               name="picker-search"
               placeholder={placeholder}
               value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              inputMode="search"
-              enterKeyHint="search"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              className={`block ${fieldControlClass({ editable: true, softOutline: true })}`}
+              onValueChange={onQueryChange}
             />
           </div>
           <PickerDivider />

@@ -6,7 +6,8 @@ import "@testing-library/jest-dom";
 
 import { NotesTab } from "../../src/pages/CharacterSheet/NotesTab";
 import type { NoteEntry } from "../../src/types/Character";
-import { editableInputClass, uiButtonRow } from "../../src/ui/styles/editableStyles";
+import { uiButtonRow } from "../../src/ui/styles/editableStyles";
+import { fieldControlClass } from "../../src/ui/styles/fieldStyles";
 
 function NotesWiring({ initial, editable = true }: { initial: NoteEntry[]; editable?: boolean }) {
   const [notes, setNotes] = useState<NoteEntry[]>(initial);
@@ -174,12 +175,12 @@ describe("NotesTab editing and deleting", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("puts the Delete button before Edit in the card's action buttons", () => {
+  it("puts the Edit button before Delete in the note row", () => {
     render(<NotesWiring initial={oneEntry()} />);
-    const deleteButton = screen.getAllByRole("button", { name: "Delete Session 12" })[0];
-    const editButton = screen.getAllByRole("button", { name: "Edit" })[0];
+    const deleteButton = screen.getByRole("button", { name: "Delete Session 12" });
+    const editButton = screen.getByRole("button", { name: "Edit Session 12" });
     expect(
-      deleteButton.compareDocumentPosition(editButton) & Node.DOCUMENT_POSITION_FOLLOWING
+      editButton.compareDocumentPosition(deleteButton) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   });
 
@@ -187,7 +188,7 @@ describe("NotesTab editing and deleting", () => {
     const user = userEvent.setup();
     render(<NotesWiring initial={oneEntry()} />);
 
-    await user.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    await user.click(screen.getByRole("button", { name: "Edit Session 12" }));
     const titleInput = screen.getByPlaceholderText("e.g. Session 12, Inquisitor Varn…");
     expect(titleInput).toHaveValue("Session 12");
 
@@ -244,7 +245,7 @@ describe("NotesTab editing and deleting", () => {
     );
     render(<NotesTab notes={oneEntry()} editable onSave={onSave} />);
 
-    await user.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    await user.click(screen.getByRole("button", { name: "Edit Session 12" }));
     const titleInput = screen.getByPlaceholderText("e.g. Session 12, Inquisitor Varn…");
     await user.clear(titleInput);
     await user.type(titleInput, "Session 12 (updated)");
@@ -303,9 +304,15 @@ describe("NotesTab search row", () => {
     );
 
     const search = screen.getByPlaceholderText("Search notes…");
-    expect(search).toHaveClass(...editableInputClass(true, "fill").split(" "));
+    expect(search).toHaveClass(
+      ...fieldControlClass({ editable: true, softOutline: true, width: "fill" }).split(" ")
+    );
     expect(search).not.toHaveClass("w-full", "w-40", "lg:w-56");
-    expect(search.parentElement).toHaveClass(...uiButtonRow.split(" "), "justify-end");
+    expect(search.parentElement).toHaveClass(
+      ...uiButtonRow.split(" "),
+      "items-center",
+      "justify-end"
+    );
     expect(search.parentElement).toContainElement(screen.getByRole("button", { name: "Add Note" }));
   });
 

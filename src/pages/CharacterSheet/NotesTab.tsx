@@ -1,37 +1,32 @@
 // src/pages/CharacterSheet/NotesTab.tsx
 
 import { ScreenAddButton } from "../../ui/ScreenAction";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NoteEntry } from "../../types/Character";
-import { Button } from "../../ui/buttons/Button";
 import { CardOverlayButton } from "../../ui/buttons/CardOverlayButton";
-import { Chip } from "../../ui/chips/Chip";
+import { EditButton } from "../../ui/buttons/EditButton";
+import { DividedList, DividedListRow } from "../../ui/DividedList";
+import { Divider } from "../../ui/Divider";
 import { CustomFormShell } from "../../ui/forms/CustomFormShell";
+import { SearchField } from "../../ui/forms/SearchField";
 import { PickerBody, PickerModal } from "../../ui/pickers/PickerModal";
 import { RemoveEntryButton } from "../../ui/RemoveEntryButton";
-import { IndependentCardGrid } from "../../ui/layout/IndependentCardGrid";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import {
   editableInputClass,
   editableTextareaClass,
-  uiSectionShell,
-  uiTextBody,
   uiOverlayItemNameHover,
   uiTextDescription,
-  uiStackSection,
+  uiTextMeta,
+  uiStackBody,
   uiButtonRow,
   uiUnderLabel,
 } from "../../ui/styles/editableStyles";
-import { uiCardTapHeader } from "../../ui/styles/buttonStyles";
 import { uiLayerLocal } from "../../ui/styles/layerStyles";
 import { CharacterEntryRowContent } from "../../ui/CharacterEntryRow";
 import { createLocalId } from "../../utils/createLocalId";
 import type { PatchOptions } from "../../hooks/useOptimisticOverlay";
-import { uiCardHeaderPadding } from "../../ui/styles/editableStyles";
-import { uiTextSizeBody } from "../../ui/styles/textSizeStyles";
 import { EmptyListMessage } from "../../ui/EmptyListMessage";
-import { uiLineParagraph } from "../../ui/styles/typographyStyles";
-import { uiSpaceAbove } from "../../ui/styles/marginStyles";
 
 interface NotesTabProps {
   notes: NoteEntry[];
@@ -39,9 +34,74 @@ interface NotesTabProps {
   onSave: (value: NoteEntry[], options?: PatchOptions) => void | Promise<boolean | void>;
 }
 
+const noteTextClass = `${uiTextDescription} [overflow-wrap:anywhere]`;
+
 function formatDate(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
+}
+
+function NotePreview({ text }: { text: string }) {
+  const previewRef = useRef<HTMLParagraphElement>(null);
+  const [truncation, setTruncation] = useState<{ source: string; value: string } | null>(null);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview) return;
+
+    function measure() {
+      if (!preview?.clientWidth) return;
+      const { width, lineHeight } = getComputedStyle(preview);
+      // Measure with the same wrapping and typography so the final three dots also fit.
+      const probe = preview.cloneNode(false) as HTMLParagraphElement;
+      probe.classList.remove("line-clamp-3");
+      Object.assign(probe.style, { position: "absolute", visibility: "hidden", width });
+      preview.after(probe);
+
+      const maxHeight = Math.round(Number.parseFloat(lineHeight) * 3);
+      probe.textContent = text;
+      let shortened = null;
+
+      if (probe.offsetHeight > maxHeight) {
+        const characters =
+          typeof Intl.Segmenter === "function"
+            ? Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment)
+            : Array.from(text);
+        let lastFit = 0;
+        let firstOverflow = characters.length;
+        while (lastFit + 1 < firstOverflow) {
+          const end = Math.floor((lastFit + firstOverflow) / 2);
+          probe.textContent = `${characters.slice(0, end).join("").trimEnd()}...`;
+          if (probe.offsetHeight <= maxHeight) {
+            lastFit = end;
+          } else {
+            firstOverflow = end;
+          }
+        }
+        shortened = {
+          source: text,
+          value: `${characters.slice(0, lastFit).join("").trimEnd()}...`,
+        };
+      }
+
+      probe.remove();
+      setTruncation(shortened);
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(preview);
+    document.fonts?.addEventListener("loadingdone", measure);
+    return () => {
+      observer.disconnect();
+      document.fonts?.removeEventListener("loadingdone", measure);
+    };
+  }, [text]);
+
+  return (
+    <p ref={previewRef} className={`${noteTextClass} line-clamp-3 whitespace-pre-line`}>
+      {truncation?.source === text ? truncation.value : text}
+    </p>
+  );
 }
 
 export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
@@ -125,22 +185,16 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
     : sorted;
 
   return (
-    <div className={uiStackSection}>
+    <div className={uiStackBody}>
       {(editable || entries.length > 0) && (
-        <div className={`${uiButtonRow} justify-end`}>
+        <div className={`${uiButtonRow} items-center justify-end`}>
           {entries.length > 0 && (
-            <input
-              type="search"
+            <SearchField
               name="notes-search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onValueChange={setQuery}
               placeholder="Search notes…"
-              enterKeyHint="search"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              className={editableInputClass(true, "fill")}
+              width="fill"
             />
           )}
           {editable && (
@@ -154,57 +208,58 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
       ) : filtered.length === 0 ? (
         <EmptyListMessage flush>No notes match your search.</EmptyListMessage>
       ) : (
-        <IndependentCardGrid
-          items={filtered.map((entry) => (
-            <div
-              key={entry.id}
-              className={`${uiSectionShell} ${uiCardTapHeader} relative ${uiCardHeaderPadding}`}
-            >
-              <CardOverlayButton
-                label={`Open note ${entry.title}`}
-                onClick={() => openView(entry)}
-              />
-              <CharacterEntryRowContent
-                interactive
-                name={entry.title}
-                nameClassName={uiOverlayItemNameHover}
-                metadata={
-                  <>
-                    <p
-                      className={`${uiSpaceAbove} ${uiTextSizeBody} ${uiTextBody} ${uiLineParagraph} line-clamp-3 min-h-[4.3rem]`}
-                    >
-                      {entry.text}
-                    </p>
-                    <div>
-                      <Chip colour="cyan" className={uiSpaceAbove}>
-                        {formatDate(entry.updatedAt)}
-                      </Chip>
-                    </div>
-                  </>
-                }
-                removeAction={
-                  editable ? (
-                    <RemoveEntryButton
-                      kind="Note"
-                      name={entry.title}
-                      verb="Delete"
-                      onRemove={() => deleteEntry(entry)}
-                    />
-                  ) : undefined
-                }
-                actions={
-                  editable ? (
-                    <div className={`pointer-events-auto relative ${uiLayerLocal}`}>
-                      <Button size="xs" onClick={() => openEdit(entry)}>
-                        Edit
-                      </Button>
-                    </div>
-                  ) : undefined
-                }
-              />
-            </div>
-          ))}
-        />
+        <DividedList
+          as="ul"
+          followsHeading={false}
+          className="lg:grid lg:grid-cols-2 lg:items-start"
+        >
+          {filtered.map((entry) => {
+            const date = formatDate(entry.updatedAt);
+            return (
+              <DividedListRow as="li" key={entry.id}>
+                <CardOverlayButton
+                  label={`Open note ${entry.title}`}
+                  onClick={() => openView(entry)}
+                />
+                <CharacterEntryRowContent
+                  interactive
+                  name={entry.title}
+                  nameClassName={uiOverlayItemNameHover}
+                  beforeMetadata={entry.text.trim() && <Divider />}
+                  metadata={<NotePreview text={entry.text} />}
+                  afterMetadata={
+                    date && (
+                      <time className={`block ${uiTextMeta}`} dateTime={entry.updatedAt}>
+                        {date}
+                      </time>
+                    )
+                  }
+                  actionsBeforeRemove
+                  actions={
+                    editable ? (
+                      <EditButton
+                        className={`pointer-events-auto relative ${uiLayerLocal}`}
+                        label={`Edit ${entry.title}`}
+                        title="Edit Note"
+                        onClick={() => openEdit(entry)}
+                      />
+                    ) : undefined
+                  }
+                  removeAction={
+                    editable ? (
+                      <RemoveEntryButton
+                        kind="Note"
+                        name={entry.title}
+                        verb="Delete"
+                        onRemove={() => deleteEntry(entry)}
+                      />
+                    ) : undefined
+                  }
+                />
+              </DividedListRow>
+            );
+          })}
+        </DividedList>
       )}
 
       {(mode === "add" || mode === "edit") && (
@@ -259,7 +314,7 @@ export function NotesTab({ notes, editable, onSave }: NotesTabProps) {
           isEmpty={false}
         >
           <PickerBody>
-            <p className={`${uiTextDescription} whitespace-pre-wrap`}>{activeEntry.text}</p>
+            <p className={`${noteTextClass} whitespace-break-spaces`}>{activeEntry.text}</p>
           </PickerBody>
         </PickerModal>
       )}

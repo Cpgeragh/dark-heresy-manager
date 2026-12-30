@@ -198,12 +198,17 @@ describe("shared layout recipes", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("takes every tappable card header padding from one token", () => {
-    for (const file of ["src/ui/AccordionCard.tsx", "src/pages/CharacterSheet/NotesTab.tsx"]) {
-      const text = readFileSync(join(__dirname, "../..", file), "utf8");
-      expect(text, file).toContain("uiCardHeaderPadding");
-      expect(text, file).not.toMatch(/p-3 lg:p-4|p-4 lg:p-5|py-2\.5/);
-    }
+  it("takes tappable card and note row padding from their shared components", () => {
+    const card = readFileSync(join(__dirname, "../../src/ui/AccordionCard.tsx"), "utf8");
+    const notes = readFileSync(
+      join(__dirname, "../../src/pages/CharacterSheet/NotesTab.tsx"),
+      "utf8"
+    );
+
+    expect(card).toContain("uiCardHeaderPadding");
+    expect(card).not.toMatch(/p-3 lg:p-4|p-4 lg:p-5|py-2\.5/);
+    expect(notes).toContain("<DividedListRow");
+    expect(notes).not.toContain("padded={false}");
   });
 
   it("keeps the stowed grenade card name on the shared item name typography", () => {
