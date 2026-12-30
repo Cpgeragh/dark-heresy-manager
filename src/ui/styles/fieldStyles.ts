@@ -109,5 +109,9 @@ export function counterFieldClass(size: CounterFieldSize) {
   return `${counterFieldSize[size]} border text-center ${fieldColourClass({ editable: true })}`;
 }
 
+/** Hides the browser's clickable arrows on a numeric field. */
+export const uiNumberFieldWithoutArrows =
+  "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
+
 /** The typing box inside the shared Stepper tile. */
-export const uiStepperField = `h-full px-1 text-center bg-transparent ${uiTextSizeLarge} ${colourTextPrimary} ${uiFocusRing} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`;
+export const uiStepperField = `h-full px-1 text-center bg-transparent ${uiTextSizeLarge} ${colourTextPrimary} ${uiFocusRing} ${uiNumberFieldWithoutArrows}`;

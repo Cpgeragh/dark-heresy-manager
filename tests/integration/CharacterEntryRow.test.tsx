@@ -3,6 +3,21 @@ import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import { CharacterEntryRow, CharacterEntryRowContent } from "../../src/ui/CharacterEntryRow";
+import { colourNoticeAmber } from "../../src/ui/styles/colourTokens";
+import { uiCardHeaderPadding, uiRoundedDividedSurface } from "../../src/ui/styles/editableStyles";
+
+it("defaults to a borderless slate tile and preserves the explicit Archeotech tone", () => {
+  const { container, rerender } = render(<CharacterEntryRow name="Bionic Arm" />);
+
+  expect(container.firstElementChild).toHaveClass(
+    ...uiRoundedDividedSurface.split(" "),
+    ...uiCardHeaderPadding.split(" ")
+  );
+  expect(container.firstElementChild).not.toHaveClass("border");
+
+  rerender(<CharacterEntryRow name="Bionic Arm" tone="archeotech" />);
+  expect(container.firstElementChild).toHaveClass(...colourNoticeAmber.split(" "));
+});
 
 describe("CharacterEntryRow actions", () => {
   it("puts the remove action first and the expand control last", () => {

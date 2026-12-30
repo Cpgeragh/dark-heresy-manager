@@ -63,13 +63,15 @@ export function CorruptionEntryRow({
           <>
             {display.roll && <RollChip>{display.roll}</RollChip>}
             {entry.source && <Chip colour={sourceChipColour(entry.source)}>{entry.source}</Chip>}
-            {rollEntries
-              .filter((rollEntry) => rollEntry.value !== undefined)
-              .map((rollEntry) => (
-                <Chip key={rollEntry.characteristic} colour="sky">
-                  {rollEntry.label}: {rollEntry.value}
+            {rollEntries.map(({ characteristic, label, adjustment }) => {
+              if (adjustment === undefined) return null;
+              const sign = adjustment < 0 ? "−" : adjustment > 0 ? "+" : "";
+              return (
+                <Chip key={characteristic} colour="sky">
+                  {`${label}: ${sign}${Math.abs(adjustment)}`}
                 </Chip>
-              ))}
+              );
+            })}
           </>
         }
         lines={{

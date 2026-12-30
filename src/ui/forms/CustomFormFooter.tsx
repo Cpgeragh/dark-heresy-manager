@@ -1,7 +1,7 @@
 import { Button, type ButtonVariant } from "../buttons/Button";
 import { colourRequiredText } from "../styles/colourTokens";
 import { RequiredMark } from "./RequiredMark";
-import { uiTwoColumnGrid, uiStackList } from "../styles/editableStyles";
+import { uiTwoColumnGrid, uiStackBody } from "../styles/editableStyles";
 import { uiTextSizeSmall } from "../styles/textSizeStyles";
 
 /** Shared footer key for forms that mark mandatory controls with a red asterisk. */
@@ -43,7 +43,7 @@ export function CustomFormFooter({
   showRequiredNote = true,
 }: CustomFormFooterProps) {
   return (
-    <div className={`${uiStackList} ${className}`.trim()}>
+    <div className={`${uiStackBody} ${className}`.trim()}>
       {showRequiredNote && <RequiredFieldsNote />}
       <div className={uiTwoColumnGrid}>
         <Button

@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 
 import { FormField } from "../../src/components/FormField";
 import { CustomFormShell } from "../../src/ui/forms/CustomFormShell";
+import { uiStackBody } from "../../src/ui/styles/editableStyles";
 import {
   uiCompactPopupBottomInset,
   uiCompactPopupFooterPadding,
@@ -131,7 +132,7 @@ describe("CustomFormShell", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("shows the Required note unless it is switched off", () => {
+  it("spaces the Required note above the buttons unless the note is switched off", () => {
     const shell = (showRequiredNote?: boolean) => (
       <CustomFormShell
         title="Note"
@@ -145,7 +146,9 @@ describe("CustomFormShell", () => {
       </CustomFormShell>
     );
     const view = render(shell());
-    expect(screen.getByText("Required")).toBeInTheDocument();
+    const note = screen.getByText("Required");
+    expect(note.parentElement).toHaveClass(uiStackBody);
+    expect(note.nextElementSibling).toContainElement(screen.getByRole("button", { name: "Save" }));
 
     view.rerender(shell(false));
     expect(screen.queryByText("Required")).not.toBeInTheDocument();

@@ -63,7 +63,7 @@ import {
 } from "./corruptionUi";
 import { FormLabel } from "../../ui/forms/FormLabel";
 import { uiWidthContent } from "../../ui/styles/widthStyles";
-import { uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
 import { EmptyListMessage } from "../../ui/EmptyListMessage";
 import { uiCapsLabel } from "../../ui/styles/typographyStyles";
 import { uiLineIndent } from "../../ui/styles/paddingStyles";
@@ -515,7 +515,9 @@ export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPa
     <div className={uiStackPage}>
       <div className={`flex flex-col items-center ${uiStackSection}`}>
         <div className="inline-flex flex-col items-center">
-          <FormLabel as="span">Points</FormLabel>
+          <FormLabel as="span">
+            <span className={uiTextSizeBody}>Corruption Points</span>
+          </FormLabel>
           <div className={uiUnderLabel}>
             <Stepper
               value={value.points}

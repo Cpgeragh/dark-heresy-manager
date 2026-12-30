@@ -43,8 +43,8 @@ const allowedToTypePadding: Record<string, { classes: string[]; reason: string }
     reason: "the full-screen cover clears the top bar",
   },
   "components/Stepper.tsx": {
-    classes: ["pt-0.5", "px-1.5"],
-    reason: "centres the symbol and gives a long number room inside the pill",
+    classes: ["px-1.5"],
+    reason: "gives a long number room inside the counter",
   },
   "components/Toast/ToastContainer.tsx": {
     classes: ["p-0"],

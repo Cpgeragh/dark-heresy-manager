@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
 import { CorruptionMalignancyPicker } from "../../src/mechanics/corruption/CorruptionMalignancyPicker";
+import { uiFocusRing } from "../../src/ui/styles/buttonStyles";
+import { uiNumberFieldWithoutArrows } from "../../src/ui/styles/fieldStyles";
 
 function setup(editable = true) {
   const onAdd = vi.fn();
@@ -39,7 +41,11 @@ describe("CorruptionMalignancyPicker roll-capture sub-screen", () => {
     const addButton = screen.getByRole("button", { name: "Add Malignancy" });
     expect(addButton).toBeDisabled();
 
-    await user.type(screen.getByRole("spinbutton"), "6");
+    const roll = screen.getByRole("spinbutton", { name: "Agility Roll (1d10)" });
+    expect(roll).toHaveAttribute("min", "1");
+    expect(roll).toHaveAttribute("max", "10");
+    expect(roll).toHaveClass(...uiNumberFieldWithoutArrows.split(" "), ...uiFocusRing.split(" "));
+    await user.type(roll, "6");
     expect(addButton).not.toBeDisabled();
 
     await user.click(addButton);
@@ -48,14 +54,14 @@ describe("CorruptionMalignancyPicker roll-capture sub-screen", () => {
     );
   });
 
-  it("rejects an out-of-range roll: Add stays disabled", async () => {
+  it.each(["0", "11"])("keeps Add disabled for an out-of-range roll of %s", async (roll) => {
     const user = userEvent.setup();
     const { onAdd } = setup();
 
     await user.click(screen.getByText("Palsy", { selector: "div" }));
     const addButton = screen.getByRole("button", { name: "Add Malignancy" });
 
-    await user.type(screen.getByRole("spinbutton"), "11");
+    await user.type(screen.getByRole("spinbutton"), roll);
     expect(addButton).toBeDisabled();
     expect(onAdd).not.toHaveBeenCalled();
   });

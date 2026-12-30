@@ -20,7 +20,7 @@ export const CHARACTERISTIC_LABELS: Record<CharacteristicModifier["characteristi
 export interface RollDisplayEntry {
   characteristic: CharacteristicModifier["characteristic"];
   label: string;
-  value: number | undefined;
+  adjustment: number | undefined;
 }
 
 export function getRollDisplayEntries(
@@ -29,9 +29,12 @@ export function getRollDisplayEntries(
 ): RollDisplayEntry[] {
   return (modifiers ?? [])
     .filter((modifier) => modifier.kind === "roll1d10")
-    .map((modifier) => ({
-      characteristic: modifier.characteristic,
-      label: CHARACTERISTIC_LABELS[modifier.characteristic],
-      value: rolledModifiers?.[modifier.characteristic],
-    }));
+    .map((modifier) => {
+      const roll = rolledModifiers?.[modifier.characteristic];
+      return {
+        characteristic: modifier.characteristic,
+        label: CHARACTERISTIC_LABELS[modifier.characteristic],
+        adjustment: roll === undefined ? undefined : modifier.sign * roll,
+      };
+    });
 }

@@ -5,8 +5,8 @@ import {
   uiInfoModalWrapper,
   uiItemName,
   uiNoticeBox,
+  uiRoundedDividedSurface,
   uiOverlayPeerHoverText,
-  uiSection,
   uiSplitRow,
   uiStackField,
   uiSplitRowTop,
@@ -115,7 +115,7 @@ export function CharacterEntryRow({
   const containerClass =
     tone === "archeotech"
       ? `${uiNoticeBox} ${colourNoticeAmber} ${uiCardHeaderPadding}`
-      : uiSection;
+      : `${uiRoundedDividedSurface} ${uiCardHeaderPadding}`;
 
   return (
     <div className={`${containerClass} ${inactive ? uiInactiveItem : ""} ${uiTextSizeBody}`}>

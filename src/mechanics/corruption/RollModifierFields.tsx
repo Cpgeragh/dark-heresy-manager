@@ -24,6 +24,7 @@ export function RollModifierFields({
         id={inputId}
         label={`${CHARACTERISTIC_LABELS[modifier.characteristic]} Roll (1d10)`}
         type="number"
+        hideNumberArrows
         min={1}
         max={10}
         value={rolls[modifier.characteristic] ?? ""}

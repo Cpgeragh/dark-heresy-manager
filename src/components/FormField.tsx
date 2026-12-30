@@ -4,7 +4,7 @@ import { useCallback, type InputHTMLAttributes } from "react";
 import { uiTextError, uiUnderLabel } from "../ui/styles/editableStyles";
 import { FormLabel } from "../ui/forms/FormLabel";
 import { colourMetadataLabelText } from "../ui/styles/colourTokens";
-import { fieldControlClass } from "../ui/styles/fieldStyles";
+import { fieldControlClass, uiNumberFieldWithoutArrows } from "../ui/styles/fieldStyles";
 import { uiFieldLabelGap } from "../ui/styles/marginStyles";
 import { useDebouncedDraft } from "../hooks/useDebouncedDraft";
 import { uiTextSizeTiny } from "../ui/styles/textSizeStyles";
@@ -21,6 +21,8 @@ interface FormFieldProps {
   min?: number;
   max?: number;
   step?: number;
+  /** Hides the browser's clickable arrows when type is number. */
+  hideNumberArrows?: boolean;
   supportingText?: string;
   placeholder?: string;
   description?: string;
@@ -51,6 +53,7 @@ export function FormField({
   min,
   max,
   step,
+  hideNumberArrows = false,
   supportingText,
   placeholder,
   description,
@@ -149,7 +152,11 @@ export function FormField({
             error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined
           }
           aria-invalid={hasError}
-          className={controlClass}
+          className={
+            type === "number" && hideNumberArrows
+              ? `${controlClass} ${uiNumberFieldWithoutArrows}`
+              : controlClass
+          }
         />
       )}
 

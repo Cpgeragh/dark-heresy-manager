@@ -5,6 +5,7 @@ import "@testing-library/jest-dom";
 
 import { CorruptionEntryRow } from "../../src/mechanics/corruption/CorruptionEntryRow";
 import type { CorruptionMalignancyEntry, CorruptionMutationEntry } from "../../src/types/Character";
+import { uiRoundedDividedSurface } from "../../src/ui/styles/editableStyles";
 
 type Entry = CorruptionMutationEntry | CorruptionMalignancyEntry;
 
@@ -48,7 +49,7 @@ const fixtures: Fixture[] = [
 describe.each(fixtures)("CorruptionEntryRow for a $kind", (fixture) => {
   const { kind, withRolls, flatOnly, custom, customSource } = fixture;
 
-  it("shows a filled-in roll value and no Edit Rolls button when not editable", () => {
+  it("shows the signed adjustment and no Edit Rolls button when not editable", () => {
     render(
       <CorruptionEntryRow
         kind={kind}
@@ -59,8 +60,25 @@ describe.each(fixtures)("CorruptionEntryRow for a $kind", (fixture) => {
       />
     );
 
-    expect(screen.getByText("Agility: 6")).toBeInTheDocument();
+    expect(screen.getByText("Agility: −6")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Edit Rolls" })).not.toBeInTheDocument();
+  });
+
+  it("shows the penalty on the card and the original roll in the editor", async () => {
+    const user = userEvent.setup();
+    render(
+      <CorruptionEntryRow
+        kind={kind}
+        entry={{ ...withRolls, rolledModifiers: { ag: 5 } }}
+        editable
+        onRemove={vi.fn()}
+        onUpdateRolls={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText("Agility: −5")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Edit Rolls" }));
+    expect(screen.getByRole("spinbutton", { name: "Agility Roll (1d10)" })).toHaveValue(5);
   });
 
   it("shows no chip for a missing roll, and edits it via the Edit Rolls button", async () => {
@@ -104,8 +122,8 @@ describe.each(fixtures)("CorruptionEntryRow for a $kind", (fixture) => {
     );
   });
 
-  it("draws the roll chips in the one chip row with the other chips", () => {
-    render(
+  it("draws all chips in one row on the shared slate tile", () => {
+    const { container } = render(
       <CorruptionEntryRow
         kind={kind}
         entry={{ ...withRolls, rolledModifiers: { ag: 6 } }}
@@ -115,9 +133,11 @@ describe.each(fixtures)("CorruptionEntryRow for a $kind", (fixture) => {
       />
     );
 
-    const chipRow = screen.getByText("Agility: 6").parentElement;
+    const chipRow = screen.getByText("Agility: −6").parentElement;
     expect(chipRow).toHaveClass("items-center");
     expect(chipRow?.querySelectorAll("span").length).toBeGreaterThanOrEqual(1);
+    expect(container.firstElementChild).toHaveClass(...uiRoundedDividedSurface.split(" "));
+    expect(container.firstElementChild).not.toHaveClass("border");
   });
 
   it("shows no Edit Rolls button when the entry has no characteristic roll", () => {
