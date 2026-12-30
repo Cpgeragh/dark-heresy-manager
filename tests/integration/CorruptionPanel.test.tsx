@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { FloatingSpot } from "../../src/ui/FloatingSpot";
 import userEvent from "@testing-library/user-event";
@@ -104,15 +104,41 @@ describe("CorruptionPanel points wiring", () => {
   });
 });
 
-describe("CorruptionPanel tab switching", () => {
-  it("switches the active tab across all three entry groups", async () => {
-    const user = userEvent.setup();
-    render(<CorruptionWiring initial={{ points: 0, malignancies: [] }} />);
+describe("CorruptionPanel on mobile", () => {
+  const originalMatchMedia = window.matchMedia;
 
+  beforeEach(() => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => true,
+      }) as MediaQueryList;
+  });
+
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("starts on the tracker and switches to each of the three entry lists", async () => {
+    const user = userEvent.setup();
+    render(<CorruptionWiring initial={{ points: 3, malignancies: [] }} />);
+
+    const trackerTab = screen.getByRole("tab", { name: "Status" });
     const malignanciesTab = screen.getByRole("tab", { name: "Malignancies" });
     const minorTab = screen.getByRole("tab", { name: "Minor Mutations" });
     const majorTab = screen.getByRole("tab", { name: "Major Mutations" });
+    expect(trackerTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "Edit value, currently 3" })).toBeInTheDocument();
+
+    await user.click(malignanciesTab);
     expect(malignanciesTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("button", { name: "Increase" })).not.toBeInTheDocument();
 
     await user.click(minorTab);
     expect(minorTab).toHaveAttribute("aria-selected", "true");
@@ -121,6 +147,24 @@ describe("CorruptionPanel tab switching", () => {
     await user.click(majorTab);
     expect(majorTab).toHaveAttribute("aria-selected", "true");
     expect(minorTab).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("floats the active group's button without repeating the tab heading", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <FloatingSpot>
+        <CorruptionWiring initial={{ points: 0, malignancies: [] }} />
+      </FloatingSpot>
+    );
+
+    const spot = container.lastElementChild as HTMLElement;
+    expect(within(spot).queryByRole("button")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Malignancies" }));
+
+    expect(within(spot).getByRole("button", { name: "Add Malignancy" })).toBeInTheDocument();
+    const panel = screen.getByRole("tabpanel", { name: "Malignancies" });
+    expect(within(panel).queryByRole("heading", { name: "Malignancies" })).not.toBeInTheDocument();
   });
 });
 
@@ -202,8 +246,7 @@ describe("CorruptionPanel optimistic saves", () => {
       />
     );
 
-    await user.click(screen.getByRole("tab", { name: "Major Mutations" }));
-    await user.click(screen.getAllByRole("button", { name: "Remove Extra eye" })[0]);
+    await user.click(screen.getByRole("button", { name: "Remove Extra eye" }));
     await user.click(screen.getByRole("button", { name: "Remove" }));
 
     expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ majorMutations: [] }));
@@ -256,8 +299,7 @@ describe("CorruptionPanel optimistic saves", () => {
       />
     );
 
-    await user.click(screen.getByRole("tab", { name: "Major Mutations" }));
-    await user.click(screen.getAllByRole("button", { name: "Remove Extra eye" })[0]);
+    await user.click(screen.getByRole("button", { name: "Remove Extra eye" }));
     await user.click(screen.getByRole("button", { name: "Remove" }));
 
     await waitFor(() => expect(onUpdate).toHaveBeenCalledOnce());
@@ -340,34 +382,5 @@ describe("CorruptionPanel legacy free-text fallback", () => {
     render(<CorruptionWiring initial={{ points: 0, malignancies: "Some old malignancy notes" }} />);
 
     expect(screen.getAllByText("Legacy Malignancy Notes").length).toBeGreaterThanOrEqual(1);
-  });
-});
-
-describe("CorruptionPanel floating button", () => {
-  const originalMatchMedia = window.matchMedia;
-  afterEach(() => {
-    window.matchMedia = originalMatchMedia;
-  });
-
-  it("floats one button on a phone, from the open group, and none from the wide columns", () => {
-    window.matchMedia = (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        dispatchEvent: () => true,
-      }) as MediaQueryList;
-    const { container } = render(
-      <FloatingSpot>
-        <CorruptionWiring initial={{ points: 0, malignancies: [] }} />
-      </FloatingSpot>
-    );
-
-    const spot = container.lastElementChild as HTMLElement;
-    expect(within(spot).getAllByRole("button")).toHaveLength(1);
   });
 });

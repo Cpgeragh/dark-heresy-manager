@@ -32,6 +32,7 @@ interface SegmentedTabsProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   className?: string;
+  labelClassName?: string;
 }
 
 const tabButtonBase = `${uiCorner} ${uiTabButtonPadding} ${uiTextSizeSmall} ${uiFontHeading} ${uiWeightStrong} ${uiTrackingTitle} transition`;
@@ -49,6 +50,7 @@ export function SegmentedTabs<T extends string>({
   value,
   onChange,
   className = "",
+  labelClassName = "",
 }: SegmentedTabsProps<T>) {
   const buttonRefs = useRef(new Map<T, HTMLButtonElement>());
 
@@ -108,7 +110,9 @@ export function SegmentedTabs<T extends string>({
                 : `${colourFillPanel} ${tone.hover} ${colourTextBody} ${colourHoverTextOnFill}`,
             ].join(" ")}
           >
-            <span className="inline-block max-w-full break-words">{option.label}</span>
+            <span className={`inline-block max-w-full break-words ${labelClassName}`.trim()}>
+              {option.label}
+            </span>
           </button>
         );
       })}

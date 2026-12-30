@@ -4,7 +4,12 @@ import {
   colourTimelineMarker,
 } from "./styles/colourTokens";
 import { uiTextBody, uiUnderLabel } from "./styles/editableStyles";
-import { uiTextSizeSmall, uiTextSizeTiny } from "./styles/textSizeStyles";
+import {
+  uiTextSizeSmall,
+  uiTextSizeSmallAtSmall,
+  uiTextSizeTiny,
+  uiTextSizeTinyAtSmall,
+} from "./styles/textSizeStyles";
 import { uiWeightNormal, uiWeightStrong } from "./styles/typographyStyles";
 import { uiCornerRound } from "./styles/shapeStyles";
 import { uiBorderLine } from "./styles/borderStyles";
@@ -19,10 +24,18 @@ interface SegmentedTimelineProps {
   value: number;
   segments: readonly SegmentedTimelineSegment[];
   totalWidth: number;
+  labelSizeBreakpoint?: "sm" | "lg";
 }
 
-export function SegmentedTimeline({ value, segments, totalWidth }: SegmentedTimelineProps) {
+export function SegmentedTimeline({
+  value,
+  segments,
+  totalWidth,
+  labelSizeBreakpoint = "lg",
+}: SegmentedTimelineProps) {
   const progressPct = Math.min(100, (value / totalWidth) * 100);
+  const endpointSize = labelSizeBreakpoint === "sm" ? uiTextSizeSmallAtSmall : uiTextSizeSmall;
+  const thresholdSize = labelSizeBreakpoint === "sm" ? uiTextSizeTinyAtSmall : uiTextSizeTiny;
 
   const breakpoints: number[] = [];
   let cumulative = 0;
@@ -65,13 +78,13 @@ export function SegmentedTimeline({ value, segments, totalWidth }: SegmentedTime
         />
       </div>
       <div
-        className={`relative h-4 ${uiUnderLabel} ${uiTextSizeSmall} ${uiWeightStrong} ${colourTextPrimary}`}
+        className={`relative h-4 ${uiUnderLabel} ${endpointSize} ${uiWeightStrong} ${colourTextPrimary}`}
       >
         <span className="absolute left-0 -translate-x-1/2">0</span>
         {breakpoints.map((breakpoint) => (
           <span
             key={breakpoint}
-            className={`absolute -translate-x-1/2 ${uiTextSizeTiny} ${uiWeightNormal} ${uiTextBody}`}
+            className={`absolute -translate-x-1/2 ${thresholdSize} ${uiWeightNormal} ${uiTextBody}`}
             style={{ left: `${(breakpoint / totalWidth) * 100}%` }}
           >
             {breakpoint}

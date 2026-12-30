@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { FormField } from "../../components/FormField";
 import { InfoModal } from "../../components/InfoModal";
 import { Stepper } from "../../components/Stepper";
+import { DESKTOP_LAYOUT_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { COUNTER_PATCH_OPTIONS, type PatchOptions } from "../../hooks/useOptimisticOverlay";
 import { useSwipeableTabs } from "../../hooks/useSwipeableTabs";
 import type {
@@ -57,8 +58,13 @@ import {
   corruptionStepperClass,
 } from "./corruptionUi";
 import { FormLabel } from "../../ui/forms/FormLabel";
-import { uiWidthContent, uiWidthSummary } from "../../ui/styles/widthStyles";
-import { uiTextSizeBody, uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
+import { uiWidthSummary } from "../../ui/styles/widthStyles";
+import {
+  uiTextSizeBody,
+  uiTextSizeCompactTab,
+  uiTextSizeSmall,
+  uiTextSizeSummaryRow,
+} from "../../ui/styles/textSizeStyles";
 import { EmptyListMessage } from "../../ui/EmptyListMessage";
 import { uiCapsLabel, uiWeightBold, uiWeightStrong } from "../../ui/styles/typographyStyles";
 import { uiInsetY } from "../../ui/styles/paddingStyles";
@@ -71,6 +77,7 @@ interface CorruptionPanelProps {
 }
 
 type EntryGroup = "malignancies" | "minorMutations" | "majorMutations";
+type CorruptionTab = "tracker" | EntryGroup;
 const ENTRY_GROUPS = [
   "malignancies",
   "minorMutations",
@@ -89,15 +96,19 @@ const GROUP_TAB_TONE = {
   majorMutations: "orange",
 } as const;
 
-const CORRUPTION_TABS = ENTRY_GROUPS.map((group) => ({
-  value: group,
-  tone: GROUP_TAB_TONE[group],
-  label: GROUP_LABELS[group],
-})) satisfies readonly SegmentedTabOption<EntryGroup>[];
+const CORRUPTION_TABS = [
+  { value: "tracker", label: "Status", tone: "rose" },
+  ...ENTRY_GROUPS.map((group) => ({
+    value: group,
+    tone: GROUP_TAB_TONE[group],
+    label: GROUP_LABELS[group],
+  })),
+] satisfies readonly SegmentedTabOption<CorruptionTab>[];
+const CORRUPTION_TAB_KEYS = CORRUPTION_TABS.map(({ value }) => value);
 const CORRUPTION_TABS_ID = "corruption-entry-groups";
 
-const summaryColumn = "px-2";
-const summaryList = `grid grid-cols-[minmax(0,1fr)_fit-content(55%)] ${uiDividedList} ${uiTextSizeSmall} ${uiTextBody}`;
+const summaryInset = "px-2";
+const summaryList = `grid grid-cols-[minmax(0,1fr)_fit-content(55%)] ${uiDividedList} ${uiTextSizeSummaryRow} ${uiTextBody}`;
 const summaryRow = "col-span-2 grid grid-cols-subgrid";
 const summaryLabel = `flex min-w-0 items-center justify-center break-words px-1 text-center ${uiGapPair} ${uiInsetY}`;
 const summaryValue = `grid content-center break-words text-center ${uiInsetY}`;
@@ -134,16 +145,17 @@ function CorruptionSummary({ points }: { points: number }) {
 
   return (
     <div className={`w-full ${uiWidthSummary} ${uiStackPage}`}>
-      <div className={`mx-auto ${uiWidthContent}`}>
+      <div className={summaryInset}>
         <SegmentedTimeline
           value={safePoints}
           segments={CORRUPTION_TIMELINE_SEGMENTS}
           totalWidth={CORRUPTION_TIMELINE_TOTAL_WIDTH}
+          labelSizeBreakpoint="sm"
         />
       </div>
 
       <div className={entry.terminal ? uiStackSection : "space-y-2 lg:space-y-1.5"}>
-        <div className={`mx-auto ${uiWidthContent} ${uiRuledHeadingRow}`}>
+        <div className={`${summaryInset} ${uiRuledHeadingRow}`}>
           <span aria-hidden="true" className={`flex-1 ${uiDividerTop}`} />
           <FormLabel as="span">
             <span className={`${uiTextSizeBody} ${chipTextColours[corruptionDegreeChipColour(entry)]}`}>
@@ -163,7 +175,7 @@ function CorruptionSummary({ points }: { points: number }) {
               aria-hidden="true"
               className={`pointer-events-none absolute inset-y-0 left-1/2 ${uiDividerLeft}`}
             />
-            <div className={summaryColumn}>
+            <div className={summaryInset}>
               <h2 className={`text-center ${uiRoleLabel}`}>Current effects</h2>
               <dl className={summaryList}>
                 <div className={summaryRow}>
@@ -191,7 +203,7 @@ function CorruptionSummary({ points }: { points: number }) {
                 </div>
               </dl>
             </div>
-            <div className={summaryColumn}>
+            <div className={summaryInset}>
               <h2 className={`text-center ${uiRoleLabel}`}>Next milestones</h2>
               <dl className={summaryList}>
                 {milestones.map(({ label, points: milestonePoints, info }) => {
@@ -220,28 +232,68 @@ function CorruptionSummary({ points }: { points: number }) {
   );
 }
 
+function CorruptionTracker({
+  points,
+  editable,
+  onChange,
+}: {
+  points: number;
+  editable: boolean;
+  onChange: (points: number) => void;
+}) {
+  return (
+    <div className={`flex flex-col items-center ${uiStackBody}`}>
+      <div className={`inline-flex items-center ${uiGapPair}`}>
+        <FormLabel as="span">
+          <span className={uiTextSizeBody}>Corruption Points</span>
+        </FormLabel>
+        <InfoModal
+          title="Corruption Points"
+          content={<p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.degree}</p>}
+        />
+      </div>
+      <div className="!mt-2.5 flex">
+        <Stepper
+          value={points}
+          max={100}
+          editable={editable}
+          onChange={onChange}
+          dangerClassName={corruptionStepperClass(getCorruptionTrackEntry(points))}
+        />
+      </div>
+      <CorruptionSummary points={points} />
+    </div>
+  );
+}
+
 function GroupHeader({
   label,
   singular,
+  showHeading,
   editable,
   onAdd,
 }: {
   label: string;
   singular: string;
+  showHeading: boolean;
   editable: boolean;
   onAdd: () => void;
 }) {
-  return (
-    <div className={`${uiSplitRow}`}>
-      <SectionHeader>{label}</SectionHeader>
-      <ScreenAddButton
-        editable={editable}
-        add={`Add ${singular}`}
-        view={`View ${label}`}
-        onClick={onAdd}
-      />
-    </div>
+  const action = (
+    <ScreenAddButton
+      editable={editable}
+      add={`Add ${singular}`}
+      view={`View ${label}`}
+      onClick={onAdd}
+    />
   );
+
+  return showHeading ? (
+    <div className={uiSplitRow}>
+      <SectionHeader>{label}</SectionHeader>
+      {action}
+    </div>
+  ) : action;
 }
 
 function malignancyDisplayName(malignancy: CorruptionMalignancyEntry): string {
@@ -345,6 +397,7 @@ function MutationsList({
 }
 
 export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPanelProps) {
+  const isDesktopLayout = useMediaQuery(DESKTOP_LAYOUT_QUERY);
   const value = useMemo(() => corruption ?? { points: 0, malignancies: [] }, [corruption]);
   const [showMalignancyPicker, setShowMalignancyPicker] = useState(false);
   const [showMinorMutationPicker, setShowMinorMutationPicker] = useState(false);
@@ -369,12 +422,7 @@ export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPa
     majorMutations.map((m) => m.referenceId).filter((id): id is string => Boolean(id))
   );
 
-  const [activeGroup, setActiveGroup] = useState<EntryGroup>(() => {
-    if (structuredMalignancies.length > 0) return "malignancies";
-    if (minorMutations.length > 0) return "minorMutations";
-    if (majorMutations.length > 0) return "majorMutations";
-    return "malignancies";
-  });
+  const [activeTab, setActiveTab] = useState<CorruptionTab>("tracker");
 
   const handlePointsChange = useCallback(
     (points: number) => onUpdate({ ...value, points }, COUNTER_PATCH_OPTIONS),
@@ -480,18 +528,19 @@ export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPa
   );
 
   const { containerRef, transitionClass, switchTo } = useSwipeableTabs(
-    ENTRY_GROUPS,
-    activeGroup,
-    setActiveGroup
+    CORRUPTION_TAB_KEYS,
+    activeTab,
+    setActiveTab
   );
 
-  function renderGroup(group: EntryGroup) {
+  function renderGroup(group: EntryGroup, showHeading = true) {
     if (group === "malignancies") {
       return (
         <>
           <GroupHeader
             label="Malignancies"
             singular="Malignancy"
+            showHeading={showHeading}
             editable={editable}
             onAdd={() => setShowMalignancyPicker(true)}
           />
@@ -512,6 +561,7 @@ export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPa
           <GroupHeader
             label="Minor Mutations"
             singular="Minor Mutation"
+            showHeading={showHeading}
             editable={editable}
             onAdd={() => setShowMinorMutationPicker(true)}
           />
@@ -530,6 +580,7 @@ export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPa
         <GroupHeader
           label="Major Mutations"
           singular="Major Mutation"
+          showHeading={showHeading}
           editable={editable}
           onAdd={() => setShowMajorMutationPicker(true)}
         />
@@ -544,63 +595,50 @@ export function CorruptionPanel({ corruption, editable, onUpdate }: CorruptionPa
     );
   }
 
+  const tracker = (
+    <CorruptionTracker points={value.points} editable={editable} onChange={handlePointsChange} />
+  );
+
   return (
     <div className={uiStackPage}>
-      <div className={`flex flex-col items-center ${uiStackBody}`}>
-        <div className={`inline-flex items-center ${uiGapPair}`}>
-          <FormLabel as="span">
-            <span className={uiTextSizeBody}>Corruption Points</span>
-          </FormLabel>
-          <InfoModal
-            title="Corruption Points"
-            content={<p className={uiTextDescription}>{CORRUPTION_RULE_TEXT.degree}</p>}
+      {isDesktopLayout ? (
+        <>
+          {tracker}
+          <NoFloating>
+            <div className={`${uiDesktopColumns} lg:grid-cols-3`}>
+              <section className={uiStackList}>{renderGroup("malignancies")}</section>
+              <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
+                {renderGroup("minorMutations")}
+              </section>
+              <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
+                {renderGroup("majorMutations")}
+              </section>
+            </div>
+          </NoFloating>
+        </>
+      ) : (
+        <div ref={containerRef} className={uiStackPage}>
+          <SegmentedTabs
+            id={CORRUPTION_TABS_ID}
+            ariaLabel="Corruption views"
+            options={CORRUPTION_TABS}
+            value={activeTab}
+            onChange={switchTo}
+            className="max-[440px]:!grid-cols-2"
+            labelClassName={`${uiTextSizeCompactTab} tracking-normal`}
           />
-        </div>
-        <div className="!mt-2.5 flex">
-          <Stepper
-            value={value.points}
-            max={100}
-            editable={editable}
-            onChange={handlePointsChange}
-            dangerClassName={corruptionStepperClass(getCorruptionTrackEntry(value.points))}
-          />
-        </div>
-        <CorruptionSummary points={value.points} />
-      </div>
 
-      {/* Mobile: tab switcher between Malignancies / Minor Mutations / Major Mutations */}
-      <div ref={containerRef} className={`lg:hidden ${uiStackBody}`}>
-        <SegmentedTabs
-          id={CORRUPTION_TABS_ID}
-          ariaLabel="Corruption entry groups"
-          options={CORRUPTION_TABS}
-          value={activeGroup}
-          onChange={switchTo}
-        />
-
-        <section
-          key={activeGroup}
-          id={segmentedTabPanelId(CORRUPTION_TABS_ID, activeGroup)}
-          aria-labelledby={segmentedTabId(CORRUPTION_TABS_ID, activeGroup)}
-          className={[uiStackList, uiSwipeableTabPanel, transitionClass].join(" ")}
-          role="tabpanel"
-        >
-          {renderGroup(activeGroup)}
-        </section>
-      </div>
-
-      {/* Desktop: side by side */}
-      <NoFloating>
-        <div className={`${uiDesktopColumns} lg:grid-cols-3`}>
-          <section className={uiStackList}>{renderGroup("malignancies")}</section>
-          <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
-            {renderGroup("minorMutations")}
-          </section>
-          <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
-            {renderGroup("majorMutations")}
+          <section
+            key={activeTab}
+            id={segmentedTabPanelId(CORRUPTION_TABS_ID, activeTab)}
+            aria-labelledby={segmentedTabId(CORRUPTION_TABS_ID, activeTab)}
+            className={[uiStackList, uiSwipeableTabPanel, transitionClass].join(" ")}
+            role="tabpanel"
+          >
+            {activeTab === "tracker" ? tracker : renderGroup(activeTab, false)}
           </section>
         </div>
-      </NoFloating>
+      )}
 
       {showMalignancyPicker && (
         <CorruptionMalignancyPicker

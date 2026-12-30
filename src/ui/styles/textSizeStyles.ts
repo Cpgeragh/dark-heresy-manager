@@ -8,6 +8,16 @@ export const uiTextSizeTiny = "text-[10px] lg:text-xs";
 /** Metadata lines, notes, error lines and small buttons: 12px, then 14px. */
 export const uiTextSizeSmall = "text-xs lg:text-sm";
 
+/** Tiny labels that grow from 10px to 12px at the small breakpoint. */
+export const uiTextSizeTinyAtSmall = "text-[10px] sm:text-xs";
+
+/** Small labels that grow from 12px to 14px at the small breakpoint. */
+export const uiTextSizeSmallAtSmall = "text-xs sm:text-sm";
+
+/** Compact mobile tab labels and summary rows grow at the same breakpoint as timeline labels. */
+export const uiTextSizeCompactTab = uiTextSizeTinyAtSmall;
+export const uiTextSizeSummaryRow = uiTextSizeSmallAtSmall;
+
 /** Paragraphs, row names, form fields and normal buttons: 14px, then 16px. */
 export const uiTextSizeBody = "text-sm lg:text-base";
 

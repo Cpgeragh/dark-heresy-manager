@@ -13,8 +13,8 @@ export const uiWidthLarge = `${uiWidthMedium} lg:max-w-2xl`;
 /** A block of content standing alone on a page, such as the welcome card or a points panel. */
 export const uiWidthContent = "max-w-md";
 
-/** A two-column summary with room for larger labels and values on desktop. */
-export const uiWidthSummary = `${uiWidthContent} lg:max-w-lg`;
+/** A two-column summary with room for larger labels and values from the small breakpoint. */
+export const uiWidthSummary = `${uiWidthContent} sm:max-w-lg`;
 
 /** The widest a page and its top bar grow on a large screen. */
 export const uiWidthPage = "max-w-7xl";
