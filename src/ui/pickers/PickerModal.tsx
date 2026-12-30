@@ -5,8 +5,6 @@ import { useLayoutEffect, useRef } from "react";
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import {
   uiChipRow,
-  editableInputClass,
-  uiDividerBottom,
   uiDividerTop,
   uiInlineRow,
   uiPanelEdgePadding,
@@ -37,10 +35,12 @@ import {
   uiPageGutter,
   uiCompactPickerListPadding,
   uiPickerListPadding,
+  uiPopupHeaderLineGap,
 } from "../styles/paddingStyles";
 
 import { uiPopupMaxHeight, uiPopupFixedHeight } from "../styles/sizeStyles";
 import { uiBorderLine } from "../styles/borderStyles";
+import { fieldControlClass } from "../styles/fieldStyles";
 export function PickerBody({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={`${uiPanelBodyPadding} ${uiStackBody} ${className}`.trim()} {...props} />;
 }
@@ -54,11 +54,7 @@ export function PickerList({
   const padding = compact ? uiCompactPickerListPadding : uiPickerListPadding;
   return (
     <PickerListContext.Provider value>
-      <DividedList
-        followsHeading={false}
-        className={`${padding} ${className}`.trim()}
-        {...props}
-      />
+      <DividedList followsHeading={false} className={`${padding} ${className}`.trim()} {...props} />
     </PickerListContext.Provider>
   );
 }
@@ -75,6 +71,14 @@ export function PickerEmptyMessage({ children = "No matches." }: { children?: Re
 }
 
 const pickerFixedHeight = uiPopupFixedHeight;
+
+function PickerDivider() {
+  return (
+    <div className={uiPageGutter} aria-hidden="true">
+      <div className={uiDividerTop} />
+    </div>
+  );
+}
 
 export type PickerCustomActionProps = ButtonHTMLAttributes<HTMLButtonElement>;
 
@@ -199,29 +203,34 @@ export function PickerModal({
 
       {/* Search */}
       {!hideSearch && (
-        <div className={`${uiPanelEdgePadding} ${uiDividerBottom}`}>
-          <input
-            type="search"
-            name="picker-search"
-            placeholder={placeholder}
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            inputMode="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            className={editableInputClass(true)}
-          />
-        </div>
+        <>
+          {/* ModalHeader supplies the matching gap above the field. */}
+          <div className={`${uiPageGutter} ${uiPopupHeaderLineGap}`}>
+            <input
+              type="search"
+              name="picker-search"
+              placeholder={placeholder}
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              className={`block ${fieldControlClass({ editable: true, softOutline: true })}`}
+            />
+          </div>
+          <PickerDivider />
+        </>
       )}
 
       {/* Optional filter row (e.g. discipline chips) */}
       {filterRow && (
-        <div className={`${uiPanelEdgePadding} ${uiDividerBottom} ${uiChipRow} justify-center`}>
-          {filterRow}
-        </div>
+        <>
+          <div className={`${uiPanelEdgePadding} ${uiChipRow} justify-center`}>{filterRow}</div>
+          <PickerDivider />
+        </>
       )}
 
       {/* Scrollable list */}
@@ -243,9 +252,7 @@ export function PickerModal({
       {/* Optional footer (e.g. "Add Custom" button or specialisation form) */}
       {footer && (
         <div>
-          <div className={uiPageGutter} aria-hidden="true">
-            <div className={uiDividerTop} />
-          </div>
+          <PickerDivider />
           <div className={`${uiPanelEdgePadding} ${footerClassName}`.trim()}>{footer}</div>
         </div>
       )}

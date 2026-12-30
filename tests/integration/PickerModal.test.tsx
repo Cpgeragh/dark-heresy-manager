@@ -6,8 +6,10 @@ import "@testing-library/jest-dom";
 
 import { PickerModal } from "../../src/ui/pickers/PickerModal";
 import { PickerCard } from "../../src/ui/pickers/PickerCard";
+import { colourBorderControl } from "../../src/ui/styles/colourTokens";
+import { uiFocusRing } from "../../src/ui/styles/buttonStyles";
 import { uiDividerTop, uiPanelEdgePadding } from "../../src/ui/styles/editableStyles";
-import { uiPageGutter } from "../../src/ui/styles/paddingStyles";
+import { uiPageGutter, uiPopupHeaderLineGap } from "../../src/ui/styles/paddingStyles";
 
 function setup(overrides: Partial<React.ComponentProps<typeof PickerModal>> = {}) {
   const onClose = vi.fn();
@@ -34,10 +36,19 @@ describe("PickerModal", () => {
     expect(screen.getByTestId("row")).toBeInTheDocument();
   });
 
-  it("calls onQueryChange when typing in the search box", async () => {
+  it("balances the search spacing, insets its divider and reports query changes", async () => {
     const user = userEvent.setup();
     const { onQueryChange } = setup();
-    await user.type(screen.getByPlaceholderText("Search…"), "las");
+    const search = screen.getByRole("searchbox");
+    expect(search).toHaveClass(colourBorderControl, ...uiFocusRing.split(" "));
+    const searchRow = search.parentElement;
+    expect(searchRow).toHaveClass(...uiPageGutter.split(" "), uiPopupHeaderLineGap);
+    expect(searchRow?.previousElementSibling).toHaveClass(uiPopupHeaderLineGap);
+    const divider = searchRow?.nextElementSibling;
+    expect(divider).toHaveClass(...uiPageGutter.split(" "));
+    expect(divider?.firstElementChild).toHaveClass(...uiDividerTop.split(" "));
+
+    await user.type(search, "las");
     expect(onQueryChange).toHaveBeenCalled();
   });
 
@@ -105,7 +116,8 @@ describe("PickerModal", () => {
       footer: <button>Add custom</button>,
     });
     expect(screen.queryByPlaceholderText("Search…")).not.toBeInTheDocument();
-    expect(screen.getByText("Filter Chips")).toBeInTheDocument();
+    const filter = screen.getByText("Filter Chips");
+    expect(filter.parentElement?.nextElementSibling).toHaveClass(...uiPageGutter.split(" "));
     expect(screen.getByText("Add custom")).toBeInTheDocument();
   });
 

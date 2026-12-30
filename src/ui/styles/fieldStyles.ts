@@ -1,5 +1,6 @@
 import {
   colourAmberPlain,
+  colourBorderControl,
   colourBorderRed,
   colourBorderSurface,
   colourFillPanel,
@@ -31,9 +32,11 @@ interface FieldControlOptions {
   invalid?: boolean;
   size?: FieldSize;
   width?: FieldWidth;
+  /** Use a lower-contrast outline for an editable field in its normal state. */
+  softOutline?: boolean;
 }
 
-type FieldColourOptions = Pick<FieldControlOptions, "editable" | "invalid">;
+type FieldColourOptions = Pick<FieldControlOptions, "editable" | "invalid" | "softOutline">;
 
 /** Takes the space left beside a button in a row, and may shrink below its own content. */
 export const uiFillWidth = "min-w-0 flex-1";
@@ -66,19 +69,21 @@ const fieldWidthClass: Record<FieldWidth, string> = {
 
 const fieldColourBase = `${uiCorner} transition placeholder:text-slate-500`;
 
-const fieldControlEditable = `${colourFillPanel} ${colourBorderSurface} ${colourTextPrimary} ${uiFocusRing}`;
-
 const fieldControlInvalid = `${colourFillPanel} ${colourBorderRed} ${colourTextPrimary} ${uiFocusRing}`;
 
 const fieldControlReadOnly = `${colourFillPanel} ${colourBorderSurface} ${colourTextPrimary} ${uiDisabledLook}`;
 
 /** Corners, fill, border and selected border for a text box, with no size classes. */
-export function fieldColourClass({ editable, invalid = false }: FieldColourOptions) {
+export function fieldColourClass({
+  editable,
+  invalid = false,
+  softOutline = false,
+}: FieldColourOptions) {
   const stateClass = !editable
     ? fieldControlReadOnly
     : invalid
       ? fieldControlInvalid
-      : fieldControlEditable;
+      : `${colourFillPanel} ${softOutline ? colourBorderControl : colourBorderSurface} ${colourTextPrimary} ${uiFocusRing}`;
 
   return `${fieldColourBase} ${stateClass}`;
 }
@@ -92,8 +97,9 @@ export function fieldControlClass({
   invalid = false,
   size = "default",
   width = fieldDefaultWidth[size],
+  softOutline = false,
 }: FieldControlOptions) {
-  return `${fieldWidthClass[width]} ${fieldSizeClass[size]} ${fieldColourClass({ editable, invalid })}`;
+  return `${fieldWidthClass[width]} ${fieldSizeClass[size]} ${fieldColourClass({ editable, invalid, softOutline })}`;
 }
 
 export type CounterFieldSize = "xs" | "sm" | "md";
