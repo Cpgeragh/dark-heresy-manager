@@ -52,7 +52,10 @@ export function MutationPicker({
     .filter((ref) => {
       if (ref.id === "roll-major") return false;
       const searchable = `${ref.roll} ${ref.name} ${ref.effect}`.toLowerCase();
-      return !existingReferenceIds.has(ref.id) && searchable.includes(query.trim().toLowerCase());
+      return (
+        (!editable || !existingReferenceIds.has(ref.id)) &&
+        searchable.includes(query.trim().toLowerCase())
+      );
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const canAddCustom =

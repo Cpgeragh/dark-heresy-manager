@@ -43,7 +43,10 @@ export function CorruptionMalignancyPicker({
 
   const filtered = CORRUPTION_MALIGNANCIES.filter((ref) => {
     const searchable = `${ref.roll} ${ref.name} ${ref.effect}`.toLowerCase();
-    return !existingReferenceIds.has(ref.id) && searchable.includes(query.trim().toLowerCase());
+    return (
+      (!editable || !existingReferenceIds.has(ref.id)) &&
+      searchable.includes(query.trim().toLowerCase())
+    );
   }).sort((a, b) => a.name.localeCompare(b.name));
   const canAddCustom =
     Boolean(customName.trim()) && Boolean(customDetails.trim()) && Boolean(customOrigin);

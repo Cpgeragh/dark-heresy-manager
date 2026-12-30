@@ -74,7 +74,7 @@ export function InsanityDisorderPicker({
     const searchable = `${ref.type} ${ref.name}`.toLowerCase();
     return (
       !ref.custom &&
-      !existingReferenceIds.has(ref.id) &&
+      (!editable || !existingReferenceIds.has(ref.id)) &&
       (typeFilter === "All" || ref.type === typeFilter) &&
       searchable.includes(query.trim().toLowerCase())
     );

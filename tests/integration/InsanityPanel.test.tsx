@@ -44,7 +44,8 @@ describe("InsanityPanel points wiring", () => {
     expect(screen.getByText("Character retires from play")).toBeInTheDocument();
   });
 
-  it("shows Chem Geld's acquisition point with its Talent source", () => {
+  it("shows Chem Geld's acquisition point and its source in the Insanity Points pop-up", async () => {
+    const user = userEvent.setup();
     render(
       <InsanityPanel
         insanity={{ points: 4, disorders: [] }}
@@ -57,10 +58,19 @@ describe("InsanityPanel points wiring", () => {
         }}
       />
     );
-    expect(screen.getAllByText("5").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Edit value, currently 5" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Show information about Insanity Point Adjustments" })
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "Show information about Insanity Point Adjustments" })
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Show information about Insanity Points" })
+    );
+
+    const dialog = within(screen.getByRole("dialog", { name: "Insanity Points" }));
+    expect(dialog.getByText("Point Adjustments")).toBeInTheDocument();
+    expect(dialog.getByText("Chem Geld (Talent): +1")).toBeInTheDocument();
+    expect(dialog.getByText("Degree of Madness")).toBeInTheDocument();
   });
 });
 
@@ -179,22 +189,51 @@ describe("InsanityPanel editable=false", () => {
     );
   });
 
-  it("shows a View Disorders button that opens the picker in read-only mode", async () => {
+  it("includes already recorded entries in View Disorders", async () => {
     const user = userEvent.setup();
-    render(<InsanityWiring initial={{ points: 0, disorders: [] }} editable={false} />);
+    render(
+      <InsanityWiring
+        initial={{
+          points: 0,
+          disorders: [
+            {
+              id: "d1",
+              referenceId: "phobia-fear-of-the-dead",
+              type: "Phobia",
+              name: "Fear of the Dead",
+              severity: "Minor",
+            },
+          ],
+        }}
+        editable={false}
+      />
+    );
 
     await user.click(findButtonNear("Disorders", "View Disorders"));
 
-    expect(screen.getByRole("dialog", { name: "View Disorders" })).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog", { name: "View Disorders" }));
+    expect(dialog.getByText("Fear of the Dead")).toBeInTheDocument();
   });
 
-  it("shows a View Temporary Trauma button that opens the picker in read-only mode", async () => {
+  it("includes already recorded entries in View Temporary Trauma", async () => {
     const user = userEvent.setup();
-    render(<InsanityWiring initial={{ points: 0, disorders: [] }} editable={false} />);
+    render(
+      <InsanityWiring
+        initial={{
+          points: 0,
+          disorders: [],
+          currentTrauma: [
+            { id: "t1", referenceId: "01-40", roll: "01-40", name: "Withdrawn and Quiet" },
+          ],
+        }}
+        editable={false}
+      />
+    );
 
     await user.click(findButtonNear("Temporary Trauma", "View Temporary Trauma"));
 
-    expect(screen.getByRole("dialog", { name: "View Temporary Trauma" })).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog", { name: "View Temporary Trauma" }));
+    expect(dialog.getByText("Withdrawn and Quiet")).toBeInTheDocument();
   });
 });
 

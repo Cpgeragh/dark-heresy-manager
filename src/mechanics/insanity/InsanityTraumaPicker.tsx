@@ -41,7 +41,10 @@ export function InsanityTraumaPicker({
 
   const filtered = MENTAL_TRAUMAS.filter((ref) => {
     const searchable = `${ref.roll} ${ref.name} ${ref.effect}`.toLowerCase();
-    return !existingReferenceIds.has(ref.roll) && searchable.includes(query.trim().toLowerCase());
+    return (
+      (!editable || !existingReferenceIds.has(ref.roll)) &&
+      searchable.includes(query.trim().toLowerCase())
+    );
   }).sort((a, b) => a.name.localeCompare(b.name));
   const canAddCustom =
     Boolean(customName.trim()) && Boolean(customOrigin) && Boolean(customDetails.trim());

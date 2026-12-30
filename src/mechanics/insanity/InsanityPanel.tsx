@@ -22,7 +22,7 @@ import {
   uiStackList,
   uiDesktopColumnDivider,
 } from "../../ui/styles/editableStyles";
-import { InfoTextSection } from "../../ui/InfoSection";
+import { InfoSection, InfoTextSection } from "../../ui/InfoSection";
 import { PointsTracker, type TrackerMilestone } from "../../ui/PointsTracker";
 import { PointsTrackerTabs } from "../../ui/PointsTrackerTabs";
 import type { SegmentedTabOption } from "../../ui/SegmentedTabs";
@@ -109,12 +109,12 @@ function InsanityTracker({
       onChange={onChange}
       rules={
         <>
+          {adjustmentInfo}
           <InfoTextSection heading="Degree of Madness" text={INSANITY_RULE_TEXT.degree} />
           <InfoTextSection heading="Mental Trauma" text={INSANITY_RULE_TEXT.trauma} />
           <InfoTextSection heading="Gaining Disorders" text={INSANITY_RULE_TEXT.disorders} />
         </>
       }
-      labelActions={adjustmentInfo}
       stepperTone={insanityStepperClass(entry)}
       segments={INSANITY_TIMELINE_SEGMENTS}
       totalWidth={INSANITY_TIMELINE_TOTAL_WIDTH}
@@ -287,18 +287,15 @@ export function InsanityPanel({
       onChange={handlePointsChange}
       adjustmentInfo={
         recordedSources.length > 0 ? (
-          <InfoModal
-            title="Insanity Point Adjustments"
-            content={
-              <ul className={`${uiStackField} ${uiTextDescription}`}>
-                {recordedSources.map((source, index) => (
-                  <li key={index}>
-                    {source.name} ({source.type}): +{source.amount}
-                  </li>
-                ))}
-              </ul>
-            }
-          />
+          <InfoSection heading="Point Adjustments">
+            <ul className={`${uiStackField} ${uiTextDescription}`}>
+              {recordedSources.map((source, index) => (
+                <li key={index}>
+                  {source.name} ({source.type}): +{source.amount}
+                </li>
+              ))}
+            </ul>
+          </InfoSection>
         ) : undefined
       }
     />

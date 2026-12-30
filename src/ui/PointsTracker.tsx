@@ -51,7 +51,6 @@ interface PointsTrackerProps {
   editable: boolean;
   onChange: (points: number) => void;
   rules: ReactNode;
-  labelActions?: ReactNode;
   stepperTone: string;
   segments: readonly SegmentedTimelineSegment[];
   totalWidth: number;
@@ -98,7 +97,6 @@ export function PointsTracker({
   editable,
   onChange,
   rules,
-  labelActions,
   stepperTone,
   segments,
   totalWidth,
@@ -116,7 +114,6 @@ export function PointsTracker({
           <span className={uiTextSizeBody}>{label}</span>
         </FormLabel>
         <InfoModal title={label} content={rules} />
-        {labelActions}
       </div>
       <div className="!mt-2.5 flex">
         <Stepper

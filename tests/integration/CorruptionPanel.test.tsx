@@ -367,13 +367,29 @@ describe("CorruptionPanel editable=false", () => {
     );
   });
 
-  it("shows a View Malignancies button that opens the picker in read-only mode", async () => {
+  it.each([
+    ["Malignancies", "Witch-mark"],
+    ["Minor Mutations", "Grotesque"],
+    ["Major Mutations", "Vile Deformity"],
+  ])("includes already recorded entries in View %s", async (group, entryName) => {
     const user = userEvent.setup();
-    render(<CorruptionWiring initial={{ points: 0, malignancies: [] }} editable={false} />);
+    render(
+      <CorruptionWiring
+        initial={{
+          points: 0,
+          malignancies: [{ id: "m1", referenceId: "witch-mark", name: "Witch-mark" }],
+          minorMutations: [{ id: "m2", referenceId: "grotesque", name: "Grotesque" }],
+          majorMutations: [{ id: "m3", referenceId: "vile-deformity", name: "Vile Deformity" }],
+        }}
+        editable={false}
+      />
+    );
 
-    await user.click(findButtonNear("Malignancies", "View Malignancies"));
+    const name = `View ${group}`;
+    await user.click(findButtonNear(group, name));
 
-    expect(screen.getByRole("dialog", { name: "View Malignancies" })).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog", { name }));
+    expect(dialog.getByText(entryName)).toBeInTheDocument();
   });
 });
 
