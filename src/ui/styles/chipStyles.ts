@@ -12,7 +12,7 @@ const SIZE_CLASSES: Record<ChipSize, string> = {
   control: `${uiChipControlPadding} ${uiTextSizeSmall}`,
 };
 
-const BASE_CLASS = `inline-flex items-center justify-center ${uiGapPair} ${uiCorner} border ${uiWeightMedium} ${uiLineFit} whitespace-nowrap`;
+const BASE_CLASS = `inline-flex items-center justify-center ${uiGapPair} ${uiCorner} border !border-transparent ${uiWeightMedium} ${uiLineFit} whitespace-nowrap`;
 
 export interface ChipStyleOptions {
   size?: ChipSize;

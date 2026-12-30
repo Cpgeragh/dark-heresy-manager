@@ -5,6 +5,8 @@ import "@testing-library/jest-dom";
 
 import { CorruptionEntryRow } from "../../src/mechanics/corruption/CorruptionEntryRow";
 import type { CorruptionMalignancyEntry, CorruptionMutationEntry } from "../../src/types/Character";
+import { uiIconButtonBorderless } from "../../src/ui/styles/buttonStyles";
+import { colourHeadingAccent } from "../../src/ui/styles/colourTokens";
 import { uiRoundedDividedSurface } from "../../src/ui/styles/editableStyles";
 
 type Entry = CorruptionMutationEntry | CorruptionMalignancyEntry;
@@ -104,7 +106,7 @@ describe.each(fixtures)("CorruptionEntryRow for a $kind", (fixture) => {
     expect(onUpdateRolls).toHaveBeenCalledWith({ ag: 7 });
   });
 
-  it("gives the Edit Rolls button the three responsive sizes", () => {
+  it("centres the borderless Edit Rolls icon before Remove", () => {
     render(
       <CorruptionEntryRow
         kind={kind}
@@ -115,10 +117,13 @@ describe.each(fixtures)("CorruptionEntryRow for a $kind", (fixture) => {
       />
     );
 
-    expect(screen.getByRole("button", { name: "Edit Rolls" })).toHaveClass(
-      "text-xs",
-      "sm:h-7",
-      "md:h-8"
+    const edit = screen.getByRole("button", { name: "Edit Rolls" });
+    expect(edit).toHaveClass(colourHeadingAccent, ...uiIconButtonBorderless.split(" "));
+    expect(edit.querySelector("svg")).toBeInTheDocument();
+    expect(edit).toHaveTextContent(/^$/);
+    expect(edit.parentElement).toHaveClass("self-center");
+    expect(edit.nextElementSibling).toContainElement(
+      screen.getByRole("button", { name: `Remove ${withRolls.name}` })
     );
   });
 

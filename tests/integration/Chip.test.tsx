@@ -6,6 +6,7 @@ import "@testing-library/jest-dom";
 import { Chip, NestedChip } from "../../src/ui/chips/Chip";
 import { GlowChip, type GlowChipColour } from "../../src/ui/chips/GlowChip";
 import { RemovableChip } from "../../src/ui/chips/RemovableChip";
+import { uiFocusRing } from "../../src/ui/styles/buttonStyles";
 import {
   chipColours,
   colourGlowActive,
@@ -18,19 +19,23 @@ import {
 import { uiCorner } from "../../src/ui/styles/shapeStyles";
 
 describe("Chip", () => {
-  it.each(Object.keys(chipColours) as ChipColour[])("applies the %s palette classes", (colour) => {
-    render(<Chip colour={colour}>Label</Chip>);
+  it.each(Object.keys(chipColours) as ChipColour[])(
+    "keeps the %s palette on a borderless chip",
+    (colour) => {
+      render(<Chip colour={colour}>Label</Chip>);
 
-    for (const className of chipColours[colour].split(" ")) {
-      expect(screen.getByText("Label")).toHaveClass(className);
+      expect(screen.getByText("Label")).toHaveClass(
+        "!border-transparent",
+        ...chipColours[colour].split(" ")
+      );
     }
-  });
+  );
 
   it("adds no palette classes when no colour is given", () => {
     render(<Chip>Label</Chip>);
 
     const chip = screen.getByText("Label");
-    expect(chip).toHaveClass(uiCorner, "border");
+    expect(chip).toHaveClass(uiCorner, "border", "!border-transparent");
     for (const colour of Object.values(chipColours)) {
       expect(chip.className).not.toContain(colour);
     }
@@ -62,7 +67,12 @@ describe("Chip", () => {
 
     const button = screen.getByRole("button", { name: "Press" });
     expect(button).toHaveAttribute("type", "button");
-    expect(button).toHaveClass("border-red-500/50", "text-red-300");
+    expect(button).toHaveClass(
+      "!border-transparent",
+      "bg-red-500/10",
+      "text-red-300",
+      ...uiFocusRing.split(" ")
+    );
     await userEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
@@ -80,12 +90,18 @@ describe("Chip", () => {
     );
 
     expect(screen.getByText("Known")).toHaveClass(
+      "!border-transparent",
       "px-2.5",
       "py-1",
       "text-emerald-300",
       "font-semibold"
     );
-    expect(screen.getByText("Unknown")).toHaveClass("px-2.5", "py-1", "text-fuchsia-400/50");
+    expect(screen.getByText("Unknown")).toHaveClass(
+      "!border-transparent",
+      "px-2.5",
+      "py-1",
+      "text-fuchsia-400/50"
+    );
   });
 
   it.each(Object.keys(colourGlowActive) as GlowChipColour[])(

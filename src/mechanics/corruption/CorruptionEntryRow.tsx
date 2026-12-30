@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { CorruptionMalignancyEntry, CorruptionMutationEntry } from "../../types/Character";
-import { EntryActionButton } from "../../ui/buttons/EntryActionButton";
+import { EditButton } from "../../ui/buttons/EditButton";
 import { Chip } from "../../ui/chips/Chip";
 import { RollChip } from "../../ui/chips/RollChip";
 import { OwnedEntryRow } from "../../ui/OwnedEntryRow";
@@ -86,11 +86,15 @@ export function CorruptionEntryRow({
         }}
         actions={
           editable && rollEntries.length > 0 ? (
-            <EntryActionButton onClick={() => setIsEditingRolls(true)}>
-              Edit Rolls
-            </EntryActionButton>
+            <EditButton
+              label="Edit Rolls"
+              title="Edit Rolls"
+              size="sm"
+              onClick={() => setIsEditingRolls(true)}
+            />
           ) : undefined
         }
+        centreActions
         removal={{ kind, onRemove }}
       />
       {isEditingRolls && (

@@ -28,6 +28,8 @@ interface CharacterEntryRowContentProps {
   afterMetadata?: ReactNode;
   actions?: ReactNode;
   removeAction?: ReactNode;
+  /** Centres the trailing actions against the row and places Remove after the other actions. */
+  centreActions?: boolean;
   expandControl?: ReactNode;
   children?: ReactNode;
   nameClassName?: string;
@@ -50,6 +52,7 @@ export function CharacterEntryRowContent({
   afterMetadata,
   actions,
   removeAction,
+  centreActions = false,
   expandControl,
   children,
   nameClassName = uiItemName,
@@ -78,7 +81,8 @@ export function CharacterEntryRowContent({
         {children}
       </div>
       {(removeAction || actions || expandControl) && (
-        <div className={`${uiInlineRowEnd} shrink-0 flex-wrap`}>
+        <div className={`${uiInlineRowEnd} shrink-0 ${centreActions ? "self-center" : "flex-wrap"}`}>
+          {centreActions && actions}
           {removeAction && (
             <div
               className={interactive ? `relative ${uiLayerLocal} pointer-events-auto` : undefined}
@@ -86,7 +90,7 @@ export function CharacterEntryRowContent({
               {removeAction}
             </div>
           )}
-          {actions}
+          {!centreActions && actions}
           {expandControl && <div className={uiSpaceBeside}>{expandControl}</div>}
         </div>
       )}
@@ -107,6 +111,7 @@ export function CharacterEntryRow({
   afterMetadata,
   actions,
   removeAction,
+  centreActions,
   expandControl,
   children,
   nameClassName,
@@ -129,6 +134,7 @@ export function CharacterEntryRow({
         afterMetadata={afterMetadata}
         actions={actions}
         removeAction={removeAction}
+        centreActions={centreActions}
         expandControl={expandControl}
         nameClassName={nameClassName}
         interactive={interactive}
