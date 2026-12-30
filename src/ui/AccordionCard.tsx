@@ -129,6 +129,18 @@ export function AccordionCard({
     <ExpandChevron expanded={expanded} />
   );
 
+  const bodyBesideActions =
+    (flat || forceExpanded) && Boolean(removeAction || actions || expandControl);
+  const body =
+    open && children ? (
+      <div
+        id={bodyId}
+        className={`${uiStackSection} ${bodyBesideActions ? "pointer-events-auto pt-2 lg:pt-3" : uiCardBodyPadding}`}
+      >
+        {typeof children === "function" ? children() : children}
+      </div>
+    ) : null;
+
   const className = `overflow-hidden${dimmed ? ` ${uiInactiveItem}` : ""}${
     selected ? ` ${colourPickerSelected}` : ""
   }`;
@@ -156,13 +168,11 @@ export function AccordionCard({
           removeAction={removeAction}
           actions={actions}
           expandControl={expandControl}
-        />
+        >
+          {bodyBesideActions ? body : null}
+        </CharacterEntryRowContent>
       </div>
-      {open && children && (
-        <div id={bodyId} className={`${uiCardBodyPadding} ${uiStackSection}`}>
-          {typeof children === "function" ? children() : children}
-        </div>
-      )}
+      {bodyBesideActions ? null : body}
     </PickerListContext.Provider>
   );
 

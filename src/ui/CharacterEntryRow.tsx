@@ -10,7 +10,7 @@ import {
   uiSplitRow,
   uiStackField,
   uiSplitRowTop,
-  uiInlineRowEnd,
+  uiTileSideActions,
   uiCardHeaderPadding,
 } from "./styles/editableStyles";
 import { uiLayerLocal } from "./styles/layerStyles";
@@ -28,8 +28,8 @@ interface CharacterEntryRowContentProps {
   afterMetadata?: ReactNode;
   actions?: ReactNode;
   removeAction?: ReactNode;
-  /** Centres the trailing actions against the row and places Remove after the other actions. */
-  centreActions?: boolean;
+  /** Places Remove after the other actions. */
+  actionsBeforeRemove?: boolean;
   expandControl?: ReactNode;
   children?: ReactNode;
   nameClassName?: string;
@@ -52,7 +52,7 @@ export function CharacterEntryRowContent({
   afterMetadata,
   actions,
   removeAction,
-  centreActions = false,
+  actionsBeforeRemove = false,
   expandControl,
   children,
   nameClassName = uiItemName,
@@ -81,8 +81,8 @@ export function CharacterEntryRowContent({
         {children}
       </div>
       {(removeAction || actions || expandControl) && (
-        <div className={`${uiInlineRowEnd} shrink-0 ${centreActions ? "self-center" : "flex-wrap"}`}>
-          {centreActions && actions}
+        <div className={`${uiTileSideActions}${actionsBeforeRemove ? "" : " flex-wrap"}`}>
+          {actionsBeforeRemove && actions}
           {removeAction && (
             <div
               className={interactive ? `relative ${uiLayerLocal} pointer-events-auto` : undefined}
@@ -90,7 +90,7 @@ export function CharacterEntryRowContent({
               {removeAction}
             </div>
           )}
-          {!centreActions && actions}
+          {!actionsBeforeRemove && actions}
           {expandControl && <div className={uiSpaceBeside}>{expandControl}</div>}
         </div>
       )}
@@ -111,7 +111,7 @@ export function CharacterEntryRow({
   afterMetadata,
   actions,
   removeAction,
-  centreActions,
+  actionsBeforeRemove,
   expandControl,
   children,
   nameClassName,
@@ -134,7 +134,7 @@ export function CharacterEntryRow({
         afterMetadata={afterMetadata}
         actions={actions}
         removeAction={removeAction}
-        centreActions={centreActions}
+        actionsBeforeRemove={actionsBeforeRemove}
         expandControl={expandControl}
         nameClassName={nameClassName}
         interactive={interactive}

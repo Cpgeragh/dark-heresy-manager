@@ -219,6 +219,9 @@ export const uiButtonRow = "flex flex-wrap gap-2";
 /** Centred row pushed to the right edge that never wraps, for a top bar, toolbar, card or toast. */
 export const uiInlineRowEnd = `${uiInlineRow} justify-end`;
 
+/** Right-hand controls centred against the full content of a flat tile. */
+export const uiTileSideActions = `${uiInlineRowEnd} shrink-0 self-center`;
+
 /** The small gap between a form label and the control under it. */
 export const uiUnderLabel = "mt-0.5";
 
@@ -240,6 +243,9 @@ export const uiTwoColumnFieldGrid = "grid grid-cols-2 gap-x-2 gap-y-3";
 
 /** Grid of summary values in a card; the caller sets the column count. */
 export const uiSummaryGrid = "grid gap-3";
+
+/** Tracker labels share one column and their values share a fitted column. */
+export const uiTrackerValueGrid = "grid grid-cols-[minmax(0,1fr)_fit-content(55%)]";
 
 /** Grid of option buttons; the caller sets the column count. */
 export const uiOptionGrid = "grid gap-1.5";
@@ -273,6 +279,9 @@ export const uiStackCardParts = "space-y-3 lg:space-y-4";
 
 /** Gap between a section heading and its content, and inside an expanded card body. */
 export const uiStackSection = "space-y-3";
+
+/** Gap between a tracker degree label and its summary table. */
+export const uiStackTrackerSummary = "space-y-2 lg:space-y-1.5";
 
 /** Gap between cards in a list, and inside a bordered detail area of a card. */
 export const uiStackList = "space-y-2";

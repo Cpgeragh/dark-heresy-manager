@@ -25,12 +25,14 @@ import {
   uiInlineRow,
   uiSection,
   uiSplitRow,
+  uiSplitRowTop,
   uiStackList,
   uiTextBody,
   uiTextLabel,
   uiTextMeta,
   uiTextNotice,
   uiTextErrorLine,
+  uiTileSideActions,
 } from "../../ui/styles/editableStyles";
 import { toSessionDate } from "../../utils/sessionDate";
 import { isSessionOpen } from "../../utils/sessionStatus";
@@ -160,67 +162,73 @@ export function SessionCard({
         <CardOverlayButton label={`Open session of ${dateStr}`} onClick={() => setView("notes")} />
       )}
       <div
-        className={`${uiStackList}${tappable ? ` pointer-events-none relative ${uiLayerLocal}` : ""}`}
+        className={`${uiSplitRowTop}${tappable ? ` pointer-events-none relative ${uiLayerLocal}` : ""}`}
       >
-        <div className={uiSplitRow}>
-          <span className={`${uiWeightStrong} ${uiTextSizeLarge}`}>{dateStr}</span>
-          <div
-            className={`${uiInlineRow}${tappable ? ` pointer-events-auto relative ${uiLayerLocal}` : ""}`}
-          >
-            {isOpen && <Chip colour="sky">In progress</Chip>}
-            {!isOpen && session.xpAwarded > 0 && (
-              <Chip colour="amber">+{session.xpAwarded} XP</Chip>
-            )}
-            {isDM &&
-              !isOpen &&
-              session.xpAwarded > 0 &&
-              session.attendees.length > 0 &&
-              session.xpApplied !== undefined &&
-              (session.xpApplied === true ? (
-                <Chip colour="green">
-                  <span>XP Applied</span>
-                  <CheckIcon className={uiIconSize.inline} />
-                </Chip>
-              ) : (
-                <Button
-                  size="sm"
-                  onClick={handleApplyXp}
-                  loading={applyingXp}
-                  loadingLabel="Applying"
-                >
-                  Apply XP
+        <div className={`min-w-0 flex-1 ${uiStackList}`}>
+          <div className={uiSplitRow}>
+            <span className={`${uiWeightStrong} ${uiTextSizeLarge}`}>{dateStr}</span>
+            <div
+              className={`${uiInlineRow}${tappable ? ` pointer-events-auto relative ${uiLayerLocal}` : ""}`}
+            >
+              {isOpen && <Chip colour="sky">In progress</Chip>}
+              {!isOpen && session.xpAwarded > 0 && (
+                <Chip colour="amber">+{session.xpAwarded} XP</Chip>
+              )}
+              {isDM &&
+                !isOpen &&
+                session.xpAwarded > 0 &&
+                session.attendees.length > 0 &&
+                session.xpApplied !== undefined &&
+                (session.xpApplied === true ? (
+                  <Chip colour="green">
+                    <span>XP Applied</span>
+                    <CheckIcon className={uiIconSize.inline} />
+                  </Chip>
+                ) : (
+                  <Button
+                    size="sm"
+                    onClick={handleApplyXp}
+                    loading={applyingXp}
+                    loadingLabel="Applying"
+                  >
+                    Apply XP
+                  </Button>
+                ))}
+              {isDM && !isOpen && onSave && (
+                <Button variant="secondary" size="sm" onClick={() => setView("edit")}>
+                  Edit
                 </Button>
-              ))}
-            {isDM && !isOpen && onSave && (
-              <Button variant="secondary" size="sm" onClick={() => setView("edit")}>
-                Edit
-              </Button>
-            )}
-            {tappable && onCloseSession && (
-              <Button size="sm" disabled={!hasSavedSummary} onClick={() => setView("close")}>
-                Close Session
-              </Button>
-            )}
-            {isDM && onDelete && (
-              <RemoveButton label="Delete Session" onClick={() => setConfirmingDelete(true)} />
-            )}
+              )}
+              {tappable && onCloseSession && (
+                <Button size="sm" disabled={!hasSavedSummary} onClick={() => setView("close")}>
+                  Close Session
+                </Button>
+              )}
+            </div>
           </div>
+
+          {attendeeNames.length > 0 && (
+            <div className={`flex items-center ${uiGapPair}`}>
+              <span className={uiTextLabel}>Attendees</span>
+              <span className={`${uiTextSizeSmall} ${uiTextBody}`}>{attendeeNames.join(", ")}</span>
+            </div>
+          )}
+          {tappable && onCloseSession && !hasSavedSummary && (
+            <p className={uiTextNotice}>Save the session notes before closing.</p>
+          )}
+
+          {session.summary && (
+            <p className={`${uiTextSizeBody} ${uiTextBody}`}>{session.summary}</p>
+          )}
+
+          {isDM && session.dmNotes && (
+            <p className={`${uiTextMeta} ${uiDividerSection}`}>DM: {session.dmNotes}</p>
+          )}
         </div>
-
-        {attendeeNames.length > 0 && (
-          <div className={`flex items-center ${uiGapPair}`}>
-            <span className={uiTextLabel}>Attendees</span>
-            <span className={`${uiTextSizeSmall} ${uiTextBody}`}>{attendeeNames.join(", ")}</span>
+        {isDM && onDelete && (
+          <div className={`${uiTileSideActions}${tappable ? " pointer-events-auto" : ""}`}>
+            <RemoveButton label="Delete Session" onClick={() => setConfirmingDelete(true)} />
           </div>
-        )}
-        {tappable && onCloseSession && !hasSavedSummary && (
-          <p className={uiTextNotice}>Save the session notes before closing.</p>
-        )}
-
-        {session.summary && <p className={`${uiTextSizeBody} ${uiTextBody}`}>{session.summary}</p>}
-
-        {isDM && session.dmNotes && (
-          <p className={`${uiTextMeta} ${uiDividerSection}`}>DM: {session.dmNotes}</p>
         )}
       </div>
 

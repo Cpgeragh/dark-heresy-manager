@@ -66,13 +66,13 @@ describe("CharacterEntryRow actions", () => {
     );
   });
 
-  it("adds no wrapper class to the remove action in a flat row", () => {
+  it("centres actions by default in a flat row", () => {
     render(
       <CharacterEntryRow name="Bionic Arm" removeAction={<button type="button">Remove</button>} />
     );
 
-    expect(screen.getByRole("button", { name: "Remove" }).parentElement).not.toHaveClass(
-      "pointer-events-auto"
-    );
+    const removeWrapper = screen.getByRole("button", { name: "Remove" }).parentElement;
+    expect(removeWrapper).not.toHaveClass("pointer-events-auto");
+    expect(removeWrapper?.parentElement).toHaveClass("self-center");
   });
 });

@@ -3,7 +3,7 @@ import { InfoModal } from "../components/InfoModal";
 import { CellControl, EntryCell } from "./EntryCell";
 import { EntryDetailLine } from "./EntryDetailLine";
 import { RemoveEntryButton } from "./RemoveEntryButton";
-import { uiSplitRow, uiTextBody, uiUnderLabel } from "./styles/editableStyles";
+import { uiTextBody, uiUnderLabel } from "./styles/editableStyles";
 import { uiTextSizeSmall } from "./styles/textSizeStyles";
 import { uiWeightMedium } from "./styles/typographyStyles";
 
@@ -31,13 +31,16 @@ export function UpgradeEntryCard({
   const info = <InfoModal title={name} content={rules} />;
 
   return (
-    <EntryCell onSelect={onSelect} label={name}>
-      <div className={uiSplitRow}>
-        <span className={`${uiTextSizeSmall} ${uiWeightMedium} ${uiTextBody}`}>{name}</span>
-        {editable && (
+    <EntryCell
+      onSelect={onSelect}
+      label={name}
+      actions={
+        editable ? (
           <RemoveEntryButton kind="Upgrade" name={name} from={removeFrom} onRemove={onRemove} />
-        )}
-      </div>
+        ) : undefined
+      }
+    >
+      <div className={`${uiTextSizeSmall} ${uiWeightMedium} ${uiTextBody}`}>{name}</div>
       {chips}
       <div className={uiUnderLabel}>
         <EntryDetailLine label="Rules" info={onSelect ? <CellControl>{info}</CellControl> : info} />

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { FloatingSpot } from "../../src/ui/FloatingSpot";
 import userEvent from "@testing-library/user-event";
@@ -64,19 +64,65 @@ describe("InsanityPanel points wiring", () => {
   });
 });
 
-describe("InsanityPanel tab switching", () => {
-  it("switches the active tab between Temporary Trauma and Disorders", async () => {
+describe("InsanityPanel on mobile", () => {
+  const originalMatchMedia = window.matchMedia;
+
+  beforeEach(() => {
+    window.matchMedia = (query: string) =>
+      ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => true,
+      }) as MediaQueryList;
+  });
+
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("opens on Status and switches to the Temporary Trauma and Disorders lists", async () => {
     const user = userEvent.setup();
     render(<InsanityWiring initial={{ points: 0, disorders: [] }} />);
 
+    const statusTab = screen.getByRole("tab", { name: "Status" });
     const traumaTab = screen.getByRole("tab", { name: "Temporary Trauma" });
     const disordersTab = screen.getByRole("tab", { name: "Disorders" });
+    expect(statusTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("button", { name: "Edit value, currently 0" })).toBeInTheDocument();
+
+    await user.click(traumaTab);
     expect(traumaTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("button", { name: "Increase" })).not.toBeInTheDocument();
 
     await user.click(disordersTab);
 
     expect(disordersTab).toHaveAttribute("aria-selected", "true");
     expect(traumaTab).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("floats the active group's action without repeating the tab heading", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <FloatingSpot>
+        <InsanityWiring initial={{ points: 0, disorders: [] }} />
+      </FloatingSpot>
+    );
+
+    const spot = container.lastElementChild as HTMLElement;
+    expect(within(spot).queryByRole("button")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Temporary Trauma" }));
+
+    expect(within(spot).getByRole("button", { name: "Add Trauma" })).toBeInTheDocument();
+    const panel = screen.getByRole("tabpanel", { name: "Temporary Trauma" });
+    expect(
+      within(panel).queryByRole("heading", { name: "Temporary Trauma" })
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -532,34 +578,5 @@ describe("InsanityPanel legacy free-text fallback", () => {
     render(<InsanityWiring initial={{ points: 0, disorders: "Some old disorder notes" }} />);
 
     expect(screen.getAllByText("Legacy Disorder Notes").length).toBeGreaterThanOrEqual(1);
-  });
-});
-
-describe("InsanityPanel floating button", () => {
-  const originalMatchMedia = window.matchMedia;
-  afterEach(() => {
-    window.matchMedia = originalMatchMedia;
-  });
-
-  it("floats one button on a phone, from the open group, and none from the wide columns", () => {
-    window.matchMedia = (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        dispatchEvent: () => true,
-      }) as MediaQueryList;
-    const { container } = render(
-      <FloatingSpot>
-        <InsanityPanel insanity={{ points: 0, disorders: [] }} editable onUpdate={vi.fn()} />
-      </FloatingSpot>
-    );
-
-    const spot = container.lastElementChild as HTMLElement;
-    expect(within(spot).getAllByRole("button")).toHaveLength(1);
   });
 });

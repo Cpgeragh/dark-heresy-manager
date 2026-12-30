@@ -8,7 +8,7 @@ import { Button } from "../../ui/buttons/Button";
 import { Chip } from "../../ui/chips/Chip";
 import {
   uiChipRow,
-  uiInlineRow,
+  uiTileSideActions,
   uiSection,
   uiSplitRowTop,
   uiTextError,
@@ -160,7 +160,7 @@ export function CustomItemAdminRow({
             {item.creator.characterName ?? "Unknown character"}
           </p>
         </div>
-        <div className={`${uiInlineRow} flex-wrap shrink-0`}>
+        <div className={`${uiTileSideActions} flex-wrap`}>
           {item.status === "draft" && (
             <Button
               size="xs"

@@ -93,10 +93,7 @@ describe("MeleeCard upgrades", () => {
     const user = userEvent.setup();
     const { onRemoveUpgrade } = renderCard({ weapon: { ...baseWeapon, upgrades: ["cr-mono"] } });
     openCardSection("Upgrades");
-    // "Mono" also appears (hidden) in the not-yet-open InfoModal portal, so take the first match.
-    const monoLabel = screen.getAllByText("Mono")[0];
-    const removeBtn = monoLabel.parentElement!.querySelector("button")!;
-    await user.click(removeBtn);
+    await user.click(screen.getByRole("button", { name: "Remove Mono" }));
     expect(onRemoveUpgrade).not.toHaveBeenCalled();
     expect(screen.getByText("Remove Mono from this weapon?")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Remove" }));

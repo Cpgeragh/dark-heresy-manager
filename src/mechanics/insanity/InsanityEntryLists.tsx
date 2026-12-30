@@ -111,6 +111,7 @@ export function DisorderRow({
             </EntryActionButton>
           ) : undefined
         }
+        actionsBeforeRemove
         removal={{ kind: "Disorder", onRemove }}
       />
       {escalateArmed && nextSeverity && (
@@ -182,9 +183,24 @@ export function TraumaRow({
   );
 }
 
-export function TraumaHeader({ editable, onAdd }: { editable: boolean; onAdd: () => void }) {
-  return (
-    <div className={`${uiSplitRow}`}>
+interface EntryHeaderProps {
+  editable: boolean;
+  showHeading?: boolean;
+  onAdd: () => void;
+}
+
+export function TraumaHeader({ editable, showHeading = true, onAdd }: EntryHeaderProps) {
+  const action = (
+    <ScreenAddButton
+      editable={editable}
+      add="Add Trauma"
+      view="View Temporary Trauma"
+      onClick={onAdd}
+    />
+  );
+
+  return showHeading ? (
+    <div className={uiSplitRow}>
       <span className={`inline-flex items-center ${uiGapPair}`}>
         <SectionHeader>Temporary Trauma</SectionHeader>
         <span className={uiInfoModalWrapper}>
@@ -194,13 +210,10 @@ export function TraumaHeader({ editable, onAdd }: { editable: boolean; onAdd: ()
           />
         </span>
       </span>
-      <ScreenAddButton
-        editable={editable}
-        add="Add Trauma"
-        view="View Temporary Trauma"
-        onClick={onAdd}
-      />
+      {action}
     </div>
+  ) : (
+    action
   );
 }
 
@@ -232,17 +245,18 @@ export function TraumaList({
   );
 }
 
-export function DisordersHeader({ editable, onAdd }: { editable: boolean; onAdd: () => void }) {
-  return (
-    <div className={`${uiSplitRow}`}>
+export function DisordersHeader({ editable, showHeading = true, onAdd }: EntryHeaderProps) {
+  const action = (
+    <ScreenAddButton editable={editable} add="Add Disorder" view="View Disorders" onClick={onAdd} />
+  );
+
+  return showHeading ? (
+    <div className={uiSplitRow}>
       <SectionHeader>Disorders</SectionHeader>
-      <ScreenAddButton
-        editable={editable}
-        add="Add Disorder"
-        view="View Disorders"
-        onClick={onAdd}
-      />
+      {action}
     </div>
+  ) : (
+    action
   );
 }
 

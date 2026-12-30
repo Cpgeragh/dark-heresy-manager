@@ -94,7 +94,7 @@ export function CorruptionEntryRow({
             />
           ) : undefined
         }
-        centreActions
+        actionsBeforeRemove
         removal={{ kind, onRemove }}
       />
       {isEditingRolls && (

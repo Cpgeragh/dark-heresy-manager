@@ -1,11 +1,10 @@
 // src/mechanics/insanity/InsanityPanel.tsx
 
 import { NoFloating } from "../../ui/FloatingSpot";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { InfoModal } from "../../components/InfoModal";
-import { Stepper } from "../../components/Stepper";
+import { DESKTOP_LAYOUT_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { COUNTER_PATCH_OPTIONS, type PatchOptions } from "../../hooks/useOptimisticOverlay";
-import { useSwipeableTabs } from "../../hooks/useSwipeableTabs";
 import type {
   InsanityBlock,
   InsanityDisorderEntry,
@@ -15,34 +14,18 @@ import type {
 } from "../../types/Character";
 import { getTalentInsanityModifierSources } from "../talents/talentEffects";
 import { getTraitInsanityModifierSources } from "../traits/traitEffects";
-import { Chip } from "../../ui/chips/Chip";
-import { colourTerminalText } from "../../ui/styles/colourTokens";
 import {
-  uiChipRow,
-  uiDividerLeft,
-  uiDividerSection,
-  uiSummaryGrid,
   uiDesktopColumns,
-  uiInfoModalWrapper,
-  uiTextBody,
-  uiTextLabel,
   uiTextDescription,
-  uiThresholdValue,
-  uiStackSection,
   uiStackField,
   uiStackPage,
-  uiStackBody,
   uiStackList,
   uiDesktopColumnDivider,
-  uiUnderLabel,
 } from "../../ui/styles/editableStyles";
-import { SegmentedTabs, type SegmentedTabOption } from "../../ui/SegmentedTabs";
-import { SegmentedTimeline } from "../../ui/SegmentedTimeline";
-import {
-  segmentedTabId,
-  segmentedTabPanelId,
-  uiSwipeableTabPanel,
-} from "../../ui/styles/segmentedTabStyles";
+import { InfoTextSection } from "../../ui/InfoSection";
+import { PointsTracker, type TrackerMilestone } from "../../ui/PointsTracker";
+import { PointsTrackerTabs } from "../../ui/PointsTrackerTabs";
+import type { SegmentedTabOption } from "../../ui/SegmentedTabs";
 import { InsanityDisorderPicker } from "./InsanityDisorderPicker";
 import { DisordersHeader, DisordersList, TraumaHeader, TraumaList } from "./InsanityEntryLists";
 import { InsanityTraumaPicker } from "./InsanityTraumaPicker";
@@ -56,16 +39,9 @@ import {
   INSANITY_TIMELINE_SEGMENTS,
   INSANITY_TIMELINE_TOTAL_WIDTH,
   insanityDegreeChipColour,
-  insanityDisorderLevelChipColour,
   insanityDisorderLevelLabel,
   insanityStepperClass,
 } from "./insanityUi";
-import { FormLabel } from "../../ui/forms/FormLabel";
-import { uiWidthContent } from "../../ui/styles/widthStyles";
-import { uiTextSizeSmall } from "../../ui/styles/textSizeStyles";
-import { uiCapsLabel } from "../../ui/styles/typographyStyles";
-import { uiLineIndent } from "../../ui/styles/paddingStyles";
-import { uiGapPair } from "../../ui/styles/gapStyles";
 
 interface InsanityPanelProps {
   insanity?: InsanityBlock;
@@ -76,8 +52,9 @@ interface InsanityPanelProps {
 }
 
 type EntryGroup = "trauma" | "disorders";
-const ENTRY_GROUPS = ["trauma", "disorders"] as const satisfies readonly EntryGroup[];
+type InsanityTab = "tracker" | EntryGroup;
 const INSANITY_TABS = [
+  { value: "tracker", label: "Status", tone: "rose" },
   {
     value: "trauma",
     label: "Temporary Trauma",
@@ -88,91 +65,87 @@ const INSANITY_TABS = [
     label: "Disorders",
     tone: "rose",
   },
-] as const satisfies readonly SegmentedTabOption<EntryGroup>[];
+] as const satisfies readonly SegmentedTabOption<InsanityTab>[];
 const INSANITY_TABS_ID = "insanity-entry-groups";
 
-function InsanityStatusChips({ points }: { points: number }) {
-  const safePoints = Math.max(0, Math.floor(points || 0));
-  const entry = getInsanityTrackEntry(safePoints);
-  const next = getNextInsanityTrackEntry(safePoints);
-  const nextDegree = getNextInsanityDegreeEntry(safePoints);
+function InsanityTracker({
+  points,
+  editable,
+  onChange,
+  adjustmentInfo,
+}: {
+  points: number;
+  editable: boolean;
+  onChange: (points: number) => void;
+  adjustmentInfo?: ReactNode;
+}) {
+  const entry = getInsanityTrackEntry(points);
+  const nextTraumaTest = getNextInsanityTrackEntry(points);
+  const nextDegree = getNextInsanityDegreeEntry(points);
+  const milestones: TrackerMilestone[] = [];
+
+  if (nextTraumaTest) {
+    milestones.push({
+      label: "Trauma Test",
+      points: nextTraumaTest.min,
+      info: (
+        <InfoModal
+          title="Mental Trauma"
+          iconSize="sm"
+          content={<p className={uiTextDescription}>{INSANITY_RULE_TEXT.trauma}</p>}
+        />
+      ),
+    });
+  }
+  if (nextDegree) {
+    milestones.push({ label: nextDegree.degree, points: nextDegree.min });
+  }
 
   return (
-    <div className={`w-full ${uiWidthContent} ${uiStackSection}`}>
-      <SegmentedTimeline
-        value={safePoints}
-        segments={INSANITY_TIMELINE_SEGMENTS}
-        totalWidth={INSANITY_TIMELINE_TOTAL_WIDTH}
-      />
-
-      <div className={`flex justify-center items-center ${uiGapPair}`}>
-        <Chip size="lg" colour={insanityDegreeChipColour(entry)}>
-          {entry.degree}
-        </Chip>
-        <span className={uiInfoModalWrapper}>
-          <InfoModal
-            title="Degree of Madness"
-            content={<p className={uiTextDescription}>{INSANITY_RULE_TEXT.degree}</p>}
-          />
-        </span>
-      </div>
-
-      {entry.terminal ? (
-        <p
-          className={`text-center ${uiTextSizeSmall} ${uiCapsLabel} ${colourTerminalText} ${uiDividerSection}`}
-        >
-          Character retires from play
-        </p>
-      ) : (
-        <div className={`${uiSummaryGrid} grid-cols-2 ${uiDividerSection}`}>
-          <div className={`flex flex-col items-center ${uiStackField}`}>
-            <span className={uiTextLabel}>Status</span>
-            <div className={`${uiChipRow} justify-center`}>
-              <Chip colour={insanityDegreeChipColour(entry)}>
-                Trauma Modifier: {entry.traumaModifier}
-              </Chip>
-              <span className={`inline-flex items-center ${uiGapPair}`}>
-                <Chip colour={insanityDisorderLevelChipColour(entry)}>
-                  Disorder Level: {insanityDisorderLevelLabel(entry)}
-                </Chip>
-                <span className={uiInfoModalWrapper}>
-                  <InfoModal
-                    title="Gaining Disorders"
-                    content={<p className={uiTextDescription}>{INSANITY_RULE_TEXT.disorders}</p>}
-                  />
-                </span>
-              </span>
-            </div>
-          </div>
-          <div
-            className={`flex flex-col items-center ${uiStackField} ${uiDividerLeft} ${uiLineIndent}`}
-          >
-            <span className={uiTextLabel}>Thresholds</span>
-            <div className={`flex flex-col items-center ${uiStackField}`}>
-              {next && (
-                <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
-                  <span className={uiThresholdValue}>{next.min - safePoints}</span> pt
-                  {next.min - safePoints === 1 ? "" : "s"} until Trauma Test{" "}
-                  <span onClick={(event) => event.stopPropagation()} className={uiInfoModalWrapper}>
+    <PointsTracker
+      label="Insanity Points"
+      points={points}
+      editable={editable}
+      onChange={onChange}
+      rules={
+        <>
+          <InfoTextSection heading="Degree of Madness" text={INSANITY_RULE_TEXT.degree} />
+          <InfoTextSection heading="Mental Trauma" text={INSANITY_RULE_TEXT.trauma} />
+          <InfoTextSection heading="Gaining Disorders" text={INSANITY_RULE_TEXT.disorders} />
+        </>
+      }
+      labelActions={adjustmentInfo}
+      stepperTone={insanityStepperClass(entry)}
+      segments={INSANITY_TIMELINE_SEGMENTS}
+      totalWidth={INSANITY_TIMELINE_TOTAL_WIDTH}
+      degree={entry.degree}
+      degreeColour={insanityDegreeChipColour(entry)}
+      details={
+        entry.terminal
+          ? { terminalMessage: "Character retires from play" }
+          : {
+              effects: [
+                {
+                  label: "Trauma Modifier",
+                  value: entry.traumaModifier,
+                  emphasiseNumber: Boolean(Number(entry.traumaModifier)),
+                },
+                {
+                  label: "Disorder Level",
+                  value: insanityDisorderLevelLabel(entry),
+                  info: (
                     <InfoModal
-                      title="Mental Trauma"
-                      content={<p className={uiTextDescription}>{INSANITY_RULE_TEXT.trauma}</p>}
+                      title="Gaining Disorders"
+                      iconSize="sm"
+                      content={<p className={uiTextDescription}>{INSANITY_RULE_TEXT.disorders}</p>}
                     />
-                  </span>
-                </p>
-              )}
-              {nextDegree && (
-                <p className={`${uiTextSizeSmall} ${uiTextBody} text-center`}>
-                  <span className={uiThresholdValue}>{nextDegree.min - safePoints}</span> pt
-                  {nextDegree.min - safePoints === 1 ? "" : "s"} until{" "}
-                  <span className="whitespace-nowrap">{nextDegree.degree}</span>
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+                  ),
+                },
+              ],
+              milestones,
+            }
+      }
+    />
   );
 }
 
@@ -183,6 +156,7 @@ export function InsanityPanel({
   talents,
   career,
 }: InsanityPanelProps) {
+  const isDesktopLayout = useMediaQuery(DESKTOP_LAYOUT_QUERY);
   const value = useMemo(() => insanity ?? { points: 0, disorders: [] }, [insanity]);
   const [showDisorderPicker, setShowDisorderPicker] = useState(false);
   const [showTraumaPicker, setShowTraumaPicker] = useState(false);
@@ -208,9 +182,7 @@ export function InsanityPanel({
     structuredTrauma.map((t) => t.referenceId).filter((id): id is string => Boolean(id))
   );
 
-  const [activeGroup, setActiveGroup] = useState<EntryGroup>(() =>
-    structuredTrauma.length === 0 && structuredDisorders.length > 0 ? "disorders" : "trauma"
-  );
+  const [activeTab, setActiveTab] = useState<InsanityTab>("tracker");
 
   const handlePointsChange = useCallback(
     (points: number) =>
@@ -279,115 +251,84 @@ export function InsanityPanel({
     [value, structuredTrauma, onUpdate]
   );
 
-  const { containerRef, transitionClass, switchTo } = useSwipeableTabs(
-    ENTRY_GROUPS,
-    activeGroup,
-    setActiveGroup
+  function renderGroup(group: EntryGroup, showHeading = true) {
+    return group === "trauma" ? (
+      <>
+        <TraumaHeader
+          editable={editable}
+          showHeading={showHeading}
+          onAdd={() => setShowTraumaPicker(true)}
+        />
+        <TraumaList trauma={structuredTrauma} editable={editable} onRemove={handleRemoveTrauma} />
+      </>
+    ) : (
+      <>
+        <DisordersHeader
+          editable={editable}
+          showHeading={showHeading}
+          onAdd={() => setShowDisorderPicker(true)}
+        />
+        <DisordersList
+          disorders={structuredDisorders}
+          legacyDisorders={legacyDisorders}
+          editable={editable}
+          onRemove={handleRemoveDisorder}
+          onEscalate={handleEscalateDisorder}
+          onLegacyChange={handleLegacyDisordersChange}
+        />
+      </>
+    );
+  }
+
+  const tracker = (
+    <InsanityTracker
+      points={effectivePoints}
+      editable={editable}
+      onChange={handlePointsChange}
+      adjustmentInfo={
+        recordedSources.length > 0 ? (
+          <InfoModal
+            title="Insanity Point Adjustments"
+            content={
+              <ul className={`${uiStackField} ${uiTextDescription}`}>
+                {recordedSources.map((source, index) => (
+                  <li key={index}>
+                    {source.name} ({source.type}): +{source.amount}
+                  </li>
+                ))}
+              </ul>
+            }
+          />
+        ) : undefined
+      }
+    />
   );
 
   return (
     <div className={uiStackPage}>
-      <div className={`flex flex-col items-center ${uiStackSection}`}>
-        <div className="inline-flex flex-col items-center">
-          <span className={`inline-flex items-center ${uiGapPair}`}>
-            <FormLabel as="span">Points</FormLabel>
-            {recordedSources.length > 0 && (
-              <span className={uiInfoModalWrapper}>
-                <InfoModal
-                  title="Insanity Point Adjustments"
-                  content={
-                    <ul className={`${uiStackField} ${uiTextDescription}`}>
-                      {recordedSources.map((source, index) => (
-                        <li key={index}>
-                          {source.name} ({source.type}): +{source.amount}
-                        </li>
-                      ))}
-                    </ul>
-                  }
-                />
-              </span>
-            )}
-          </span>
-          <div className={uiUnderLabel}>
-            <Stepper
-              value={effectivePoints}
-              max={100}
-              editable={editable}
-              onChange={handlePointsChange}
-              dangerClassName={insanityStepperClass(getInsanityTrackEntry(effectivePoints))}
-            />
-          </div>
-        </div>
-        <InsanityStatusChips points={effectivePoints} />
-      </div>
-
-      {/* Mobile: tab switcher between Temporary Trauma and Disorders */}
-      <div ref={containerRef} className={`lg:hidden ${uiStackBody}`}>
-        <SegmentedTabs
+      {isDesktopLayout ? (
+        <>
+          {tracker}
+          <NoFloating>
+            <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
+              <section className={uiStackList}>{renderGroup("trauma")}</section>
+              <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
+                {renderGroup("disorders")}
+              </section>
+            </div>
+          </NoFloating>
+        </>
+      ) : (
+        <PointsTrackerTabs
           id={INSANITY_TABS_ID}
-          ariaLabel="Insanity entry groups"
+          ariaLabel="Insanity views"
           options={INSANITY_TABS}
-          value={activeGroup}
-          onChange={switchTo}
-        />
-
-        <section
-          key={activeGroup}
-          id={segmentedTabPanelId(INSANITY_TABS_ID, activeGroup)}
-          aria-labelledby={segmentedTabId(INSANITY_TABS_ID, activeGroup)}
-          className={[uiStackList, uiSwipeableTabPanel, transitionClass].join(" ")}
-          role="tabpanel"
+          value={activeTab}
+          onChange={setActiveTab}
         >
-          {activeGroup === "trauma" ? (
-            <>
-              <TraumaHeader editable={editable} onAdd={() => setShowTraumaPicker(true)} />
-              <TraumaList
-                trauma={structuredTrauma}
-                editable={editable}
-                onRemove={handleRemoveTrauma}
-              />
-            </>
-          ) : (
-            <>
-              <DisordersHeader editable={editable} onAdd={() => setShowDisorderPicker(true)} />
-              <DisordersList
-                disorders={structuredDisorders}
-                legacyDisorders={legacyDisorders}
-                editable={editable}
-                onRemove={handleRemoveDisorder}
-                onEscalate={handleEscalateDisorder}
-                onLegacyChange={handleLegacyDisordersChange}
-              />
-            </>
-          )}
-        </section>
-      </div>
-
-      {/* Desktop: side by side */}
-      <NoFloating>
-        <div className={`${uiDesktopColumns} lg:grid-cols-2`}>
-          <section className={uiStackList}>
-            <TraumaHeader editable={editable} onAdd={() => setShowTraumaPicker(true)} />
-            <TraumaList
-              trauma={structuredTrauma}
-              editable={editable}
-              onRemove={handleRemoveTrauma}
-            />
-          </section>
-
-          <section className={`${uiStackList} ${uiDesktopColumnDivider}`}>
-            <DisordersHeader editable={editable} onAdd={() => setShowDisorderPicker(true)} />
-            <DisordersList
-              disorders={structuredDisorders}
-              legacyDisorders={legacyDisorders}
-              editable={editable}
-              onRemove={handleRemoveDisorder}
-              onEscalate={handleEscalateDisorder}
-              onLegacyChange={handleLegacyDisordersChange}
-            />
-          </section>
-        </div>
-      </NoFloating>
+          {activeTab === "tracker" ? tracker : renderGroup(activeTab, false)}
+        </PointsTrackerTabs>
+      )}
 
       {showDisorderPicker && (
         <InsanityDisorderPicker

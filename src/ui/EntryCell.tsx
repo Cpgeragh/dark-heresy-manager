@@ -4,11 +4,19 @@ import { useContext, type ReactNode } from "react";
 import { CardOverlayButton } from "./buttons/CardOverlayButton";
 import { DividedListRow } from "./DividedList";
 import { PickerListContext } from "./pickers/PickerListContext";
-import { uiInactiveItem, uiStackField, uiLinedRow } from "./styles/editableStyles";
+import {
+  uiInactiveItem,
+  uiLinedRow,
+  uiSplitRowTop,
+  uiStackField,
+  uiTileSideActions,
+} from "./styles/editableStyles";
 import { uiLayerLocal } from "./styles/layerStyles";
 
 interface EntryCellProps {
   children: ReactNode;
+  /** Controls centred on the right of the cell. */
+  actions?: ReactNode;
   /** In a picker a tap anywhere on the cell chooses it. A handler that returns a promise keeps the cell busy until it settles. */
   onSelect?: () => unknown;
   /** The name read as "Select <label>" by the button that chooses the cell. */
@@ -18,7 +26,13 @@ interface EntryCellProps {
 }
 
 /** The row that holds an ammunition type or an upgrade, on the sheet and in its picker. */
-export function EntryCell({ children, onSelect, label = "", disabled = false }: EntryCellProps) {
+export function EntryCell({
+  children,
+  actions,
+  onSelect,
+  label = "",
+  disabled = false,
+}: EntryCellProps) {
   const inPickerList = useContext(PickerListContext);
   const chooses = Boolean(onSelect) && !disabled;
 
@@ -27,9 +41,18 @@ export function EntryCell({ children, onSelect, label = "", disabled = false }: 
     <PickerListContext.Provider value={false}>
       {chooses && <CardOverlayButton label={`Select ${label}`} onClick={() => onSelect?.()} />}
       <div
-        className={`${chooses ? `relative ${uiLayerLocal} pointer-events-none ` : ""}${uiStackField}`}
+        className={`${chooses ? `relative ${uiLayerLocal} pointer-events-none ` : ""}${actions ? uiSplitRowTop : uiStackField}`}
       >
-        {children}
+        {actions ? (
+          <>
+            <div className={`min-w-0 flex-1 ${uiStackField}`}>{children}</div>
+            <div className={`${uiTileSideActions}${chooses ? " pointer-events-auto" : ""}`}>
+              {actions}
+            </div>
+          </>
+        ) : (
+          children
+        )}
       </div>
     </PickerListContext.Provider>
   );

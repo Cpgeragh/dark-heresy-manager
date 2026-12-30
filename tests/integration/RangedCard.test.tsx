@@ -105,11 +105,8 @@ describe("RangedCard upgrades", () => {
   it("removes a fitted upgrade", async () => {
     const user = userEvent.setup();
     const { onRemoveUpgrade } = renderCard({ weapon: { ...baseWeapon, upgrades: ["cr-compact"] } });
-    // "Compact" also appears (hidden) in the not-yet-open InfoModal portal, so take the first match.
     openCardSection("Upgrades");
-    const compactLabel = screen.getAllByText("Compact")[0];
-    const removeBtn = compactLabel.parentElement!.querySelector("button")!;
-    await user.click(removeBtn);
+    await user.click(screen.getByRole("button", { name: "Remove Compact" }));
     expect(onRemoveUpgrade).not.toHaveBeenCalled();
     expect(screen.getByText("Remove Compact from this weapon?")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Remove" }));

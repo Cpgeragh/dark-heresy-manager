@@ -50,8 +50,8 @@ interface OwnedEntryRowProps {
   chips?: ReactNode;
   lines?: OwnedEntryLines;
   actions?: ReactNode;
-  /** Centres the actions in a flat row and places Remove after the other actions. */
-  centreActions?: boolean;
+  /** Places Remove after the other actions in a flat row. */
+  actionsBeforeRemove?: boolean;
   removal?: OwnedEntryRemoval;
   library?: CustomItemLibraryActionProps;
   inactive?: boolean;
@@ -81,7 +81,7 @@ export function OwnedEntryRow({
   chips,
   lines,
   actions,
-  centreActions,
+  actionsBeforeRemove,
   removal,
   library,
   inactive,
@@ -190,7 +190,7 @@ export function OwnedEntryRow({
       inactive={inactive}
       tone={tone}
       actions={actions}
-      centreActions={centreActions}
+      actionsBeforeRemove={actionsBeforeRemove}
       badge={badges}
       info={info}
       metadata={chipRow}

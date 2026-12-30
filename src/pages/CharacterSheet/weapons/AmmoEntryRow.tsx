@@ -147,38 +147,38 @@ export function AmmoEntryRow({
   const visibleClipSizeLabel = ammoTracking === "clip" ? clipSizeLabel : undefined;
 
   return (
-    <EntryCell>
-      {/* Name row */}
-      <div className={`${uiSplitRow}`}>
-        <div className={`flex items-center ${uiGapPair} min-w-0`}>
-          <button
-            type="button"
-            onClick={editable ? onSetLoaded : undefined}
-            disabled={!editable}
-            aria-label={isLoaded ? `${displayName} loaded` : `Mark ${displayName} as loaded`}
-            title={isLoaded ? "Loaded" : "Mark as loaded"}
-            className={`${uiIconSize.px10} ${uiCornerRound} shrink-0 transition ${
-              isLoaded
-                ? colourDotLoaded
-                : editable
-                  ? `${colourDotIdle} ${colourHoverLoadedDot}`
-                  : colourDotIdle
-            } ${uiPressFeedback(editable)} ${uiFocusRing} ${uiDisabledControl}`}
-          />
-          <span className={`${uiItemName} truncate`}>{displayName}</span>
-          {isLoaded && (
-            <NestedChip colour="green" className={`${uiCapsLabel} shrink-0`}>
-              Loaded
-            </NestedChip>
-          )}
-        </div>
-        {editable && (
+    <EntryCell
+      actions={
+        editable ? (
           <RemoveEntryButton
             kind="Ammunition"
             name={displayName}
             from="this weapon"
             onRemove={onRemove}
           />
+        ) : undefined
+      }
+    >
+      <div className={`flex items-center ${uiGapPair} min-w-0`}>
+        <button
+          type="button"
+          onClick={editable ? onSetLoaded : undefined}
+          disabled={!editable}
+          aria-label={isLoaded ? `${displayName} loaded` : `Mark ${displayName} as loaded`}
+          title={isLoaded ? "Loaded" : "Mark as loaded"}
+          className={`${uiIconSize.px10} ${uiCornerRound} shrink-0 transition ${
+            isLoaded
+              ? colourDotLoaded
+              : editable
+                ? `${colourDotIdle} ${colourHoverLoadedDot}`
+                : colourDotIdle
+          } ${uiPressFeedback(editable)} ${uiFocusRing} ${uiDisabledControl}`}
+        />
+        <span className={`${uiItemName} truncate`}>{displayName}</span>
+        {isLoaded && (
+          <NestedChip colour="green" className={`${uiCapsLabel} shrink-0`}>
+            Loaded
+          </NestedChip>
         )}
       </div>
 
